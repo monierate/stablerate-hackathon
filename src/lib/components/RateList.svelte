@@ -10,7 +10,7 @@
   export let rates: ProviderRate[] = [];
 </script>
 
-<div class="bg-white rounded-lg shadow-sm">
+<div>
   <div class="flex justify-between px-4 py-2 text-sm text-gray-500 font-semibold mb-2">
     <span>Provider</span>
     <span class="flex items-center gap-2">
