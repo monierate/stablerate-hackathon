@@ -8,7 +8,7 @@
 
 <!-- Header -->
 <header
-  class="sticky top-0 left-0 right-0 z-30 bg-white/90 backdrop-blur-md border-b border-gray-200"
+  class="sticky top-0 left-0 right-0 z-30 bg-gray-50 border-b border-gray-200"
 >
   <div
     class="flex flex-col md:flex-row md:items-center md:justify-between app-container !my-0 py-4 transition-all"
