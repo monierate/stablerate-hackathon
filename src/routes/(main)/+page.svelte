@@ -73,8 +73,12 @@
   }
 </script>
 
+<svelte:head>
+  <title>Compare Stablecoins prices across exchanges | Stablerate</title>
+</svelte:head>
+
 <div class="app-container space-y-4 md:px-0">
-  <h1 class="text-4xl font-bold text-gray-800/80">Stable Rate</h1>
+  <h1 class="text-3xl md:text-4xl font-bold text-gray-800/80">Compare Stablecoins prices across exchanges.</h1>
   <ViewMoreText
     text="Secure your digital assets with confidence. Our platform offers transparent, fixed-rate exchanges 
     to protect you from market volatility and ensure predictable outcomes for every transaction. 
