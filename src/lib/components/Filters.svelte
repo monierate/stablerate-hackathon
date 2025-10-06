@@ -14,7 +14,7 @@
     {#each currencies as c}
       <button
         class={`px-3 py-1.5 font-semibold rounded-full cursor-pointer ${
-          selectedCurrency === c ? "text-white bg-blue-600" : "text-gray-600"
+          selectedCurrency === c ? "text-white bg-primary" : "text-gray-600"
         } whitespace-nowrap`}
         on:click={() => onCurrencyChange(c as any)}
       >
@@ -28,7 +28,7 @@
       <button
         class={`px-3 py-1.5 rounded-full font-medium transition border cursor-pointer ${
           selectedFilter === f
-            ?  "bg-blue-600 text-white"
+            ?  "bg-primary text-white"
               : "bg-gray-100 text-gray-800 border-gray-300 hover:bg-gray-200"
         }`}
         on:click={() => onFilterChange(f as any)}

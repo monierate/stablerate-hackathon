@@ -9,7 +9,7 @@
   <span class="flex-1 flex justify-center">
     <button
       class="py-2 text-center font-medium text-sm transition-colors relative flex flex-col gap-1 items-center cursor-pointer"
-      class:text-blue-600={active === "Compare"}
+      class:text-primary={active === "Compare"}
       on:click={() => onChange("Compare" as Tab)}
     >
       <svg
@@ -33,7 +33,7 @@
       <span class="text-gray-800">Compare</span>
       {#if active === "Compare"}
         <span
-          class="absolute bottom-0 left-0 w-full h-[4px] bg-blue-600 rounded-full"
+          class="absolute bottom-0 left-0 w-full h-[4px] bg-primary rounded-full"
         ></span>
       {/if}
     </button>
@@ -42,7 +42,7 @@
   <span class="flex-1 flex justify-center">
     <button
       class="py-1 text-center font-medium transition-colors relative flex flex-col gap-1 items-center cursor-pointer m-0"
-      class:text-blue-600={active === "Calculate"}
+      class:text-primary={active === "Calculate"}
       on:click={() => onChange("Calculate" as Tab)}
     >
       <svg
@@ -65,7 +65,7 @@
       <span class="text-gray-800">Calculate</span>
       {#if active === "Calculate"}
         <span
-          class="absolute bottom-0 left-0 w-full h-[4px] bg-blue-600 rounded-full"
+          class="absolute bottom-0 left-0 w-full h-[4px] bg-primary rounded-full"
         ></span>
       {/if}
     </button>

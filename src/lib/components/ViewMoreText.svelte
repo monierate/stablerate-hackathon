@@ -19,7 +19,7 @@
 
         {#if text.length > previewLength}
           <button
-            class="text-blue-600 hover:text-blue-800 font-medium transition"
+            class="text-primary hover:text-blue-800 font-medium transition"
             on:click={() => (expanded = !expanded)}
           >
             View Less
@@ -32,7 +32,7 @@
 
         {#if text.length > previewLength}
           <button
-            class="text-blue-600 hover:text-blue-800 font-medium transition"
+            class="text-primary hover:text-blue-800 font-medium transition"
             on:click={() => (expanded = !expanded)}
           >
             View More
