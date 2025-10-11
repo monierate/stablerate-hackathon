@@ -10,9 +10,15 @@
 
   const saveInitialData = async () => {
     try {
-      db.set("currencies", currencies);
-      db.set("changers", changers);
-      db.set("pairs", pairs);
+      if (currencies) {
+        db.set("currencies", currencies);
+      }
+      if (changers) {
+        db.set("changers", changers);
+      }
+      if (pairs) {
+        db.set("pairs", pairs);
+      }
       console.log("Initial data saved to IndexedDB");
     } catch (error) {
       console.error("Error saving initial data to IndexedDB:", error);
