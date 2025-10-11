@@ -34,7 +34,7 @@
 <div class="app-container space-y-4">
   <h1 class="text-3xl md:text-4xl font-bold text-gray-800/80">Compare Stablecoins prices across exchanges.</h1>
   <ViewMoreText
-    text="The price of USDT is N1,594, a 1.2% change in the last 30 days. Stablecoins are cryptocurrencies designed to maintain a stable value, typically pegged to a fiat currency like the US dollar. USDT (Tether) is a prime example, aiming to hold a 1:1 value with the USD. Stablerate currently tracks the two biggest stablecoins, USDT and USDC, both dominates with over 80% of the stablecoin market share."
+    text="The price of USDT is N1,594, a 1.2% change in the last 30 days. \nStablecoins are cryptocurrencies designed to maintain a stable value, typically pegged to a fiat currency like the US dollar. USDT (Tether) is a prime example, aiming to hold a 1:1 value with the USD. Stablerate currently tracks the two biggest stablecoins, USDT and USDC, both dominates with over 80% of the stablecoin market share."
     previewLength={63}
   />
 </div>

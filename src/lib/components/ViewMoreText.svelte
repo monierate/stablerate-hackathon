@@ -15,7 +15,7 @@
   <div class="overflow-hidden max-w-4xl text-gray-700/90">
     {#if expanded}
       <p transition:slide={{ duration: 400, easing: cubicOut }}>
-        {text}
+        {@html text.replaceAll(/\\n/g, "<br />")}
 
         {#if text.length > previewLength}
           <button
