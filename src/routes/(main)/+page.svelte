@@ -4,6 +4,10 @@
   import RateCard from "$lib/components/ProviderCard.svelte";
   import ViewMoreText from "$lib/components/ViewMoreText.svelte";
 
+  export let data: any;
+
+  const currencies: string[] = data.currencyCodes;
+
   let mainTab: any = "Compare";
   let filter: string = "Off-ramp";
   let currency: string = "USDT";
@@ -44,6 +48,7 @@
       bind:selectedCurrency={currency}
       onFilterChange={(f) => (filter = f)}
       onCurrencyChange={(c) => (currency = c)}
+      currencies={currencies}
     />
 
     <div class="border-t border-gray-100"></div>
