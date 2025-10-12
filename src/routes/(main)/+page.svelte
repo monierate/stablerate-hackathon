@@ -154,7 +154,9 @@
 {:else}
   <div class="min-h-screen flex items-start justify-center py-6">
     <div class="w-full max-w-md md:max-w-xl">
-      <Tabs active={mainTab} onChange={(t) => (mainTab = t)} />
+      <div class="sticky top-0 bg-white z-50">
+        <Tabs active={mainTab} onChange={(t) => (mainTab = t)} />
+      </div>
 
       <div class="app-container space-y-4">
         <h1 class="text-3xl md:text-4xl font-bold text-gray-800/80">
