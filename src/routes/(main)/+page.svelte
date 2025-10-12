@@ -6,42 +6,65 @@
   import NetworkIndicator from "$lib/components/skeleton/HomeSkeleton.svelte";
   import db from "$lib/db";
   import { onMount } from "svelte";
-  import { listenForNetworkChanges, getNetworkStatus } from "$lib/network";
+  import { getNetworkStatus } from "$lib/network";
 
   export let data: any;
-  
+
   const currencies: string[] = data.currencyCodes;
   const changers = data.changers || [];
   const pair = data.pair || [];
-  
-  let isDataLoading: boolean = true;
+
+  let isDataLoading: boolean = false;
   let mainTab: any = "Compare";
-  let filter: string = "offramp";
-  let currency: string = "USDT";
+  let filter: string = "onramp";
+  let currency: string = data.baseCurrency || "USDT";
   let rates: any[] = [];
 
-  const filterChangers = () => {
-   
+  const filterChangers = (tag: string = "onramp") => {
+    if (tag === "offramp") {
+      return changers.filter(
+        (changer: any) =>
+          changer.is_active && changer?.changer_tags.includes("offramp")
+      );
+    }
+    return changers.filter((changer: any) => changer.is_active);
   };
 
+   const getPairChanger = () => {
+    const pairChangers = pair?.changers || [];
+    const changers = filterChangers(filter);
+    return pairChangers.map((p: any) => {
+      const changer = changers.find((c: any) => c.code === p.changer_code);
+      if (changer) {
+        return { pair: p, changer: changer };
+      }
+      return null;
+    }).filter((pc: any) => pc !== null);
+   }
+  
   const filterRates = () => {
-    try {
+    const pairChangers = getPairChanger();
+    return pairChangers.map((pc: any) => {
+      return {
+        provider: pc.changer.name,
+        rate: (filter === "onramp" ? pc.pair.price_buy : pc.pair.price_sell) || 0,
+        logo: `https://monierate.com/icons/${pc.changer.icon}`,
+        changePct: pc.pair.price_change_percent_1hr || 0,
+        pair: `${currency}/${data.quoteCurrency || "NGN"}`,
+      };
+    });
+  };
 
+  $: {
+    try {
+      isDataLoading = true;
+      if(filter) rates = filterRates();
       isDataLoading = false;
     } catch (error) {
       console.error("Error filtering rates:", error);
+      rates = [];
     }
-  }
-
-  const rate = [
-    {
-      provider: "Busha",
-      rate: 1495,
-      logo: "https://monierate.com/icons/svg/busha.svg",
-      changePct: 0.5,
-      pair: "USDT/NGN",
-    },
-  ];
+  };
 
   const fetchDataWhenOffline = async () => {
     const initialStatus = await getNetworkStatus();
