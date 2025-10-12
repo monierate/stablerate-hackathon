@@ -10,7 +10,7 @@ interface NetworkEvents {
 async function checkOnline(): Promise<boolean> {
 	if (!navigator.onLine) return false;
 	try {
-		const res = await fetch('/ping.json', { cache: 'no-store', mode: 'no-cors' });
+		const res = await fetch('/api/ping.json', { cache: 'no-store', mode: 'no-cors' });
 		return res.ok || res.type === 'opaque';
 	} catch {
 		return false;

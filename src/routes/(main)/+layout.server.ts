@@ -11,12 +11,12 @@ export const load: LayoutServerLoad = async ({ fetch }) => {
 
   // Fetch changers
   const changers = await getAllChangers(fetch);
-  const allChangers = changers.results || [];
+  const allChangers = changers.result || [];
   const changerCount = changers.count;
 
   // Fetch pairs
   const pairs = await getAllPairs(fetch);
-  const allPairs = pairs.results || [];
+  const allPairs = pairs.result || [];
 
   return {
     currencies: filteredCurrencies,
