@@ -25,3 +25,29 @@ export function timeAgo(date: Date | string | number): string {
   // Capitalize the first letter
   return result.charAt(0).toUpperCase() + result.slice(1);
 }
+
+/**
+ * Format a number with thousands separators and optional decimal precision.
+ * @param value - The numeric value to format
+ * @param locale - The locale for formatting (default: 'en-US')
+ * @param minimumFractionDigits - Minimum decimal places (default: 2)
+ * @param maximumFractionDigits - Maximum decimal places (default: 2)
+ * @returns Formatted number string (e.g. "1,234.56")
+ */
+export function formatNumber(
+  value: number | string,
+  locale: string = "en-US",
+  minimumFractionDigits = 2,
+  maximumFractionDigits = 2
+): string {
+  if (value == null || value === "") return "—";
+
+  const num = Number(value);
+  if (isNaN(num)) return String(value);
+
+  return new Intl.NumberFormat(locale, {
+    minimumFractionDigits,
+    maximumFractionDigits,
+  }).format(num);
+}
+

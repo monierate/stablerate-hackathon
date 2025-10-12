@@ -1,8 +1,9 @@
 <script lang="ts">
+  import { formatNumber } from "$lib";
 
   export let rate: any;
 
-  const formatrate = (a: number) => `$${a.toFixed(2)}`;
+  const formatrate = (a: number) => `$${formatNumber(a, 'en-US', 0, 0)}`;
 </script>
 
 <div class="flex items-center justify-between gap-4 p-4 bg-white rounded-xl border border-gray-200">
