@@ -53,7 +53,7 @@
         provider: pc.changer.name,
         rate:
           (filter === "onramp" ? pc.pair.price_buy : pc.pair.price_sell) || 0,
-        logo: `https://monierate.com/icons/${pc.changer.icon}`,
+        logo: `/icons/${pc.changer.icon}`,
         changePct: pc.pair.price_change_percent_1hr || 0,
         pair: `${currency}/${data.quoteCurrency || "NGN"}`,
       };
