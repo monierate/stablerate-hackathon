@@ -5,7 +5,6 @@ export async function GET({ url }) {
   const params = url.searchParams;
   const code = params.get("code") || "usdt-ngn";
 
-  console.log("Fetching pair for code:", code);
   const res = await apiRequest(
     `/pairs/get_pair?code=${code}`
   );

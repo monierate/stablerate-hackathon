@@ -1,5 +1,7 @@
 import type { LayoutServerLoad } from "./$types";
 
+const excludedCurrencies = ["NGN"];
+
 export const load: LayoutServerLoad = async ({ fetch }) => {
   const quoteCurrency = "NGN";
   const baseCurrency = "USDT";
@@ -18,8 +20,7 @@ export const load: LayoutServerLoad = async ({ fetch }) => {
   const changerCount = changers?.count;
 
   // Fetch pairs
-  const pair = await getAllPair(fetch, `${baseCurrency}-${quoteCurrency}`);
-  const allPair = pair || [];
+  const pair = await getPair(fetch, `${baseCurrency}-${quoteCurrency}`);
 
   return {
     quoteCurrency: quoteCurrency,
@@ -29,7 +30,7 @@ export const load: LayoutServerLoad = async ({ fetch }) => {
     allCurrencies: currencies,
     changers: allChangers,
     changerCount: changerCount,
-    pair: allPair,
+    pair: pair || [],
   };
 };
 
@@ -53,8 +54,6 @@ const filterCurrencies = (currencies: any[], excluded: string[]) => {
   );
 };
 
-const excludedCurrencies = ["NGN"];
-
 // Changers fetching helper
 const getAllChangers = async (fetch: any) => {
   const response = await fetch(
@@ -65,7 +64,7 @@ const getAllChangers = async (fetch: any) => {
 };
 
 // pair fetching helper
-const getAllPair = async (fetch: any, code: string) => {
+const getPair = async (fetch: any, code: string) => {
   const response = await fetch(
     `/api/pairs/get_pair?code=${code.toLowerCase()}`
   );
