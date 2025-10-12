@@ -104,10 +104,6 @@
       if (currencyCodesFromDb && !data.currencyCodes) {
         data.currencyCodes = currencyCodesFromDb;
       }
-      console.log(currenciesFromDb);
-      console.log(changersFromDb);
-      console.log(pairsFromDb);
-      console.log(currencyCodesFromDb);
     }
   };
 
