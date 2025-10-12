@@ -6,7 +6,7 @@
 
   const currencies = data.currencies;
   const changers = data.changers;
-  const pairs = data.pairs;
+  const pair = data.pair;
   const currencyCodes: string[] = data.currencyCodes;
 
   const saveInitialData = async () => {
@@ -17,8 +17,8 @@
       if (changers) {
         db.set("changers", changers);
       }
-      if (pairs) {
-        db.set("pairs", pairs);
+      if (pair) {
+        db.set("pair", pair);
       }
       if (currencyCodes) {
         db.set("currencyCodes", currencyCodes);

@@ -9,77 +9,36 @@
   import { listenForNetworkChanges, getNetworkStatus } from "$lib/network";
 
   export let data: any;
-
-  const isDataLoading: boolean = false;
-
+  
   const currencies: string[] = data.currencyCodes;
-
+  const changers = data.changers || [];
+  const pair = data.pair || [];
+  
+  let isDataLoading: boolean = true;
   let mainTab: any = "Compare";
   let filter: string = "offramp";
   let currency: string = "USDT";
+  let rates: any[] = [];
 
-  const rates = [
+  const filterChangers = () => {
+   
+  };
+
+  const filterRates = () => {
+    try {
+
+      isDataLoading = false;
+    } catch (error) {
+      console.error("Error filtering rates:", error);
+    }
+  }
+
+  const rate = [
     {
       provider: "Busha",
       rate: 1495,
       logo: "https://monierate.com/icons/svg/busha.svg",
       changePct: 0.5,
-      pair: "USDT/NGN",
-    },
-    {
-      provider: "Bybit",
-      rate: 1494,
-      logo: "https://monierate.com/icons/svg/bybit.svg",
-      changePct: -0.5,
-      pair: "USDT/NGN",
-    },
-    {
-      provider: "Quidax",
-      rate: 1496,
-      logo: "https://monierate.com/icons/svg/quidax.svg",
-      changePct: 1,
-      pair: "USDT/NGN",
-    },
-    {
-      provider: "Remitano",
-      rate: 1516,
-      logo: "https://monierate.com/icons/svg/remitano.svg",
-      changePct: 2,
-      pair: "USDT/NGN",
-    },
-    {
-      provider: "Cedar.money",
-      rate: 1496,
-      logo: "https://monierate.com/icons/svg/cedarmoney.svg",
-      changePct: 3,
-      pair: "USDT/NGN",
-    },
-    {
-      provider: "Bitnob",
-      rate: 1500,
-      logo: "https://monierate.com/icons/svg/bitnob.svg",
-      changePct: -4,
-      pair: "USDT/NGN",
-    },
-    {
-      provider: "Noones",
-      rate: 1491,
-      logo: "https://monierate.com/icons/svg/noones.svg",
-      changePct: 2,
-      pair: "USDT/NGN",
-    },
-    {
-      provider: "Yellow Card",
-      rate: 1515,
-      logo: "https://monierate.com/icons/svg/yellowcard.svg",
-      changePct: 6,
-      pair: "USDT/NGN",
-    },
-    {
-      provider: "Luno",
-      rate: 1540,
-      logo: "https://monierate.com/icons/svg/luno.svg",
-      changePct: 0,
       pair: "USDT/NGN",
     },
   ];
