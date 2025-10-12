@@ -22,6 +22,9 @@ export const load: LayoutServerLoad = async ({ fetch }) => {
   // Fetch pairs
   const pair = await getPair(fetch, `${baseCurrency}-${quoteCurrency}`);
 
+  // Fetch rates
+  const rate = await getRate(fetch, `${baseCurrency}-${quoteCurrency}`);
+
   return {
     quoteCurrency: quoteCurrency,
     baseCurrency: baseCurrency,
@@ -31,6 +34,7 @@ export const load: LayoutServerLoad = async ({ fetch }) => {
     changers: allChangers,
     changerCount: changerCount,
     pair: pair || [],
+    rate: rate?.parallel || 0,
   };
 };
 
@@ -67,6 +71,15 @@ const getAllChangers = async (fetch: any) => {
 const getPair = async (fetch: any, code: string) => {
   const response = await fetch(
     `/api/pairs/get_pair?code=${code.toLowerCase()}`
+  );
+  const result = await response.json();
+  return result.data;
+};
+
+// rate fetching helper
+const getRate = async (fetch: any, pair: string) => {
+  const response = await fetch(
+    `/api/rates/get_rate?pair=${pair.toLowerCase()}`
   );
   const result = await response.json();
   return result.data;
