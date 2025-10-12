@@ -1,9 +1,7 @@
 <!-- Rate cards placeholder -->
-<div class="space-y-4">
+<div class="space-y-4 animate-pulse">
   <!-- Card 1 -->
-  <div
-    class="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-100"
-  >
+  <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-100">
     <div class="flex items-center space-x-3">
       <div class="w-10 h-10 bg-gray-200 rounded-md"></div>
       <div class="space-y-2">
@@ -15,9 +13,7 @@
   </div>
 
   <!-- Card 2 -->
-  <div
-    class="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-100"
-  >
+  <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-100">
     <div class="flex items-center space-x-3">
       <div class="w-10 h-10 bg-gray-200 rounded-md"></div>
       <div class="space-y-2">
@@ -29,9 +25,7 @@
   </div>
 
   <!-- Card 3 -->
-  <div
-    class="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-100"
-  >
+  <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-100">
     <div class="flex items-center space-x-3">
       <div class="w-10 h-10 bg-gray-200 rounded-md"></div>
       <div class="space-y-2">
@@ -43,9 +37,7 @@
   </div>
 
   <!-- Card 4 -->
-  <div
-    class="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-100"
-  >
+  <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-100">
     <div class="flex items-center space-x-3">
       <div class="w-10 h-10 bg-gray-200 rounded-md"></div>
       <div class="space-y-2">
