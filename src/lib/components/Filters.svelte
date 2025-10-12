@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
 
-  export let selectedFilter: string = "Off-ramp";
+  export let selectedFilter: string = "offramp";
   export let onFilterChange: (f: typeof selectedFilter) => void;
 
   export let selectedCurrency: string = "USDT";
@@ -118,17 +118,17 @@
   </div>
 
   <div class="flex items-center gap-2">
-    {#each ["Off-ramp", "On-ramp"] as f}
+    {#each [{key: "Off-ramp", value: "offramp"}, {key: "On-ramp", value: "onramp"}] as f}
       <button
         class={`px-3 py-1.5 rounded-full font-medium transition border cursor-pointer ${
-          selectedFilter === f
+          selectedFilter.toLowerCase() === f.value.toLowerCase()
             ? "bg-primary text-white"
             : "bg-gray-100 text-gray-800 border-gray-300 hover:bg-gray-200"
         }`}
-        on:click={() => onFilterChange(f as any)}
+        on:click={() => onFilterChange(f.value as any)}
       >
-        {f === selectedFilter ? "✓" : ""}
-        {f}
+        {f.value === selectedFilter ? "✓" : ""}
+        {f.key}
       </button>
     {/each}
   </div>

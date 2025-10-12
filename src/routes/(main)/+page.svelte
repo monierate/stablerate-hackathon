@@ -15,7 +15,7 @@
   const currencies: string[] = data.currencyCodes;
 
   let mainTab: any = "Compare";
-  let filter: string = "Off-ramp";
+  let filter: string = "offramp";
   let currency: string = "USDT";
 
   const rates = [
