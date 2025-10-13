@@ -1,4 +1,5 @@
 import type { LayoutServerLoad } from "./$types";
+import currencySymbols from "$data/currency_symbols.json";
 
 const excludedCurrencies = ["NGN"];
 
@@ -35,6 +36,7 @@ export const load: LayoutServerLoad = async ({ fetch }) => {
     changerCount: changerCount,
     pair: pair || [],
     rate: rate?.parallel || 0,
+    currencySymbols,
   };
 };
 

@@ -14,6 +14,7 @@
   const currencies: string[] = data.currencyCodes;
   const changers = data.changers || [];
   $: pair = data.pair || [];
+  const currencySymbols = data.currencySymbols;
 
   let isDataLoading: boolean = true;
   let isRatesLoading: boolean = false;
@@ -56,6 +57,8 @@
         logo: `/icons/${pc.changer.icon}`,
         changePct: pc.pair.price_change_percent_1hr || 0,
         pair: `${currency}/${data.quoteCurrency || "NGN"}`,
+        url: pc.changer.url,
+        currencySymbol: currencySymbols[currency?.toUpperCase()] || currency,
       };
     });
   };
