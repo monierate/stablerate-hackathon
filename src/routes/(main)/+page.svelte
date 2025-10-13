@@ -15,7 +15,7 @@
   const changers = data.changers || [];
   $: pair = data.pair || [];
 
-  let isDataLoading: boolean = false;
+  let isDataLoading: boolean = true;
   let isRatesLoading: boolean = false;
   let mainTab: any = "Compare";
   let filter: string = "onramp";
@@ -62,9 +62,7 @@
 
   $: {
     try {
-      isDataLoading = true;
       if (filter) rates = filterRates();
-      isDataLoading = false;
     } catch (error) {
       console.error("Error filtering rates:", error);
       rates = [];
@@ -128,6 +126,7 @@
           console.warn("No pair data found for the selected currency.");
           rates = [];
           currency = newCurrency;
+          data.pair = [];
         }
         isRatesLoading = false;
       }
@@ -138,6 +137,7 @@
   };
 
   onMount(async () => {
+    isDataLoading = false;
     if (data.pair) {
       db.set(`${currency}-${data.quoteCurrency}`, data.pair);
     }
