@@ -1,7 +1,7 @@
 import type { LayoutServerLoad } from "./$types";
 import currencySymbols from "$data/currency_symbols.json";
 
-const excludedCurrencies = ["NGN"];
+const includedCurrencies = ["USDT", "USDC"];
 
 export const load: LayoutServerLoad = async ({ fetch }) => {
   const quoteCurrency = "NGN";
@@ -11,7 +11,7 @@ export const load: LayoutServerLoad = async ({ fetch }) => {
   const currencies = await getAllCurrencies(fetch);
   const filteredCurrencies = filterCurrencies(
     currencies || [],
-    excludedCurrencies
+    includedCurrencies
   );
   const currencyCodes = getCurrencyCodes(filteredCurrencies);
 
@@ -53,10 +53,10 @@ const getCurrencyCodes = (currencies: any[]) => {
   return currencies.map((currency) => currency.code.toUpperCase());
 };
 
-const filterCurrencies = (currencies: any[], excluded: string[]) => {
+const filterCurrencies = (currencies: any[], include: string[]) => {
   return currencies.filter(
     (currency) =>
-      currency.is_active && !excluded.includes(currency.code.toUpperCase())
+      currency.is_active && include.includes(currency.code.toUpperCase())
   );
 };
 

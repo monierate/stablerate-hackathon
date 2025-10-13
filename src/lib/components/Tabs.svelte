@@ -1,5 +1,5 @@
 <script lang="ts">
-  type Tab = "Compare" | "Calculate";
+  type Tab = "Compare" | "Convert";
 
   export let active: Tab = "Compare";
   export let onChange: (tab: Tab) => void;
@@ -42,8 +42,8 @@
   <span class="flex-1 flex justify-center">
     <button
       class="py-1 text-center font-medium transition-colors relative flex flex-col gap-1 items-center cursor-pointer m-0"
-      class:text-primary={active === "Calculate"}
-      on:click={() => onChange("Calculate" as Tab)}
+      class:text-primary={active === "Convert"}
+      on:click={() => onChange("Convert" as Tab)}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -56,14 +56,14 @@
         stroke-linejoin="round"
         class="w-6"
       >
-        <title>Calculate</title>
+        <title>Convert</title>
         <rect x="4" y="3" width="16" height="18" rx="2" ry="2" />
         <rect x="8" y="7" width="8" height="2" />
         <path d="M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01" />
       </svg>
   
-      <span class="text-gray-800">Calculate</span>
-      {#if active === "Calculate"}
+      <span class="text-gray-800">Convert</span>
+      {#if active === "Convert"}
         <span
           class="absolute bottom-0 left-0 w-full h-[4px] bg-primary rounded-full"
         ></span>

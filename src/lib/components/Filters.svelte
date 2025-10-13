@@ -49,7 +49,7 @@
 </script>
 
 <div class="px-4 pb-3 space-y-4">
-  <div class="relative flex items-center">
+  <div class="relative inline-flex items-center">
     <!-- Left Scroll Button -->
     {#if canScrollLeft}
       <button
@@ -77,7 +77,7 @@
     <!-- Scrollable container -->
     <div
       bind:this={scrollContainer}
-      class="flex items-center gap-1 overflow-x-auto bg-gray-100 rounded-xl scroll-smooth scrollbar-hide w-full"
+      class="inline-flex items-center gap-1 overflow-x-auto bg-gray-100 rounded-xl scroll-smooth scrollbar-hide w-full"
       style="scrollbar-width: none;"
     >
       {#each sortCurrencies(currencies) as c}
