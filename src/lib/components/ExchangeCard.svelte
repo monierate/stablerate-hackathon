@@ -58,13 +58,9 @@
 
   <!-- Buttons -->
   <div class="flex space-x-3">
+    <button class="flex-1 button"> Send money </button>
     <button
-      class="flex-1 bg-primary hover:bg-blue-700 text-white font-medium py-2 rounded-lg"
-    >
-      Send money
-    </button>
-    <button
-      class="flex-1 bg-primary/10 hover:bg-gray-200 text-primary font-medium py-2 rounded-lg"
+      class="secondary-button"
     >
       Create alert
     </button>
