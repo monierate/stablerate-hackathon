@@ -5,6 +5,7 @@
   import ViewMoreText from "$lib/components/ViewMoreText.svelte";
   import HomeSkeleton from "$lib/components/skeleton/HomeSkeleton.svelte";
   import RatesSkeleton from "$lib/components/skeleton/RatesSkeleton.svelte";
+  import ExchangeCard from "$lib/components/ExchangeCard.svelte";
   import db from "$lib/db";
   import { onMount } from "svelte";
   import { getNetworkStatus } from "$lib/network";
@@ -165,18 +166,22 @@
 {:else}
   <div class="min-h-screen flex items-start justify-center py-6">
     <div class="w-full max-w-md md:max-w-xl">
-      <div class="sticky top-0 bg-white z-50">
+      <!-- <div class="sticky top-0 bg-white z-50">
         <Tabs active={mainTab} onChange={(t) => (mainTab = t)} />
-      </div>
+      </div> -->
 
       <div class="app-container space-y-4">
         <h1 class="text-2xl md:text-3xl font-bold text-gray-800/80">
           Stablecoin prices
         </h1>
-        <ViewMoreText
+        <!-- <ViewMoreText
           text="The price of USDT is N1,594, a 1.2% change in the last 30 days. \nStablecoins are cryptocurrencies designed to maintain a stable value, typically pegged to a fiat currency like the US dollar. USDT (Tether) is a prime example, aiming to hold a 1:1 value with the USD. Stablerate currently tracks the two biggest stablecoins, USDT and USDC, both dominates with over 80% of the stablecoin market share."
           previewLength={63}
-        />
+        /> -->
+      </div>
+
+      <div class="p-3 my-6">
+        <ExchangeCard />
       </div>
 
       <Filters
