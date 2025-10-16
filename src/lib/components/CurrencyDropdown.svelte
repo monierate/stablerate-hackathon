@@ -22,7 +22,7 @@
 <!-- Trigger -->
 <div class="relative w-full max-w-[240px]">
   <button
-    class="flex items-center justify-between w-full px-4 py-3 bg-white rounded-xl shadow-sm border border-gray-200 active:scale-[0.98] transition-transform duration-100"
+    class="flex items-center justify-between w-full px-4 py-3 bg-gray-100 rounded-full active:scale-[0.98] transition-transform duration-100"
     on:click={() => (open = !open)}
   >
     <div class="flex items-center space-x-3">
@@ -32,7 +32,7 @@
           alt={selected.code}
           class="w-6 h-6 rounded-full object-cover"
         />
-        <span class="font-semibold text-base text-gray-800"
+        <span class="font-bold text-base text-gray-800"
           >{selected.code}</span
         >
       {:else}
