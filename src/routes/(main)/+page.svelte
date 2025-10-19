@@ -210,9 +210,7 @@
       {:else}
         <div class="px-4 py-4 space-y-3">
           {#each rates as r}
-            {#if r.rate > 0}
               <RateCard rate={r} />
-            {/if}
           {/each}
         </div>
       {/if}
