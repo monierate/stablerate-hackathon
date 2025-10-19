@@ -46,7 +46,7 @@
     }
     const histRate = await getHistoricalRate(`${from.code}${to.code}`);
     if (histRate && histRate.length > 0) {
-      rates = histRate;
+      rates = histRate.rates;
       saveRateToDb();
     }
   };

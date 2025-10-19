@@ -7,7 +7,7 @@ export const load: PageServerLoad = async ({ fetch, parent }) => {
   const historicalRate = await getHistoricalRate(fetch, pairCode);
 
   return {
-    historicalRate
+    historicalRate: historicalRate.rates
   };
 };
 
