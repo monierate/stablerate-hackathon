@@ -1,0 +1,24 @@
+import { json } from "@sveltejs/kit";
+import { apiRequest } from "$lib/services/api";
+
+export async function GET({ url }) {
+  const params = url.searchParams;
+  const pair = params.get("pair");
+  const page = params.get("page") || "1";
+  const interval = params.get("interval") || "daily";
+
+  if (!pair) {
+    return json({ message: "Missing pair parameter" }, { status: 400 });
+  }
+
+  const res = await apiRequest(
+    `/rates/get_historical_rates?pair=${pair}&page=${page}&interval=${interval}`
+  );
+
+  if (!res.success) {
+    console.error(res.error);
+    return json({ message: "Failed to fetch historical rates" }, { status: 500 });
+  }
+
+  return json({ data: res.data }, { status: 200 });
+}
