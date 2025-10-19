@@ -60,7 +60,7 @@
         changePct: pc.pair.price_change_percent_1hr || 0,
         pair: `${currency}/${data.quoteCurrency || "NGN"}`,
         url: pc.changer.url,
-        currencySymbol: currencySymbols[currency?.toUpperCase()] || currency,
+        currencySymbol: currencySymbols[data.quoteCurrency] || data.quoteCurrency,
       };
     });
   };
