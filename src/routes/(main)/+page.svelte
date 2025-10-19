@@ -14,7 +14,7 @@
 
   const currencies: string[] = data.currencyCodes;
   const changers = data.changers || [];
-  $: pair = data.pair || [];
+  let pair = data.pair || [];
   const currencySymbols = data.currencySymbols;
   const historicalRate = data.historicalRate;
 
@@ -110,10 +110,10 @@
       if (newCurrency !== currency) {
         const pairCode = `${newCurrency}-${data.quoteCurrency}`;
         const getCachedPair = await db.get(pairCode);
-
+        
         // if cached pair exists, use it first
         if (getCachedPair) {
-          data.pair = getCachedPair;
+          pair = getCachedPair;
           currency = newCurrency;
           rates = filterRates();
           isRatesLoading = false;
@@ -123,7 +123,8 @@
 
         const newPair = await getPair(pairCode);
         if (newPair && newPair?.changers) {
-          data.pair = newPair;
+          console.log(newPair)
+          pair = newPair;
           currency = newCurrency;
           rates = filterRates();
           db.set(pairCode, newPair);
@@ -131,7 +132,7 @@
           console.warn("No pair data found for the selected currency.");
           rates = [];
           currency = newCurrency;
-          data.pair = [];
+          pair = [];
         }
         isRatesLoading = false;
       }
