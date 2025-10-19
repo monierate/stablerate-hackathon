@@ -123,7 +123,6 @@
 
         const newPair = await getPair(pairCode);
         if (newPair && newPair?.changers) {
-          console.log(newPair)
           pair = newPair;
           currency = newCurrency;
           rates = filterRates();
