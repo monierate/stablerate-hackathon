@@ -21,7 +21,7 @@
   ];
   export let from: any = currencies[0];
   export let to: any = currencies[2];
-  export let exchangeRate = rates[0].rate || 0;
+  export let exchangeRate = rates[0]?.rate || 0;
   export let duration = "Today";
 
   async function handleFromChange(c: any) {
