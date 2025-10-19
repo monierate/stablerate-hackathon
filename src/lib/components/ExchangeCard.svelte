@@ -1,6 +1,8 @@
 <script lang="ts">
   import CurrencyDropdown from "./CurrencyDropdown.svelte";
   import RateChart from "./RateChart.svelte";
+  import db from "$lib/db";
+  import { onMount } from "svelte";
 
   export let currencies: any[] = [
     { code: "USDT", flag: "/icons/usdt.png" },
@@ -33,9 +35,19 @@
   }
 
   const getRate = async () => {
+    try {
+      rates = [];
+      let savedRate = await db.get(`${from.code}${to.code}`);
+      if (savedRate) {
+        rates = savedRate;
+      }
+    } catch (e) {
+      console.error(e);
+    }
     const histRate = await getHistoricalRate(`${from.code}${to.code}`);
-    if (histRate) {
+    if (histRate && histRate.length > 0) {
       rates = histRate;
+      saveRateToDb();
     }
   };
   const getHistoricalRate = async (pair: string) => {
@@ -45,6 +57,14 @@
     const result = await response.json();
     return result.data || [];
   };
+
+  const saveRateToDb = async () => {
+    await db.set(`${from.code}${to.code}`, rates);
+  };
+
+  onMount(async () => {
+    saveRateToDb();
+  });
 </script>
 
 <div class="bg-white rounded-2xl p-5 border border-gray-100 space-y-6">
@@ -63,17 +83,21 @@
     />
   </div>
 
-  <!-- Exchange Rate -->
-  <div class="text-xl font-bold flex items-center space-x-2">
-    1 {from.code} = {exchangeRate.toFixed(3)}
-    {to.code}
-    <span class="text-gray-400 font-medium ml-2">{duration}</span>
-  </div>
+  {#if rates && rates.length > 0}
+    <!-- Exchange Rate -->
+    <div class="text-xl font-bold flex items-center space-x-2">
+      1 {from.code} = {exchangeRate.toFixed(3)}
+      {to.code}
+      <span class="text-gray-400 font-medium ml-2">{duration}</span>
+    </div>
 
-  <!-- Chart -->
-  <div>
-    <RateChart data={rates} />
-  </div>
+    <!-- Chart -->
+    <div>
+      <RateChart data={rates} />
+    </div>
+  {:else}
+    <div class="text-center text-gray-500">No historical data</div>
+  {/if}
 
   <!-- Buttons -->
   <!-- <div class="flex space-x-3">
