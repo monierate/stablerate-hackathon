@@ -6,6 +6,7 @@ const includedCurrencies = ["USDT", "USDC"];
 export const load: LayoutServerLoad = async ({ fetch }) => {
   const quoteCurrency = "NGN";
   const baseCurrency = "USDT";
+  const pairCode = `${baseCurrency}${quoteCurrency}`;
 
   // Fetch and filter currencies
   const currencies = await getAllCurrencies(fetch);
@@ -37,6 +38,7 @@ export const load: LayoutServerLoad = async ({ fetch }) => {
     pair: pair || [],
     rate: rate?.parallel || 0,
     currencySymbols,
+    pairCode,
   };
 };
 

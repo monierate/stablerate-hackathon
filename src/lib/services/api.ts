@@ -46,7 +46,7 @@ export async function apiRequest<T = any, B = any>(
       success: response.ok,
       status,
       data: rawResponse ? json : json?.data || json,
-      error: response.ok ? undefined : json?.message || "Request failed",
+      error: response.ok ? undefined : json?.message || `Request failed: ${endpoint}`,
     };
   } catch (err: any) {
     return {

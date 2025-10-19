@@ -16,6 +16,7 @@
   const changers = data.changers || [];
   $: pair = data.pair || [];
   const currencySymbols = data.currencySymbols;
+  const historicalRate = data.historicalRate;
 
   let isDataLoading: boolean = true;
   let isRatesLoading: boolean = false;
@@ -181,7 +182,13 @@
       </div>
 
       <div class="p-3 my-6">
-        <ExchangeCard />
+        <ExchangeCard
+          rates={historicalRate}
+          from={{
+            code: currency,
+            flag: `/icons/${currency.toLowerCase()}.png`,
+          }}
+        />
       </div>
 
       <Filters
