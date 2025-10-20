@@ -28,7 +28,11 @@
 
   <div class="text-right min-w-[84px]">
     <div class="text-md font-bold text-gray-700">
+      {#if rate.rate > 0}
       {rate.currencySymbol}{formatrate(rate.rate)}
+      {:else}
+      -
+      {/if}
     </div>
     <div
       class={`text-sm font-semibold ${
@@ -36,7 +40,7 @@
           ? "text-green-600"
           : rate.changePct < 0
             ? "text-red-600"
-            : "text-gray-600"
+            : "text-gray-300"
       }`}
     >
       {rate.changePct > 0 ? "+" : ""}
