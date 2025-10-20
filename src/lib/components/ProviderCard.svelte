@@ -29,13 +29,13 @@
   <div class="text-right min-w-[84px]">
     <div class="text-md font-bold text-gray-700">
       {#if rate.rate > 0}
-      {rate.currencySymbol}{formatrate(rate.rate)}
+        {rate.currencySymbol}{formatrate(rate.rate)}
       {:else}
-      -
+        -
       {/if}
     </div>
     <div
-      class={`text-sm font-semibold ${
+      class={`inline-flex items-center text-sm font-semibold ${
         rate.changePct > 0
           ? "text-green-600"
           : rate.changePct < 0
@@ -43,7 +43,31 @@
             : "text-gray-300"
       }`}
     >
-      {rate.changePct > 0 ? "+" : ""}
+      {#if rate.changePct > 0}
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          role="img"
+          aria-labelledby="upTitle"
+        >
+          <title id="upTitle">Up</title>
+          <polygon points="12,5 5,19 19,19" fill="#28a745" />
+        </svg>
+      {:else if rate.changePct < 0}
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          role="img"
+          aria-labelledby="downTitle"
+        >
+          <title id="downTitle">Down</title>
+          <polygon points="12,19 5,5 19,5" fill="#dc3545" />
+        </svg>
+      {/if}
       {rate.changePct.toFixed(2)}%
     </div>
   </div>
