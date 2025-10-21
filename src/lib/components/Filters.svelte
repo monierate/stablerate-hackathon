@@ -77,7 +77,7 @@
     <!-- Scrollable container -->
     <div
       bind:this={scrollContainer}
-      class="inline-flex items-center gap-1 overflow-x-auto bg-gray-100 rounded-xl scroll-smooth scrollbar-hide w-full"
+      class="inline-flex items-center gap-1 overflow-x-auto bg-gray-100 rounded-full scroll-smooth scrollbar-hide w-full"
       style="scrollbar-width: none;"
     >
       {#each sortCurrencies(currencies) as c}

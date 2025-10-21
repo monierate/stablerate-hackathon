@@ -14,29 +14,6 @@
 
   $: rates = data.map((d) => d.rate);
 
-  const generatePath = (values: number[]) => {
-    if (values.length < 2) return "";
-    const width = 350;
-    const height = 120;
-    const max = Math.max(...values);
-    const min = Math.min(...values);
-    const range = max - min || 1;
-    const step = width / (values.length - 1);
-    const points = values.map((v, i) => {
-      const x = i * step;
-      const y = height - ((v - min) / range) * height;
-      return `${x},${y}`;
-    });
-    return `M${points.join(" L")}`;
-  };
-
-  $: pathData = generatePath(rates);
-  $: max = Math.max(...rates);
-  $: min = Math.min(...rates);
-  $: range = max - min || 1;
-  $: lastValue = rates[rates.length - 1];
-  $: lastY = 120 - ((lastValue - min) / range) * 120;
-
   const getPoints = (values: number[]) => {
     const width = 350;
     const height = 120;
@@ -51,21 +28,39 @@
   };
 
   $: points = getPoints(rates);
+  $: max = Math.max(...rates);
+  $: min = Math.min(...rates);
+  $: range = max - min || 1;
+  $: lastValue = rates[rates.length - 1];
+  $: lastY = 120 - ((lastValue - min) / range) * 120;
+  $: firstValue = rates[0];
+  $: isUp = lastValue >= firstValue;
+
+  // Generate segments with softer blue and red tones
+  $: segments = points.slice(1).map((point, i) => {
+    const prevPoint = points[i];
+    const isSegmentUp = rates[i + 1] >= rates[i];
+    return {
+      path: `M${prevPoint.x},${prevPoint.y} L${point.x},${point.y}`,
+      color: isSegmentUp ? "rgba(23, 43, 237, 0.6)" : "rgba(239, 68, 68, 0.8)",
+      fillPath: `M${prevPoint.x},${prevPoint.y} L${point.x},${point.y} L${point.x},120 L${prevPoint.x},120 Z`,
+      gradientId: isSegmentUp ? "fadeUp" : "fadeDown",
+    };
+  });
 
   let selected: { index: number; x: number; y: number; date: string } | null =
     null;
 
   function toggleTooltip(i: number, e: MouseEvent) {
-    e.stopPropagation(); // prevent outside click listener
+    e.stopPropagation();
     const p = points[i];
     if (selected && selected.index === i) {
-      selected = null; // same point again → hide
+      selected = null;
     } else {
       selected = { index: i, x: p.x, y: p.y, date: data[i].date };
     }
   }
 
-  // Hide tooltip when clicking anywhere else
   onMount(() => {
     const hide = () => (selected = null);
     document.addEventListener("click", hide);
@@ -85,32 +80,35 @@
       tabindex="0"
     >
       <defs>
-        <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
-          <stop
-            offset="0%"
-            stop-color="rgb(191, 219, 254)"
-            stop-opacity="0.6"
-          />
-          <stop
-            offset="100%"
-            stop-color="rgb(239, 246, 255)"
-            stop-opacity="0.1"
-          />
+        <!-- Softer transparent blue gradient -->
+        <linearGradient id="fadeUp" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#172BED" stop-opacity="0.3" />
+          <stop offset="100%" stop-color="#172BED" stop-opacity="0.05" />
+        </linearGradient>
+
+        <!-- Slightly softened red gradient -->
+        <linearGradient id="fadeDown" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="rgb(254, 202, 202)" stop-opacity="0.5" />
+          <stop offset="100%" stop-color="rgb(254, 226, 226)" stop-opacity="0.05" />
         </linearGradient>
       </defs>
 
-      <!-- Filled area -->
-      <path d="{pathData} L350,120 L0,120 Z" fill="url(#fade)" />
+      <!-- Filled areas for each segment -->
+      {#each segments as segment}
+        <path d={segment.fillPath} fill="url(#{segment.gradientId})" />
+      {/each}
 
-      <!-- Line -->
-      <path
-        d={pathData}
-        stroke="rgb(59, 130, 246)"
-        stroke-width="2.5"
-        fill="none"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
+      <!-- Line segments with colors -->
+      {#each segments as segment}
+        <path
+          d={segment.path}
+          stroke={segment.color}
+          stroke-width="2.5"
+          fill="none"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      {/each}
 
       <!-- Clickable points -->
       {#each points as p, i}
@@ -129,11 +127,14 @@
 
       <!-- Selected point indicator -->
       {#if selected}
+        {@const pointColor = selected.index > 0 
+          ? (rates[selected.index] >= rates[selected.index - 1] ? "rgba(23, 43, 237, 0.6)" : "rgba(239, 68, 68, 0.8)")
+          : (rates[selected.index + 1] >= rates[selected.index] ? "rgba(23, 43, 237, 0.6)" : "rgba(239, 68, 68, 0.8)")}
         <circle
           cx={selected.x}
           cy={selected.y}
           r="5"
-          fill="rgb(59, 130, 246)"
+          fill={pointColor}
           stroke="white"
           stroke-width="2"
         />
@@ -141,15 +142,18 @@
 
       <!-- Last point highlight -->
       {#if rates.length}
+        {@const lastColor = rates[rates.length - 1] >= rates[rates.length - 2] 
+          ? "rgba(23, 43, 237, 0.6)" 
+          : "rgba(239, 68, 68, 0.8)"}
         <circle
           cx="350"
           cy={lastY}
           r="8"
           fill="white"
-          stroke="rgb(59, 130, 246)"
+          stroke={lastColor}
           stroke-width="2"
         />
-        <circle cx="350" cy={lastY} r="4" fill="rgb(59, 130, 246)" />
+        <circle cx="350" cy={lastY} r="4" fill={lastColor} />
       {/if}
 
       <!-- Tooltip -->
