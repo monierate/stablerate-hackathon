@@ -2,8 +2,8 @@
 
 
 @theme {
-  --color-primary: #172BED;
-  --color-secondary: #000000;
+    --color-primary: #172BED;
+    --color-secondary: #000000;
 }
 
 
@@ -19,14 +19,26 @@
     .app-container {
         @apply w-full max-w-md md:max-w-xl mx-auto;
     }
+
     .button {
         @apply px-4 py-2 rounded-md bg-primary text-white hover:bg-primary/90 transition-colors shadow-sm;
     }
+
     .secondary-button {
         @apply flex-1 bg-primary/10 hover:bg-gray-200 text-primary font-medium py-2 rounded-lg;
     }
-    
+
 }
 
 @layer utilities {
+
+    /* Hide scrollbars while keeping scroll functionality */
+    .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+    }
+
+    .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
 }
