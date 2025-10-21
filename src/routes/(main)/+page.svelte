@@ -2,7 +2,6 @@
   import Tabs from "$lib/components/Tabs.svelte";
   import Filters from "$lib/components/Filters.svelte";
   import RateCard from "$lib/components/ProviderCard.svelte";
-  import ViewMoreText from "$lib/components/ViewMoreText.svelte";
   import HomeSkeleton from "$lib/components/skeleton/HomeSkeleton.svelte";
   import RatesSkeleton from "$lib/components/skeleton/RatesSkeleton.svelte";
   import ExchangeCard from "$lib/components/ExchangeCard.svelte";
@@ -10,6 +9,8 @@
   import { onMount } from "svelte";
   import { getNetworkStatus } from "$lib/network";
   import Header from "$lib/components/Header.svelte";
+  // import MarketOverview from "$lib/components/MarketOverview.svelte";
+  // import MarketStat from "$lib/components/MarketStat.svelte";
 
   export let data: any;
 
@@ -152,7 +153,7 @@
 </script>
 
 <svelte:head>
-  <title>Stablecoin prices | Stablerate</title>
+  <title>Stablerate prices | Stablerate</title>
   <meta
     name="title"
     content="Stablecoin Prices, Converter and Market Capitalisation."
@@ -163,25 +164,17 @@
   />
 </svelte:head>
 
-<Header title="Stablecoin"/>
+<Header title="Stablerate"/>
 
 {#if isDataLoading}
   <HomeSkeleton />
 {:else}
   <div class="min-h-screen flex items-start justify-center py-6">
     <div class="app-container">
-      <!-- <div class="sticky top-0 bg-white z-50">
-        <Tabs active={mainTab} onChange={(t) => (mainTab = t)} />
-      </div> -->
 
-      <!-- <div class="app-container space-y-4">
-        <h1 class="text-2xl md:text-3xl font-bold text-gray-800/80">
-          Stablecoin prices
-        </h1>
-        <ViewMoreText
-          text="The price of USDT is N1,594, a 1.2% change in the last 30 days. \nStablecoins are cryptocurrencies designed to maintain a stable value, typically pegged to a fiat currency like the US dollar. USDT (Tether) is a prime example, aiming to hold a 1:1 value with the USD. Stablerate currently tracks the two biggest stablecoins, USDT and USDC, both dominates with over 80% of the stablecoin market share."
-          previewLength={63}
-        />
+      <!-- <div class="space-y-2">
+        <MarketOverview />
+        <MarketStat />
       </div> -->
 
       <div class="p-3 my-6">
