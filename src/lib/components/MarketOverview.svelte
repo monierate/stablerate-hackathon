@@ -80,7 +80,7 @@
         {#each quickActions as action}
           {#key action.icon}
             <button
-              class="flex-shrink-0 flex items-center gap-2 text-xs text-gray-600 bg-gray-100 rounded-full px-4 py-2.5 hover:bg-gray-200 transition whitespace-nowrap"
+              class="flex-shrink-0 flex items-center gap-2 text-xs text-gray-600 bg-gray-100 rounded-full px-2 py-1.5 hover:bg-gray-200 transition whitespace-nowrap"
             >
               {#if getIcon(action.icon)}
                 {@const Icon = getIcon(action.icon)}
