@@ -62,7 +62,7 @@
   $: volatilityPath = generatePath(volatility.data, 20);
 </script>
 
-<div class="grid grid-cols-4 gap-1 p-3 w-full text-xs bg-gray-50/50 rounded-lg">
+<div class="grid grid-cols-4 gap-1 p-3 w-full text-xs bg-gray-50/10 rounded-lg">
   <!-- Price -->
   <div class="metric-box">
     <span class=" text-gray-500 whitespace-nowrap"
