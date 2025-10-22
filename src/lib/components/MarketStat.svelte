@@ -62,14 +62,14 @@
   $: volatilityPath = generatePath(volatility.data, 20);
 </script>
 
-<div class="grid grid-cols-4 gap-1 px-5 py-3 w-full">
+<div class="grid grid-cols-4 gap-1 px-5 py-3 w-full text-xs bg-gray-50 rounded-lg">
   <!-- Price -->
   <div class="metric-box">
-    <span class="text-[11px] text-gray-500 whitespace-nowrap font-bold"
+    <span class=" text-gray-500 whitespace-nowrap"
       >{price.label}</span
     >
     <div class="flex flex-col items-start leading-tight">
-      <span class="text-lg font-bold text-gray-900 whitespace-nowrap"
+      <span class="text-sm font-bold text-gray-900 whitespace-nowrap"
         >{price.value}</span
       >
       {#if price.change}
@@ -93,11 +93,11 @@
 
   <!-- Market Cap -->
   <div class="metric-box">
-    <span class="text-[11px] text-gray-500 whitespace-nowrap font-bold"
+    <span class=" text-gray-500 whitespace-nowrap"
       >{marketCap.label}</span
     >
     <div class="flex flex-col items-start leading-tight">
-      <span class="text-lg font-bold text-gray-900 whitespace-nowrap"
+      <span class="text-sm font-bold text-gray-900 whitespace-nowrap"
         >{marketCap.value}</span
       >
       {#if marketCap.change}
@@ -121,11 +121,11 @@
 
   <!-- Volume -->
   <div class="metric-box">
-    <span class="text-[11px] text-gray-500 whitespace-nowrap font-bold"
+    <span class=" text-gray-500 whitespace-nowrap"
       >{volume.label}</span
     >
     <div class="flex flex-col items-start leading-tight">
-      <span class="text-lg font-bold text-gray-900 whitespace-nowrap"
+      <span class="text-sm font-bold text-gray-900 whitespace-nowrap"
         >{volume.value}</span
       >
       {#if volume.change}
@@ -149,11 +149,11 @@
 
   <!-- Volatility (Simple Line Chart) -->
   <div class="metric-box">
-    <span class="text-[11px] text-gray-500 whitespace-nowrap font-bold"
+    <span class=" text-gray-500 whitespace-nowrap"
       >{volatility.label}</span
     >
     <div class="flex flex-col items-start leading-tight">
-      <span class="text-lg font-bold text-gray-900 whitespace-nowrap"
+      <span class="text-sm font-bold text-gray-900 whitespace-nowrap"
         >{volatility.displayValue}</span
       >
       <svg class="w-full h-[20px] mt-0.5" viewBox="0 0 140 20">
@@ -174,6 +174,5 @@
 
   .metric-box {
     @apply bg-white border border-gray-100 shadow-sm rounded-xl p-2 flex flex-col justify-start items-start text-left;
-    height: 90px;
   }
 </style>

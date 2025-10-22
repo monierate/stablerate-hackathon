@@ -44,7 +44,7 @@
 <!-- Quick Actions Bar -->
 <div class="flex items-center w-full font-bold relative">
   <div
-    class="flex-shrink-0 text-sm text-gray-700 px-4 py-2.5 inline-flex items-center gap-2 z-10 bg-white"
+    class="flex-shrink-0 text-xs text-gray-700 px-4 py-2.5 inline-flex items-center gap-2 z-10 bg-white"
   >
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -80,7 +80,7 @@
         {#each quickActions as action}
           {#key action.icon}
             <button
-              class="flex-shrink-0 flex items-center gap-2 text-sm text-gray-600 bg-gray-100 rounded-full px-4 py-2.5 hover:bg-gray-200 transition whitespace-nowrap"
+              class="flex-shrink-0 flex items-center gap-2 text-xs text-gray-600 bg-gray-100 rounded-full px-4 py-2.5 hover:bg-gray-200 transition whitespace-nowrap"
             >
               {#if getIcon(action.icon)}
                 {@const Icon = getIcon(action.icon)}
