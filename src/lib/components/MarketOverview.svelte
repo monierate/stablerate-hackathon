@@ -44,7 +44,7 @@
 <!-- Quick Actions Bar -->
 <div class="flex items-center w-full font-bold relative">
   <div
-    class="flex-shrink-0 text-xs text-gray-700 px-4 py-2.5 inline-flex items-center gap-2 z-10 bg-white"
+    class="flex-shrink-0 text-xs text-gray-700 px-2 py-1.5 inline-flex items-center gap-2 z-10 bg-white"
   >
     <svg
       xmlns="http://www.w3.org/2000/svg"
