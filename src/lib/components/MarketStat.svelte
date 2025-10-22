@@ -62,7 +62,7 @@
   $: volatilityPath = generatePath(volatility.data, 20);
 </script>
 
-<div class="grid grid-cols-4 gap-1 p-3 w-full text-xs bg-gray-50/10 rounded-lg">
+<div class="grid grid-cols-4 gap-1 p-3 w-full text-[10px] bg-gray-50/10 rounded-lg">
   <!-- Price -->
   <div class="metric-box">
     <span class=" text-gray-500 whitespace-nowrap"
@@ -74,7 +74,7 @@
       >
       {#if price.change}
         <span
-          class="text-xs {price.isNegative
+          class="text-[10px] {price.isNegative
             ? 'text-red-500'
             : 'text-green-500'} flex items-center gap-0.5 whitespace-nowrap"
         >
@@ -102,7 +102,7 @@
       >
       {#if marketCap.change}
         <span
-          class="text-xs {marketCap.isNegative
+          class="text-[10px] {marketCap.isNegative
             ? 'text-red-500'
             : 'text-green-500'} flex items-center gap-0.5 whitespace-nowrap"
         >
@@ -130,7 +130,7 @@
       >
       {#if volume.change}
         <span
-          class="text-xs {volume.isNegative
+          class="text-[10px] {volume.isNegative
             ? 'text-red-500'
             : 'text-green-500'} flex items-center gap-0.5 whitespace-nowrap"
         >
@@ -156,7 +156,7 @@
       <span class="text-sm font-bold text-gray-900 whitespace-nowrap"
         >{volatility.displayValue}</span
       >
-      <svg class="w-full h-[20px] mt-0.5" viewBox="0 0 140 20">
+      <svg class="w-full mt-0.5" viewBox="0 0 140 20">
         <path
           d={volatilityPath}
           fill="none"
@@ -173,6 +173,6 @@
   @reference 'tailwindcss';
 
   .metric-box {
-    @apply bg-white border border-gray-100 shadow-sm rounded-xl p-2 flex flex-col justify-start items-start text-left;
+    @apply bg-white border border-gray-100 shadow-xs rounded-xl p-2 flex flex-col justify-start items-start text-left;
   }
 </style>
