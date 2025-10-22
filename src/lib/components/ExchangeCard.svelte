@@ -5,7 +5,10 @@
   import { onMount } from "svelte";
 
   // ✅ Simpler: Just use currency codes
-  export let currencies: string[] = ["USDT", "USDC", "NGN"];
+  export let currencies: any[] = [];
+
+  const cryptoCurrencies = ["USDC", "USDT"];
+  const fiatCurrencies = ["NGN"];
 
   export let rates = [
     { rate: 1493.16, date: "2025-10-10" },
@@ -18,8 +21,8 @@
     { rate: 1495.17, date: "2025-10-17" },
   ];
 
-  export let from: string = currencies[0];
-  export let to: string = currencies[2];
+  export let from: string = cryptoCurrencies[0];
+  export let to: string = fiatCurrencies[0];
   export let exchangeRate = rates[0]?.rate || 0;
   export let duration = "Today";
 
@@ -73,13 +76,13 @@
   <!-- Header -->
   <div class="flex items-center space-x-2">
     <CurrencyDropdown
-      options={currencies}
+      options={cryptoCurrencies}
       bind:selected={from}
       onChange={handleFromChange}
     />
     <span class="text-gray-500">→</span>
     <CurrencyDropdown
-      options={currencies}
+      options={fiatCurrencies}
       bind:selected={to}
       onChange={handleToChange}
     />
