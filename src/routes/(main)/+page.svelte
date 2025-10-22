@@ -1,5 +1,4 @@
 <script lang="ts">
-  import Tabs from "$lib/components/Tabs.svelte";
   import Filters from "$lib/components/Filters.svelte";
   import RateCard from "$lib/components/ProviderCard.svelte";
   import HomeSkeleton from "$lib/components/skeleton/HomeSkeleton.svelte";
@@ -22,7 +21,6 @@
 
   let isDataLoading: boolean = true;
   let isRatesLoading: boolean = false;
-  let mainTab: any = "Compare";
   let filter: string = "onramp";
   let currency: string = data.baseCurrency || "USDT";
   let rates: any[] = [];
@@ -173,17 +171,13 @@
     <div class="app-container">
 
       <div class="space-y-2 w-full">
-        <!-- <MarketOverview /> -->
         <MarketStat />
       </div>
 
       <div class="p-3 my-6">
         <ExchangeCard
           rates={historicalRate}
-          from={{
-            code: currency,
-            flag: `/icons/${currency.toLowerCase()}.png`,
-          }}
+          from={currency}
         />
       </div>
 
