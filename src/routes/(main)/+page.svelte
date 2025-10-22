@@ -9,8 +9,8 @@
   import { onMount } from "svelte";
   import { getNetworkStatus } from "$lib/network";
   import Header from "$lib/components/Header.svelte";
-  // import MarketOverview from "$lib/components/MarketOverview.svelte";
-  // import MarketStat from "$lib/components/MarketStat.svelte";
+  import MarketOverview from "$lib/components/MarketOverview.svelte";
+  import MarketStat from "$lib/components/MarketStat.svelte";
 
   export let data: any;
 
@@ -172,10 +172,10 @@
   <div class="min-h-screen flex items-start justify-center py-6">
     <div class="app-container">
 
-      <!-- <div class="space-y-2">
+      <div class="space-y-2 w-full">
         <MarketOverview />
         <MarketStat />
-      </div> -->
+      </div>
 
       <div class="p-3 my-6">
         <ExchangeCard
