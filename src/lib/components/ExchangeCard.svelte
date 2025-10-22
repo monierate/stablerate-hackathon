@@ -25,14 +25,18 @@
   export let to: string = fiatCurrencies[0];
   export let exchangeRate = rates[0]?.rate || 0;
   export let duration = "Today";
+  export let onFromChange: (c: string) => void = () => {};
+  export let onToChange: (c: string) => void = () => {};
 
   async function handleFromChange(c: string) {
     from = c;
+    onFromChange(c);
     await getRate();
   }
 
   async function handleToChange(c: string) {
     to = c;
+    onToChange(c);
     await getRate();
   }
 
@@ -91,7 +95,8 @@
   {#if rates && rates.length > 0}
     <!-- Exchange Rate -->
     <div class="text-xl font-bold flex items-center space-x-2">
-      1 {from} = {exchangeRate.toFixed(3)} {to}
+      1 {from} = {exchangeRate.toFixed(3)}
+      {to}
       <span class="text-gray-400 font-medium ml-2">{duration}</span>
     </div>
 

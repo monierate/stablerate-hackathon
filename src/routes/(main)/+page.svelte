@@ -8,7 +8,6 @@
   import { onMount } from "svelte";
   import { getNetworkStatus } from "$lib/network";
   import Header from "$lib/components/Header.svelte";
-  import MarketOverview from "$lib/components/MarketOverview.svelte";
   import MarketStat from "$lib/components/MarketStat.svelte";
 
   export let data: any;
@@ -178,6 +177,7 @@
         <ExchangeCard
           rates={historicalRate}
           from={currency}
+          onFromChange={(c) => changeCurrency(c)}
         />
       </div>
 
