@@ -105,6 +105,24 @@
       <RateChart data={rates} />
     </div>
   {:else}
-    <div class="text-center text-gray-500">No historical data</div>
+    <div
+      class="flex flex-col items-center justify-center h-56 border border-dashed border-gray-200 rounded-xl bg-gray-50"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="w-10 h-10 text-gray-300 mb-2"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M3 3v18h18M7 14l3-3 4 4 5-6"
+        />
+      </svg>
+      <p class="text-gray-400 font-medium">No historical data</p>
+    </div>
   {/if}
 </div>
