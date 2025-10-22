@@ -24,33 +24,32 @@
     });
   };
 
-  const checkScrollButtons = () => {
-    if (!scrollContainer) return;
-    canScrollLeft = scrollContainer.scrollLeft > 0;
-    canScrollRight =
-      scrollContainer.scrollLeft + scrollContainer.clientWidth <
-      scrollContainer.scrollWidth - 1;
-  };
+  // const checkScrollButtons = () => {
+  //   if (!scrollContainer) return;
+  //   canScrollLeft = scrollContainer.scrollLeft > 0;
+  //   canScrollRight =
+  //     scrollContainer.scrollLeft + scrollContainer.clientWidth <
+  //     scrollContainer.scrollWidth - 1;
+  // };
 
-  const scrollByAmount = (amount: number) => {
-    scrollContainer.scrollBy({ left: amount, behavior: "smooth" });
-  };
+  // const scrollByAmount = (amount: number) => {
+  //   scrollContainer.scrollBy({ left: amount, behavior: "smooth" });
+  // };
 
-  onMount(() => {
-    checkScrollButtons();
-    const observer = new ResizeObserver(checkScrollButtons);
-    observer.observe(scrollContainer);
-    scrollContainer.addEventListener("scroll", checkScrollButtons);
-    return () => {
-      observer.disconnect();
-      scrollContainer.removeEventListener("scroll", checkScrollButtons);
-    };
-  });
+  // onMount(() => {
+  //   checkScrollButtons();
+  //   const observer = new ResizeObserver(checkScrollButtons);
+  //   observer.observe(scrollContainer);
+  //   scrollContainer.addEventListener("scroll", checkScrollButtons);
+  //   return () => {
+  //     observer.disconnect();
+  //     scrollContainer.removeEventListener("scroll", checkScrollButtons);
+  //   };
+  // });
 </script>
 
 <div class="px-4 pb-3 space-y-4">
-  <div class="relative inline-flex items-center">
-    <!-- Left Scroll Button -->
+  <!-- <div class="relative inline-flex items-center">
     {#if canScrollLeft}
       <button
         class="scroll-btn left-1"
@@ -74,7 +73,6 @@
       </button>
     {/if}
 
-    <!-- Scrollable container -->
     <div
       bind:this={scrollContainer}
       class="inline-flex items-center gap-1 overflow-x-auto bg-gray-100 rounded-full scroll-smooth scrollbar-hide w-full"
@@ -92,7 +90,6 @@
       {/each}
     </div>
 
-    <!-- Right Scroll Button -->
     {#if canScrollRight}
       <button
         class="scroll-btn right-1"
@@ -115,7 +112,7 @@
         </svg>
       </button>
     {/if}
-  </div>
+  </div> -->
 
   <div class="flex items-center gap-2">
     {#each [{key: "On-ramp", value: "onramp"}, {key: "Off-ramp", value: "offramp"}] as f}

@@ -173,7 +173,7 @@
     <div class="app-container">
 
       <div class="space-y-2 w-full">
-        <MarketOverview />
+        <!-- <MarketOverview /> -->
         <MarketStat />
       </div>
 
