@@ -106,7 +106,7 @@
     </div>
   {:else}
     <div
-      class="flex flex-col items-center justify-center h-56 border border-dashed border-gray-200 rounded-xl bg-gray-50"
+      class="flex flex-col items-center justify-center h-50 border border-dashed border-gray-200 rounded-xl bg-gray-50"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
