@@ -4,13 +4,13 @@
   export let selectedFilter: string = "offramp";
   export let onFilterChange: (f: typeof selectedFilter) => void;
 
-  export let selectedCurrency: string = "USDT";
-  export let onCurrencyChange: (c: typeof selectedCurrency) => void;
-  export let currencies = ["USDT", "USDC", "BTC"];
+  // export let selectedCurrency: string = "USDT";
+  // export let onCurrencyChange: (c: typeof selectedCurrency) => void;
+  // export let currencies = ["USDT", "USDC", "BTC"];
 
-  let scrollContainer: HTMLDivElement;
-  let canScrollLeft = false;
-  let canScrollRight = false;
+  // let scrollContainer: HTMLDivElement;
+  // let canScrollLeft = false;
+  // let canScrollRight = false;
 
   const sortCurrencies = (currencies: string[]) => {
     const order = ["USDT", "USDC"];
@@ -131,7 +131,7 @@
   </div>
 </div>
 
-<style>
+<!-- <style>
   @reference "tailwindcss";
 
   .scrollbar-hide::-webkit-scrollbar {
@@ -151,4 +151,4 @@
          hover:bg-white hover:shadow-md hover:scale-105 
          active:scale-95;
   }
-</style>
+</style> -->

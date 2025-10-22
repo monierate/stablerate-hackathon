@@ -189,10 +189,7 @@
 
       <Filters
         bind:selectedFilter={filter}
-        bind:selectedCurrency={currency}
         onFilterChange={(f) => (filter = f)}
-        onCurrencyChange={changeCurrency}
-        {currencies}
       />
 
       <div class="border-t border-gray-100"></div>

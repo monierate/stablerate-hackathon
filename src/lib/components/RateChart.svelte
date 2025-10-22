@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, onDestroy } from "svelte";
+  import Chart from "chart.js/auto";
 
   export let data: { rate: number; date: string }[] = [
     { rate: 1493.16, date: "2025-10-10" },
@@ -11,174 +12,195 @@
     { rate: 1486.17, date: "2025-10-16" },
     { rate: 1495.17, date: "2025-10-17" },
   ];
+  export let quoteCurrency: string = "₦";
+
+  // Color variables
+  const upLineColor = "rgba(23, 43, 237, 0.6)";
+  const downLineColor = "rgba(239, 68, 68, 0.8)";
+  const upFillColor = "rgba(23, 43, 237, 0.15)";
+  const downFillColor = "rgba(239, 68, 68, 0.15)";
+
+  let canvas: HTMLCanvasElement;
+  let chart: Chart;
 
   $: rates = data.map((d) => d.rate);
+  $: labels = data.map((d) => d.date);
 
-  const getPoints = (values: number[]) => {
-    const width = 350;
-    const height = 120;
-    const max = Math.max(...values);
-    const min = Math.min(...values);
-    const range = max - min || 1;
-    const step = width / (values.length - 1);
-    return values.map((v, i) => ({
-      x: i * step,
-      y: height - ((v - min) / range) * height,
-    }));
+  // Create gradient plugin for dynamic segment fills
+  const gradientPlugin = {
+    id: "gradientSegments",
+    beforeDatasetsDraw(chart: any) {
+      const {
+        ctx,
+        chartArea: { top, bottom },
+        scales: { x },
+      } = chart;
+      const dataset = chart.data.datasets[0];
+      const points = dataset.data as number[];
+
+      if (!points || points.length < 2) return;
+
+      ctx.save();
+
+      // Draw each segment with its own fill
+      for (let i = 0; i < points.length - 1; i++) {
+        const x0 = x.getPixelForValue(i);
+        const x1 = x.getPixelForValue(i + 1);
+        const y0 = chart.scales.y.getPixelForValue(points[i]);
+        const y1 = chart.scales.y.getPixelForValue(points[i + 1]);
+
+        const isUp = points[i + 1] >= points[i];
+
+        // Create gradient
+        const gradient = ctx.createLinearGradient(0, top, 0, bottom);
+        if (isUp) {
+          gradient.addColorStop(0, upFillColor);
+          gradient.addColorStop(1, "rgba(23, 43, 237, 0.02)");
+        } else {
+          gradient.addColorStop(0, downFillColor);
+          gradient.addColorStop(1, "rgba(239, 68, 68, 0.02)");
+        }
+
+        // Fill the segment area
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.lineTo(x1, bottom);
+        ctx.lineTo(x0, bottom);
+        ctx.closePath();
+        ctx.fillStyle = gradient;
+        ctx.fill();
+      }
+
+      ctx.restore();
+    },
   };
 
-  $: points = getPoints(rates);
-  $: max = Math.max(...rates);
-  $: min = Math.min(...rates);
-  $: range = max - min || 1;
-  $: lastValue = rates[rates.length - 1];
-  $: lastY = 120 - ((lastValue - min) / range) * 120;
-  $: firstValue = rates[0];
-  $: isUp = lastValue >= firstValue;
-
-  // Generate segments with softer blue and red tones
-  $: segments = points.slice(1).map((point, i) => {
-    const prevPoint = points[i];
-    const isSegmentUp = rates[i + 1] >= rates[i];
-    return {
-      path: `M${prevPoint.x},${prevPoint.y} L${point.x},${point.y}`,
-      color: isSegmentUp ? "rgba(23, 43, 237, 0.6)" : "rgba(239, 68, 68, 0.8)",
-      fillPath: `M${prevPoint.x},${prevPoint.y} L${point.x},${point.y} L${point.x},120 L${prevPoint.x},120 Z`,
-      gradientId: isSegmentUp ? "fadeUp" : "fadeDown",
-    };
-  });
-
-  let selected: { index: number; x: number; y: number; date: string } | null =
-    null;
-
-  function toggleTooltip(i: number, e: MouseEvent) {
-    e.stopPropagation();
-    const p = points[i];
-    if (selected && selected.index === i) {
-      selected = null;
-    } else {
-      selected = { index: i, x: p.x, y: p.y, date: data[i].date };
-    }
-  }
-
   onMount(() => {
-    const hide = () => (selected = null);
-    document.addEventListener("click", hide);
-    return () => document.removeEventListener("click", hide);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    chart = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: "Exchange Rate",
+            data: rates,
+            segment: {
+              borderColor: function (ctx) {
+                const toValue = ctx.p1.parsed.y || 0;
+                const fromValue = ctx.p0.parsed.y || 0;
+                return toValue >= fromValue ? upLineColor : downLineColor;
+              },
+            },
+            borderWidth: 2.5,
+            fill: false,
+            tension: 0,
+            pointRadius: 0,
+            pointHoverRadius: 6,
+            pointHoverBackgroundColor: "white",
+            pointHoverBorderWidth: 2,
+            pointHoverBorderColor: function (context) {
+              const index = context.dataIndex;
+              if (index === 0) return upLineColor;
+              const currentRate = rates[index];
+              const prevRate = rates[index - 1];
+              return currentRate >= prevRate ? upLineColor : downLineColor;
+            },
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        aspectRatio: 3,
+        interaction: {
+          mode: "index",
+          intersect: false,
+        },
+        plugins: {
+          legend: {
+            display: false,
+          },
+          tooltip: {
+            enabled: true,
+            backgroundColor: "white",
+            titleColor: "#374151",
+            bodyColor: "#374151",
+            borderColor: "#D1D5DB",
+            borderWidth: 1,
+            padding: 8,
+            displayColors: false,
+            callbacks: {
+              title: function (context) {
+                return context[0].label;
+              },
+              label: function (context) {
+                return `${quoteCurrency}${context.parsed.y?.toFixed(2)}`;
+              },
+            },
+          },
+        },
+        scales: {
+          x: {
+            display: false,
+          },
+          y: {
+            position: "right",
+            grid: {
+              display: false,
+            },
+            border: {
+              display: false,
+            },
+            min: Math.min(...rates),
+            max: Math.max(...rates),
+            ticks: {
+              color: "#9CA3AF",
+              font: {
+                size: 10,
+              },
+              count: 3,
+              callback: function (value) {
+                return `${quoteCurrency}${Number(value).toFixed(2)}`;
+              },
+            },
+          },
+        },
+      },
+      plugins: [gradientPlugin],
+    });
   });
+
+  onDestroy(() => {
+    if (chart) {
+      chart.destroy();
+    }
+  });
+
+  // Update chart when data changes
+  $: if (chart && data) {
+    chart.data.labels = labels;
+    chart.data.datasets[0].data = rates;
+    chart.update();
+  }
 </script>
 
-<div class="w-full max-w-md mx-auto">
+<div class="w-full">
   <div class="relative">
-    <svg
-      viewBox="0 0 350 120"
-      class="w-full h-auto"
-      style="overflow: visible;"
-      on:click|stopPropagation
-      on:keydown={() => {}}
-      role="button"
-      tabindex="0"
-    >
-      <defs>
-        <!-- Softer transparent blue gradient -->
-        <linearGradient id="fadeUp" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#172BED" stop-opacity="0.3" />
-          <stop offset="100%" stop-color="#172BED" stop-opacity="0.05" />
-        </linearGradient>
-
-        <!-- Slightly softened red gradient -->
-        <linearGradient id="fadeDown" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="rgb(254, 202, 202)" stop-opacity="0.5" />
-          <stop offset="100%" stop-color="rgb(254, 226, 226)" stop-opacity="0.05" />
-        </linearGradient>
-      </defs>
-
-      <!-- Filled areas for each segment -->
-      {#each segments as segment}
-        <path d={segment.fillPath} fill="url(#{segment.gradientId})" />
-      {/each}
-
-      <!-- Line segments with colors -->
-      {#each segments as segment}
-        <path
-          d={segment.path}
-          stroke={segment.color}
-          stroke-width="2.5"
-          fill="none"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      {/each}
-
-      <!-- Clickable points -->
-      {#each points as p, i}
-        <circle
-          cx={p.x}
-          cy={p.y}
-          r="6"
-          fill="transparent"
-          on:click={(e) => toggleTooltip(i, e)}
-          on:keydown={() => {}}
-          role="button"
-          tabindex="0"
-          style="cursor: pointer;"
-        />
-      {/each}
-
-      <!-- Selected point indicator -->
-      {#if selected}
-        {@const pointColor = selected.index > 0 
-          ? (rates[selected.index] >= rates[selected.index - 1] ? "rgba(23, 43, 237, 0.6)" : "rgba(239, 68, 68, 0.8)")
-          : (rates[selected.index + 1] >= rates[selected.index] ? "rgba(23, 43, 237, 0.6)" : "rgba(239, 68, 68, 0.8)")}
-        <circle
-          cx={selected.x}
-          cy={selected.y}
-          r="5"
-          fill={pointColor}
-          stroke="white"
-          stroke-width="2"
-        />
-      {/if}
-
-      <!-- Last point highlight -->
-      {#if rates.length}
-        {@const lastColor = rates[rates.length - 1] >= rates[rates.length - 2] 
-          ? "rgba(23, 43, 237, 0.6)" 
-          : "rgba(239, 68, 68, 0.8)"}
-        <circle
-          cx="350"
-          cy={lastY}
-          r="8"
-          fill="white"
-          stroke={lastColor}
-          stroke-width="2"
-        />
-        <circle cx="350" cy={lastY} r="4" fill={lastColor} />
-      {/if}
-
-      <!-- Tooltip -->
-      {#if selected}
-        <foreignObject
-          x={selected.x - 40}
-          y={selected.y - 35}
-          width="80"
-          height="30"
-        >
-          <div
-            xmlns="http://www.w3.org/1999/xhtml"
-            class="text-xs text-gray-700 bg-white border border-gray-300 rounded px-2 py-1 text-center shadow-sm"
-            style="pointer-events: none;"
-          >
-            {selected.date}
-          </div>
-        </foreignObject>
-      {/if}
-    </svg>
+    <canvas bind:this={canvas}></canvas>
   </div>
 
-  <!-- Bottom labels -->
   <div class="flex justify-between text-sm text-gray-400 mt-2 px-1">
     <span>A month ago</span>
     <span>Today</span>
   </div>
 </div>
+
+<style>
+  canvas {
+    max-height: 150px;
+  }
+</style>
