@@ -134,9 +134,13 @@
 {#if isDataLoading}
   <HomeSkeleton />
 {:else}
-  <div class="min-h-screen flex items-start justify-center py-6">
+  <div class="min-h-screen flex items-start justify-center pb-6 pt-4">
     <div class="app-container">
-      <div class="p-3 my-6">
+      <div class="space-y-2 w-full mb-2">
+        <MarketStat />
+      </div>
+
+      <div class="p-3 mb-4">
         <ExchangeCard
           {prices}
           from={base}
@@ -146,16 +150,12 @@
         />
       </div>
 
-      <div class="space-y-2 w-full mb-6">
-        <MarketStat />
-      </div>
-
       <Filters
         bind:selectedFilter={filter}
         onFilterChange={(f) => (filter = f)}
       />
 
-      <div class="border-t border-gray-100"></div>
+      <div class="border-t border-gray-50/10"></div>
 
       {#if isRatesLoading}
         <RatesSkeleton />
