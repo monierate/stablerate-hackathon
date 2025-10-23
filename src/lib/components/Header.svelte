@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy } from "svelte";
+  import { browser } from "$app/environment";
 
   export let title: string = "";
   export let allowBack: boolean = false;
@@ -17,11 +18,15 @@
   };
 
   onMount(() => {
-    window.addEventListener("scroll", handleScroll);
+    if (browser) {
+      window.addEventListener("scroll", handleScroll);
+    }
   });
 
   onDestroy(() => {
-    window.removeEventListener("scroll", handleScroll);
+    if (browser) {
+      window.removeEventListener("scroll", handleScroll);
+    }
   });
 </script>
 
