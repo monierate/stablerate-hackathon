@@ -6,8 +6,6 @@
 
   const currencies = data.currencies;
   const changers = data.changers;
-  const pair = data.pair;
-  const currencyCodes: string[] = data.currencyCodes;
 
   const saveInitialData = async () => {
     try {
@@ -16,12 +14,6 @@
       }
       if (changers) {
         db.set("changers", changers);
-      }
-      if (pair) {
-        db.set("pair", pair);
-      }
-      if (currencyCodes) {
-        db.set("currencyCodes", currencyCodes);
       }
       console.log("Initial data saved to IndexedDB");
     } catch (error) {

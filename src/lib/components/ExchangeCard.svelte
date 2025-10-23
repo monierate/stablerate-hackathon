@@ -1,78 +1,83 @@
 <script lang="ts">
   import CurrencyDropdown from "./CurrencyDropdown.svelte";
-  import RateChart from "./RateChart.svelte";
+  import PriceChart from "./PriceChart.svelte";
   import db from "$lib/db";
   import { onMount } from "svelte";
+  import PriceSkeleton from "./skeleton/PriceSkeleton.svelte";
 
-  // ✅ Simpler: Just use currency codes
   export let currencies: any[] = [];
 
   const cryptoCurrencies = ["USDC", "USDT"];
   const fiatCurrencies = ["NGN"];
 
-  export let rates = [
-    { rate: 1493.16, date: "2025-10-10" },
-    { rate: 1494.94, date: "2025-10-11" },
-    { rate: 1492.1, date: "2025-10-12" },
-    { rate: 1497.45, date: "2025-10-13" },
-    { rate: 1498.61, date: "2025-10-14" },
-    { rate: 1490.27, date: "2025-10-15" },
-    { rate: 1486.17, date: "2025-10-16" },
-    { rate: 1495.17, date: "2025-10-17" },
+  export let prices = [
+    { price: 1493.16, date: "2025-10-10" },
+    { price: 1494.94, date: "2025-10-11" },
+    { price: 1492.1, date: "2025-10-12" },
+    { price: 1497.45, date: "2025-10-13" },
+    { price: 1498.61, date: "2025-10-14" },
+    { price: 1490.27, date: "2025-10-15" },
+    { price: 1486.17, date: "2025-10-16" },
+    { price: 1495.17, date: "2025-10-17" },
   ];
 
   export let from: string = cryptoCurrencies[0];
   export let to: string = fiatCurrencies[0];
-  export let exchangeRate = rates[0]?.rate || 0;
+  export let exchangePrice = prices[prices?.length - 1]?.price || 0;
   export let duration = "Today";
   export let onFromChange: (c: string) => void = () => {};
   export let onToChange: (c: string) => void = () => {};
+  export let isLoading: boolean = false;
 
   async function handleFromChange(c: string) {
     from = c;
     onFromChange(c);
-    await getRate();
+    await getPrice();
   }
 
   async function handleToChange(c: string) {
     to = c;
     onToChange(c);
-    await getRate();
+    await getPrice();
   }
 
-  const getRate = async () => {
+  const getPrice = async () => {
     try {
-      rates = [];
+      isLoading = true;
+      prices = [];
       const pair = `${from}${to}`;
-      let savedRate = await db.get(pair);
-      if (savedRate) {
-        rates = savedRate;
+      let savedPrice = await db.get(pair);
+      if (savedPrice) {
+        prices = savedPrice;
+      }
+
+      const histPrice = await getHistoricalPrices(from, to);
+      if (histPrice && histPrice.length > 0) {
+        prices = histPrice;
+        savePriceToDb();
       }
     } catch (e) {
       console.error(e);
-    }
-
-    const histRate = await getHistoricalRate(`${from}${to}`);
-    if (histRate && histRate.length > 0) {
-      rates = histRate.rates;
-      saveRateToDb();
+    } finally {
+      isLoading = false;
     }
   };
 
-  const getHistoricalRate = async (pair: string) => {
-    const response = await fetch(
-      `/api/rates/get_historical_rates?pair=${pair.toLowerCase()}`
-    );
+  const getHistoricalPrices = async (
+    base: string = "USDT",
+    quote: string = "NGN"
+  ) => {
+    const response = await fetch(`/api/prices/historical?pair=${base}${quote}`);
     const result = await response.json();
-    return result.data || [];
+    return result.data.prices;
   };
 
-  const saveRateToDb = async () => {
-    await db.set(`${from}${to}`, rates);
+  const savePriceToDb = async () => {
+    await db.set(`${from}${to}`, prices);
   };
 
   onMount(async () => {
-    saveRateToDb();
+    savePriceToDb();
   });
 </script>
 
@@ -92,17 +97,19 @@
     />
   </div>
 
-  {#if rates && rates.length > 0}
-    <!-- Exchange Rate -->
+  {#if prices.length === 0 && isLoading}
+    <PriceSkeleton />
+  {:else if prices && prices.length > 0}
+    <!-- Exchange price -->
     <div class="text-xl font-bold flex items-center space-x-2">
-      1 {from} = {exchangeRate.toFixed(3)}
+      1 {from} = {exchangePrice.toFixed(3)}
       {to}
       <span class="text-gray-400 font-medium ml-2">{duration}</span>
     </div>
 
     <!-- Chart -->
     <div>
-      <RateChart data={rates} />
+      <PriceChart data={prices} />
     </div>
   {:else}
     <div

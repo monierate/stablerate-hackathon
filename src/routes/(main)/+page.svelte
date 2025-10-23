@@ -6,146 +6,114 @@
   import ExchangeCard from "$lib/components/ExchangeCard.svelte";
   import db from "$lib/db";
   import { onMount } from "svelte";
-  import { getNetworkStatus } from "$lib/network";
   import Header from "$lib/components/Header.svelte";
   import MarketStat from "$lib/components/MarketStat.svelte";
 
   export let data: any;
 
-  const currencies: string[] = data.currencyCodes;
-  const changers = data.changers || [];
-  let pair = data.pair || [];
   const currencySymbols = data.currencySymbols;
-  const historicalRate = data.historicalRate;
+  const currencies = data.currencies || [];
+  const prices = data.prices;
+  let changers = data.changers || [];
 
   let isDataLoading: boolean = true;
   let isRatesLoading: boolean = false;
   let filter: string = "onramp";
-  let currency: string = data.baseCurrency || "USDT";
   let rates: any[] = [];
+  let base = "USDT";
+  let quote = "NGN";
 
-  const filterChangers = (tag: string = "onramp") => {
-    if (tag === "offramp") {
-      return changers.filter(
-        (changer: any) =>
-          changer.is_active && changer?.changer_tags.includes("offramp")
-      );
-    }
-    return changers.filter((changer: any) => changer.is_active);
-  };
-
-  const getPairChanger = () => {
-    const pairChangers = pair?.changers || [];
-    const changers = filterChangers(filter);
-    return pairChangers
-      .map((p: any) => {
-        const changer = changers.find((c: any) => c.code === p.changer_code);
-        if (changer) {
-          return { pair: p, changer: changer };
-        }
-        return null;
-      })
-      .filter((pc: any) => pc !== null);
-  };
-
-  const filterRates = () => {
-    const pairChangers = getPairChanger();
-    return pairChangers.map((pc: any) => {
-      return {
-        provider: pc.changer.name,
-        rate:
-          (filter === "onramp" ? pc.pair.price_buy : pc.pair.price_sell) || 0,
-        logo: `/icons/${pc.changer.icon}`,
-        changePct: pc.pair.price_change_percent_1hr || 0,
-        pair: `${currency}/${data.quoteCurrency || "NGN"}`,
-        url: pc.changer.url,
-        currencySymbol: currencySymbols[data.quoteCurrency] || data.quoteCurrency,
-      };
+  // Filter changers by ramp type
+  const filterChangers = () => {
+    return changers.filter((changer: any) => {
+      if (!changer.is_active) return false;
+      if (filter === "offramp")
+        return changer?.changer_tags.includes("offramp");
+      if (filter === "onramp") return true;
+      return true;
     });
+  };
+
+  // Filter changers by trading pair
+  const filterChangersByPair = (filteredChangers: any[]) => {
+    const pairKey = `${base}${quote}`.toLowerCase();
+    return filteredChangers.filter((changer: any) => {
+      const pairs = changer.pairs || {};
+      return Object.keys(pairs).some((key) => key.toLowerCase() === pairKey);
+    });
+  };
+
+  // Extract and attach only the matching pair
+  const getChangersWithPair = (filteredChangers: any[]) => {
+    const pairKey = `${base}${quote}`.toLowerCase();
+    return filteredChangers.map((changer: any) => {
+      const { pairs, ...rest } = changer;
+      const pair = pairs[pairKey];
+      return { ...rest, pair };
+    });
+  };
+
+  // Main orchestrator — uses all global vars and sets global `rates`
+  const filterRates = () => {
+    // Step 1: Filter by ramp type
+    const rampFiltered = filterChangers();
+
+    // Step 2: Filter by trading pair
+    const pairFiltered = filterChangersByPair(rampFiltered);
+
+    // Step 3: Attach pair info
+    const changersWithPair = getChangersWithPair(pairFiltered);
+
+    // Step 4: Map and assign globally to `rates`
+    rates = changersWithPair.map((changer: any) => ({
+      provider: changer.name,
+      rate:
+        (filter === "onramp"
+          ? changer.pair.price_buy
+          : changer.pair.price_sell) || 0,
+      logo: `/icons/${changer.icon}`,
+      changePct: changer.pair.price_change_percent_1hr || 0,
+      pair: `${base}/${quote}`,
+      url: changer.link,
+      currencySymbol: currencySymbols[quote] || quote,
+    }));
   };
 
   $: {
     try {
-      if (filter) rates = filterRates();
+      if (filter && base && quote) filterRates();
     } catch (error) {
       console.error("Error filtering rates:", error);
       rates = [];
     }
   }
 
-  const fetchDataWhenOffline = async () => {
-    const initialStatus = await getNetworkStatus();
-    if (!initialStatus) {
+  const fetchOfflineData = async () => {
+    try {
       console.log("Offline: Fetching data from IndexedDB");
       const currenciesFromDb = await db.get("currencies");
       const changersFromDb = await db.get("changers");
-      const pairsFromDb = await db.get("pairs");
-      const currencyCodesFromDb = await db.get("currencyCodes");
       if (currenciesFromDb && !data.currencies) {
         data.currencies = currenciesFromDb;
       }
       if (changersFromDb && !data.changers) {
         data.changers = changersFromDb;
       }
-      if (pairsFromDb && !data.pairs) {
-        data.pairs = pairsFromDb;
-      }
-      if (currencyCodesFromDb && !data.currencyCodes) {
-        data.currencyCodes = currencyCodesFromDb;
-      }
+    } catch (e) {
+      console.error("Error fetching data from IndexedDB:", e);
     }
   };
 
-  const getPair = async (code: string) => {
-    const response = await fetch(
-      `/api/pairs/get_pair?code=${code.toLowerCase()}`
-    );
-    const result = await response.json();
-    return result.data;
+  const changeBaseCurrency = async (newBase: string) => {
+    base = newBase;
   };
-
-  const changeCurrency = async (newCurrency: string) => {
-    try {
-      if (newCurrency !== currency) {
-        const pairCode = `${newCurrency}-${data.quoteCurrency}`;
-        const getCachedPair = await db.get(pairCode);
-        
-        // if cached pair exists, use it first
-        if (getCachedPair) {
-          pair = getCachedPair;
-          currency = newCurrency;
-          rates = filterRates();
-          isRatesLoading = false;
-        } else {
-          isRatesLoading = true;
-        }
-
-        const newPair = await getPair(pairCode);
-        if (newPair && newPair?.changers) {
-          pair = newPair;
-          currency = newCurrency;
-          rates = filterRates();
-          db.set(pairCode, newPair);
-        } else if (!getCachedPair) {
-          console.warn("No pair data found for the selected currency.");
-          rates = [];
-          currency = newCurrency;
-          pair = [];
-        }
-        isRatesLoading = false;
-      }
-    } catch (error) {
-      console.error("Error changing currency:", error);
-      isRatesLoading = false;
-    }
+  const changeQuoteCurrency = async (newQuote: string) => {
+    quote = newQuote;
   };
 
   onMount(async () => {
     isDataLoading = false;
-    if (data.pair) {
-      db.set(`${currency}-${data.quoteCurrency}`, data.pair);
-    }
-    fetchDataWhenOffline();
+    fetchOfflineData();
   });
 </script>
 
@@ -161,24 +129,25 @@
   />
 </svelte:head>
 
-<Header title="Stablerate"/>
+<Header title="Stablerate" />
 
 {#if isDataLoading}
   <HomeSkeleton />
 {:else}
   <div class="min-h-screen flex items-start justify-center py-6">
     <div class="app-container">
-
-      <div class="space-y-2 w-full">
-        <MarketStat />
-      </div>
-
       <div class="p-3 my-6">
         <ExchangeCard
-          rates={historicalRate}
-          from={currency}
-          onFromChange={(c) => changeCurrency(c)}
+          {prices}
+          from={base}
+          to={quote}
+          onFromChange={(c) => changeBaseCurrency(c)}
+          onToChange={(c) => changeQuoteCurrency(c)}
         />
+      </div>
+
+      <div class="space-y-2 w-full mb-6">
+        <MarketStat />
       </div>
 
       <Filters
@@ -197,7 +166,7 @@
       {:else}
         <div class="px-4 py-4 space-y-3">
           {#each rates as r}
-              <RateCard rate={r} />
+            <RateCard rate={r} />
           {/each}
         </div>
       {/if}

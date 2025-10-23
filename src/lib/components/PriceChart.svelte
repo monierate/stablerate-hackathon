@@ -2,15 +2,15 @@
   import { onMount, onDestroy } from "svelte";
   import Chart from "chart.js/auto";
 
-  export let data: { rate: number; date: string }[] = [
-    { rate: 1493.16, date: "2025-10-10" },
-    { rate: 1494.94, date: "2025-10-11" },
-    { rate: 1492.1, date: "2025-10-12" },
-    { rate: 1497.45, date: "2025-10-13" },
-    { rate: 1498.61, date: "2025-10-14" },
-    { rate: 1490.27, date: "2025-10-15" },
-    { rate: 1486.17, date: "2025-10-16" },
-    { rate: 1495.17, date: "2025-10-17" },
+  export let data: { price: number; date: string }[] = [
+    { price: 1493.16, date: "2025-10-10" },
+    { price: 1494.94, date: "2025-10-11" },
+    { price: 1492.1, date: "2025-10-12" },
+    { price: 1497.45, date: "2025-10-13" },
+    { price: 1498.61, date: "2025-10-14" },
+    { price: 1490.27, date: "2025-10-15" },
+    { price: 1486.17, date: "2025-10-16" },
+    { price: 1495.17, date: "2025-10-17" },
   ];
   export let quoteCurrency: string = "₦";
 
@@ -23,7 +23,7 @@
   let canvas: HTMLCanvasElement;
   let chart: Chart;
 
-  $: rates = data.map((d) => d.rate);
+  $: prices = data.map((d) => d.price);
   $: labels = data.map((d) => d.date);
 
   // Create gradient plugin for dynamic segment fills
@@ -86,8 +86,8 @@
         labels: labels,
         datasets: [
           {
-            label: "Exchange Rate",
-            data: rates,
+            label: "Exchange price",
+            data: prices,
             segment: {
               borderColor: function (ctx) {
                 const toValue = ctx.p1.parsed.y || 0;
@@ -105,9 +105,9 @@
             pointHoverBorderColor: function (context) {
               const index = context.dataIndex;
               if (index === 0) return upLineColor;
-              const currentRate = rates[index];
-              const prevRate = rates[index - 1];
-              return currentRate >= prevRate ? upLineColor : downLineColor;
+              const currentPrice = prices[index];
+              const prevPrice = prices[index - 1];
+              return currentPrice >= prevPrice ? upLineColor : downLineColor;
             },
           },
         ],
@@ -155,8 +155,8 @@
             border: {
               display: false,
             },
-            min: Math.min(...rates),
-            max: Math.max(...rates),
+            min: Math.min(...prices),
+            max: Math.max(...prices),
             ticks: {
               color: "#9CA3AF",
               font: {
@@ -183,7 +183,7 @@
   // Update chart when data changes
   $: if (chart && data) {
     chart.data.labels = labels;
-    chart.data.datasets[0].data = rates;
+    chart.data.datasets[0].data = prices;
     chart.update();
   }
 </script>
