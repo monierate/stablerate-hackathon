@@ -1,16 +1,35 @@
 <script lang="ts">
+  import { onMount, onDestroy } from "svelte";
+
   export let title: string = "";
   export let allowBack: boolean = false;
   export let onBack: () => void = () => {};
+
+  let scrolled = false;
+
   const goBack = () => {
     onBack();
     window.history.back();
   };
+
+  const handleScroll = () => {
+    scrolled = window.scrollY > 0;
+  };
+
+  onMount(() => {
+    window.addEventListener("scroll", handleScroll);
+  });
+
+  onDestroy(() => {
+    window.removeEventListener("scroll", handleScroll);
+  });
 </script>
 
-<header class="sticky top-0 z-50 w-full">
+<header class="sticky top-0 z-50 w-full bg-white transition-all duration-200">
   <div
-    class="app-container flex items-center justify-between h-16 px-4 bg-white border-b border-gray-200"
+    class="app-container flex items-center justify-between h-16 px-4 bg-white border-b transition-colors duration-200"
+    class:border-gray-200={scrolled}
+    class:border-transparent={!scrolled}
   >
     {#if allowBack || title !== ""}
       <div class="flex items-center space-x-3">
@@ -50,3 +69,9 @@
     <slot />
   </div>
 </header>
+
+<style>
+  header {
+    backdrop-filter: blur(6px);
+  }
+</style>
