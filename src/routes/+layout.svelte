@@ -6,7 +6,7 @@
 
 <svelte:head>
   <link rel="icon" type="image/svg" href="favicon.svg" />
-  <title>Stablerate</title>
+  <title>Stablerate App</title>
 </svelte:head>
 
 {@render children?.()}
