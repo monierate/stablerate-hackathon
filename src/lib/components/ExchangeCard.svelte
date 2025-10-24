@@ -44,11 +44,12 @@
       isLoading = true;
       prices = [];
       exchangePrice = 0;
-      const pair = `${from}${to}`;
+      const pair = `prices-${from}${to}`;
       let savedPrice = await db.get(pair);
       if (savedPrice) {
         prices = savedPrice;
         exchangePrice = prices[prices?.length - 1]?.price || 0;
+        isLoading = false;
       }
 
       const histPrice = await getHistoricalPrices(from, to);
@@ -74,7 +75,7 @@
   };
 
   const savePriceToDb = async () => {
-    await db.set(`${from}${to}`, prices);
+    await db.set(`prices-${from}${to}`, prices);
   };
 
   onMount(async () => {
