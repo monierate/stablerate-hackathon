@@ -9,7 +9,7 @@
   @reference 'tailwindcss';
 
   .skeleton-box {
-    @apply bg-white border border-gray-100 shadow-sm rounded-xl p-3 flex flex-col justify-center items-start w-1/4 min-w-0;
+    @apply bg-white border border-gray-50 shadow-xs rounded-xl p-3 flex flex-col justify-center items-start w-1/4 min-w-0;
   }
 
   .skeleton-box::before {
