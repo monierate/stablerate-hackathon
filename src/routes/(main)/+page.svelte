@@ -5,16 +5,18 @@
   import RatesSkeleton from "$lib/components/skeleton/RatesSkeleton.svelte";
   import ExchangeCard from "$lib/components/ExchangeCard.svelte";
   import db from "$lib/db";
-  import { onMount } from "svelte";
+  import { onMount, onDestroy } from "svelte";
   import Header from "$lib/components/Header.svelte";
   import MarketStat from "$lib/components/MarketStat.svelte";
   import MarketStateSkeleton from "$lib/components/skeleton/MarketStateSkeleton.svelte";
+  import { useInactivity } from "$lib/useInactivity";
+  import { getAllChangers, getHistoricalPrices } from "$lib/services/calls";
 
   export let data: any;
 
   const currencySymbols = data.currencySymbols;
-  const currencies = data.currencies || [];
-  const prices = data.prices;
+  let currencies = data.currencies || [];
+  let prices = data.prices;
   let changers = data.changers || [];
 
   let isDataLoading: boolean = true;
@@ -155,10 +157,37 @@
     quote = newQuote;
   };
 
+  const refreshData = async () => {
+    try {
+      const changersData = await getAllChangers(fetch);
+      if (changersData && changersData.result.length > 0) {
+        changers = changersData.result;
+        console.log(changers);
+      }
+    } catch (error) {
+      console.error("Error fetching changers data:", error);
+    }
+
+    try {
+      const pricesData = await getHistoricalPrices(fetch, base, quote);
+      if (pricesData && pricesData.length > 0) {
+        prices = pricesData;
+        console.log(prices);
+      }
+    } catch (error) {
+      console.error("Error fetching prices data:", error);
+    }
+    console.log("Data refreshed");
+  };
+
+  const { start, stop } = useInactivity(5, refreshData);
+
   onMount(async () => {
     isDataLoading = false;
     fetchOfflineData();
+    start();
   });
+  onDestroy(stop);
 </script>
 
 <svelte:head>
@@ -187,9 +216,8 @@
           <MarketStat
             {marketData}
             {quotedRate}
-            quoteSymbol={currencySymbols[
-              quote.toUpperCase()
-            ] || quote.toUpperCase()}
+            quoteSymbol={currencySymbols[quote.toUpperCase()] ||
+              quote.toUpperCase()}
           />
         {/if}
       </div>
