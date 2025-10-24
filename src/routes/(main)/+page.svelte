@@ -18,7 +18,7 @@
 
   let isDataLoading: boolean = true;
   let isRatesLoading: boolean = false;
-  let filter: string = "onramp";
+  let filter: string = "offramp";
   let rates: any[] = [];
 
   const cryptoCurrencies = currencies.filter(

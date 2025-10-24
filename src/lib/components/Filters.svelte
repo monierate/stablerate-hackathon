@@ -115,7 +115,7 @@
   </div> -->
 
   <div class="flex items-center gap-2">
-    {#each [{key: "On-ramp", value: "onramp"}, {key: "Off-ramp", value: "offramp"}] as f}
+    {#each [{key: "Off-ramp", value: "offramp"}, {key: "On-ramp", value: "onramp"}] as f}
       <button
         class={`px-3 py-1.5 rounded-full font-medium transition border cursor-pointer ${
           selectedFilter.toLowerCase() === f.value.toLowerCase()
