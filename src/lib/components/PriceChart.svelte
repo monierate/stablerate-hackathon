@@ -189,7 +189,7 @@
 </script>
 
 <div class="w-full">
-  <div class="relative">
+  <div class="relative max-h-[150px]">
     <canvas bind:this={canvas}></canvas>
   </div>
 
@@ -198,9 +198,3 @@
     <span>Today</span>
   </div>
 </div>
-
-<style>
-  canvas {
-    max-height: 150px;
-  }
-</style>
