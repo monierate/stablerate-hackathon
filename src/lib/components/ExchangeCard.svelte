@@ -27,6 +27,9 @@
   export let onToChange: (c: string) => void = () => {};
   export let isLoading: boolean = false;
 
+  $: getExchangePrice = exchangePrice;
+  $: console.log(exchangePrice);
+
   async function handleFromChange(c: string) {
     from = c;
     onFromChange(c);
@@ -47,11 +50,13 @@
       let savedPrice = await db.get(pair);
       if (savedPrice) {
         prices = savedPrice;
+        exchangePrice = prices[prices?.length - 1]?.price || 0;
       }
 
       const histPrice = await getHistoricalPrices(from, to);
       if (histPrice && histPrice.length > 0) {
         prices = histPrice;
+        exchangePrice = prices[prices?.length - 1]?.price || 0;
         savePriceToDb();
       }
     } catch (e) {
