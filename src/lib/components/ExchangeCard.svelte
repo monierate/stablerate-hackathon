@@ -7,8 +7,8 @@
 
   export let currencies: any[] = [];
 
-  const cryptoCurrencies = ["USDC", "USDT"];
-  const fiatCurrencies = ["NGN"];
+  export let cryptoCurrencies = ["USDC", "USDT"];
+  export let fiatCurrencies = ["NGN"];
 
   export let prices = [
     { price: 1493.16, date: "2025-10-10" },

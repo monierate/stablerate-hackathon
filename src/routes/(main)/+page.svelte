@@ -20,8 +20,29 @@
   let isRatesLoading: boolean = false;
   let filter: string = "onramp";
   let rates: any[] = [];
-  let base = "USDT";
-  let quote = "NGN";
+
+  const cryptoCurrencies = currencies.filter(
+    (currency: any) =>
+      currency.type === "crypto" &&
+      currency.is_active &&
+      currency.quoted_currencies.length > 0
+  );
+
+  const getCurrencyCodes = (currencies: any[]) => {
+    return currencies.map((item: any) => item.code.toUpperCase());
+  };
+
+  const getQuotedCurrenciesByCode = (currencies: any[], base: string) => {
+    const currency = currencies.find(
+      (item: any) => item.code.toLowerCase() === base.toLowerCase()
+    );
+    return currency ? currency.quoted_currencies || [] : [];
+  };
+
+  const cryptoCurrencyCodes = getCurrencyCodes(cryptoCurrencies);
+  $: quotedCurrencies = getQuotedCurrenciesByCode(cryptoCurrencies, base);
+  $: base = cryptoCurrencyCodes[0] || "USDT";
+  $: quote = quotedCurrencies[0] || "NGN";
 
   // Filter changers by ramp type
   const filterChangers = () => {
@@ -147,6 +168,8 @@
           to={quote}
           onFromChange={(c) => changeBaseCurrency(c)}
           onToChange={(c) => changeQuoteCurrency(c)}
+          cryptoCurrencies={cryptoCurrencyCodes}
+          fiatCurrencies={quotedCurrencies}
         />
       </div>
 
