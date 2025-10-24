@@ -11,6 +11,7 @@
   import MarketStateSkeleton from "$lib/components/skeleton/MarketStateSkeleton.svelte";
   import { useInactivity } from "$lib/useInactivity";
   import { getAllChangers, getHistoricalPrices } from "$lib/services/calls";
+  import RefreshNotice from "$lib/components/RefreshNotice.svelte";
 
   export let data: any;
 
@@ -162,7 +163,6 @@
       const changersData = await getAllChangers(fetch);
       if (changersData && changersData.result.length > 0) {
         changers = changersData.result;
-        console.log(changers);
       }
     } catch (error) {
       console.error("Error fetching changers data:", error);
@@ -172,7 +172,6 @@
       const pricesData = await getHistoricalPrices(fetch, base, quote);
       if (pricesData && pricesData.length > 0) {
         prices = pricesData;
-        console.log(prices);
       }
     } catch (error) {
       console.error("Error fetching prices data:", error);
@@ -259,3 +258,5 @@
     </div>
   </div>
 {/if}
+
+<RefreshNotice onClick={refreshData} />
