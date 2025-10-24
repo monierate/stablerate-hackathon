@@ -27,9 +27,6 @@
   export let onToChange: (c: string) => void = () => {};
   export let isLoading: boolean = false;
 
-  $: getExchangePrice = exchangePrice;
-  $: console.log(exchangePrice);
-
   async function handleFromChange(c: string) {
     from = c;
     onFromChange(c);
@@ -46,6 +43,7 @@
     try {
       isLoading = true;
       prices = [];
+      exchangePrice = 0;
       const pair = `${from}${to}`;
       let savedPrice = await db.get(pair);
       if (savedPrice) {

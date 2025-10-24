@@ -8,6 +8,7 @@
   import { onMount } from "svelte";
   import Header from "$lib/components/Header.svelte";
   import MarketStat from "$lib/components/MarketStat.svelte";
+  import MarketStateSkeleton from "$lib/components/skeleton/MarketStateSkeleton.svelte";
 
   export let data: any;
 
@@ -18,6 +19,7 @@
 
   let isDataLoading: boolean = true;
   let isRatesLoading: boolean = false;
+  let isMarketSateLoading: boolean = false;
   let filter: string = "offramp";
   let rates: any[] = [];
 
@@ -179,13 +181,17 @@
   <div class="min-h-screen flex items-start justify-center pb-6 pt-4">
     <div class="app-container">
       <div class="space-y-2 w-full mb-2">
-        <MarketStat
-          {marketData}
-          {quotedRate}
-          quoteSymbol={currencySymbols[
-            quote.toUpperCase() || quote.toUpperCase()
-          ]}
-        />
+        {#if isMarketSateLoading}
+          <MarketStateSkeleton />
+        {:else if marketData && quotedRate > 0}
+          <MarketStat
+            {marketData}
+            {quotedRate}
+            quoteSymbol={currencySymbols[
+              quote.toUpperCase()
+            ] || quote.toUpperCase()}
+          />
+        {/if}
       </div>
 
       <div class="p-3 mb-4">
@@ -198,6 +204,7 @@
           cryptoCurrencies={cryptoCurrencyCodes}
           fiatCurrencies={quotedCurrencies}
           bind:exchangePrice={quotedRate}
+          bind:isLoading={isMarketSateLoading}
         />
       </div>
 
