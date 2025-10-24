@@ -39,10 +39,19 @@
     return currency ? currency.quoted_currencies || [] : [];
   };
 
+  const getMarketData = (base: string) => {
+    const currency = currencies.find(
+      (c: any) => c.code?.toLowerCase() === base.toLowerCase()
+    );
+    return currency?.market_data_in_usd ?? null;
+  };
+
   const cryptoCurrencyCodes = getCurrencyCodes(cryptoCurrencies);
   $: quotedCurrencies = getQuotedCurrenciesByCode(cryptoCurrencies, base);
   $: base = cryptoCurrencyCodes[0] || "USDT";
   $: quote = quotedCurrencies[0] || "NGN";
+  $: marketData = getMarketData(base);
+  let quotedRate: number;
 
   // Filter changers
   const filterChangers = () => {
@@ -170,7 +179,13 @@
   <div class="min-h-screen flex items-start justify-center pb-6 pt-4">
     <div class="app-container">
       <div class="space-y-2 w-full mb-2">
-        <MarketStat />
+        <MarketStat
+          {marketData}
+          {quotedRate}
+          quoteSymbol={currencySymbols[
+            quote.toUpperCase() || quote.toUpperCase()
+          ]}
+        />
       </div>
 
       <div class="p-3 mb-4">
@@ -182,6 +197,7 @@
           onToChange={(c) => changeQuoteCurrency(c)}
           cryptoCurrencies={cryptoCurrencyCodes}
           fiatCurrencies={quotedCurrencies}
+          bind:exchangePrice={quotedRate}
         />
       </div>
 

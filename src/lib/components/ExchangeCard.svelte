@@ -5,8 +5,6 @@
   import { onMount } from "svelte";
   import PriceSkeleton from "./skeleton/PriceSkeleton.svelte";
 
-  export let currencies: any[] = [];
-
   export let cryptoCurrencies = ["USDC", "USDT"];
   export let fiatCurrencies = ["NGN"];
 

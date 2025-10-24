@@ -1,49 +1,43 @@
 <script lang="ts">
-  interface StatItem {
-    label: string;
-    value: string;
-    change?: string;
-    isNegative?: boolean;
-  }
+  import { abbrNumber, formatPrice } from "$lib";
 
-  interface IndexItem {
-    label: string;
-    displayValue?: string;
-    change?: string;
-    isNegative?: boolean;
-    data: number[];
-  }
+  export let marketData: any;
+  export let quotedRate: number;
+  export let quoteSymbol: string; // e.g. "$", "₦", "€", etc.
 
-  // Updated data
-  export let price: StatItem = {
+  // Reactive data — multiplies USD data by quotedRate
+  $: price = {
     label: "Price",
-    value: "$0.99",
-    change: "0.22%",
-    isNegative: false,
+    value: formatPrice(
+      (marketData?.current_price ?? 0) * quotedRate,
+      quoteSymbol
+    ),
+    change: `${Math.abs(marketData?.price_change_percentage_24h ?? 0).toFixed(2)}%`,
+    isNegative: (marketData?.price_change_percentage_24h ?? 0) < 0,
   };
 
-  export let marketCap: StatItem = {
+  $: marketCap = {
     label: "Market Cap",
-    value: "$3.2T",
-    change: "1.2%",
-    isNegative: false,
+    value: abbrNumber((marketData?.market_cap ?? 0) * quotedRate, quoteSymbol),
+    change: `${Math.abs(marketData?.market_cap_change_percentage_24h ?? 0).toFixed(2)}%`,
+    isNegative: (marketData?.market_cap_change_percentage_24h ?? 0) < 0,
   };
 
-  export let volume: StatItem = {
+  $: volume = {
     label: "Volume (24 hrs)",
-    value: "$21B",
-    change: "1.3%",
-    isNegative: false,
+    value: abbrNumber((marketData?.volume_24h ?? 0) * quotedRate, quoteSymbol),
+    change: `${Math.abs(marketData?.price_change_percentage_24h ?? 0).toFixed(2)}%`,
+    isNegative: (marketData?.price_change_percentage_24h ?? 0) < 0,
   };
 
-  export let volatility: IndexItem = {
+  $: volatility = {
     label: "Volatility",
-    displayValue: "1.3%",
+    displayValue: `${Math.abs(marketData?.price_change_percentage_24h ?? 0).toFixed(2)}%`,
     data: [2.1, 1.8, 1.5, 1.9, 1.6, 1.4, 1.7, 1.3, 1.5, 1.8, 1.4, 1.3],
-    isNegative: false,
+    isNegative: (marketData?.price_change_percentage_24h ?? 0) < 0,
   };
 
-  // Generate simple line path
+  // Chart path (same as before)
   function generatePath(data: number[], height: number): string {
     const width = 140;
     const max = Math.max(...data);
@@ -62,12 +56,12 @@
   $: volatilityPath = generatePath(volatility.data, 20);
 </script>
 
-<div class="grid grid-cols-4 gap-1 p-3 w-full text-[10px] bg-gray-50/75 rounded-lg">
+<div
+  class="grid grid-cols-4 gap-1 p-3 w-full text-[10px] bg-gray-50/75 rounded-lg"
+>
   <!-- Price -->
   <div class="metric-box">
-    <span class=" text-gray-500 whitespace-nowrap"
-      >{price.label}</span
-    >
+    <span class=" text-gray-500 whitespace-nowrap">{price.label}</span>
     <div class="flex flex-col items-start leading-tight">
       <span class="text-sm font-bold text-gray-900 whitespace-nowrap"
         >{price.value}</span
@@ -93,9 +87,7 @@
 
   <!-- Market Cap -->
   <div class="metric-box">
-    <span class=" text-gray-500 whitespace-nowrap"
-      >{marketCap.label}</span
-    >
+    <span class=" text-gray-500 whitespace-nowrap">{marketCap.label}</span>
     <div class="flex flex-col items-start leading-tight">
       <span class="text-sm font-bold text-gray-900 whitespace-nowrap"
         >{marketCap.value}</span
@@ -121,9 +113,7 @@
 
   <!-- Volume -->
   <div class="metric-box">
-    <span class=" text-gray-500 whitespace-nowrap"
-      >{volume.label}</span
-    >
+    <span class=" text-gray-500 whitespace-nowrap">{volume.label}</span>
     <div class="flex flex-col items-start leading-tight">
       <span class="text-sm font-bold text-gray-900 whitespace-nowrap"
         >{volume.value}</span
@@ -149,9 +139,7 @@
 
   <!-- Volatility (Simple Line Chart) -->
   <div class="metric-box">
-    <span class=" text-gray-500 whitespace-nowrap"
-      >{volatility.label}</span
-    >
+    <span class=" text-gray-500 whitespace-nowrap">{volatility.label}</span>
     <div class="flex flex-col items-start leading-tight">
       <span class="text-sm font-bold text-gray-900 whitespace-nowrap"
         >{volatility.displayValue}</span
