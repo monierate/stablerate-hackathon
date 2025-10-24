@@ -44,13 +44,23 @@
   $: base = cryptoCurrencyCodes[0] || "USDT";
   $: quote = quotedCurrencies[0] || "NGN";
 
-  // Filter changers by ramp type
+  // Filter changers
   const filterChangers = () => {
     return changers.filter((changer: any) => {
       if (!changer.is_active) return false;
+      return true;
+    });
+  };
+
+  // Filter changers by ramp type
+  const filterChangersByRamp = (changers: any[]) => {
+    return changers.filter((changer: any) => {
       if (filter === "offramp")
-        return changer?.changer_tags.includes("offramp");
-      if (filter === "onramp") return true;
+        return (
+          changer?.changer_tags.includes("offramp") &&
+          changer.pair.price_sell > 0
+        );
+      if (filter === "onramp") return changer.pair.price_buy > 0;
       return true;
     });
   };
@@ -85,8 +95,10 @@
     // Step 3: Attach pair info
     const changersWithPair = getChangersWithPair(pairFiltered);
 
+    const changers = filterChangersByRamp(changersWithPair);
+
     // Step 4: Map and assign globally to `rates`
-    rates = changersWithPair.map((changer: any) => ({
+    rates = changers.map((changer: any) => ({
       provider: changer.name,
       rate:
         (filter === "onramp"
