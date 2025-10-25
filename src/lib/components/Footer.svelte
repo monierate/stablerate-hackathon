@@ -47,7 +47,7 @@
       Today's {base} Prices by exchanges
     </h3>
 
-    <div>
+    <div class="{showStats ? '' : 'flex gap-1'}">
       <p class="text-sm leading-relaxed {showStats ? '' : 'inline-block'}">
         The price of <strong>{base}</strong> is
         <strong>{quoteSymbol}{formattedRate}</strong>, a
