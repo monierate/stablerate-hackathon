@@ -116,15 +116,16 @@
             of
             <strong>0.02%</strong> over the day.
           </p> -->
+
+            {#if showStats}
+              <button
+                class="text-primary underline text-sm"
+                on:click={() => (showStats = !showStats)}
+              >
+                Read less
+              </button>
+            {/if}
           </div>
-        {/if}
-        {#if showStats}
-          <button
-            class="text-primary underline text-sm"
-            on:click={() => (showStats = !showStats)}
-          >
-            Read less
-          </button>
         {/if}
       </div>
     {/if}
