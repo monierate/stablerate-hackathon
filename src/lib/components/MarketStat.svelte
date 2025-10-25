@@ -59,7 +59,7 @@
 </script>
 
 <div
-  class="grid grid-cols-4 gap-1 p-3 w-full text-[12px] bg-gray-50/75 rounded-lg"
+  class="grid grid-cols-4 gap-1 p-3 w-full text-[10px] md:text-[12px] bg-gray-50/75 rounded-lg"
 >
   <!-- Price -->
   <div class="metric-box">
@@ -70,7 +70,7 @@
       >
       {#if price.change}
         <span
-          class="text-[12px] {price.isNegative
+          class="text-[10px] md:text-[12px] {price.isNegative
             ? 'text-red-500'
             : 'text-green-500'} flex items-center gap-0.5 whitespace-nowrap"
         >
@@ -96,7 +96,7 @@
       >
       {#if marketCap.change}
         <span
-          class="text-[12px] {marketCap.isNegative
+          class="text-[10px] md:text-[12px] {marketCap.isNegative
             ? 'text-red-500'
             : 'text-green-500'} flex items-center gap-0.5 whitespace-nowrap"
         >
@@ -122,7 +122,7 @@
       >
       {#if volume.change}
         <span
-          class="text-[12px] {volume.isNegative
+          class="text-[10px] md:text-[12px] {volume.isNegative
             ? 'text-red-500'
             : 'text-green-500'} flex items-center gap-0.5 whitespace-nowrap"
         >
