@@ -68,7 +68,7 @@
           </strong>
           {isPriceChangeNegative ? "decrease" : "increase"} over the last 30 days.
 
-          {#if showStats}
+          {#if !showStats}
             <button
               class="text-primary underline text-sm"
               on:click={() => (showStats = !showStats)}
