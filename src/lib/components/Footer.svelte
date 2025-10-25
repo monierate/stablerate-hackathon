@@ -48,7 +48,7 @@
         Today's {base} Prices by exchanges
       </h3>
 
-      <div class={showStats ? "" : "flex gap-1 flex-wrap"}>
+      <div>
         <p class="text-sm leading-relaxed {showStats ? '' : 'inline-block'}">
           The price of <strong>{base}</strong> is
           <strong>{quoteSymbol}{formattedRate}</strong>, a
@@ -67,6 +67,15 @@
             {formattedPriceChangePct}%
           </strong>
           {isPriceChangeNegative ? "decrease" : "increase"} over the last 30 days.
+
+          {#if showStats}
+            <button
+              class="text-primary underline text-sm"
+              on:click={() => (showStats = !showStats)}
+            >
+              Read more
+            </button>
+          {/if}
         </p>
 
         {#if showStats}
@@ -109,12 +118,14 @@
           </p> -->
           </div>
         {/if}
-        <button
-          class="text-primary underline inline-block text-sm"
-          on:click={() => (showStats = !showStats)}
-        >
-          {showStats ? "Read less" : "Read more"}
-        </button>
+        {#if showStats}
+          <button
+            class="text-primary underline text-sm"
+            on:click={() => (showStats = !showStats)}
+          >
+            Read less
+          </button>
+        {/if}
       </div>
     {/if}
 
