@@ -160,27 +160,28 @@
   };
 
   const refreshData = async () => {
-    try {
-      isDataLoading = true;
-      const changersData = await getAllChangers(fetch);
-      if (changersData && changersData.result.length > 0) {
-        changers = changersData.result;
-      }
-    } catch (error) {
-      console.error("Error fetching changers data:", error);
-    }
+    window.location.reload();
+    // try {
+    //   isDataLoading = true;
+    //   const changersData = await getAllChangers(fetch);
+    //   if (changersData && changersData.result.length > 0) {
+    //     changers = changersData.result;
+    //   }
+    // } catch (error) {
+    //   console.error("Error fetching changers data:", error);
+    // }
 
-    try {
-      const pricesData = await getHistoricalPrices(fetch, base, quote);
-      if (pricesData && pricesData.length > 0) {
-        prices = pricesData;
-      }
-    } catch (error) {
-      console.error("Error fetching prices data:", error);
-    } finally {
-      isDataLoading = false;
-    }
-    console.log("Data refreshed");
+    // try {
+    //   const pricesData = await getHistoricalPrices(fetch, base, quote);
+    //   if (pricesData && pricesData.length > 0) {
+    //     prices = pricesData;
+    //   }
+    // } catch (error) {
+    //   console.error("Error fetching prices data:", error);
+    // } finally {
+    //   isDataLoading = false;
+    // }
+    // console.log("Data refreshed");
   };
 
   const { start, stop } = useInactivity(5, refreshData);
