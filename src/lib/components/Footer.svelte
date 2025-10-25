@@ -79,7 +79,7 @@
         </p>
 
         {#if showStats}
-          <div class="mt-3 space-y-2 text-sm text-gray-700">
+          <div class="space-y-2 text-sm text-gray-700">
             <p>
               The total {base} market cap is
               <strong>{formattedMarketCap}</strong>, about
