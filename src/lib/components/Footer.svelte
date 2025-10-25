@@ -43,74 +43,80 @@
 
 <footer class="app-container px-3 text-gray-700 pt-8">
   <div class="">
-    <h3 class="text-xl font-bold mb-2 text-600">
-      Today's {base} Prices by exchanges
-    </h3>
+    {#if marketData}
+      <h3 class="text-xl font-bold mb-2 text-600">
+        Today's {base} Prices by exchanges
+      </h3>
 
-    <div class="{showStats ? '' : 'flex gap-1'}">
-      <p class="text-sm leading-relaxed {showStats ? '' : 'inline-block'}">
-        The price of <strong>{base}</strong> is
-        <strong>{quoteSymbol}{formattedRate}</strong>, a
-        <strong
-          class="{isPriceChangeNegative
-            ? 'text-red-600'
-            : 'text-green-600'} inline-flex items-center gap-1"
-        >
-          <svg class="w-2.5 h-2.5" viewBox="0 0 10 10" fill="currentColor">
-            {#if isPriceChangeNegative}
-              <path d="M5 8L2 5h6z" />
-            {:else}
-              <path d="M5 2L2 5h6z" />
-            {/if}
-          </svg>
-          {formattedPriceChangePct}%
-        </strong>
-        {isPriceChangeNegative ? "decrease" : "increase"} over the last 30 days.
-      </p>
+      <div class={showStats ? "" : "flex gap-1"}>
+        <p class="text-sm leading-relaxed {showStats ? '' : 'inline-block'}">
+          The price of <strong>{base}</strong> is
+          <strong>{quoteSymbol}{formattedRate}</strong>, a
+          <strong
+            class="{isPriceChangeNegative
+              ? 'text-red-600'
+              : 'text-green-600'} inline-flex items-center gap-1"
+          >
+            <svg class="w-2.5 h-2.5" viewBox="0 0 10 10" fill="currentColor">
+              {#if isPriceChangeNegative}
+                <path d="M5 8L2 5h6z" />
+              {:else}
+                <path d="M5 2L2 5h6z" />
+              {/if}
+            </svg>
+            {formattedPriceChangePct}%
+          </strong>
+          {isPriceChangeNegative ? "decrease" : "increase"} over the last 30 days.
+        </p>
 
-      {#if showStats}
-        <div class="mt-3 space-y-2 text-sm text-gray-700">
-          <p>
-            The total {base} market cap is
-            <strong>{formattedMarketCap}</strong>, about
-            <strong>{formattedMarketCapRate}</strong>. The total {base} market volume
-            over the last 24 hours is
-            <strong>
-              {formattedVolume24h} (~ {formattedVolume24hRate})
-            </strong>, which makes a
-            <strong
-              class="{isMarketCapChangeNegative
-                ? 'text-red-600'
-                : 'text-green-600'} inline-flex items-center gap-1"
-            >
-              <svg class="w-2.5 h-2.5" viewBox="0 0 10 10" fill="currentColor">
-                {#if isMarketCapChangeNegative}
-                  <path d="M5 8L2 5h6z" />
-                {:else}
-                  <path d="M5 2L2 5h6z" />
-                {/if}
-              </svg>
-              {formattedMarketCapChangePct}%
-            </strong>
-            {isMarketCapChangeNegative ? "decrease" : "increase"}.
-            <!-- The volume of all stablecoins is now
+        {#if showStats}
+          <div class="mt-3 space-y-2 text-sm text-gray-700">
+            <p>
+              The total {base} market cap is
+              <strong>{formattedMarketCap}</strong>, about
+              <strong>{formattedMarketCapRate}</strong>. The total {base} market
+              volume over the last 24 hours is
+              <strong>
+                {formattedVolume24h} (~ {formattedVolume24hRate})
+              </strong>, which makes a
+              <strong
+                class="{isMarketCapChangeNegative
+                  ? 'text-red-600'
+                  : 'text-green-600'} inline-flex items-center gap-1"
+              >
+                <svg
+                  class="w-2.5 h-2.5"
+                  viewBox="0 0 10 10"
+                  fill="currentColor"
+                >
+                  {#if isMarketCapChangeNegative}
+                    <path d="M5 8L2 5h6z" />
+                  {:else}
+                    <path d="M5 2L2 5h6z" />
+                  {/if}
+                </svg>
+                {formattedMarketCapChangePct}%
+              </strong>
+              {isMarketCapChangeNegative ? "decrease" : "increase"}.
+              <!-- The volume of all stablecoins is now
             <strong>$167.05B (~ ₦210T)</strong>, which is
             <strong>99.74%</strong> of the total crypto market 24-hour volume. -->
-          </p>
-          <!-- <p>
+            </p>
+            <!-- <p>
             {base}'s dominance is currently <strong>59.31%</strong>, an increase
             of
             <strong>0.02%</strong> over the day.
           </p> -->
-        </div>
-      {/if}
-      <button
-        class="text-primary underline inline-block text-sm"
-        on:click={() => (showStats = !showStats)}
-      >
-        {showStats ? "Read less" : "Read more"}
-      </button>
-    </div>
+          </div>
+        {/if}
+        <button
+          class="text-primary underline inline-block text-sm"
+          on:click={() => (showStats = !showStats)}
+        >
+          {showStats ? "Read less" : "Read more"}
+        </button>
+      </div>
+    {/if}
 
     <!-- SECOND READ MORE -->
     <div class="mt-3 text-gray-500 text-sm">
