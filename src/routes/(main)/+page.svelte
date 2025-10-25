@@ -52,11 +52,19 @@
     return currency?.market_data_in_usd ?? null;
   };
 
+  const getPeggedTo = (currencyCode: string) => {
+    const currency = currencies.find(
+      (c: any) => c.code?.toLowerCase() === currencyCode.toLowerCase()
+    );
+    return currency?.pegged_to[0] || "USD";
+  };
+
   const cryptoCurrencyCodes = getCurrencyCodes(cryptoCurrencies);
   $: quotedCurrencies = getQuotedCurrenciesByCode(cryptoCurrencies, base);
   $: base = cryptoCurrencyCodes[0] || "USDT";
   $: quote = quotedCurrencies[0] || "NGN";
   $: marketData = getMarketData(base);
+  $: peggedTo = getPeggedTo(base);
   let quotedRate: number;
 
   // Filter changers
@@ -222,6 +230,8 @@
             {quotedRate}
             quoteSymbol={currencySymbols[quote.toUpperCase()] ||
               quote.toUpperCase()}
+            peggedTo={currencySymbols[peggedTo.toUpperCase()] ||
+              peggedTo.toUpperCase()}
           />
         {/if}
       </div>
