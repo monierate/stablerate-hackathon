@@ -133,6 +133,10 @@
       url: changer.link,
       currencySymbol: currencySymbols[quote] || quote,
     }));
+
+    rates.sort((a: any, b: any) =>
+      filter === "offramp" ? b.rate - a.rate : a.rate - b.rate
+    );
   };
 
   $: {
