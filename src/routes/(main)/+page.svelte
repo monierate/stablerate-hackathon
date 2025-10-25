@@ -161,6 +161,7 @@
 
   const refreshData = async () => {
     try {
+      isDataLoading = true;
       const changersData = await getAllChangers(fetch);
       if (changersData && changersData.result.length > 0) {
         changers = changersData.result;
@@ -176,6 +177,8 @@
       }
     } catch (error) {
       console.error("Error fetching prices data:", error);
+    } finally {
+      isDataLoading = false;
     }
     console.log("Data refreshed");
   };
@@ -258,14 +261,14 @@
       {/if}
     </div>
   </div>
+
+  <RefreshNotice onClick={refreshData} />
+
+  <Footer
+    {marketData}
+    rate={quotedRate}
+    base={base.toUpperCase()}
+    quoteSymbol={currencySymbols[quote.toUpperCase()] || quote.toUpperCase()}
+    baseSymbol={currencySymbols[base.toUpperCase()] || base.toUpperCase()}
+  />
 {/if}
-
-<RefreshNotice onClick={refreshData} />
-
-<Footer
-  {marketData}
-  rate={quotedRate}
-  base={base.toUpperCase()}
-  quoteSymbol={currencySymbols[quote.toUpperCase()] || quote.toUpperCase()}
-  baseSymbol={currencySymbols[base.toUpperCase()] || base.toUpperCase()}
-/>
