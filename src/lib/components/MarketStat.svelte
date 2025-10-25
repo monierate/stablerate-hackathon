@@ -5,6 +5,8 @@
   export let quotedRate: number;
   export let quoteSymbol: string; // e.g. "$", "₦", "€", etc.
 
+  const depeg = ((marketData?.current_price ?? 0) - 1) * 100;
+
   // Reactive data — multiplies USD data by quotedRate
   $: price = {
     label: "Price",
@@ -31,8 +33,8 @@
   };
 
   $: volatility = {
-    label: "Volatility",
-    displayValue: `${Math.abs(marketData?.price_change_percentage_24h ?? 0).toFixed(2)}%`,
+    label: "Peg Price (%)",
+    displayValue: `$${Math.abs(marketData?.current_price ?? 0).toFixed(2)} (${depeg.toFixed(1)}%)`,
     data: [2.1, 1.8, 1.5, 1.9, 1.6, 1.4, 1.7, 1.3, 1.5, 1.8, 1.4, 1.3],
     isNegative: (marketData?.price_change_percentage_24h ?? 0) < 0,
   };
