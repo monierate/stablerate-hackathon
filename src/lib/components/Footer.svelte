@@ -105,7 +105,7 @@
         </div>
       {/if}
       <button
-        class="ml-1 text-blue-600 underline"
+        class="text-primary underline"
         on:click={() => (showStats = !showStats)}
       >
         {showStats ? "Read less" : "Read more"}
@@ -116,7 +116,7 @@
     <div class="mt-3 text-gray-500 text-sm">
       Find out how we work by clicking here.
       <button
-        class="text-blue-600 text-sm underline"
+        class="text-primary text-sm underline"
         on:click={() => (showFull = !showFull)}
       >
         {showFull ? "Read less" : "Read more"}
@@ -255,12 +255,12 @@
     <p>
       <a
         href="mailto:hello@stablerate.app"
-        class="text-blue-600 hover:underline"
+        class="text-primary hover:underline"
       >
         hello@stablerate.app
       </a>
     </p>
-    <div class="flex flex-wrap gap-4 text-blue-600">
+    <div class="flex flex-wrap gap-4 text-primary">
       <!-- Rate Listing (Star icon) -->
       <a
         href="#"
