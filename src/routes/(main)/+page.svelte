@@ -7,6 +7,7 @@
   import db from "$lib/db";
   import { onMount, onDestroy } from "svelte";
   import Header from "$lib/components/Header.svelte";
+  import Footer from "$lib/components/Footer.svelte";
   import MarketStat from "$lib/components/MarketStat.svelte";
   import MarketStateSkeleton from "$lib/components/skeleton/MarketStateSkeleton.svelte";
   import { useInactivity } from "$lib/useInactivity";
@@ -260,3 +261,11 @@
 {/if}
 
 <RefreshNotice onClick={refreshData} />
+
+<Footer
+  {marketData}
+  rate={quotedRate}
+  base={base.toUpperCase()}
+  quoteSymbol={currencySymbols[quote.toUpperCase()] || quote.toUpperCase()}
+  baseSymbol={currencySymbols[base.toUpperCase()] || base.toUpperCase()}
+/>
