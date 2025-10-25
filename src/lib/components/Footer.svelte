@@ -110,21 +110,19 @@
               <!-- The volume of all stablecoins is now
             <strong>$167.05B (~ ₦210T)</strong>, which is
             <strong>99.74%</strong> of the total crypto market 24-hour volume. -->
-            </p>
-            <!-- <p>
-            {base}'s dominance is currently <strong>59.31%</strong>, an increase
-            of
-            <strong>0.02%</strong> over the day.
-          </p> -->
 
-            {#if showStats}
               <button
                 class="text-primary underline text-sm"
                 on:click={() => (showStats = !showStats)}
               >
                 Read less
               </button>
-            {/if}
+            </p>
+            <!-- <p>
+            {base}'s dominance is currently <strong>59.31%</strong>, an increase
+            of
+            <strong>0.02%</strong> over the day.
+          </p> -->
           </div>
         {/if}
       </div>
