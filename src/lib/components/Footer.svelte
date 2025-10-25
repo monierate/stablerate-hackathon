@@ -15,8 +15,8 @@
   export let base: string = "USDT";
   export let rate: number = 1491;
 
-  let showStats = false;
-  let showFull = false;
+  let showStats: boolean = false;
+  let showFull: boolean = false;
 
   const isNegative = (value: number) => value < 0;
 
@@ -105,7 +105,7 @@
         </div>
       {/if}
       <button
-        class="text-primary underline"
+        class="text-primary underline inline-block text-sm"
         on:click={() => (showStats = !showStats)}
       >
         {showStats ? "Read less" : "Read more"}
