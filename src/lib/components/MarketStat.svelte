@@ -35,7 +35,8 @@
 
   $: volatility = {
     label: "Peg Price (%)",
-    displayValue: `${peggedTo}${Math.abs(marketData?.current_price ?? 0).toFixed(2)} (${depeg.toFixed(1)}%)`,
+    displayValue: `${peggedTo}${Math.abs(marketData?.current_price ?? 0).toFixed(2)}`,
+    displayPercent: `(${depeg.toFixed(1)}%)`,
     data: [1, 1, 1, 1, volatilityDataChange],
     isNegative: (depeg ?? 0) < 0,
   };
@@ -148,9 +149,12 @@
     <span class=" text-gray-500 whitespace-nowrap">{volatility.label}</span>
     <div class="flex flex-col items-start leading-tight">
       <span class="text-sm font-bold text-gray-900 whitespace-nowrap"
-        >{volatility.displayValue}</span
-      >
-      <svg class="max-w-[90%]" viewBox="0 0 140 25">
+        >{volatility.displayValue}
+        <span class="text-[10px] md:text-[12px] text-gray-500"
+          >{volatility.displayPercent}</span
+        >
+      </span>
+      <svg class="w-[90%]" viewBox="0 0 140 25">
         <path
           d={volatilityPath}
           fill="none"
