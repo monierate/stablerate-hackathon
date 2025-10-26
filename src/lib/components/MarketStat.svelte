@@ -41,11 +41,7 @@
   };
 
   const volatilityDataChange =
-    (depeg ?? 0) < 0
-      ? -1.2
-      : (depeg ?? 0) > 0
-        ? 1.2
-        : 1;
+    (depeg ?? 0) < 0 ? -1.2 : (depeg ?? 0) > 0 ? 1.2 : 1;
 
   // Chart path (same as before)
   function generatePath(data: number[], height: number): string {
@@ -154,7 +150,7 @@
       <span class="text-sm font-bold text-gray-900 whitespace-nowrap"
         >{volatility.displayValue}</span
       >
-      <svg class="max-w-full" viewBox="0 0 140 25">
+      <svg class="max-w-[90%]" viewBox="0 0 140 25">
         <path
           d={volatilityPath}
           fill="none"
