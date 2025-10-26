@@ -154,7 +154,7 @@
           >{volatility.displayPercent}</span
         >
       </span>
-      <svg class="w-[90%]" viewBox="0 0 140 25">
+      <svg class="w-full" viewBox="0 0 140 25">
         <path
           d={volatilityPath}
           fill="none"
