@@ -37,13 +37,13 @@
     label: "Peg Price (%)",
     displayValue: `${peggedTo}${Math.abs(marketData?.current_price ?? 0).toFixed(2)} (${depeg.toFixed(1)}%)`,
     data: [1, 1, 1, 1, volatilityDataChange],
-    isNegative: (marketData?.price_change_percentage_24h ?? 0) < 0,
+    isNegative: (depeg ?? 0) < 0,
   };
 
   const volatilityDataChange =
-    (marketData?.price_change_percentage_24h ?? 0) < 0
+    (depeg ?? 0) < 0
       ? -1.2
-      : (marketData?.price_change_percentage_24h ?? 0) > 0
+      : (depeg ?? 0) > 0
         ? 1.2
         : 1;
 
@@ -154,7 +154,7 @@
       <span class="text-sm font-bold text-gray-900 whitespace-nowrap"
         >{volatility.displayValue}</span
       >
-      <svg class="w-full mt-0.5" viewBox="0 0 140 20">
+      <svg class="max-w-full" viewBox="0 0 140 25">
         <path
           d={volatilityPath}
           fill="none"
