@@ -61,13 +61,16 @@
           </button>
         {/if}
 
-        {#if title !== ""}
+        <!-- {#if title !== ""}
           <h1
             class="text-primary font-extrabold text-2xl tracking-tight select-none drop-shadow-sm"
           >
             {title}
           </h1>
-        {/if}
+        {/if} -->
+        <div class="h-12">
+          <img src="/logo/full-stablerate-logo.svg" alt="Stablerate Logo" class="w-full h-full object-contain" />
+        </div>
       </div>
     {/if}
 
