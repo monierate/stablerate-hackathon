@@ -184,6 +184,7 @@
   const getFetchMarkets = async () => {
     try {
       isRatesLoading = true;
+      markets = [];
       const offlineKey = `markets-${base}-${quote}`;
       const offlineMarkets = await db.get(offlineKey);
       if (offlineMarkets) {
