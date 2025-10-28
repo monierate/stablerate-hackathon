@@ -204,6 +204,7 @@
   };
 
   const refreshData = async () => {
+    isDataLoading = true;
     window.location.reload();
     // try {
     //   isDataLoading = true;
