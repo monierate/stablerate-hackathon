@@ -11,7 +11,11 @@
   import MarketStat from "$lib/components/MarketStat.svelte";
   import MarketStateSkeleton from "$lib/components/skeleton/MarketStateSkeleton.svelte";
   import { useInactivity } from "$lib/useInactivity";
-  import { getAllChangers, getHistoricalPrices } from "$lib/services/calls";
+  import {
+    getAllChangers,
+    getHistoricalPrices,
+    getMarkets,
+  } from "$lib/services/calls";
   import RefreshNotice from "$lib/components/RefreshNotice.svelte";
 
   export let data: any;
@@ -20,6 +24,7 @@
   let currencies = data.currencies || [];
   let prices = data.prices;
   let changers = data.changers || [];
+  let markets = data?.markets.rates || [];
 
   let isDataLoading: boolean = true;
   let isRatesLoading: boolean = false;
@@ -80,10 +85,9 @@
     return changers.filter((changer: any) => {
       if (filter === "offramp")
         return (
-          changer?.changer_tags.includes("offramp") &&
-          changer.pair.price_sell > 0
+          changer?.changer_tags.includes("offramp") && changer.pair.sell > 0
         );
-      if (filter === "onramp") return changer.pair.price_buy > 0;
+      if (filter === "onramp") return changer.pair.buy > 0;
       return true;
     });
   };
@@ -98,13 +102,20 @@
   };
 
   // Extract and attach only the matching pair
-  const getChangersWithPair = (filteredChangers: any[]) => {
-    const pairKey = `${base}${quote}`.toLowerCase();
-    return filteredChangers.map((changer: any) => {
-      const { pairs, ...rest } = changer;
-      const pair = pairs[pairKey];
-      return { ...rest, pair };
-    });
+  const getChangersWithPair = (changers: any[], rates: any[]) => {
+    return changers
+      .map((changer) => {
+        const matchingRate = rates.find((rate) => rate.code === changer.code);
+
+        if (!matchingRate) return null; // skip if no match
+
+        // merge changer + rate under "pair"
+        return {
+          ...changer,
+          pair: matchingRate,
+        };
+      })
+      .filter((item) => item !== null); // remove null ones
   };
 
   // Main orchestrator — uses all global vars and sets global `rates`
@@ -116,19 +127,16 @@
     const pairFiltered = filterChangersByPair(rampFiltered);
 
     // Step 3: Attach pair info
-    const changersWithPair = getChangersWithPair(pairFiltered);
+    const changersWithPair = getChangersWithPair(pairFiltered, markets);
 
     const changers = filterChangersByRamp(changersWithPair);
 
     // Step 4: Map and assign globally to `rates`
     rates = changers.map((changer: any) => ({
       provider: changer.name,
-      rate:
-        (filter === "onramp"
-          ? changer.pair.price_buy
-          : changer.pair.price_sell) || 0,
+      rate: (filter === "onramp" ? changer.pair.buy : changer.pair.sell) || 0,
       logo: `/icons/${changer.icon}`,
-      changePct: changer.pair.price_change_percent_1hr || 0,
+      changePct: changer.pair?.price_change_percent_1hr || 0,
       pair: `${base}/${quote}`,
       url: changer.link,
       currencySymbol: currencySymbols[quote] || quote,
@@ -141,7 +149,7 @@
 
   $: {
     try {
-      if (filter && base && quote) filterRates();
+      if (filter && markets) filterRates();
     } catch (error) {
       console.error("Error filtering rates:", error);
       rates = [];
@@ -166,9 +174,32 @@
 
   const changeBaseCurrency = async (newBase: string) => {
     base = newBase;
+    getFetchMarkets();
   };
   const changeQuoteCurrency = async (newQuote: string) => {
     quote = newQuote;
+    getFetchMarkets();
+  };
+
+  const getFetchMarkets = async () => {
+    try {
+      isRatesLoading = true;
+      const offlineKey = `markets-${base}-${quote}`;
+      const offlineMarkets = await db.get(offlineKey);
+      if (offlineMarkets) {
+        markets = offlineMarkets;
+        isRatesLoading = false;
+      }
+      let data = await getMarkets(fetch, base, quote);
+      if (data && data.rates) {
+        markets = data.rates;
+        db.set(offlineKey, data.rates);
+      }
+    } catch (e) {
+      console.log(e);
+    } finally {
+      isRatesLoading = false;
+    }
   };
 
   const refreshData = async () => {

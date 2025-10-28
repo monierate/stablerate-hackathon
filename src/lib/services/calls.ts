@@ -37,5 +37,5 @@ export const getMarkets = async (
     `/api/currencies/get_markets?base=${base}&quote=${quote}`
   );
   const result = await response.json();
-  return result.data.prices;
+  return result.data;
 };

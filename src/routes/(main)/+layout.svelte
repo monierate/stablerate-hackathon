@@ -6,6 +6,7 @@
 
   const currencies = data.currencies;
   const changers = data.changers;
+  const markets = data.markets;
 
   const saveInitialData = async () => {
     try {
