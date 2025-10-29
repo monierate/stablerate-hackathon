@@ -64,7 +64,7 @@
 
         {#if title !== ""}
           <h1
-            class="text-primary font-extrabold text-2xl tracking-tight select-none drop-shadow-sm"
+            class="{allowBack ? 'text-gray-500 text-xl font-bold' : 'text-primary drop-shadow-sm text-2xl font-extrabold'} tracking-tight select-none"
           >
             {title}
           </h1>

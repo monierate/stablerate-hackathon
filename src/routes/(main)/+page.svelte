@@ -251,7 +251,7 @@
   />
 </svelte:head>
 
-<Header title="Stablerate" />
+<Header showLogo={true} />
 
 {#if isDataLoading}
   <HomeSkeleton />
