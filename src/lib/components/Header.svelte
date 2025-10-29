@@ -5,6 +5,7 @@
   export let title: string = "";
   export let allowBack: boolean = false;
   export let onBack: () => void = () => {};
+  export let showLogo: boolean = true;
 
   let scrolled = false;
 
@@ -61,16 +62,22 @@
           </button>
         {/if}
 
-        <!-- {#if title !== ""}
+        {#if title !== ""}
           <h1
             class="text-primary font-extrabold text-2xl tracking-tight select-none drop-shadow-sm"
           >
             {title}
           </h1>
-        {/if} -->
-        <div class="h-12">
-          <img src="/logo/full-stablerate-logo.svg" alt="Stablerate Logo" class="w-full h-full object-contain" />
-        </div>
+        {/if}
+        {#if showLogo}
+          <div class="h-12">
+            <img
+              src="/logo/full-stablerate-logo.svg"
+              alt="Stablerate Logo"
+              class="w-full h-full object-contain"
+            />
+          </div>
+        {/if}
       </div>
     {/if}
 
