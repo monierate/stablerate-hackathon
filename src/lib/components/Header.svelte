@@ -37,7 +37,7 @@
     class:border-gray-200={scrolled}
     class:border-transparent={!scrolled}
   >
-    {#if allowBack || title !== ""}
+    {#if allowBack || title !== "" || showLogo}
       <div class="flex items-center space-x-3">
         {#if allowBack}
           <button
