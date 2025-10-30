@@ -1,6 +1,10 @@
 <script lang="ts">
   import Header from "$lib/components/Header.svelte";
   import Converter from "$lib/components/converter/Converter.svelte";
+
+  export let data;
+  const fiatCurrencyCodes = data.fiatCurrencyCodes as string[];
+  const cryptoCurrencyCodes = data.cryptoCurrencyCodes as string[];
 </script>
 
 <Header showLogo={false} allowBack={true} title="Converter" />
@@ -17,6 +21,6 @@
   </div>
 
   <div>
-    <Converter />
+    <Converter fiatCurrencies={fiatCurrencyCodes} cryptoCurrencies={cryptoCurrencyCodes}/>
   </div>
 </div>
