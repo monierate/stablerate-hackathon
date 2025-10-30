@@ -3,6 +3,7 @@
   import CurrencyDropdown from "$lib/components/CurrencyDropdown.svelte";
   import ConverterSkeleton from "$lib/components/skeleton/ConverterSkeleton.svelte";
   import db from "$lib/db";
+  import { formatNumber } from "$lib";
 
   interface PriceData {
     timestamp: string;
@@ -142,6 +143,14 @@
     amount = parseFloat(params.get("Amount") || "1") || 1;
     await loadPrice();
   });
+
+  const formatAmountOutput = (amount: number): string => {
+    if(amount > 0.01) {
+      return formatNumber(amount);
+    } else {
+      return amount.toFixed(6);
+    }
+  }
 </script>
 
   <div class="bg-white space-y-6">
@@ -228,7 +237,7 @@
         <div>
           <p class="text-sm text-gray-500">1 {from} =</p>
           <h2 class="text-3xl font-bold text-gray-900">
-            {convertedAmount === 0 ? exchangeRate : convertedAmount} {to}
+            {convertedAmount === 0 ? formatAmountOutput(exchangeRate) : formatAmountOutput(convertedAmount)} {to}
           </h2>
         </div>
 
