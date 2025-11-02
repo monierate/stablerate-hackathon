@@ -24,7 +24,7 @@ export const getHistoricalPrices = async (
 ) => {
   const response = await fetch(`/api/prices/historical?pair=${base}${quote}`);
   const result = await response.json();
-  return result.data.prices;
+  return result.data;
 };
 
 // market data fetching helper

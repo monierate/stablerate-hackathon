@@ -5,6 +5,7 @@
   export let quotedRate: number;
   export let quoteSymbol: string; // e.g. "$", "₦", "€", etc.
   export let peggedTo: string;
+  export let priceChange: number | undefined = undefined;
 
   const depeg = ((marketData?.current_price ?? 0) - 1) * 100;
 
@@ -15,8 +16,8 @@
       (marketData?.current_price ?? 0) * quotedRate,
       quoteSymbol
     ),
-    change: `${Math.abs(marketData?.price_change_percentage_24h ?? 0).toFixed(2)}%`,
-    isNegative: (marketData?.price_change_percentage_24h ?? 0) < 0,
+    change: `${Math.abs(priceChange ?? marketData?.price_change_percentage_24h ?? 0).toFixed(2)}%`,
+    isNegative: (priceChange ?? marketData?.price_change_percentage_24h ?? 0) < 0,
   };
 
   $: marketCap = {
