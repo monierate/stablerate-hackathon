@@ -4,6 +4,7 @@
   export let options: string[] = []; // e.g. ["USD", "EUR", "JPY"]
   export let selected: string | null = null;
   export let onChange: (option: string) => void = () => {};
+  export let className: string = "";
 
   let open = false;
 
@@ -23,7 +24,7 @@
 <div class="relative w-full max-w-[240px]">
   <button
     type="button"
-    class="flex items-center justify-between w-full px-4 py-3 bg-gray-100 rounded-full active:scale-[0.98] transition-transform duration-100"
+    class="flex items-center justify-between w-full px-4 py-3 bg-gray-100 rounded-full active:scale-[0.98] transition-transform duration-100 {className}"
     on:click={() => (open = !open)}
   >
     <div class="flex items-center space-x-3">
