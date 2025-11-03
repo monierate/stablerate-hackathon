@@ -17,7 +17,7 @@
         href={path}
         class="flex flex-col items-center justify-center flex-1 py-2 transition-all duration-200
                {currentPage === path
-                 ? 'text-blue-500 scale-105'
+                 ? 'text-primary scale-105'
                  : 'text-gray-500 hover:text-gray-700'}"
       >
         {#if label === 'Home'}
