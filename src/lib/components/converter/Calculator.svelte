@@ -1,12 +1,11 @@
 <script lang="ts">
-  import { onMount, onDestroy } from "svelte";
   import { browser } from "$app/environment";
-  import { slide } from "svelte/transition";  // ← added
+  import { slide } from "svelte/transition"; // ← added
 
   // Props
   export let input: string = "";
   export let onDone: (result: number | string) => void = () => {};
-  export let visible = false;
+  export let visible: boolean = false;
   export let output: number | string = "";
 
   let keyboardEl: HTMLDivElement | null = null;
@@ -52,21 +51,19 @@
     }
   }
 
-  onMount(() => {
-    if (!browser) return;
-    window.addEventListener("click", handleClickOutside);
-  });
-
-  onDestroy(() => {
-    if (!browser) return;
+  $: if (visible && browser) {
+    setTimeout(() => {
+      window.addEventListener("click", handleClickOutside);
+    }, 0);
+  } else if (browser) {
     window.removeEventListener("click", handleClickOutside);
-  });
+  }
 </script>
 
 {#if visible}
   <!-- Fixed bottom keyboard -->
   <div
-    transition:slide="{{ duration: 200 }}"
+    transition:slide={{ duration: 200 }}
     class="fixed bottom-0 left-0 w-full flex justify-center bg-white/80 backdrop-blur-sm border-t border-gray-200 py-3 z-[150]"
   >
     <div
