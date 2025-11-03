@@ -80,7 +80,6 @@
         {/if}
       </div>
     {/if}
-
     <slot />
   </div>
 </header>

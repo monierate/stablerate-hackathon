@@ -9,7 +9,7 @@ import {
 
 export const load: LayoutServerLoad = async ({ fetch }) => {
 
-  const [ markets, currencies, changers, prices ] = await Promise.all([
+  const [ markets, currencies, changers, historical ] = await Promise.all([
     getMarkets(fetch),
     getAllCurrencies(fetch),
     getAllChangers(fetch),
@@ -19,8 +19,9 @@ export const load: LayoutServerLoad = async ({ fetch }) => {
   return {
     currencies,
     changers: changers.result || [],
-    prices,
+    prices: historical.prices,
     currencySymbols,
     markets,
+    historical,
   };
 };
