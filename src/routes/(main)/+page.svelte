@@ -17,7 +17,7 @@
     getMarkets,
   } from "$lib/services/calls";
   import RefreshNotice from "$lib/components/RefreshNotice.svelte";
-  import Menu from "$lib/components/Menu.svelte";
+  import BottomNav from "$lib/components/BottomNav.svelte";
 
   export let data: any;
 
@@ -239,8 +239,6 @@
     start();
   });
   onDestroy(stop);
-
-  let openMenu: boolean = false;
 </script>
 
 <svelte:head>
@@ -255,15 +253,7 @@
   />
 </svelte:head>
 
-<Header showLogo={true}>
-  <div>
-    <button on:click={() => openMenu = true} aria-label="Menu">
-   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-  <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-</svg>
-    </button>
-  </div>
-</Header>
+<Header showLogo={true} />
 
 {#if isDataLoading}
   <HomeSkeleton />
@@ -334,6 +324,8 @@
   />
 {/if}
 
-{#if openMenu}
-  <Menu bind:open={openMenu}/>
-{/if}
+<br />
+<br />
+<br />
+
+<BottomNav />
