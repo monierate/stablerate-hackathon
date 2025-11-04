@@ -60,6 +60,7 @@
       options={currencies}
       className="bg-transparent !w-[140px]"
       parentClassName="max-w-auto"
+      hideOpenIcon={isSelected}
     />
   </div>
 
