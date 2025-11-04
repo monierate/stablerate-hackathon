@@ -29,9 +29,11 @@
         break;
       case "Done":
         try {
-          const expr = input.replace(/×/g, "*").replace(/÷/g, "/");
-          const result = Function(`"use strict"; return (${expr})`)();
-          output = Number.isFinite(result) ? (result as number) : "Error";
+          if (input !== "") {
+            const expr = input.replace(/×/g, "*").replace(/÷/g, "/");
+            const result = Function(`"use strict"; return (${expr})`)();
+            output = Number.isFinite(result) ? (result as number) : "Error";
+          }
           onDone?.(output);
         } catch {
           output = "Error";

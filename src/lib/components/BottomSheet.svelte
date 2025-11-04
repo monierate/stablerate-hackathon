@@ -82,7 +82,7 @@
 
 {#if open}
   <div
-    class="fixed inset-0 z-[100] w-full flex items-end md:items-center justify-center bg-black/40 backdrop-blur-sm transition-opacity duration-200"
+    class="fixed inset-0 z-[200] w-full flex items-end md:items-center justify-center bg-black/40 backdrop-blur-sm transition-opacity duration-200"
     on:click={handleBackdropClick}
     on:keydown={() => {}}
     tabindex="0"

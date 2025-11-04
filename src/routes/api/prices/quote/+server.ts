@@ -9,9 +9,14 @@ export async function POST({ request }) {
     return json({ message: "Missing parameters" }, { status: 400 });
   }
 
-  const res = await apiRequest(
-    `/prices/quote?from=${from}&to=${to}&amount=${amount}`
-  );
+  const res = await apiRequest(`/prices/quote`, {
+    method: "POST",
+    body: {
+      from,
+      to,
+      amount,
+    },
+  });
 
   if (!res.success) {
     console.error(res.error);

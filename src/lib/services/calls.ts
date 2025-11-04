@@ -39,3 +39,20 @@ export const getMarkets = async (
   const result = await response.json();
   return result.data;
 };
+
+export const getQuote = async (
+  fetch: any,
+  base: string = "usdt",
+  quote: string = "ngn",
+  amount: number = 1
+) => {
+  const response = await fetch("/api/prices/quote", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ from: base, to: quote, amount }),
+  });
+  const result = await response.json();
+  return result.data;
+};

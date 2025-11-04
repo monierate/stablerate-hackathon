@@ -87,7 +87,7 @@
       {:else}
         <span class="flex flex-col text-sm">
           <span class="font-semibold text-lg whitespace-nowrap">
-            {currencySymbols[result.from] || result.from}{formatNumber(
+            {currencySymbols[result.from] || result.from} {formatNumber(
               result.output
             )}
           </span>
@@ -103,7 +103,7 @@
     </div>
 
     <!-- Icon Section -->
-    <div class="border-l border-gray-200 ml-2 p-2">
+    <div class="border-l border-gray-200 ml-2 p-2 text-gray-400">
       {#if isSelected}
         <svg
           xmlns="http://www.w3.org/2000/svg"
