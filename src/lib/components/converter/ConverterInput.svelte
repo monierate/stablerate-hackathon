@@ -45,7 +45,7 @@
 </script>
 
 <div
-  class="border border-gray-200 rounded-xl flex items-center justify-between space-x-2 {isSelected
+  class="border border-gray-200 rounded-xl flex justify-between items-stretch space-x-2 {isSelected
     ? 'border-primary'
     : ''}"
   on:click={handleSelect}
@@ -64,8 +64,8 @@
   </div>
 
   <!-- Value Display -->
-  <div class="flex items-center">
-    <div class="text-right">
+  <div class="flex items-stretch">
+    <div class="text-right flex items-center">
       {#if openCalculator}
         <span class="inline-flex items-center text-xl whitespace-nowrap">
           <span class="mr-1">
@@ -87,23 +87,26 @@
       {:else}
         <span class="flex flex-col text-sm">
           <span class="font-semibold text-lg whitespace-nowrap">
-            {currencySymbols[result.from] || result.from} {formatNumber(
-              result.output
-            )}
+            {currencySymbols[result.from] || result.from}
+            {formatNumber(result.output)}
           </span>
-          <span class="text-gray-500 whitespace-nowrap">1 {result.to} =</span>
-          <span class="text-gray-500 whitespace-nowrap">
-            {result.rate < 1
-              ? result.rate.toFixed(4)
-              : formatNumber(result.rate)}
-            {result.from}
+          <span>
+            <span class="text-gray-500 whitespace-nowrap">1 {result.to} =</span>
+            <span class="text-gray-500 whitespace-nowrap">
+              {result.rate < 1
+                ? result.rate.toFixed(4)
+                : formatNumber(result.rate)}
+              {result.from}
+            </span>
           </span>
         </span>
       {/if}
     </div>
 
     <!-- Icon Section -->
-    <div class="border-l border-gray-200 ml-2 p-2 text-gray-400">
+    <div
+      class="border-l border-gray-200 ml-2 p-2 text-gray-400 flex items-center"
+    >
       {#if isSelected}
         <svg
           xmlns="http://www.w3.org/2000/svg"
