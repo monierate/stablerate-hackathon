@@ -26,7 +26,8 @@
     output: 0,
   };
 
-  export let currencyCodes = ["USDT", "NGN"];
+  export let cryptoCurrencyCodes = ["USDT"];
+  export let fiatCurrencyCodes = ["NGN"];
   export let base: string = "USDT";
   export let quote: string = "NGN";
   export let rate: number = 1500;
@@ -131,7 +132,7 @@
     bind:selectedCurrency={base}
     result={fromResult}
     onDone={calculateFromTo}
-    currencies={currencyCodes}
+    currencies={cryptoCurrencyCodes}
   />
 
   <ConverterInput
@@ -141,6 +142,6 @@
     bind:selectedCurrency={quote}
     result={toResult}
     onDone={calculateToFrom}
-    currencies={currencyCodes}
+    currencies={fiatCurrencyCodes}
   />
 </div>

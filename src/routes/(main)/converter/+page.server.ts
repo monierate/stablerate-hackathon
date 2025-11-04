@@ -5,10 +5,17 @@ export const load: PageServerLoad = async ({ parent, fetch }) => {
   const parentData = await parent();
   const currencies = parentData?.currencies ?? [];
 
-  const currencyCodes = (
-    currencies as Array<{ code?: string; is_active?: boolean }>
+  const fiatCurrencyCodes = (
+    currencies as Array<{ code?: string; type?: string; is_active?: boolean }>
   )
-    .filter((c) => c?.is_active)
+    .filter((c) => c?.type?.toLowerCase() === "fiat" && c?.is_active)
+    .map((c) => c.code?.toUpperCase())
+    .filter(Boolean);
+
+  const cryptoCurrencyCodes = (
+    currencies as Array<{ code?: string; type?: string; is_active?: boolean }>
+  )
+    .filter((c) => c?.type?.toLowerCase() === "crypto" && c?.is_active)
     .map((c) => c.code?.toUpperCase())
     .filter(Boolean);
 
@@ -17,5 +24,5 @@ export const load: PageServerLoad = async ({ parent, fetch }) => {
   const quote = await getQuote(fetch, from, to);
   const rate = quote.rate || 0;
 
-  return { currencyCodes, rate, to, from };
+  return { fiatCurrencyCodes, cryptoCurrencyCodes, rate, to, from };
 };
