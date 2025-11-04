@@ -13,8 +13,18 @@
     output: number;
   };
 
-  let fromResult: ConversionResult = { from: "USDT", to: "NGN", rate: 1500, output: 0 };
-  let toResult: ConversionResult = { from: "USDT", to: "NGN", rate: 1500, output: 0 };
+  let fromResult: ConversionResult = {
+    from: "USDT",
+    to: "NGN",
+    rate: 1500,
+    output: 0,
+  };
+  let toResult: ConversionResult = {
+    from: "USDT",
+    to: "NGN",
+    rate: 1500,
+    output: 0,
+  };
 
   export let currencyCodes = ["USDT", "NGN"];
   export let base: string = "USDT";
@@ -43,10 +53,19 @@
   };
 
   // Reactive: fetch rate when currency pair changes
+  let debounceTimeout: any;
+
   $: if ((base !== previousBase || quote !== previousQuote) && browser) {
     previousBase = base;
     previousQuote = quote;
-    fetchRate();
+
+    // Clear the previous timeout if the user is still changing currencies
+    clearTimeout(debounceTimeout);
+
+    // Set a new timeout to fetch after 300ms of inactivity
+    debounceTimeout = setTimeout(() => {
+      fetchRate();
+    }, 300);
   }
 
   const calculateFromTo = () => {
@@ -56,14 +75,14 @@
       output: numeric,
       rate: 1 / rate,
       from: base,
-      to: quote
+      to: quote,
     };
 
     toResult = {
       output: numeric * rate,
       rate: rate,
       from: quote,
-      to: base
+      to: base,
     };
 
     toInput = (numeric * rate).toString();
@@ -76,14 +95,14 @@
       output: numeric / rate,
       rate: rate,
       from: quote,
-      to: base
+      to: base,
     };
 
     fromResult = {
       output: numeric / rate,
       rate: 1 / rate,
       from: base,
-      to: quote
+      to: quote,
     };
 
     fromInput = (numeric / rate).toFixed(4).toString();
