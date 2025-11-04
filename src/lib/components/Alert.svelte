@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cubicOut } from "svelte/easing";
+  import { cubicIn } from "svelte/easing";
   import { fade, scale } from "svelte/transition";
 
   export let show = false;
@@ -16,7 +16,7 @@
 {#if show}
   <!-- Overlay -->
   <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+    class="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 backdrop-blur-sm"
     on:click={close}
     tabindex="0"
     on:keydown={() => {}}
@@ -32,9 +32,9 @@
       tabindex="0"
       transition:scale={{
         duration: 220,
-        start: 0.85 /* smaller start for stronger “pop” */,
+        start: 1.85 /* smaller start for stronger “pop” */,
         opacity: 0,
-        easing: cubicOut,
+        easing: cubicIn,
       }}
     >
       <div class="p-5 border-b-2 border-gray-200 mb-4">
