@@ -3,6 +3,7 @@
   import { browser } from "$app/environment";
   import ConverterInput from "$lib/components/converter/ConverterInput.svelte";
   import { onMount } from "svelte";
+  import Alert from "../Alert.svelte";
 
   let fromInput: string = "1";
   let toInput: string = "0";
@@ -43,10 +44,16 @@
   let lastUpdatedAt: Date = new Date();
   let isFetching: boolean = false;
 
+  let autoUpdateTime: number = 60;
+  let autoUpdateInterval: any;
+
+  let showMidnightAlert: boolean = false;
+
   // --- Fetch rate from API ---
   const fetchRate = async () => {
     if (!browser) return;
     try {
+      console.log("Fetching quote...");
       isFetching = true;
       const res = await getQuote(fetch, base, quote);
       if (res && typeof res.rate === "number") {
@@ -56,6 +63,7 @@
     } catch (e) {
       console.error("Error fetching quote:", e);
     } finally {
+      autoUpdateTime = 60;
       isFetching = false;
     }
   };
@@ -130,22 +138,19 @@
   // Initialize conversion
   calculateFromTo();
 
-  let time: number = 60;
-  let interval: any;
-
   // Small circle radius for w-8 h-8
   const radius = 12; // smaller radius
   const circumference = 2 * Math.PI * radius;
 
   const autoUpdateRate = () => {
     try {
-      interval = setInterval(() => {
-        if(isFetching) return;
-        if (time > 0) {
-          time -= 1;
+      autoUpdateInterval = setInterval(() => {
+        if (isFetching) return;
+        if (autoUpdateTime > 0) {
+          autoUpdateTime -= 1;
         } else {
-          time = 60;
-          clearInterval(interval);
+          autoUpdateTime = 60;
+          clearInterval(autoUpdateInterval);
           fetchRate();
           lastUpdatedAt = new Date();
           autoUpdateRate();
@@ -158,7 +163,7 @@
 
   onMount(autoUpdateRate);
 
-  $: offset = circumference - (time / 60) * circumference;
+  $: offset = circumference - (autoUpdateTime / 60) * circumference;
 </script>
 
 <div class="space-y-3">
@@ -195,7 +200,9 @@
         </svg>
 
         <!-- Countdown number -->
-        <span class="relative text-gray-700 text-sm font-semibold">{time}</span>
+        <span class="relative text-gray-700 text-sm font-semibold"
+          >{autoUpdateTime}</span
+        >
       </div>
     {/if}
     <span class="text-gray-500 text-sm"
@@ -225,4 +232,35 @@
       currencies={fiatCurrencyCodes}
     />
   </div>
+
+  <div class="text-right">
+    <button
+      on:click={() => (showMidnightAlert = !showMidnightAlert)}
+      class="inline-flex items-center justify-end gap-2 text-gray-400"
+    >
+      Mid-market rates
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke-width="1.5"
+        stroke="currentColor"
+        class="size-6"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"
+        />
+      </svg>
+    </button>
+  </div>
 </div>
+
+{#if showMidnightAlert}
+  <Alert show={showMidnightAlert} title="Mid-Market Rates">
+    The mid-market rate is the mid-point between the rate a currency can be
+    bought or sold at. These rates are not available to customers... not even
+    Stablerate can buy currency at this rate.
+  </Alert>
+{/if}
