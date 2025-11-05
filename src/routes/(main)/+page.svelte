@@ -287,6 +287,7 @@
           fiatCurrencies={quotedCurrencies}
           bind:exchangePrice={quotedRate}
           bind:isLoading={isMarketSateLoading}
+          bind:priceChange={tickerInfo.price_change_percent_24hr}
         />
       </div>
 

@@ -26,6 +26,7 @@
   export let onFromChange: (c: string) => void = () => {};
   export let onToChange: (c: string) => void = () => {};
   export let isLoading: boolean = false;
+  export let priceChange: number = 0;
 
   async function handleFromChange(c: string) {
     from = c;
@@ -71,6 +72,7 @@
   ) => {
     const response = await fetch(`/api/prices/historical?pair=${base}${quote}`);
     const result = await response.json();
+    priceChange = result.ticker_info.price_change_percent_24hr;
     return result.data.prices;
   };
 

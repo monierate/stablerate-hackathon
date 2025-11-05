@@ -13,7 +13,7 @@
   $: price = {
     label: "Price",
     value: formatPrice(
-      (marketData?.current_price ?? 0) * quotedRate,
+      quotedRate,
       quoteSymbol
     ),
     change: `${Math.abs(priceChange ?? marketData?.price_change_percentage_24h ?? 0).toFixed(2)}%`,
