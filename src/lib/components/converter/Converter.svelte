@@ -238,7 +238,7 @@
       on:click={() => (showMidnightAlert = !showMidnightAlert)}
       class="inline-flex items-center justify-end gap-2 text-gray-400"
     >
-      Mid-market rates
+      Market rates
       <svg
         xmlns="http://www.w3.org/2000/svg"
         fill="none"
@@ -259,7 +259,7 @@
 
 {#if showMidnightAlert}
   <Alert show={showMidnightAlert} title="Mid-Market Rates">
-    The mid-market rate is the mid-point between the rate a currency can be
+    The market rate is the mid-point between the rate a currency can be
     bought or sold at. These rates are not available to customers... not even
     Stablerate can buy currency at this rate.
   </Alert>

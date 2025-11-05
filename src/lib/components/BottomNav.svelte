@@ -1,7 +1,7 @@
 <script lang="ts">
   const links = {
     Home: "/",
-    Converter: "/converter",
+    Convert: "/converter",
     Charts: "/charts",
     More: "/more",
   } as const;
@@ -28,7 +28,7 @@
               clip-rule="evenodd"
             />
           </svg>
-        {:else if label === 'Converter'}
+        {:else if label === 'Convert'}
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-6 h-6 mb-1">
             <path
               fill-rule="evenodd"
