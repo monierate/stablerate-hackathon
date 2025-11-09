@@ -11,6 +11,29 @@
   const to = data.to as string;
 </script>
 
+<svelte:head>
+  <title
+    >Convert {from} to {to} Instantly | Accurate {from}-{to} Exchange Rate | Stablerate</title
+  >
+  <meta
+    name="og:title"
+    content="Convert {from} to {to} Instantly | Accurate {from}-{to} Exchange Rate | Stablerate"
+  />
+  <meta
+    name="description"
+    content="Easily convert {from} to {to} with real-time, accurate exchange rates powered by Stablerate. Get fast and reliable currency conversions anytime."
+  />
+  <meta
+    name="og:description"
+    content="Instantly convert {from} to {to} with live, reliable exchange rates. Stablerate gives you the most accurate currency conversion data in real time."
+  />
+  <meta property="og:url" content="stablerate.app" />
+  <meta
+    property="og:image"
+    content="https://stablerate.app/og-images/converter.jpg"
+  />
+</svelte:head>
+
 <Header showLogo={false} title="Convert" />
 
 <div class="app-container p-4 space-y-6">

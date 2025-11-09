@@ -27,4 +27,13 @@
   });
 </script>
 
+<svelte:head>
+  <title>Stablerate App</title>
+  <meta name="description" content="Stablecoin exchange rate aggregator" />
+  <meta name="og:title" content="Stablerate App" />
+  <meta name="og:description" content="Stablecoin exchange rate aggregator" />
+  	<meta property="og:url" content="stablerate.app" />
+	<meta property="og:image" content="https://stablerate.app/og-images/default.jpg" />
+</svelte:head>
+
 <slot />

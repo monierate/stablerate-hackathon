@@ -251,6 +251,19 @@
     name="description"
     content="Real stablecoin prices and converter listed by exchanges. Free access to current and historic price data for USDT and USDC."
   />
+  <meta
+    name="og:title"
+    content="Stablecoin Prices, Converter and Market Capitalisation."
+  />
+  <meta
+    name="og:description"
+    content="Real stablecoin prices and converter listed by exchanges. Free access to current and historic price data for USDT and USDC."
+  />
+  <meta property="og:url" content="stablerate.app" />
+  <meta
+    property="og:image"
+    content="https://stablerate.app/og-images/home.jpg"
+  />
 </svelte:head>
 
 <Header showLogo={true} />
