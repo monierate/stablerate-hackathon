@@ -18,6 +18,7 @@
   } from "$lib/services/calls";
   import RefreshNotice from "$lib/components/RefreshNotice.svelte";
   import BottomNav from "$lib/components/BottomNav.svelte";
+    import { RampType } from "$lib/constant";
 
   export let data: any;
 
@@ -31,7 +32,7 @@
   let isDataLoading: boolean = true;
   let isRatesLoading: boolean = false;
   let isMarketSateLoading: boolean = false;
-  let filter: string = "offramp";
+  let filter: string = RampType.Onramp;
   let rates: any[] = [];
 
   const cryptoCurrencies = currencies.filter(
@@ -89,8 +90,8 @@
       //   return (
       //     changer?.changer_tags.includes("offramp") && changer.pair.sell > 0
       //   );
-      if (filter === "offramp") return changer.pair.sell > 0;
-      if (filter === "onramp") return changer.pair.buy > 0;
+      if (filter === RampType.Offramp) return changer.pair.sell > 0;
+      if (filter === RampType.Onramp) return changer.pair.buy > 0;
       return true;
     });
   };
@@ -137,7 +138,7 @@
     // Step 4: Map and assign globally to `rates`
     rates = changers.map((changer: any) => ({
       provider: changer.name,
-      rate: (filter === "onramp" ? changer.pair.buy : changer.pair.sell) || 0,
+      rate: (filter === RampType.Onramp ? changer.pair.buy : changer.pair.sell) || 0,
       logo: `/icons/${changer.icon}`,
       changePct: changer.pair?.price_change_percent_1hr || 0,
       pair: `${base}/${quote}`,
@@ -146,7 +147,7 @@
     }));
 
     rates.sort((a: any, b: any) =>
-      filter === "offramp" ? b.rate - a.rate : a.rate - b.rate
+      filter === RampType.Offramp ? b.rate - a.rate : a.rate - b.rate
     );
   };
 
