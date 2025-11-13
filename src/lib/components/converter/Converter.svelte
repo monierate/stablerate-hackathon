@@ -4,6 +4,7 @@
   import ConverterInput from "$lib/components/converter/ConverterInput.svelte";
   import { onMount } from "svelte";
   import Alert from "../Alert.svelte";
+  import { formatTime } from "$lib";
 
   let fromInput: string = "1";
   let toInput: string = "0";
@@ -44,7 +45,8 @@
   let lastUpdatedAt: Date = new Date();
   let isFetching: boolean = false;
 
-  let autoUpdateTime: number = 60;
+  let initialAutoUpdateTime: number = 60 * 5;
+  let autoUpdateTime: number = initialAutoUpdateTime;
   let autoUpdateInterval: any;
 
   let showMidnightAlert: boolean = false;
@@ -63,7 +65,7 @@
     } catch (e) {
       console.error("Error fetching quote:", e);
     } finally {
-      autoUpdateTime = 60;
+      autoUpdateTime = initialAutoUpdateTime;
       isFetching = false;
     }
   };
@@ -149,7 +151,7 @@
         if (autoUpdateTime > 0) {
           autoUpdateTime -= 1;
         } else {
-          autoUpdateTime = 60;
+          autoUpdateTime = initialAutoUpdateTime;
           clearInterval(autoUpdateInterval);
           fetchRate();
           lastUpdatedAt = new Date();
@@ -163,7 +165,7 @@
 
   onMount(autoUpdateRate);
 
-  $: offset = circumference - (autoUpdateTime / 60) * circumference;
+  $: offset = circumference - (autoUpdateTime / initialAutoUpdateTime) * circumference;
 </script>
 
 <div class="space-y-3">
@@ -200,8 +202,8 @@
         </svg>
 
         <!-- Countdown number -->
-        <span class="relative text-gray-700 text-sm font-semibold"
-          >{autoUpdateTime}</span
+        <span class="relative text-gray-700 text-xs font-semibold"
+          >{formatTime(autoUpdateTime)}</span
         >
       </div>
     {/if}
