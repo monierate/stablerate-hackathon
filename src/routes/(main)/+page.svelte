@@ -85,10 +85,11 @@
   // Filter changers by ramp type
   const filterChangersByRamp = (changers: any[]) => {
     return changers.filter((changer: any) => {
-      if (filter === "offramp")
-        return (
-          changer?.changer_tags.includes("offramp") && changer.pair.sell > 0
-        );
+      // if (filter === "offramp")
+      //   return (
+      //     changer?.changer_tags.includes("offramp") && changer.pair.sell > 0
+      //   );
+      if (filter === "offramp") return changer.pair.sell > 0;
       if (filter === "onramp") return changer.pair.buy > 0;
       return true;
     });
@@ -249,7 +250,7 @@
   />
   <meta
     name="description"
-    content="Real stablecoin prices and converter listed by exchanges. Free access to current and historic price data for USDT and USDC."
+    content="Real stablecoin prices and converter listed by exchanges. Free access to current and historic price data for USDT , USDC, and cNGN."
   />
   <meta
     name="og:title"
@@ -257,12 +258,12 @@
   />
   <meta
     name="og:description"
-    content="Real stablecoin prices and converter listed by exchanges. Free access to current and historic price data for USDT and USDC."
+    content="Real stablecoin prices and converter listed by exchanges. Free access to current and historic price data for USDT, USDC, and cNGN."
   />
-  <meta property="og:url" content="stablerate.app" />
+  <meta property="og:url" content="stablerate.co" />
   <meta
     property="og:image"
-    content="https://stablerate.app/og-images/home.jpg"
+    content="https://stablerate.co/og-images/home.jpg"
   />
 </svelte:head>
 
