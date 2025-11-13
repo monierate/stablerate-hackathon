@@ -25,7 +25,9 @@
   const currencySymbols = data.currencySymbols;
   let currencies = data.currencies || [];
   let prices = data.prices;
-  let tickerInfo = data?.historical?.ticker_info;
+  let tickerInfo = data?.historical?.ticker_info || {
+    price_change_percent_24hr: 0,
+  };
   let changers = data.changers || [];
   let markets = data?.markets?.rates || [];
 
