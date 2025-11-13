@@ -3,7 +3,7 @@
   import RateCard from "$lib/components/ProviderCard.svelte";
   import HomeSkeleton from "$lib/components/skeleton/HomeSkeleton.svelte";
   import RatesSkeleton from "$lib/components/skeleton/RatesSkeleton.svelte";
-  import ExchangeCard from "$lib/components/ExchangeCard.svelte";
+  import GraphCard from "$lib/components/GraphCard.svelte";
   import db from "$lib/db";
   import { onMount, onDestroy } from "svelte";
   import Header from "$lib/components/Header.svelte";
@@ -280,7 +280,7 @@
       </div>
 
       <div class="p-3 mb-4">
-        <ExchangeCard
+        <GraphCard
           {prices}
           from={base}
           to={quote}
