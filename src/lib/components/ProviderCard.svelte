@@ -1,5 +1,6 @@
 <script lang="ts">
   import { formatNumber } from "$lib";
+  import { loadImage } from "$lib/loadImage";
 
   export let rate: any;
 
@@ -13,11 +14,19 @@
     <div
       class={`w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center`}
     >
-      <img
-        src={rate.logo}
-        alt={rate.provider}
-        class="w-10 h-10 rounded-full object-contain"
-      />
+      {#await loadImage(rate.logo, "/icons/provider-default.png") then logoSrc}
+        <img
+          src={logoSrc}
+          alt={rate.provider}
+          class="w-10 h-10 rounded-full object-contain"
+        />
+      {:catch error}
+        <img
+          src="/icons/provider-default.png"
+          alt={rate.provider}
+          class="w-10 h-10 rounded-full object-contain"
+        />
+      {/await}
     </div>
 
     <div class="min-w-0">
