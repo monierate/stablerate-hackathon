@@ -72,8 +72,8 @@
   ) => {
     const response = await fetch(`/api/prices/historical?pair=${base}${quote}`);
     const result = await response.json();
-    priceChange = result.ticker_info.price_change_percent_24hr;
-    return result.data.prices;
+    priceChange = result?.ticker_info?.price_change_percent_24hr;
+    return result?.data?.prices;
   };
 
   const savePriceToDb = async () => {

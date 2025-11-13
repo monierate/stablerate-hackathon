@@ -8,18 +8,18 @@ import {
 } from "$lib/services/calls";
 
 export const load: LayoutServerLoad = async ({ fetch }) => {
-
-  const [ markets, currencies, changers, historical ] = await Promise.all([
-    getMarkets(fetch),
-    getAllCurrencies(fetch),
-    getAllChangers(fetch),
-    getHistoricalPrices(fetch)
-  ]);
+  const [markets, currencies, changers, historical]: [any, any, any, any] =
+    await Promise.all([
+      getMarkets(fetch),
+      getAllCurrencies(fetch),
+      getAllChangers(fetch),
+      getHistoricalPrices(fetch),
+    ]);
 
   return {
     currencies,
-    changers: changers.result || [],
-    prices: historical.prices,
+    changers: changers?.result || [],
+    prices: historical?.prices || [],
     currencySymbols,
     markets,
     historical,
