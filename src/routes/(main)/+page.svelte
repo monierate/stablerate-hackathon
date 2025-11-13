@@ -1,6 +1,6 @@
 <script lang="ts">
   import Filters from "$lib/components/Filters.svelte";
-  import RateCard from "$lib/components/ProviderCard.svelte";
+  import ProviderCard from "$lib/components/ProviderCard.svelte";
   import HomeSkeleton from "$lib/components/skeleton/HomeSkeleton.svelte";
   import RatesSkeleton from "$lib/components/skeleton/RatesSkeleton.svelte";
   import GraphCard from "$lib/components/GraphCard.svelte";
@@ -310,7 +310,7 @@
       {:else}
         <div class="px-4 py-4 space-y-3">
           {#each rates as r}
-            <RateCard rate={r} />
+            <ProviderCard rate={r} />
           {/each}
         </div>
       {/if}
