@@ -27,7 +27,7 @@
   let prices = data.prices;
   let tickerInfo = data?.historical?.ticker_info;
   let changers = data.changers || [];
-  let markets = data?.markets.rates || [];
+  let markets = data?.markets?.rates || [];
 
   let isDataLoading: boolean = true;
   let isRatesLoading: boolean = false;
