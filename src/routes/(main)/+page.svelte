@@ -96,17 +96,8 @@
     });
   };
 
-  // Filter changers by trading pair
-  const filterChangersByPair = (filteredChangers: any[]) => {
-    const pairKey = `${base}${quote}`.toLowerCase();
-    return filteredChangers.filter((changer: any) => {
-      const pairs = changer.pairs || {};
-      return Object.keys(pairs).some((key) => key.toLowerCase() === pairKey);
-    });
-  };
-
   // Extract and attach only the matching pair
-  const getChangersWithPair = (changers: any[], rates: any[]) => {
+  const getChangersWithRates = (changers: any[], rates: any[]) => {
     return changers
       .map((changer) => {
         const matchingRate = rates.find((rate) => rate.code === changer.code);
@@ -127,13 +118,10 @@
     // Step 1: Filter by ramp type
     const rampFiltered = filterChangers();
 
-    // Step 2: Filter by trading pair
-    const pairFiltered = filterChangersByPair(rampFiltered);
+    // Step 2: Attach changer info
+    const changersWithRates = getChangersWithRates(rampFiltered, markets);
 
-    // Step 3: Attach pair info
-    const changersWithPair = getChangersWithPair(pairFiltered, markets);
-
-    const changers = filterChangersByRamp(changersWithPair);
+    const changers = filterChangersByRamp(changersWithRates);
 
     // Step 4: Map and assign globally to `rates`
     rates = changers.map((changer: any) => ({
