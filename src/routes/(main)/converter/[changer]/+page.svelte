@@ -50,6 +50,31 @@
   };
 </script>
 
+<svelte:head>
+  <title>Convert {from} to {to} on {changer.name} | Stablerate</title>
+  <meta
+    name="title"
+    content="Convert {from} to {to} on {changer.name} | Stablerate"
+  />
+  <meta
+    name="description"
+    content="Convert {from} to {to} on {changer.name} using real stablecoin prices."
+  />
+  <meta
+    name="og:title"
+    content="Convert {from} to {to} on {changer.name} | Stablerate"
+  />
+  <meta
+    name="og:description"
+    content="Convert {from} to {to} on {changer.name} using real stablecoin prices."
+  />
+  <meta property="og:url" content="stablerate.co" />
+  <meta
+    property="og:image"
+    content="https://stablerate.co/og-images/converter.jpg"
+  />
+</svelte:head>
+
 <Header title={`${changer.name} Converter`} showLogo={false} allowBack={true} />
 
 <div class="app-container min-h-screen bg-white flex flex-col pb-24">
