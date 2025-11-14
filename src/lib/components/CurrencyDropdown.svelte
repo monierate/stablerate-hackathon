@@ -7,6 +7,7 @@
   export let className: string = "";
   export let parentClassName: string = "";
   export let hideOpenIcon: boolean = false;
+  export let id: string = "";
 
   let open = false;
 
@@ -28,6 +29,7 @@
     type="button"
     class="flex items-center justify-between w-full px-4 py-3 bg-gray-100 rounded-full active:scale-[0.98] transition-transform duration-100 {className}"
     on:click={() => (open = !open)}
+    id={id}
   >
     <div class="flex items-center space-x-3">
       {#if selected}
@@ -42,7 +44,7 @@
       {/if}
     </div>
 
-    {#if hideOpenIcon}
+    {#if hideOpenIcon === false}
     <svg
       xmlns="http://www.w3.org/2000/svg"
       class="w-5 h-5 text-gray-500 transition-transform duration-200"
