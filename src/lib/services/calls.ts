@@ -16,6 +16,12 @@ export const getAllChangers = async (fetch: any) => {
   return result.data;
 };
 
+export const getChanger = async (fetch: any, changerCode: string) => {
+  const response = await fetch(`/api/changers/get_changer?code=${changerCode}`);
+  const result = await response.json();
+  return result.data;
+};
+
 // price fetching helper
 export const getHistoricalPrices = async (
   fetch: any,
