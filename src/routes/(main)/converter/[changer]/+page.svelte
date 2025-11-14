@@ -3,45 +3,75 @@
   import BottomNav from "$lib/components/BottomNav.svelte";
   import CurrencyDropdown from "$lib/components/CurrencyDropdown.svelte";
   import AutoRefresh from "$lib/components/AutoRefresh.svelte";
+  import { formatNumber } from "$lib";
+  import { setQueryParam } from "$lib/url";
+
+  interface Market {
+    code: string;
+    buy?: number;
+    sell?: number;
+    last_updated: string;
+  }
+  interface Changer {
+    name: string;
+    icon: string;
+    bio?: string;
+    link?: string;
+    is_active: boolean;
+    code: string;
+  }
 
   export let data;
 
-  const { changer, changerInfo } = data;
+  const { changerCode, changer, fiatCurrencyCodes, cryptoCurrencyCodes } =
+    data as {
+      changerCode: string;
+      changer: Changer;
+      fiatCurrencyCodes: string[];
+      cryptoCurrencyCodes: string[];
+    };
+
   $: from = data.from as string;
   $: to = data.to as string;
   $: amount = data.amount as number;
+  $: market = data.market as Market;
+  $: isLoading = data.isLoading as boolean;
 
-  function format(n: number) {
-    return Intl.NumberFormat().format(n);
-  }
+  $: rate = market?.buy ?? market?.sell ?? 0;
+  $: inverseRate = rate ? 1 / rate : 0;
+
+  const onFromChange = (value: string) => {
+    isLoading = true;
+    setQueryParam("From", value);
+  };
+  const onToChange = (value: string) => {
+    isLoading = true;
+    setQueryParam("To", value);
+  };
 </script>
 
-<Header
-  title={`${changerInfo.displayName} Converter`}
-  showLogo={false}
-  allowBack={true}
-/>
+<Header title={`${changer.name} Converter`} showLogo={false} allowBack={true} />
 
 <div class="app-container min-h-screen bg-white flex flex-col pb-24">
   <div class="px-5 pt-10 pb-6 border-b border-gray-100">
     <div class="flex items-center space-x-3">
       <img
-        src={changerInfo.logo}
+        src={`/icons/${changer.icon}`}
         class="w-10 h-10 rounded-lg object-contain"
-        alt={changerInfo.displayName}
+        alt={changer.name}
       />
 
       <div>
         <h1 class="text-xl font-bold text-gray-800 capitalize">
-          {changerInfo.displayName}
+          {changer.name}
         </h1>
         <p class="text-sm text-gray-500">
-          {from} to {to} conversion on {changerInfo.displayName}
+          {from} to {to} conversion on {changer.name}
         </p>
       </div>
     </div>
 
-    <p class="text-gray-500 text-sm mt-2">{changerInfo.tagline}</p>
+    <p class="text-gray-500 text-sm mt-2">{changer.bio}</p>
   </div>
 
   <div class="px-5 py-6 space-y-6">
@@ -51,8 +81,11 @@
       <input
         id="amount"
         type="number"
-        value={amount}
+        bind:value={amount}
         class="w-full bg-gray-100 rounded-xl px-4 py-4 text-lg outline-none border border-transparent focus:border-blue-400 transition"
+        autocomplete="off"
+        on:change={() => setQueryParam("Amount", amount.toString())}
+        disabled={isLoading}
       />
     </div>
 
@@ -61,11 +94,13 @@
       <label class="block text-sm text-gray-600" for="from">From</label>
       <CurrencyDropdown
         bind:selected={from}
-        options={["USDT", "USDC"]}
+        options={cryptoCurrencyCodes}
         className="!w-full rounded-xl py-4"
         parentClassName="max-w-full mt-2"
         hideOpenIcon={false}
         id="from"
+        onChange={onFromChange}
+        disabled={isLoading}
       />
     </div>
 
@@ -74,11 +109,13 @@
       <label class="block text-sm text-gray-600" for="to">To</label>
       <CurrencyDropdown
         bind:selected={to}
-        options={["NGN", "USD"]}
+        options={fiatCurrencyCodes}
         className="!w-full rounded-xl py-4"
         parentClassName="max-w-full mt-2"
         hideOpenIcon={false}
         id="to"
+        onChange={onToChange}
+        disabled={isLoading}
       />
     </div>
 
@@ -90,21 +127,25 @@
         1 {from} =
       </p>
       <p class="font-semibold text-2xl">
-        {format(changerInfo.rate.base)}
+        {formatNumber(rate * amount)}
         {to}
       </p>
       <div>
-        <p>1 {from} = {format(changerInfo.rate.base)} {to}</p>
-        <p>1 {to} = {changerInfo.rate.inverse.toFixed(8)} {from}</p>
+        <p>1 {from} = {formatNumber(rate)} {to}</p>
+        <p>1 {to} = {inverseRate.toFixed(8)} {from}</p>
       </div>
     </div>
 
-    <AutoRefresh />
+    <AutoRefresh
+      bind:isFetching={isLoading}
+      onExpire={() => setQueryParam("From", from)}
+      lastUpdatedAt={new Date(market?.last_updated || new Date())}
+    />
   </div>
 
   <div class="p-4">
-    <a href={`/changer/${changer}`} class="block w-full button">
-      Open {changerInfo.displayName}
+    <a href={`/changer/${changerCode}`} class="block w-full button">
+      Open {changer.name}
     </a>
   </div>
 </div>

@@ -1,37 +1,103 @@
 import type { PageServerLoad } from "./$types";
+import { getMarkets, getChanger } from "$lib/services/calls";
+import { error } from "@sveltejs/kit";
 
-export const load: PageServerLoad = ({ params, url }) => {
-  const changer = params.changer;
+// ------ Types -------
+interface CurrencyItem {
+  code?: string;
+  type?: string;
+  is_active?: boolean;
+}
 
-  const from = url.searchParams.get("from") || "USD";
-  const to = url.searchParams.get("to") || "NGN";
-  const amount = Number(url.searchParams.get("amount") || 1);
+interface Market {
+  code: string;
+  buy?: number;
+  sell?: number;
+  last_updated: string;
+}
 
-  const changerInfo = {
-    name: changer,
-    displayName: "Blockroll",
-    logo: "/icons/blockroll.png",
-    tagline: "Stablecoin-powered banking for African Freelancers",
-    supportedPairs: ["USD → NGN", "USD → KES", "GBP → NGN"],
+interface MarketsResponse {
+  rates: Market[];
+}
 
-    rate: {
-      base: 1478, // 1 USD = 1478 NGN
-      inverse: 1 / 1478, // 1 NGN = 0.00067659 USD
-      updatedAt: "2025-01-01 12:00 GMT",
-    },
+interface Changer {
+  name: string;
+  icon: string;
+  bio?: string;
+  link?: string;
+  is_active: boolean;
+  code: string;
+}
 
-    fees: {
-      fixed: 1.99,
-      percentage: 0.015,
-      estimatedDelivery: "Instant to 10 minutes",
-    },
-  };
+// ---------- Load Function ----------
+export const load: PageServerLoad = async ({ params, url, fetch, parent, depends }) => {
+  const changerCode = params.changer;
+  const parentData = await parent();
+
+  // Declare dependencies for query params
+  depends('query:From');
+  depends('query:To');
+
+  const from = url.searchParams.get("From") ?? "USDT";
+  const to = url.searchParams.get("To") ?? "NGN";
+  const amount = Number(url.searchParams.get("Amount") ?? 1);
+
+  let markets = (await getMarkets(fetch, from, to)) as MarketsResponse | null;
+
+  // fallback markets
+  if (!markets) {
+    markets = (await getMarkets(fetch, to, from)) as MarketsResponse | null;
+  }
+
+  if (!markets) {
+    throw error(500, "Could not retrieve market data");
+  }
+
+  const changer = (await getChanger(fetch, changerCode)) as Changer | null;
+
+  if (!changer || !changer.is_active) {
+    throw error(404, "Changer not found");
+  }
+
+  const currencies = parentData?.currencies ?? [];
+  const market = getChangerMarket(markets, changerCode);
+
+
+  if (!market) {
+    throw error(500, "Could not retrieve market data");
+  }
+
+  const fiatCurrencyCodes = extractCurrencyCodes(currencies, "fiat");
+  const cryptoCurrencyCodes = extractCurrencyCodes(currencies, "crypto");
 
   return {
-    changer,
+    changerCode,
     from,
     to,
     amount,
-    changerInfo,
+    fiatCurrencyCodes,
+    cryptoCurrencyCodes,
+    changer,
+    market,
+    isLoading: false
   };
+};
+
+// ---------- Helper Functions ----------
+const extractCurrencyCodes = (
+  currencies: CurrencyItem[],
+  type: "fiat" | "crypto"
+): string[] =>
+  currencies
+    .filter(
+      (c) =>
+        c?.type?.toLowerCase() === type &&
+        Boolean(c.is_active) &&
+        Boolean(c.code)
+    )
+    .map((c) => c.code!.toUpperCase());
+
+const getChangerMarket = (markets: MarketsResponse, changerCode: string) => {
+  const code = changerCode.toLowerCase();
+  return markets.rates.find((m) => m.code.toLowerCase() === code) ?? null;
 };

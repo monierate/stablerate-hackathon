@@ -8,7 +8,7 @@
   // NEW: Optional callback
   export let onExpire: (() => void) | null = null;
 
-  let initialAutoUpdateTime: number = 60 * 5;
+  export let initialAutoUpdateTime: number = 60 * 5;
   let autoUpdateTime: number = initialAutoUpdateTime;
   let autoUpdateInterval: any;
 
@@ -19,7 +19,11 @@
   const autoUpdateRate = () => {
     try {
       autoUpdateInterval = setInterval(() => {
-        if (isFetching) return;
+        if (isFetching) {
+          // ── Fetching in progress ───────────────────────
+          autoUpdateTime = initialAutoUpdateTime;
+          return;
+        };
 
         if (autoUpdateTime > 0) {
           autoUpdateTime -= 1;

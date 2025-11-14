@@ -8,6 +8,7 @@
   export let parentClassName: string = "";
   export let hideOpenIcon: boolean = false;
   export let id: string = "";
+  export let disabled: boolean = false;
 
   let open = false;
 
@@ -27,9 +28,10 @@
 <div class="relative w-full max-w-[240px] {parentClassName}">
   <button
     type="button"
-    class="flex items-center justify-between w-full px-4 py-3 bg-gray-100 rounded-full active:scale-[0.98] transition-transform duration-100 {className}"
-    on:click={() => (open = !open)}
-    id={id}
+    class="flex items-center justify-between w-full px-4 py-3 bg-gray-100 rounded-full active:scale-[0.98] transition-transform duration-100 {className} disabled:opacity-50 disabled:cursor-not-allowed"
+    on:click={() => (disabled ? null : (open = !open))}
+    {id}
+    {disabled}
   >
     <div class="flex items-center space-x-3">
       {#if selected}
@@ -45,21 +47,21 @@
     </div>
 
     {#if hideOpenIcon === false}
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      class="w-5 h-5 text-gray-500 transition-transform duration-200"
-      class:rotate-180={open}
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-    >
-      <path
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        stroke-width="2"
-        d="M19 9l-7 7-7-7"
-      />
-    </svg>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="w-5 h-5 text-gray-500 transition-transform duration-200"
+        class:rotate-180={open}
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M19 9l-7 7-7-7"
+        />
+      </svg>
     {/if}
   </button>
 

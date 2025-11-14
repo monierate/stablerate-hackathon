@@ -18,6 +18,9 @@ export const getAllChangers = async (fetch: any) => {
 
 export const getChanger = async (fetch: any, changerCode: string) => {
   const response = await fetch(`/api/changers/get_changer?code=${changerCode}`);
+  if (!response.ok) {
+    return null;
+  }
   const result = await response.json();
   return result.data;
 };
@@ -42,6 +45,9 @@ export const getMarkets = async (
   const response = await fetch(
     `/api/currencies/get_markets?base=${base}&quote=${quote}`
   );
+  if (!response.ok) {
+    return null;
+  }
   const result = await response.json();
   return result.data;
 };
