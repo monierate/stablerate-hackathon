@@ -42,15 +42,11 @@ export const load: PageServerLoad = async ({ params, url, fetch, parent, depends
   const to = url.searchParams.get("To") ?? "NGN";
   const amount = Number(url.searchParams.get("Amount") ?? 1);
 
-  let markets = (await getMarkets(fetch, from, to)) as MarketsResponse | null;
-
-  // fallback markets
-  if (!markets) {
-    markets = (await getMarkets(fetch, to, from)) as MarketsResponse | null;
-  }
+  let markets = (await getMarkets(fetch, from, to)) as MarketsResponse;
+  let unsupportedCurrency: boolean = false;
 
   if (!markets) {
-    throw error(500, "Could not retrieve market data");
+    unsupportedCurrency = true;
   }
 
   const changer = (await getChanger(fetch, changerCode)) as Changer | null;
@@ -61,11 +57,6 @@ export const load: PageServerLoad = async ({ params, url, fetch, parent, depends
 
   const currencies = parentData?.currencies ?? [];
   const market = getChangerMarket(markets, changerCode);
-
-
-  if (!market) {
-    throw error(500, "Could not retrieve market data");
-  }
 
   const fiatCurrencyCodes = extractCurrencyCodes(currencies, "fiat");
   const cryptoCurrencyCodes = extractCurrencyCodes(currencies, "crypto");
@@ -79,6 +70,7 @@ export const load: PageServerLoad = async ({ params, url, fetch, parent, depends
     cryptoCurrencyCodes,
     changer,
     market,
+    unsupportedCurrency,
     isLoading: false
   };
 };
@@ -99,5 +91,5 @@ const extractCurrencyCodes = (
 
 const getChangerMarket = (markets: MarketsResponse, changerCode: string) => {
   const code = changerCode.toLowerCase();
-  return markets.rates.find((m) => m.code.toLowerCase() === code) ?? null;
+  return markets?.rates?.find((m) => m.code.toLowerCase() === code) ?? null;
 };

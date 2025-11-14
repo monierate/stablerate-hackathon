@@ -36,6 +36,7 @@
   $: amount = data.amount as number;
   $: market = data.market as Market;
   $: isLoading = data.isLoading as boolean;
+  $: unsupportedCurrency = data.unsupportedCurrency as boolean;
 
   $: rate = market?.buy ?? market?.sell ?? 0;
   $: inverseRate = rate ? 1 / rate : 0;
@@ -145,27 +146,45 @@
     </div>
 
     <!-- RATE CONVERSION -->
-    <div
-      class="bg-gray-50 rounded-2xl p-4 space-y-1 text-sm text-gray-700 border border-gray-100"
-    >
-      <p class="font-semibold text-lg">
-        1 {from} =
-      </p>
-      <p class="font-semibold text-2xl">
-        {formatNumber(rate * amount)}
-        {to}
-      </p>
-      <div>
-        <p>1 {from} = {formatNumber(rate)} {to}</p>
-        <p>1 {to} = {inverseRate.toFixed(8)} {from}</p>
+    {#if unsupportedCurrency && !isLoading}
+      <div
+        class="bg-red-50 rounded-2xl p-4 space-y-1 text-sm text-red-700 border border-red-100"
+      >
+        <p class="font-semibold text-lg">Unsupported Currency Pair</p>
+        <p class="text-red-600">
+          The currency pair {from} to {to} is not supported on {changer.name}.
+          Please select different currencies.
+        </p>
       </div>
-    </div>
+    {:else if isLoading}
+      <div
+        class="bg-gray-100 h-24 rounded-2xl p-4 space-y-1 text-sm text-gray-500 border border-gray-100 animate-pulse"
+      ></div>
+    {:else}
+      <div
+        class="bg-gray-50 rounded-2xl p-4 space-y-1 text-sm text-gray-700 border border-gray-100"
+      >
+        <p class="font-semibold text-lg">
+          1 {from} =
+        </p>
+        <p class="font-semibold text-2xl">
+          {formatNumber(rate * amount)}
+          {to}
+        </p>
+        <div>
+          <p>1 {from} = {formatNumber(rate)} {to}</p>
+          <p>1 {to} = {inverseRate.toFixed(8)} {from}</p>
+        </div>
+      </div>
+    {/if}
 
-    <AutoRefresh
-      bind:isFetching={isLoading}
-      onExpire={() => setQueryParam("From", from)}
-      lastUpdatedAt={new Date(market?.last_updated || new Date())}
-    />
+    {#if !unsupportedCurrency || (unsupportedCurrency && isLoading)}
+      <AutoRefresh
+        bind:isFetching={isLoading}
+        onExpire={() => setQueryParam("From", from)}
+        lastUpdatedAt={new Date(market?.last_updated || new Date())}
+      />
+    {/if}
   </div>
 
   <div class="p-4">
