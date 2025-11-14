@@ -33,7 +33,7 @@
 
 <header class="sticky top-0 z-50 w-full bg-white transition-all duration-200">
   <div
-    class="app-container flex items-center justify-between h-16 px-4 bg-white border-b transition-colors duration-200"
+    class="app-container flex items-center justify-between h-16 px-2 bg-white border-b transition-colors duration-200"
     class:border-gray-200={scrolled}
     class:border-transparent={!scrolled}
   >
