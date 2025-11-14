@@ -5,6 +5,7 @@
   import AutoRefresh from "$lib/components/AutoRefresh.svelte";
   import { formatNumber } from "$lib";
   import { setQueryParam } from "$lib/url";
+  import { loadImage } from "$lib/loadImage";
 
   interface Market {
     code: string;
@@ -81,11 +82,19 @@
 <div class="app-container min-h-screen bg-white flex flex-col pb-24">
   <div class="px-5 pt-10 pb-6 border-b border-gray-100">
     <div class="flex items-center space-x-3">
-      <img
-        src={`/icons/${changer.icon}`}
-        class="w-10 h-10 rounded-lg object-contain"
-        alt={changer.name}
-      />
+      {#await loadImage(`/icons/${changer.icon}`, "/icons/provider-default.png") then logoSrc}
+        <img
+          src={logoSrc}
+          class="w-10 h-10 rounded-lg object-contain"
+          alt={changer.name}
+        />
+      {:catch error}
+        <img
+          src="/icons/provider-default.png"
+          alt={changer.name}
+          class="w-10 h-10 rounded-lg object-contain"
+        />
+      {/await}
 
       <div>
         <h1 class="text-xl font-bold text-gray-800 capitalize">
