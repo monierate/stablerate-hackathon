@@ -197,10 +197,13 @@
   </div>
 
   <div class="p-4">
-    <a href={`/changer/${changerCode}`} class="block w-full button">
+    <a
+      href={`/changer/${changerCode}?utm_source=stablerate&utm_medium=website&utm_campaign=stablerate`}
+      class="block w-full button"
+    >
       Open {changer.name}
     </a>
   </div>
 </div>
 
-<BottomNav currentPage="" />
+<!-- <BottomNav currentPage="" /> -->

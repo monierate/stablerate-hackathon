@@ -134,6 +134,7 @@
       pair: `${base}/${quote}`,
       url: changer.link,
       currencySymbol: currencySymbols[quote] || quote,
+      changer_code: changer.code,
     }));
 
     rates.sort((a: any, b: any) =>

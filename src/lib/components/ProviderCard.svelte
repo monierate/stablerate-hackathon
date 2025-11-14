@@ -7,7 +7,8 @@
   const formatrate = (a: number) => `${formatNumber(a, "en-US", 0, 0)}`;
 </script>
 
-<div
+<a
+  href={`/converter/${rate.changer_code}`}
   class="flex items-center justify-between gap-4 p-4 bg-white rounded-xl border border-gray-200"
 >
   <div class="flex items-center gap-3">
@@ -80,4 +81,4 @@
       {rate.changePct.toFixed(2)}%
     </div>
   </div>
-</div>
+</a>
