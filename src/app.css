@@ -17,7 +17,7 @@
 
 @layer components {
     .app-container {
-        @apply w-full max-w-md md:max-w-xl mx-auto;
+        @apply w-full max-w-md md:max-w-3xl mx-auto;
     }
 
     .button {
