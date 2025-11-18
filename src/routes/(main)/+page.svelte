@@ -1,9 +1,9 @@
 <script lang="ts">
   import Filters from "$lib/components/Filters.svelte";
-  import RateCard from "$lib/components/ProviderCard.svelte";
+  import ProviderCard from "$lib/components/ProviderCard.svelte";
   import HomeSkeleton from "$lib/components/skeleton/HomeSkeleton.svelte";
   import RatesSkeleton from "$lib/components/skeleton/RatesSkeleton.svelte";
-  import ExchangeCard from "$lib/components/ExchangeCard.svelte";
+  import GraphCard from "$lib/components/GraphCard.svelte";
   import db from "$lib/db";
   import { onMount, onDestroy } from "svelte";
   import Header from "$lib/components/Header.svelte";
@@ -25,9 +25,11 @@
   const currencySymbols = data.currencySymbols;
   let currencies = data.currencies || [];
   let prices = data.prices;
-  let tickerInfo = data?.historical.ticker_info;
+  let tickerInfo = data?.historical?.ticker_info || {
+    price_change_percent_24hr: 0,
+  };
   let changers = data.changers || [];
-  let markets = data?.markets.rates || [];
+  let markets = data?.markets?.rates || [];
 
   let isDataLoading: boolean = true;
   let isRatesLoading: boolean = false;
@@ -132,6 +134,7 @@
       pair: `${base}/${quote}`,
       url: changer.link,
       currencySymbol: currencySymbols[quote] || quote,
+      changer_code: changer.code,
     }));
 
     rates.sort((a: any, b: any) =>
@@ -280,7 +283,7 @@
       </div>
 
       <div class="p-3 mb-4">
-        <ExchangeCard
+        <GraphCard
           {prices}
           from={base}
           to={quote}
@@ -310,7 +313,7 @@
       {:else}
         <div class="px-4 py-4 space-y-3">
           {#each rates as r}
-            <RateCard rate={r} />
+            <ProviderCard rate={r} />
           {/each}
         </div>
       {/if}

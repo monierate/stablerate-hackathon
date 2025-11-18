@@ -1,23 +1,33 @@
 <script lang="ts">
   import { formatNumber } from "$lib";
+  import { loadImage } from "$lib/loadImage";
 
   export let rate: any;
 
   const formatrate = (a: number) => `${formatNumber(a, "en-US", 0, 0)}`;
 </script>
 
-<div
+<a
+  href={`/converter/${rate.changer_code}`}
   class="flex items-center justify-between gap-4 p-4 bg-white rounded-xl border border-gray-200"
 >
   <div class="flex items-center gap-3">
     <div
       class={`w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center`}
     >
-      <img
-        src={rate.logo}
-        alt={rate.provider}
-        class="w-10 h-10 rounded-full object-contain"
-      />
+      {#await loadImage(rate.logo, "/icons/provider-default.png") then logoSrc}
+        <img
+          src={logoSrc}
+          alt={rate.provider}
+          class="w-10 h-10 rounded-full object-contain"
+        />
+      {:catch error}
+        <img
+          src="/icons/provider-default.png"
+          alt={rate.provider}
+          class="w-10 h-10 rounded-full object-contain"
+        />
+      {/await}
     </div>
 
     <div class="min-w-0">
@@ -71,4 +81,4 @@
       {rate.changePct.toFixed(2)}%
     </div>
   </div>
-</div>
+</a>

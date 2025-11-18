@@ -10,7 +10,7 @@
 </script>
 
 <!-- Bottom Navigation -->
-<nav class="fixed bottom-0 left-0 w-full bg-white border-t border-gray-200 z-[100]">
+<nav class="fixed bottom-0 left-0 w-full bg-white border-t border-gray-200 z-[100] md:hidden">
   <div class="max-w-md mx-auto flex justify-around items-center py-2">
     {#each Object.entries(links) as [label, path]}
       <a

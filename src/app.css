@@ -17,15 +17,15 @@
 
 @layer components {
     .app-container {
-        @apply w-full max-w-md md:max-w-xl mx-auto;
+        @apply w-full max-w-md md:max-w-3xl mx-auto;
     }
 
     .button {
-        @apply px-4 py-2 rounded-md bg-primary text-white hover:bg-primary/90 transition-colors shadow-sm;
+        @apply px-4 py-3 rounded-md bg-primary text-white hover:bg-primary/90 transition-colors shadow-sm text-center font-semibold;
     }
 
     .secondary-button {
-        @apply flex-1 bg-primary/10 hover:bg-gray-200 text-primary font-medium py-2 rounded-lg;
+        @apply flex-1 bg-primary/10 hover:bg-gray-200 text-primary font-medium py-3 rounded-lg text-center font-semibold;
     }
 
 }

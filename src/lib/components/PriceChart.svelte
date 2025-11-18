@@ -190,7 +190,7 @@
 
 <div class="w-full">
   <div class="relative max-h-[150px]">
-    <canvas bind:this={canvas}></canvas>
+    <canvas bind:this={canvas} class="md:!w-full"></canvas>
   </div>
 
   <div class="flex justify-between text-sm text-gray-400 mt-2 px-1">
