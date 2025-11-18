@@ -17,20 +17,20 @@
   >
   <meta
     name="og:title"
-    content="Convert {from} to {to} Instantly | Accurate {from}-{to} Exchange Rate | Stablerate"
+    content="Convert {from} to {to} | Accurate {from}-{to} Exchange Rate | Stablerate"
   />
   <meta
     name="description"
-    content="Easily convert {from} to {to} with real-time, accurate exchange rates powered by Stablerate. Get fast and reliable currency conversions anytime."
+    content="Easily convert {from} to {to} with real-time, accurate exchange rate. Get fast and reliable currency conversions anytime."
   />
   <meta
     name="og:description"
     content="Instantly convert {from} to {to} with live, reliable exchange rates. Stablerate gives you the most accurate currency conversion data in real time."
   />
-  <meta property="og:url" content="stablerate.app" />
+  <meta property="og:url" content="stablerate.co" />
   <meta
     property="og:image"
-    content="https://stablerate.app/og-images/converter.jpg"
+    content="https://stablerate.co/og-images/converter.jpg"
   />
 </svelte:head>
 
