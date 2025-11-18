@@ -232,7 +232,7 @@
 </script>
 
 <svelte:head>
-  <title>Stablecoin Price Tracker | Stablerate App</title>
+  <title>Stablecoin Price Tracker | Stablerate</title>
   <meta
     name="title"
     content="Stablecoin Prices, Converter and Market Capitalisation."

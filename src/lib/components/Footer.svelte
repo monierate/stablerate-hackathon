@@ -144,9 +144,9 @@
       <!-- Expanded Full Info (text unchanged) -->
       <section class="space-y-6 text-sm leading-relaxed text-gray-500">
         <div>
-          <h2 class="title2">Stablerate App: Your Daily Stablecoin Data Hub</h2>
+          <h2 class="title2">Stablerate: Your Daily Stablecoin Data Hub</h2>
           <p>
-            Welcome to <strong>Stablerate App</strong>! We are your go-to source
+            Welcome to <strong>Stablerate</strong>! We are your go-to source
             for
             <strong
               >up-to-the-minute stablecoin prices, charts, and market data</strong
@@ -195,7 +195,7 @@
         </div>
 
         <div>
-          <h3 class="title2">Does Stablerate App List Every Stablecoin?</h3>
+          <h3 class="title2">Does Stablerate List Every Stablecoin?</h3>
           <p>
             Our focus is on <strong>quality over quantity</strong>. We aim to
             list all stablecoin assets we can verify, prioritising
@@ -239,7 +239,7 @@
         <div>
           <h3 class="title2">Important Disclaimer</h3>
           <p>
-            <strong>Stablerate App is strictly a data tool.</strong> We do not
+            <strong>Stablerate is strictly a data tool.</strong> We do not
             offer financial or investment advice regarding which stablecoins,
             tokens, or assets make a good investment, nor do we advise on the
             timing of purchases or sales. Please remember that the prices,
@@ -267,7 +267,7 @@
 
   <!-- Bottom Always Visible -->
   <div class="mt-8 pb-8 text-sm space-y-4">
-    <p>© 2025 Stablerate App. All Rights Reserved.</p>
+    <p>© 2025 Stablerate. All Rights Reserved.</p>
     <p>
       <a
         href="mailto:hello@stablerate.app"
