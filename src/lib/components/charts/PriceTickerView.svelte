@@ -29,14 +29,14 @@
     "1Y": "yearly",
   };
 
-  const fetchData = async (interval: string) => {
+  const fetchData = async (interval: string, intervalType: RangeType) => {
     isLoading = true;
     try {
       const response = await getHistoricalPrices(fetch, base, quote, interval);
       if (response) {
         data = response.prices;
         tickerInfo = response.ticker_info;
-        selectedRange = interval as RangeType;
+        selectedRange = intervalType as RangeType;
         isLog = false;
         showDatePicker = false;
       }
@@ -49,7 +49,7 @@
 
   const changeInterval = async (range: RangeType) => {
     const interval = intervals[range];
-    await fetchData(interval);
+    await fetchData(interval, range);
   };
 
   // Range configurations
