@@ -200,6 +200,7 @@
     {isLog}
     {isLoading}
     onHover={handleChartHover}
+    quote={currencySymbols[quote] || quote}
   />
 </div>
 

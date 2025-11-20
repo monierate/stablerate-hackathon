@@ -37,6 +37,7 @@
     price: number | null,
     date: string | null
   ) => void = () => {};
+  export let quote: string;
 
   let canvas: HTMLCanvasElement;
   let chart: Chart | null = null;
@@ -110,7 +111,7 @@
             ticks: {
               color: "#6b7280",
               font: { size: 11 },
-              callback: (value) => `$${Number(value).toLocaleString()}`,
+              callback: (value) => `${quote}${Number(value).toLocaleString()}`,
             },
             grid: {
               color: "rgba(0,0,0,0.05)",
@@ -132,7 +133,7 @@
             callbacks: {
               title: (items) => items[0]?.label || "",
               label: (context) =>
-                `$${Number(context.parsed.y).toLocaleString()}`,
+                `${quote}${Number(context.parsed.y).toLocaleString()}`,
             },
           },
         },
@@ -265,19 +266,19 @@
     <div>
       <p class="text-xs text-gray-500 mb-1">High</p>
       <p class="text-sm font-semibold text-gray-900">
-        ${Math.max(...prices).toLocaleString()}
+        {quote}{Math.max(...prices).toLocaleString()}
       </p>
     </div>
     <div>
       <p class="text-xs text-gray-500 mb-1">Low</p>
       <p class="text-sm font-semibold text-gray-900">
-        ${Math.min(...prices).toLocaleString()}
+        {quote}{Math.min(...prices).toLocaleString()}
       </p>
     </div>
     <div>
       <p class="text-xs text-gray-500 mb-1">Avg</p>
       <p class="text-sm font-semibold text-gray-900">
-        ${(prices.reduce((a, b) => a + b, 0) / prices.length).toLocaleString(
+        {quote}{(prices.reduce((a, b) => a + b, 0) / prices.length).toLocaleString(
           "en-US",
           { maximumFractionDigits: 0 }
         )}
