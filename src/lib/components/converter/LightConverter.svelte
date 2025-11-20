@@ -2,6 +2,7 @@
   import { getQuote } from "$lib/services/calls";
   import { browser } from "$app/environment";
   import MiniCurrencyDropdown from "../MiniCurrencyDropdown.svelte";
+  import { NumberFormatter } from "$lib/numberFormatter";
 
   export let cryptoList = ["USDT"];
   export let fiatList = ["NGN"];
@@ -14,9 +15,9 @@
   export let onQuoteChange: (currency: string) => void = () => {};
   export let onBaseChange: (currency: string) => void = () => {};
 
-  let buyAmount = "";
-  let spendAmount = "";
-  let isFetching = false;
+  const buyAmount: any = new NumberFormatter();
+  const spendAmount: any = new NumberFormatter();
+  let isFetching: boolean = false;
 
   const fetchRate = async () => {
     if (!browser) return;
@@ -32,13 +33,13 @@
   };
 
   const updateFromBuy = () => {
-    const num = parseFloat(buyAmount || "0");
-    spendAmount = (num * rate).toString();
+    const num = parseFloat(buyAmount.raw || "0");
+    spendAmount.handler = (num * rate).toString();
   };
 
   const updateFromSpend = () => {
-    const num = parseFloat(spendAmount || "0");
-    buyAmount = (num / rate).toFixed(6);
+    const num = parseFloat(spendAmount.raw || "0");
+    buyAmount.handler = (num / rate).toFixed(6);
   };
 
   const updateBase = (currency: string) => {
@@ -84,11 +85,12 @@
 
     <!-- Input -->
     <input
-      type="number"
+      type="text"
       placeholder="0"
-      bind:value={buyAmount}
+      bind:value={buyAmount.handler}
       on:input={updateFromBuy}
       class="w-full bg-transparent text-2xl font-semibold focus:outline-none"
+       bind:this={buyAmount.inputElement}
     />
   </div>
 
@@ -117,11 +119,12 @@
 
     <!-- Input -->
     <input
-      type="number"
+      type="text"
       placeholder="10 – 50,000"
-      bind:value={spendAmount}
+      bind:value={spendAmount.handler}
       on:input={updateFromSpend}
       class="w-full bg-transparent text-2xl font-semibold focus:outline-none"
+      bind:this={spendAmount.inputElement}
     />
   </div>
 
