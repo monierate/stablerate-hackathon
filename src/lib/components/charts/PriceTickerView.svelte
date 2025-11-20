@@ -14,6 +14,7 @@
   export let quote: string = "NGN";
   export let data: PriceData[] = [];
   export let tickerInfo: any;
+  export let baseName: string = "USDT";
 
   let selectedRange: RangeType = "24H";
   let isLog: boolean = false;
@@ -124,19 +125,21 @@
 
 <div class="w-full bg-white">
   <!-- Header with Price Info -->
-  <div class="flex items-start justify-between mb-6">
-    <div>
-      <div class="flex items-baseline gap-3">
-        <h2 class="text-3xl font-bold text-gray-900">
-          {currencySymbols[quote.toUpperCase()] || quote.toUpperCase()}{(
-            hoveredPrice || currentPrice
-          ).toLocaleString("en-US", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })}
+    <div class="mb-6">
+      <div class="flex items-baseline gap-3 mb-2">
+        <h2 class="text-xl font-bold text-gray-900">
+          {base} to <span class="{isPositive ? 'text-primary' : 'text-red-600'}">{quote}</span>:
         </h2>
-        <div
-          class="flex items-center gap-1 {isPositive
+      </div>
+      <div class="text-sm text-gray-500 mt-1 flex items-center">
+        <span>
+        1 {baseName} equals {tickerInfo.price.current.toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })} {quote.toUpperCase()}
+        </span>
+        <span
+          class="inline-flex items-center gap-1 {isPositive
             ? 'text-blue-600'
             : 'text-red-600'}"
         >
@@ -160,13 +163,9 @@
           <span class="text-medium font-bold">
             {isPositive ? "+" : ""}{percentChange}% ({selectedRange})
           </span>
-        </div>
+        </span>
       </div>
-      <p class="text-sm text-gray-500 mt-1">
-        1 {base}
-      </p>
     </div>
-  </div>
 
   <!-- Time Range Buttons -->
   <div class="flex items-center gap-2 mb-6">
@@ -183,45 +182,6 @@
           {range}
         </button>
       {/each}
-    </div>
-
-    <div class="w-px h-6 bg-gray-300"></div>
-
-    <div class="inline-flex items-center gap-1 bg-gray-100 rounded-lg p-1">
-      <button
-        class="px-3 py-1.5 rounded-md text-xs font-semibold transition-all duration-200 {isLog
-          ? 'bg-white shadow-sm text-gray-900'
-          : 'text-gray-600 hover:text-gray-900'}"
-        on:click={handleLogToggle}
-        disabled={isLoading || currentData.length === 0}
-      >
-        LOG
-      </button>
-
-      <button
-        class="px-2 py-1.5 rounded-md text-xs font-semibold transition-all duration-200 {showDatePicker
-          ? 'bg-white shadow-sm text-gray-900'
-          : 'text-gray-600 hover:text-gray-900'}"
-        on:click={handleCalendarClick}
-        aria-label="Select Date Range"
-        disabled={isLoading}
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 16 16"
-          fill="currentColor"
-          class="w-4 h-4"
-        >
-          <path
-            d="M5.75 7.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM7.25 8.25A.75.75 0 0 1 8 7.5h2.25a.75.75 0 0 1 0 1.5H8a.75.75 0 0 1-.75-.75ZM5.75 9.5a.75.75 0 0 0 0 1.5H8a.75.75 0 0 0 0-1.5H5.75Z"
-          />
-          <path
-            fill-rule="evenodd"
-            d="M4.75 1a.75.75 0 0 0-.75.75V3a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2V1.75a.75.75 0 0 0-1.5 0V3h-5V1.75A.75.75 0 0 0 4.75 1ZM3.5 7a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v4.5a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V7Z"
-            clip-rule="evenodd"
-          />
-        </svg>
-      </button>
     </div>
   </div>
 

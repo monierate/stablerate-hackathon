@@ -17,17 +17,16 @@
 <Header title="Price Chart" showLogo={false} />
 
 <div class="app-container p-5">
-  <div class="mb-2 flex items-center">
+  <div class="mb-3 flex items-center">
     <san>
       <img
         src={`/icons/currencies/${base.toLowerCase()}.png`}
         alt="{base} icon"
-        class="inline w-6 h-6 mr-2"
+        class="inline w-8 h-8 mr-2"
       />
     </san>
-    <span class="text-2xl font-bold text-[16px]">
-      {baseCurrency?.name || base.toUpperCase()}
-      <span class="text-gray-400">Price</span>
+    <span class="text-2xl font-bold">
+      {baseCurrency?.name || base.toUpperCase()} ({base.toUpperCase()})
     </span>
   </div>
   <PriceTickerView
@@ -36,6 +35,7 @@
     currencySymbols={data.currencySymbols}
     {base}
     {quote}
+    baseName={baseCurrency?.name || base.toUpperCase()}
   />
 </div>
 
