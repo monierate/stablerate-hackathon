@@ -5,7 +5,7 @@
 </script>
 
 <svelte:head>
-  <title>Stablerate App</title>
+  <title>Stablerate</title>
 </svelte:head>
 
 {@render children?.()}
