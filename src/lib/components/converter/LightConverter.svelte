@@ -59,7 +59,7 @@
 
 <!-- CARD -->
 <div
-  class="w-[360px] mx-auto bg-white border border-gray-200 shadow-md rounded-xl p-5 space-y-5"
+  class="w-[360px] mx-auto bg-white border border-gray-200 rounded-xl p-5 space-y-5"
 >
   <!-- TABS -->
   <!-- <div class="flex gap-6 border-b border-gray-200 pb-3">
