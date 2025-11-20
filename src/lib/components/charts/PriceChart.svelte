@@ -92,12 +92,14 @@
         },
         scales: {
           x: {
+            offset: false,
             ticks: {
               display: true,
               maxRotation: 0,
               autoSkipPadding: 20,
               color: "#6b7280",
               font: { size: 11 },
+              align: "start",
             },
             grid: { display: false },
             border: { display: false },
