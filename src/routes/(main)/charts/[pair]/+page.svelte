@@ -2,16 +2,28 @@
   import Header from "$lib/components/Header.svelte";
   import BottomNav from "$lib/components/BottomNav.svelte";
   import PriceTickerView from "$lib/components/charts/PriceTickerView.svelte";
+  import LightConverter from "$lib/components/converter/LightConverter.svelte";
+  import { goto } from "$app/navigation";
 
   export let data;
 
   const priceData = data.priceData as any;
 
-  const base = data.base;
-  const quote = data.quote;
+  let base = data.base;
+  let quote = data.quote;
   const currencies = data.currencies as any[];
   const baseCurrency = currencies.find((c) => c.code === base.toLowerCase());
   const quoteCurrency = currencies.find((c) => c.code === quote.toLowerCase());
+
+  $: isLoading = data.isLoading as Boolean;
+
+  const updatePage = () => {
+    isLoading = true
+    goto(`/charts/${base.toUpperCase()}-${quote.toUpperCase()}`, {
+      keepFocus: true,
+      noScroll: true,
+    });
+  };
 </script>
 
 <Header title="Price Chart" showLogo={false} />
@@ -37,6 +49,23 @@
     {quote}
     baseName={baseCurrency?.name || base.toUpperCase()}
   />
+
+  <div class="mt-10">
+    <LightConverter
+      rate={priceData.ticker_info.price.current}
+      bind:base={base}
+      bind:quote={quote}
+      onBaseChange={updatePage}
+      onQuoteChange={updatePage}
+      cryptoList={data.cryptoCurrencyCodes}
+      fiatList={data.fiatCurrencyCodes}
+    />
+  </div>
 </div>
+
+<br />
+<br />
+<br />
+<br />
 
 <BottomNav currentPage="/charts" />
