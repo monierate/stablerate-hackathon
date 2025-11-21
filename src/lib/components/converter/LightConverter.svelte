@@ -2,7 +2,7 @@
   import { getQuote } from "$lib/services/calls";
   import { browser } from "$app/environment";
   import MiniCurrencyDropdown from "../MiniCurrencyDropdown.svelte";
-  import { NumberFormatter } from "$lib/numberFormatter";
+  import { NumberFormatter } from "$lib/NumberFormatter";
 
   export let cryptoList = ["USDT"];
   export let fiatList = ["NGN"];
@@ -59,7 +59,7 @@
 
 <!-- CARD -->
 <div
-  class="w-[360px] mx-auto bg-white border border-gray-200 rounded-xl p-5 space-y-5"
+  class="bg-white border border-gray-200 rounded-xl p-5 space-y-5"
 >
   <!-- TABS -->
   <!-- <div class="flex gap-6 border-b border-gray-200 pb-3">
