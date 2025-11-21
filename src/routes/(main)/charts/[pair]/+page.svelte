@@ -4,21 +4,28 @@
   import PriceTickerView from "$lib/components/charts/PriceTickerView.svelte";
   import LightConverter from "$lib/components/converter/LightConverter.svelte";
   import { goto } from "$app/navigation";
+  import { formatNumber, abbrNumber } from "$lib";
 
   export let data;
 
   const priceData = data.priceData as any;
+  const currencySymbols = data.currencySymbols as any;
 
   let base = data.base;
   let quote = data.quote;
   const currencies = data.currencies as any[];
   const baseCurrency = currencies.find((c) => c.code === base.toLowerCase());
   const quoteCurrency = currencies.find((c) => c.code === quote.toLowerCase());
+  const baseSymbol = currencySymbols[base.toUpperCase()] || base.toUpperCase();
+  const quoteSymbol =
+    currencySymbols[quote.toUpperCase()] || quote.toUpperCase();
+  const marketData = baseCurrency?.market_data_in_usd;
+  const rate = priceData.ticker_info.price.current;
 
   $: isLoading = data.isLoading as Boolean;
 
   const updatePage = () => {
-    isLoading = true
+    isLoading = true;
     goto(`/charts/${base.toUpperCase()}-${quote.toUpperCase()}`, {
       keepFocus: true,
       noScroll: true,
@@ -28,7 +35,7 @@
 
 <Header title="Price Chart" showLogo={false} />
 
-<div class="app-container p-5">
+<div class="app-container p-5 space-y-8">
   <div class="mb-3 flex items-center">
     <san>
       <img
@@ -53,13 +60,30 @@
   <div class="mt-10">
     <LightConverter
       rate={priceData.ticker_info.price.current}
-      bind:base={base}
-      bind:quote={quote}
+      bind:base
+      bind:quote
       onBaseChange={updatePage}
       onQuoteChange={updatePage}
       cryptoList={data.cryptoCurrencyCodes}
       fiatList={data.fiatCurrencyCodes}
     />
+  </div>
+
+  <div class="space-y-3">
+    <h3 class="text-xl font-bold">Price of {baseCurrency?.name} Today</h3>
+    <p class="text-gray-500">
+      The live price of {baseCurrency?.name} is {quoteSymbol}{rate} per ({base} /
+      {quote}) with a current market cap of {abbrNumber(
+        (marketData.market_cap || 0) * rate,
+        quoteSymbol
+      )}. 24-hour trading volume is {abbrNumber(
+        (marketData.volume_24h || 0) * rate,
+        quoteSymbol
+      )}. {base} to {quote} price is updated in real-time. {baseCurrency?.name} is
+      {marketData.price_change_24h.toFixed(2)}% {marketData.price_change_24h > 0
+        ? "increase"
+        : "decrease"} in the last 24 hours.
+    </p>
   </div>
 </div>
 

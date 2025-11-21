@@ -128,7 +128,7 @@
     <div class="mb-6">
       <div class="flex items-baseline gap-3 mb-2">
         <h2 class="text-xl font-bold text-gray-900">
-          {base} to <span class="{isPositive ? 'text-primary' : 'text-red-600'}">{quote}</span>:
+          {base} to {quote}:
         </h2>
       </div>
       <div class="text-sm text-gray-500 mt-1 flex items-center">
