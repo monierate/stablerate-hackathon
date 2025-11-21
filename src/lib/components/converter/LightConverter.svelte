@@ -2,7 +2,7 @@
   import { getQuote } from "$lib/services/calls";
   import { browser } from "$app/environment";
   import MiniCurrencyDropdown from "../MiniCurrencyDropdown.svelte";
-  import { NumberFormatter } from "$lib/NumberFormatter";
+  import { NumberFormatter } from "$lib/numberFormat";
 
   export let cryptoList = ["USDT"];
   export let fiatList = ["NGN"];
