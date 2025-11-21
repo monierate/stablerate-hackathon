@@ -8,6 +8,7 @@
   import PriceHistory from "$lib/components/charts/PriceHistory.svelte";
   import PricePerformance from "$lib/components/charts/PricePerformance.svelte";
   import PriceMarketStat from "$lib/components/charts/PriceMarketStat.svelte";
+  import ReadMore from "$lib/components/ReadMore.svelte";
 
   export let data;
 
@@ -99,6 +100,13 @@
 
   <div class="space-y-3">
     <PriceMarketStat {marketData} {quote} {quoteSymbol} {base} {rate} />
+  </div>
+
+  <div class="space-y-3">
+    <h3 class="text-xl font-bold">What is {baseCurrency?.name} ({base})?</h3>
+    <p class="text-gray-500">
+      <ReadMore text={baseCurrency?.description} />
+    </p>
   </div>
 </div>
 
