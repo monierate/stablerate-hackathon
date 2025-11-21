@@ -2,7 +2,7 @@
   const links = {
     Home: "/",
     Convert: "/converter",
-    Charts: "/charts",
+    Charts: "/charts/USDT-NGN",
     More: "/more",
   } as const;
 
@@ -28,7 +28,7 @@
               clip-rule="evenodd"
             />
           </svg>
-        {:else if label === 'Convert'}
+        {:else if path.startsWith('/convert')}
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-6 h-6 mb-1">
             <path
               fill-rule="evenodd"
@@ -36,7 +36,7 @@
               clip-rule="evenodd"
             />
           </svg>
-        {:else if label === 'Charts'}
+        {:else if path.startsWith('/charts')}
           <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-6 h-6 mb-1">
             <path d="M4 22a1 1 0 0 1-1-1V10a1 1 0 1 1 2 0v11a1 1 0 0 1-1 1Zm8 0a1 1 0 0 1-1-1V4a1 1 0 1 1 2 0v17a1 1 0 0 1-1 1Zm8 0a1 1 0 0 1-1-1v-7a1 1 0 1 1 2 0v7a1 1 0 0 1-1 1Z" />
           </svg>
