@@ -14,7 +14,7 @@
   </h3>
 
   {#each faqItems as { question, answer }, index}
-    <div class="border-b border-gray-300">
+    <div class="border-b border-gray-300 last:border-0">
       <button
         on:click={() => toggleQuestion(index)}
         class="w-full text-left py-4 flex justify-between items-center"
