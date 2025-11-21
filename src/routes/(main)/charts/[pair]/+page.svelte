@@ -124,9 +124,9 @@
 
   <div class="space-y-3">
     <h3 class="text-xl font-bold">What is {baseCurrency?.name} ({base})?</h3>
-    <p class="text-gray-500">
+    <div class="text-gray-500">
       <ReadMore text={baseCurrency?.description} />
-    </p>
+    </div>
   </div>
 
   <div class="space-y-3">
