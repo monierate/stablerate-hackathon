@@ -3,12 +3,13 @@
   import BottomNav from "$lib/components/BottomNav.svelte";
   import PriceTickerView from "$lib/components/charts/PriceTickerView.svelte";
   import LightConverter from "$lib/components/converter/LightConverter.svelte";
-  import { goto } from "$app/navigation";
-  import { abbrNumber } from "$lib";
   import PriceHistory from "$lib/components/charts/PriceHistory.svelte";
   import PricePerformance from "$lib/components/charts/PricePerformance.svelte";
   import PriceMarketStat from "$lib/components/charts/PriceMarketStat.svelte";
   import ReadMore from "$lib/components/ReadMore.svelte";
+  import FAQ from "$lib/components/FAQ.svelte";
+  import { goto } from "$app/navigation";
+  import { abbrNumber } from "$lib";
 
   export let data;
 
@@ -35,6 +36,25 @@
       noScroll: true,
     });
   };
+
+  export const faqItems = [
+    {
+      question: `How can I buy ${baseCurrency?.name} (${base})?`,
+      answer: `You can buy ${baseCurrency?.name} (${base}) on cryptocurrency exchanges, through peer-to-peer platforms, or via crypto ATMs that support it.`,
+    },
+    {
+      question: `Can ${baseCurrency?.name} (${base}) be used for everyday payments?`,
+      answer: `Some merchants and online platforms accept ${baseCurrency?.name} (${base}), but its adoption varies widely, so it may not be universally accepted yet.`,
+    },
+    {
+      question: `How is the value of ${baseCurrency?.name} (${base}) determined?`,
+      answer: `The price of ${baseCurrency?.name} (${base}) is driven by supply and demand on exchanges, market sentiment, adoption, and news affecting the crypto industry.`,
+    },
+    {
+      question: `Can I exchange ${baseCurrency?.name} (${base}) for other cryptocurrencies or fiat?`,
+      answer: `Yes, ${baseCurrency?.name} (${base}) can be traded for other cryptocurrencies or converted to fiat currencies on exchanges that support it.`,
+    },
+  ];
 </script>
 
 <Header title="Price Chart" showLogo={false} />
@@ -107,6 +127,13 @@
     <p class="text-gray-500">
       <ReadMore text={baseCurrency?.description} />
     </p>
+  </div>
+
+  <div class="space-y-3">
+    <FAQ
+      {faqItems}
+      title="Other Questions About {baseCurrency?.name} ({base})"
+    />
   </div>
 </div>
 
