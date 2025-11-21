@@ -1,14 +1,14 @@
 <script lang="ts">
   import Filters from "$lib/components/Filters.svelte";
-  import ProviderCard from "$lib/components/ProviderCard.svelte";
+  import ProviderCard from "$lib/components/prices/ProviderCard.svelte";
   import HomeSkeleton from "$lib/components/skeleton/HomeSkeleton.svelte";
   import RatesSkeleton from "$lib/components/skeleton/RatesSkeleton.svelte";
-  import GraphCard from "$lib/components/GraphCard.svelte";
+  import GraphCard from "$lib/components/prices/GraphCard.svelte";
   import db from "$lib/db";
   import { onMount, onDestroy } from "svelte";
   import Header from "$lib/components/layout/Header.svelte";
   import Footer from "$lib/components/layout/Footer.svelte";
-  import MarketStat from "$lib/components/MarketStat.svelte";
+  import MarketStat from "$lib/components/prices/MarketStat.svelte";
   import MarketStateSkeleton from "$lib/components/skeleton/MarketStateSkeleton.svelte";
   import { useInactivity } from "$lib/useInactivity";
   import {

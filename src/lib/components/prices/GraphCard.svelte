@@ -1,9 +1,9 @@
 <script lang="ts">
-  import CurrencyDropdown from "./CurrencyDropdown.svelte";
+  import CurrencyDropdown from "../CurrencyDropdown.svelte";
   import PriceChart from "./PriceChart.svelte";
   import db from "$lib/db";
   import { onMount } from "svelte";
-  import PriceSkeleton from "./skeleton/PriceSkeleton.svelte";
+  import PriceSkeleton from "../skeleton/PriceSkeleton.svelte";
 
   export let cryptoCurrencies = ["USDC", "USDT"];
   export let fiatCurrencies = ["NGN"];
