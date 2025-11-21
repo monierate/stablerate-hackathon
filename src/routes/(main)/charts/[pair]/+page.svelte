@@ -6,6 +6,7 @@
   import { goto } from "$app/navigation";
   import { abbrNumber } from "$lib";
   import PriceHistory from "$lib/components/charts/PriceHistory.svelte";
+  import PricePerformance from "$lib/components/charts/PricePerformance.svelte";
 
   export let data;
 
@@ -89,6 +90,10 @@
 
   <div class="space-y-3">
     <PriceHistory tickerInfo={priceData} {quote} {quoteSymbol} {base} />
+  </div>
+
+  <div class="space-y-3">
+    <PricePerformance tickerInfo={priceData} {quote} {quoteSymbol} {base} />
   </div>
 </div>
 
