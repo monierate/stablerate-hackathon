@@ -6,8 +6,8 @@
   import GraphCard from "$lib/components/GraphCard.svelte";
   import db from "$lib/db";
   import { onMount, onDestroy } from "svelte";
-  import Header from "$lib/components/Header.svelte";
-  import Footer from "$lib/components/Footer.svelte";
+  import Header from "$lib/components/layout/Header.svelte";
+  import Footer from "$lib/components/layout/Footer.svelte";
   import MarketStat from "$lib/components/MarketStat.svelte";
   import MarketStateSkeleton from "$lib/components/skeleton/MarketStateSkeleton.svelte";
   import { useInactivity } from "$lib/useInactivity";
@@ -17,8 +17,8 @@
     getMarkets,
   } from "$lib/services/calls";
   import RefreshNotice from "$lib/components/RefreshNotice.svelte";
-  import BottomNav from "$lib/components/BottomNav.svelte";
-    import { RampType } from "$lib/constant";
+  import BottomNav from "$lib/components/layout/BottomNav.svelte";
+  import { RampType } from "$lib/constant";
 
   export let data: any;
 
@@ -128,7 +128,9 @@
     // Step 4: Map and assign globally to `rates`
     rates = changers.map((changer: any) => ({
       provider: changer.name,
-      rate: (filter === RampType.Onramp ? changer.pair.buy : changer.pair.sell) || 0,
+      rate:
+        (filter === RampType.Onramp ? changer.pair.buy : changer.pair.sell) ||
+        0,
       logo: `/icons/${changer.icon}`,
       changePct: changer.pair?.price_change_percent_1hr || 0,
       pair: `${base}/${quote}`,

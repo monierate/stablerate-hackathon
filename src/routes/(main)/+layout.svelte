@@ -1,7 +1,7 @@
 <script lang="ts">
   import db from "$lib/db";
   import { onMount } from "svelte";
-  import SideNav from "$lib/components/SideNav.svelte";
+  import SideNav from "$lib/components/layout/SideNav.svelte";
   import { page } from "$app/state";
 
   export let data: any;

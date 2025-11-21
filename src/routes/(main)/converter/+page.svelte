@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Header from "$lib/components/Header.svelte";
+  import Header from "$lib/components/layout/Header.svelte";
   import Converter from "$lib/components/converter/Converter.svelte";
-  import BottomNav from "$lib/components/BottomNav.svelte";
+  import BottomNav from "$lib/components/layout/BottomNav.svelte";
 
   export let data;
   const cryptoCurrencyCodes = data.cryptoCurrencyCodes as string[];

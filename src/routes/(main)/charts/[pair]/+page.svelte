@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Header from "$lib/components/Header.svelte";
-  import BottomNav from "$lib/components/BottomNav.svelte";
+  import Header from "$lib/components/layout/Header.svelte";
+  import BottomNav from "$lib/components/layout/BottomNav.svelte";
   import PriceTickerView from "$lib/components/charts/PriceTickerView.svelte";
   import LightConverter from "$lib/components/converter/LightConverter.svelte";
   import PriceHistory from "$lib/components/charts/PriceHistory.svelte";

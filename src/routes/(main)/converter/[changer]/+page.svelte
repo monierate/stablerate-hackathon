@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Header from "$lib/components/Header.svelte";
-  import BottomNav from "$lib/components/BottomNav.svelte";
+  import Header from "$lib/components/layout/Header.svelte";
+  import BottomNav from "$lib/components/layout/BottomNav.svelte";
   import CurrencyDropdown from "$lib/components/CurrencyDropdown.svelte";
   import AutoRefresh from "$lib/components/AutoRefresh.svelte";
   import { formatNumber } from "$lib";
