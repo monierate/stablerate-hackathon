@@ -4,7 +4,8 @@
   import PriceTickerView from "$lib/components/charts/PriceTickerView.svelte";
   import LightConverter from "$lib/components/converter/LightConverter.svelte";
   import { goto } from "$app/navigation";
-  import { formatNumber, abbrNumber } from "$lib";
+  import { abbrNumber } from "$lib";
+  import PriceHistory from "$lib/components/charts/PriceHistory.svelte";
 
   export let data;
 
@@ -69,7 +70,7 @@
     />
   </div>
 
-  <div class="space-y-3">
+  <div class="space-y-4">
     <h3 class="text-xl font-bold">Price of {baseCurrency?.name} Today</h3>
     <p class="text-gray-500">
       The live price of {baseCurrency?.name} is {quoteSymbol}{rate} per ({base} /
@@ -84,6 +85,10 @@
         ? "increase"
         : "decrease"} in the last 24 hours.
     </p>
+  </div>
+
+  <div class="space-y-3">
+    <PriceHistory tickerInfo={priceData} {quote} {quoteSymbol} {base} />
   </div>
 </div>
 
