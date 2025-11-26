@@ -15,7 +15,8 @@
 
   interface PriceData {
     price: number;
-    date: string;
+    date?: string;
+    hour?: string;
   }
 
   Chart.register(
@@ -38,12 +39,56 @@
     date: string | null
   ) => void = () => {};
   export let quote: string;
+  export let interval: "24H" | "7D" | "1M" | "3M" | "1Y" = "24H";
 
   let canvas: HTMLCanvasElement;
   let chart: Chart | null = null;
 
-  $: labels = data.map((d: PriceData) => d.date);
-  $: prices = data.map((d: PriceData) => d.price);
+  // full date always stored here
+  const formatFullDate = (str: string) =>
+    new Date(str).toLocaleString("en-US");
+
+  let lastDateDisplayed = "";
+
+  function formatLabel(dateStr: string): string {
+    const date = new Date(dateStr);
+
+    switch (interval) {
+      case "24H":
+        return date.toLocaleTimeString("en-US", {
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        });
+
+      case "7D":
+        return `${date.getDate()}`;
+
+      case "1M":
+      case "3M":
+        return date.toLocaleDateString([], { day: "numeric", month: "short" });
+
+      case "1Y":
+        const lbl = date.toLocaleDateString([], { month: "short" });
+        if (lastDateDisplayed === lbl) return "";
+        lastDateDisplayed = lbl;
+        return lbl;
+
+      default:
+        return dateStr;
+    }
+  }
+
+  // labels object: { label: "...", tooltip: "FULL DATE" }
+  $: labels = data.map((d) => {
+    const raw = d.date || d.hour;
+    return {
+      tooltip: formatFullDate(raw as string),
+      label: formatLabel(raw as string),
+    };
+  });
+
+  $: prices = data.map((d) => d.price);
   $: hasData = prices.length > 0;
 
   function createChart(): void {
@@ -55,10 +100,9 @@
     const lineColor = isPositive
       ? "rgba(23,43,237,0.3)"
       : "rgba(239,68,68,0.3)";
-
     const topFill = isPositive ? "rgba(23,43,237,0.4)" : "rgba(239,68,68,0.4)";
 
-    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height) as any;
+    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
     gradient.addColorStop(0, topFill);
     gradient.addColorStop(0.5, topFill.replace("0.4", "0.2"));
     gradient.addColorStop(1, "rgba(0,0,0,0)");
@@ -66,7 +110,7 @@
     const config: ChartConfiguration = {
       type: "line",
       data: {
-        labels,
+        labels: labels.map((l) => l.label), // FIXED
         datasets: [
           {
             label: "Price",
@@ -111,11 +155,10 @@
             ticks: {
               color: "#6b7280",
               font: { size: 11 },
-              callback: (value) => `${quote}${Number(value).toLocaleString()}`,
+              callback: (value) =>
+                `${quote}${Number(value).toLocaleString()}`,
             },
-            grid: {
-              color: "rgba(0,0,0,0.05)",
-            },
+            grid: { color: "rgba(0,0,0,0.05)" },
             border: { display: false },
           },
         },
@@ -131,7 +174,11 @@
             borderWidth: 1,
             displayColors: false,
             callbacks: {
-              title: (items) => items[0]?.label || "",
+              // FULL DATE FIX
+              title: (items) => {
+                const index = items[0].dataIndex;
+                return labels[index].tooltip;
+              },
               label: (context) =>
                 `${quote}${Number(context.parsed.y).toLocaleString()}`,
             },
@@ -140,7 +187,7 @@
         onHover: (event, elements) => {
           if (elements && elements.length > 0) {
             const index = elements[0].index;
-            onHover(prices[index] ?? null, labels[index] ?? null);
+            onHover(prices[index] ?? null, labels[index].tooltip);
           } else {
             onHover(null, null);
           }
@@ -154,10 +201,10 @@
   function updateChart(): void {
     if (!chart || !hasData) return;
 
-    chart.data.labels = labels;
+    chart.data.labels = labels.map((l) => l.label); // FIXED
     chart.data.datasets[0].data = prices;
 
-    const ctx = canvas.getContext("2d") as any;
+    const ctx = canvas.getContext("2d");
     if (ctx) {
       const lineColor = isPositive
         ? "rgba(23,43,237,0.3)"
@@ -165,7 +212,6 @@
       const topFill = isPositive
         ? "rgba(23,43,237,0.4)"
         : "rgba(239,68,68,0.4)";
-
       const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
       gradient.addColorStop(0, topFill);
       gradient.addColorStop(0.5, topFill.replace("0.4", "0.2"));
@@ -173,7 +219,6 @@
 
       chart.data.datasets[0].borderColor = lineColor;
       chart.data.datasets[0].backgroundColor = gradient;
-      //   chart.data.datasets[0].pointHoverBackgroundColor = isPositive ? "#172BED" : "#ef4444";
     }
 
     if (chart.options.scales?.y) {
@@ -190,9 +235,7 @@
   }
 
   onMount(() => {
-    if (hasData) {
-      createChart();
-    }
+    if (hasData) createChart();
   });
 
   onDestroy(() => {
@@ -202,21 +245,10 @@
     }
   });
 
-  $: if (hasData && chart && data) {
-    updateChart();
-  }
-
-  $: if (hasData && chart && isLog !== undefined) {
-    updateChart();
-  }
-
-  $: if (hasData && chart && isPositive !== undefined) {
-    updateChart();
-  }
-
-  $: if (hasData && !chart && canvas) {
-    createChart();
-  }
+  $: if (hasData && chart && data) updateChart();
+  $: if (hasData && chart && isLog !== undefined) updateChart();
+  $: if (hasData && chart && isPositive !== undefined) updateChart();
+  $: if (hasData && !chart && canvas) createChart();
 </script>
 
 <div class="relative h-80">
@@ -260,7 +292,6 @@
   ></canvas>
 </div>
 
-<!-- Stats Footer -->
 {#if hasData && !isLoading}
   <div class="grid grid-cols-3 gap-4 mt-6 pt-6 border-t border-gray-100">
     <div>
@@ -278,10 +309,9 @@
     <div>
       <p class="text-xs text-gray-500 mb-1">Avg</p>
       <p class="text-sm font-semibold text-gray-900">
-        {quote}{(prices.reduce((a, b) => a + b, 0) / prices.length).toLocaleString(
-          "en-US",
-          { maximumFractionDigits: 0 }
-        )}
+        {quote}{(
+          prices.reduce((a, b) => a + b, 0) / prices.length
+        ).toLocaleString("en-US", { maximumFractionDigits: 0 })}
       </p>
     </div>
   </div>

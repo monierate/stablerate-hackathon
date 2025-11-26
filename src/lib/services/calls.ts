@@ -30,9 +30,15 @@ export const getHistoricalPrices = async (
   fetch: any,
   base: string = "USDT",
   quote: string = "NGN",
-  interval: string = "daily"
+  interval: string = "daily",
+  startDate?: number,
+  endDate?: number
 ) => {
-  const response = await fetch(`/api/prices/historical?pair=${base}${quote}&interval=${interval}`);
+  const response = await fetch(
+    `/api/prices/historical?pair=${base}${quote}&interval=${interval}${
+      startDate ? "&start_date=" + startDate : ""
+    }${endDate ? "&end_date=" + endDate : ""}`
+  );
   const result = await response.json();
   return result.data;
 };

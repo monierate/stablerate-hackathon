@@ -13,6 +13,10 @@ export async function GET({ url }) {
     return json({ message: "Missing pair parameter" }, { status: 400 });
   }
 
+  // console.log("start date:", startDate);
+  // console.log("end date:", endDate);
+  // console.log("interval:", interval);
+
   const res = await apiRequest(
     `/prices/historical?pair=${pair}&page=${page}&interval=${interval}${
       startDate ? "&start_date=" + startDate : ""
