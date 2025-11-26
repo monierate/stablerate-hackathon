@@ -40,12 +40,16 @@
         };
 
       case "1M":
-      case "3M":
         return {
           startDate: Math.floor(
             new Date(new Date().setMonth(new Date().getMonth() - 1)).getTime() /
               1000
           ),
+          endDate: now,
+        };
+      case "3M":
+        return {
+          startDate: Math.floor((Date.now() - 90 * 24 * 60 * 60 * 1000) / 1000),
           endDate: now,
         };
 
@@ -78,12 +82,14 @@
   ) => {
     isLoading = true;
     try {
-      let getInterval: string = "24H";
+      let getInterval: string = "daily";
       if (intervalType === "24H") {
         getInterval = "hourly";
       } else if (intervalType === "1M") {
         getInterval = "daily";
       } else if (intervalType === "7D") {
+        getInterval = "daily";
+      } else if (intervalType === "3M") {
         getInterval = "daily";
       } else if (intervalType == "1Y") {
         getInterval = "monthly";
@@ -150,6 +156,12 @@
           change: tickerInfo.price.current - tickerInfo.price_30d,
           percentChange: tickerInfo.price_change_percent_30d,
           basePrice: tickerInfo.price_30d,
+        };
+      case "3M":
+        return {
+          change: tickerInfo.price.current - tickerInfo.price_90d,
+          percentChange: tickerInfo.price_change_percent_90d,
+          basePrice: tickerInfo.price_90d,
         };
       case "1Y":
         return {
