@@ -1,5 +1,6 @@
 <script lang="ts">
   import Header from "$lib/components/layout/Header.svelte";
+  import Breadcrumb from "$lib/components/layout/Breadcrumb.svelte";
   import BottomNav from "$lib/components/layout/BottomNav.svelte";
   import PriceTickerView from "$lib/components/charts/PriceTickerView.svelte";
   import LightConverter from "$lib/components/converter/LightConverter.svelte";
@@ -55,11 +56,19 @@
       answer: `Yes, ${baseCurrency?.name} (${base}) can be traded for other cryptocurrencies or converted to fiat currencies on exchanges that support it.`,
     },
   ];
+
+  const crumbs = [
+    { link: '/', label: 'Home' },
+    { link: '/charts/USDT-NGN', label: 'Charts' },
+    { link: '/charts/USDT-NGN', label: `${base}/${quote}` },
+  ];
 </script>
 
 <!-- <Header title="Price Chart" showLogo={false} /> -->
 
 <div class="app-container p-5 space-y-8">
+  <Breadcrumb items={crumbs} className="text-sm text-gray-700" />
+
   <div class="mb-3 flex items-center">
     <san>
       <img
