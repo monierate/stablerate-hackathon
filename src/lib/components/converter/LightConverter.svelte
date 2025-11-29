@@ -72,7 +72,7 @@
   <!-- YOU BUY -->
   <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 space-y-2">
     <div class="flex justify-between items-center">
-      <span class="text-gray-700 text-sm font-medium">You Buy</span>
+      <span class="text-gray-700 text-sm font-medium">You Send</span>
 
       <div class="flex items-center gap-2 bg-gray-100 rounded-full p-2">
         <MiniCurrencyDropdown
@@ -106,7 +106,7 @@
   <!-- YOU SPEND -->
   <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 space-y-2">
     <div class="flex justify-between items-center">
-      <span class="text-gray-700 text-sm font-medium">You Spend</span>
+      <span class="text-gray-700 text-sm font-medium">You Receive</span>
 
       <div class="flex items-center gap-2 bg-gray-100 rounded-full p-2">
         <MiniCurrencyDropdown
@@ -130,6 +130,6 @@
 
   <!-- Action -->
   <button class="w-full button disabled:opacity-50 disabled:cursor-not-allowed">
-    Buy {base}
+    Send {base}
   </button>
 </div>
