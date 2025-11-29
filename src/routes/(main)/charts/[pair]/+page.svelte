@@ -103,7 +103,7 @@
   </div>
 
   <div class="space-y-4">
-    <h3 class="text-xl font-bold">Price of {baseCurrency?.name} Today</h3>
+    <h3 class="text-xl font-bold">Price of {baseCurrency?.name} in {quote}</h3>
     <p class="text-gray-500">
       The live price of {baseCurrency?.name} is {quoteSymbol}{rate} per ({base} /
       {quote}) with a current market cap of {abbrNumber(
