@@ -57,7 +57,7 @@
   ];
 </script>
 
-<Header title="Price Chart" showLogo={false} />
+<!-- <Header title="Price Chart" showLogo={false} /> -->
 
 <div class="app-container p-5 space-y-8">
   <div class="mb-3 flex items-center">
