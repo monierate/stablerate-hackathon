@@ -1,8 +1,8 @@
 <script lang="ts">
   const links = {
     Home: "/",
-    Convert: "/converter",
     Charts: "/charts/USDT-NGN",
+    Convert: "/converter",
     More: "/more",
   } as const;
 
