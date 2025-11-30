@@ -1,5 +1,9 @@
 import type { PageServerLoad } from "./$types";
-import { getHistoricalPrices } from "$lib/services/calls";
+import {
+  getMarkets,
+  getAllChangers,
+  getHistoricalPrices,
+} from "$lib/services/calls";
 
 export const load: PageServerLoad = async ({ params, fetch, parent }) => {
   const { pair } = params;
@@ -12,14 +16,13 @@ export const load: PageServerLoad = async ({ params, fetch, parent }) => {
   const startDate = now - 24 * 60 * 60;
   const endDate = now;
 
-  const priceData = await getHistoricalPrices(
-    fetch,
-    base,
-    quote,
-    "hourly",
-    startDate,
-    endDate
-  );
+  const [markets, priceData, changers]: [any, any, any] = await Promise.all([
+    getMarkets(fetch, base, quote),
+    getHistoricalPrices(fetch, base, quote, "hourly", startDate, endDate),
+    getAllChangers(fetch),
+  ]);
+
+  const get10Markets = markets?.rates?.slice(0, 10);
 
   const fiatCurrencyCodes = (
     currencies as Array<{ code?: string; type?: string; is_active?: boolean }>
@@ -43,5 +46,7 @@ export const load: PageServerLoad = async ({ params, fetch, parent }) => {
     cryptoCurrencyCodes,
     fiatCurrencyCodes,
     isLoading: false,
+    markets: get10Markets,
+    changers: changers.result,
   };
 };

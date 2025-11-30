@@ -11,6 +11,7 @@
   import FAQ from "$lib/components/FAQ.svelte";
   import { goto } from "$app/navigation";
   import { abbrNumber } from "$lib";
+  import TradeCard from "$lib/components/prices/TradeCard.svelte";
 
   export let data;
 
@@ -117,6 +118,10 @@
         ? "increase"
         : "decrease"} in the last 24 hours.
     </p>
+  </div>
+
+  <div>
+    <TradeCard changers={data.changers} markets={data.markets} {base} {quote} {currencySymbols}/>
   </div>
 
   <div class="space-y-3">
