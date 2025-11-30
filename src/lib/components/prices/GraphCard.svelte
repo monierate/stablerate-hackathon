@@ -1,9 +1,9 @@
 <script lang="ts">
   import CurrencyDropdown from "../CurrencyDropdown.svelte";
-  import PriceChart from "./PriceChart.svelte";
   import db from "$lib/db";
   import { onMount } from "svelte";
   import PriceSkeleton from "../skeleton/PriceSkeleton.svelte";
+  import PriceChart from "../charts/PriceChart.svelte";
 
   export let cryptoCurrencies = ["USDC", "USDT"];
   export let fiatCurrencies = ["NGN"];
@@ -27,6 +27,7 @@
   export let onToChange: (c: string) => void = () => {};
   export let isLoading: boolean = false;
   export let priceChange: number = 0;
+  export let currencySymbols: any = {};
 
   async function handleFromChange(c: string) {
     from = c;
@@ -113,7 +114,11 @@
 
     <!-- Chart -->
     <div>
-      <PriceChart data={prices} />
+      <PriceChart
+        data={prices}
+        {isLoading}
+        quote={currencySymbols[to.toUpperCase()] || to.toUpperCase()}
+      />
     </div>
   {:else}
     <div

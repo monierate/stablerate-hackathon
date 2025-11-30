@@ -189,7 +189,7 @@
 </script>
 
 <div class="w-full">
-  <div class="relative max-h-[150px]">
+  <div class="relative max-h-[150px] md:max-h-[400px]">
     <canvas bind:this={canvas} class="md:!w-full"></canvas>
   </div>
 
