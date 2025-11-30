@@ -99,7 +99,7 @@
   <table class="w-full text-sm mt-2">
     <thead class="font-medium text-gray-500 border-b border-gray-200">
       <tr>
-        <th class="text-left py-2">Changer</th>
+        <th class="text-left py-2">Exchanges</th>
         <th class="text-right py-2">Buy</th>
         <th class="text-right py-2">Sell</th>
       </tr>
