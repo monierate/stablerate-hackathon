@@ -4,6 +4,7 @@
   import { onMount } from "svelte";
   import PriceSkeleton from "../skeleton/PriceSkeleton.svelte";
   import PriceChart from "../charts/PriceChart.svelte";
+  import { getHistoricalPrices } from "$lib/services/calls";
 
   export let cryptoCurrencies = ["USDC", "USDT"];
   export let fiatCurrencies = ["NGN"];
@@ -41,6 +42,10 @@
     await getPrice();
   }
 
+  const now = Math.floor(Date.now() / 1000); // current time in seconds
+  const startDate = now - 24 * 60 * 60;
+  const endDate = now;
+
   const getPrice = async () => {
     try {
       isLoading = true;
@@ -54,7 +59,7 @@
         isLoading = false;
       }
 
-      const histPrice = await getHistoricalPrices(from, to);
+      const histPrice = await getHistoricalPricesHandler(from, to);
       if (histPrice && histPrice.length > 0) {
         prices = histPrice;
         exchangePrice = prices[prices?.length - 1]?.price || 0;
@@ -67,14 +72,20 @@
     }
   };
 
-  const getHistoricalPrices = async (
+  const getHistoricalPricesHandler = async (
     base: string = "USDT",
     quote: string = "NGN"
   ) => {
-    const response = await fetch(`/api/prices/historical?pair=${base}${quote}`);
-    const result = await response.json();
+    const result = await getHistoricalPrices(
+      fetch,
+      base,
+      quote,
+      "hourly",
+      startDate,
+      endDate
+    );
     priceChange = result?.ticker_info?.price_change_percent_24hr;
-    return result?.data?.prices;
+    return result?.prices;
   };
 
   const savePriceToDb = async () => {
