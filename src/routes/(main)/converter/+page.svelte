@@ -2,6 +2,7 @@
   import Header from "$lib/components/layout/Header.svelte";
   import Converter from "$lib/components/converter/Converter.svelte";
   import BottomNav from "$lib/components/layout/BottomNav.svelte";
+  import Breadcrumb from "$lib/components/layout/Breadcrumb.svelte";
 
   export let data;
   const cryptoCurrencyCodes = data.cryptoCurrencyCodes as string[];
@@ -9,6 +10,11 @@
   const rate = data.rate as number;
   const from = data.from as string;
   const to = data.to as string;
+
+  const crumbs = [
+    { link: "/", label: "Home" },
+    { link: "/converter", label: "Convert" },
+  ];
 </script>
 
 <svelte:head>
@@ -34,15 +40,23 @@
   />
 </svelte:head>
 
-<Header showLogo={false} title="Convert" />
+<!-- <Header showLogo={false} title="Convert" /> -->
 
 <div class="app-container p-4 space-y-6">
+  <Breadcrumb items={crumbs} className="text-sm text-gray-700" />
+
+  <h2 class="font-bold text-2xl">Convert</h2>
+  <p class="text-gray-600">
+    Convert {from} to {to} instantly with our real-time exchange rates.
+  </p>
+
   <Converter
     {rate}
     base={from}
     quote={to}
     {cryptoCurrencyCodes}
     {fiatCurrencyCodes}
+    currencySymbols={data.currencySymbols as any}
   />
 </div>
 

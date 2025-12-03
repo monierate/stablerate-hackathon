@@ -1,129 +1,25 @@
 <script lang="ts">
-  import { getQuote } from "$lib/services/calls";
-  import { browser } from "$app/environment";
   import ConverterInput from "$lib/components/converter/ConverterInput.svelte";
-  import Alert from "../Alert.svelte";
-  import AutoRefresh from "../AutoRefresh.svelte";
+  import { NumberFormatter } from "$lib/numberFormat";
+  import { onMount } from "svelte";
+  import { browser } from "$app/environment";
 
-  let fromInput: string = "1";
-  let toInput: string = "0";
+  let fromInput = new NumberFormatter();
+  let toInput = new NumberFormatter();
 
-  type ConversionResult = {
-    from: string;
-    to: string;
-    rate: number;
-    output: number;
-  };
+  let fromResult: string = "";
+  let toResult: string = "";
 
-  let fromResult: ConversionResult = {
-    from: "USDT",
-    to: "NGN",
-    rate: 1500,
-    output: 0,
-  };
-  let toResult: ConversionResult = {
-    from: "USDT",
-    to: "NGN",
-    rate: 1500,
-    output: 0,
-  };
+  export let base = "USD";
+  export let quote = "EUR";
+  export let rate = 0.85745884;
+  export let currencySymbols: any = {};
+  export let cryptoCurrencyCodes: string[] = [];
+  export let fiatCurrencyCodes: string[] = [];
 
-  export let cryptoCurrencyCodes = ["USDT"];
-  export let fiatCurrencyCodes = ["NGN"];
-  export let base: string = "USDT";
-  export let quote: string = "NGN";
-  export let rate: number = 1500;
+  let fromIsSelected = true;
+  let toIsSelected = false;
 
-  // Track previous currencies to fetch quote only when changed
-  let previousBase: string = base;
-  let previousQuote: string = quote;
-
-  let fromIsSelected: boolean = true;
-  let toIsSelected: boolean = false;
-
-  let isFetching: boolean = false;
-
-  let initialAutoUpdateTime: number = 60 * 5;
-  let autoUpdateTime: number = initialAutoUpdateTime;
-
-  let showMidnightAlert: boolean = false;
-
-  // --- Fetch rate from API ---
-  const fetchRate = async () => {
-    if (!browser) return;
-    try {
-      console.log("Fetching quote...");
-      isFetching = true;
-      const res = await getQuote(fetch, base, quote);
-      if (res && typeof res.rate === "number") {
-        rate = res.rate;
-        console.log("Rate fetched:", rate);
-      }
-    } catch (e) {
-      console.error("Error fetching quote:", e);
-    } finally {
-      autoUpdateTime = initialAutoUpdateTime;
-      isFetching = false;
-    }
-  };
-
-  // Reactive: fetch rate when currency pair changes
-  let debounceTimeout: any;
-
-  $: if ((base !== previousBase || quote !== previousQuote) && browser) {
-    previousBase = base;
-    previousQuote = quote;
-
-    // Clear the previous timeout if the user is still changing currencies
-    clearTimeout(debounceTimeout);
-
-    // Set a new timeout to fetch after 300ms of inactivity
-    debounceTimeout = setTimeout(() => {
-      fetchRate();
-    }, 300);
-  }
-
-  const calculateFromTo = () => {
-    const numeric = parseFloat(fromInput || "0");
-
-    fromResult = {
-      output: numeric,
-      rate: 1 / rate,
-      from: base,
-      to: quote,
-    };
-
-    toResult = {
-      output: numeric * rate,
-      rate: rate,
-      from: quote,
-      to: base,
-    };
-
-    toInput = (numeric * rate).toString();
-  };
-
-  const calculateToFrom = () => {
-    const numeric = parseFloat(toInput || "0");
-
-    toResult = {
-      output: numeric / rate,
-      rate: rate,
-      from: quote,
-      to: base,
-    };
-
-    fromResult = {
-      output: numeric / rate,
-      rate: 1 / rate,
-      from: base,
-      to: quote,
-    };
-
-    fromInput = (numeric / rate).toFixed(4).toString();
-  };
-
-  // --- Selection logic ---
   const selectFrom = () => {
     fromIsSelected = true;
     toIsSelected = false;
@@ -134,64 +30,86 @@
     fromIsSelected = false;
   };
 
-  // Initialize conversion
-  calculateFromTo();
+  const calculateFromTo = () => {
+    const n = Number(fromInput.raw);
+    fromResult = (n * rate).toString();
+    toInput.handler = fromResult;
+  };
 
+  const calculateToFrom = () => {
+    const n = Number(toInput.raw);
+    toResult = (n / rate).toString();
+    fromInput.handler = toResult;
+  };
+
+  onMount(() => {
+    if (browser) {
+      fromInput.handler = "1";
+      calculateFromTo();
+    }
+  });
 </script>
 
-<div class="space-y-3">
-  <AutoRefresh isFetching={isFetching} onExpire={fetchRate}/>
+<div class="w-full space-y-6">
+  <!-- RESPONSIVE INPUT AREA -->
+  <div class="space-y-3 md:space-y-0 md:flex md:items-center md:space-x-3">
+    <!-- LEFT INPUT -->
+    <div class="md:w-1/2">
+      <div class="text-sm text-gray-500 mb-1">From</div>
 
-  <div class="space-y-3">
-    <ConverterInput
-      bind:isSelected={fromIsSelected}
-      bind:value={fromInput}
-      onSelect={selectFrom}
-      bind:selectedCurrency={base}
-      result={fromResult}
-      onDone={calculateFromTo}
-      currencies={cryptoCurrencyCodes}
-    />
+      <ConverterInput
+        bind:value={fromInput.handler}
+        bind:isSelected={fromIsSelected}
+        onDone={calculateFromTo}
+        onSelect={selectFrom}
+        bind:selectedCurrency={base}
+        {currencySymbols}
+        currencyList={cryptoCurrencyCodes}
+      />
+    </div>
 
-    <ConverterInput
-      bind:isSelected={toIsSelected}
-      bind:value={toInput}
-      onSelect={selectTo}
-      bind:selectedCurrency={quote}
-      result={toResult}
-      onDone={calculateToFrom}
-      currencies={fiatCurrencyCodes}
-    />
+    <!-- RIGHT INPUT -->
+    <div class="md:w-1/2">
+      <div class="text-sm text-gray-500 mb-1">To</div>
+
+      <ConverterInput
+        bind:value={toInput.handler}
+        bind:isSelected={toIsSelected}
+        onDone={calculateToFrom}
+        onSelect={selectTo}
+        bind:selectedCurrency={quote}
+        {currencySymbols}
+        currencyList={fiatCurrencyCodes}
+      />
+    </div>
   </div>
 
-  <div class="text-right">
-    <button
-      on:click={() => (showMidnightAlert = !showMidnightAlert)}
-      class="inline-flex items-center justify-end gap-2 text-gray-400"
+  <!-- RATE TEXT -->
+  <div class="pt-5">
+    <p class="text-lg font-semibold">
+      1 {base} = {rate.toFixed(6)}
+      {quote}
+    </p>
+    <p class="text-lg font-semibold">
+      1 {quote} = {(1 / rate).toFixed(6)}
+      {base}
+    </p>
+    <p class="text-sm text-gray-500 mt-4">
+      Mid-market rate at {new Date().toLocaleString()}
+    </p>
+  </div>
+
+  <!-- BUTTONS -->
+  <div class="flex flex-col md:flex-row md:justify-end gap-3 pt-4">
+    <a
+      class="px-6 py-3 rounded-lg border text-blue-600 bg-blue-50 font-semibold text-center"
+      href={`/charts/${base}-${quote}`}
     >
-      Market rates
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke-width="1.5"
-        stroke="currentColor"
-        class="size-6"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"
-        />
-      </svg>
+      Track exchange rates
+    </a>
+
+    <button class="px-6 py-3 rounded-lg bg-blue-600 text-white font-semibold text-center">
+      Send money
     </button>
   </div>
 </div>
-
-{#if showMidnightAlert}
-  <Alert show={showMidnightAlert} title="Mid-Market Rates">
-    The market rate is the mid-point between the rate a currency can be
-    bought or sold at. These rates are not available to customers... not even
-    Stablerate can buy currency at this rate.
-  </Alert>
-{/if}
