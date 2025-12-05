@@ -198,8 +198,9 @@
 
   <div class="p-4">
     <a
-      href={`/changer/${changerCode}?utm_source=stablerate&utm_medium=website&utm_campaign=stablerate`}
+      href={`${changer.link}?utm_source=stablerate&utm_medium=website&utm_campaign=stablerate`}
       class="block w-full button"
+      target="_blank"
     >
       Open {changer.name}
     </a>
