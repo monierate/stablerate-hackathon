@@ -252,13 +252,29 @@
         scales: {
           x: {
             offset: false,
+            afterBuildTicks: (axis: any) => {
+              // Ensure first and last ticks are always included
+              if (axis.ticks.length > 0) {
+                const allTicks = axis.ticks;
+                const firstTick = allTicks[0];
+                const lastTick = allTicks[allTicks.length - 1];
+
+                // Mark first and last as major to prevent skipping
+                firstTick.major = true;
+                lastTick.major = true;
+              }
+            },
             ticks: {
               display: true,
               maxRotation: 0,
               autoSkipPadding: 20,
               color: "rgba(0,0,0,0.6)",
-              font: { size: 11 },
+              font: { size: 11, lineHeight: 3.8 },
               align: "start",
+              autoSkip: true,
+              major: {
+                enabled: true,
+              },
             },
             grid: { display: false },
             border: { display: false },
