@@ -18,9 +18,28 @@
   const priceData = data.priceData as any;
   const currencySymbols = data.currencySymbols as any;
 
+  const getQuotedCurrenciesByCode = (currencies: any[], base: string) => {
+    const currency = currencies.find(
+      (item: any) => item.code.toLowerCase() === base.toLowerCase()
+    );
+    return currency ? currency.quoted_currencies || [] : [];
+  };
+  const getCurrencyCodes = (currencies: any[]) => {
+    return currencies.map((item: any) => item.code.toUpperCase());
+  };
+
   let base = data.base;
   let quote = data.quote;
   const currencies = data.currencies as any[];
+  const cryptoCurrencies = currencies.filter(
+    (currency: any) =>
+      currency.type === "crypto" &&
+      currency.is_active &&
+      currency.quoted_currencies.length > 0
+  );
+  const cryptoCurrencyCodes = getCurrencyCodes(cryptoCurrencies);
+  $: quotedCurrencies = getQuotedCurrenciesByCode(currencies, base);
+
   const baseCurrency = currencies.find((c) => c.code === base.toLowerCase());
   const quoteCurrency = currencies.find((c) => c.code === quote.toLowerCase());
   const baseSymbol = currencySymbols[base.toUpperCase()] || base.toUpperCase();
@@ -59,9 +78,9 @@
   ];
 
   const crumbs = [
-    { link: '/', label: 'Home' },
-    { link: '/charts/USDT-NGN', label: 'Charts' },
-    { link: '/charts/USDT-NGN', label: `${base}/${quote}` },
+    { link: "/", label: "Home" },
+    { link: "/charts/USDT-NGN", label: "Charts" },
+    { link: "/charts/USDT-NGN", label: `${base}/${quote}` },
   ];
 </script>
 
@@ -98,8 +117,8 @@
       bind:quote
       onBaseChange={updatePage}
       onQuoteChange={updatePage}
-      cryptoList={data.cryptoCurrencyCodes}
-      fiatList={data.fiatCurrencyCodes}
+      cryptoList={cryptoCurrencyCodes}
+      fiatList={quotedCurrencies}
     />
   </div>
 
@@ -121,7 +140,13 @@
   </div>
 
   <div>
-    <TradeCard changers={data.changers} markets={data.markets} {base} {quote} {currencySymbols}/>
+    <TradeCard
+      changers={data.changers}
+      markets={data.markets}
+      {base}
+      {quote}
+      {currencySymbols}
+    />
   </div>
 
   <div class="space-y-3">
