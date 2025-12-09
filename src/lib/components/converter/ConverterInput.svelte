@@ -21,6 +21,7 @@
     bg-white
     transition
     hover:border-gray-400
+    whitespace-nowrap
     {isSelected ? 'border-blue-500 shadow-sm' : 'border-gray-300'}
   "
   on:click={onSelect}
