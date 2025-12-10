@@ -16,6 +16,10 @@
   export let currencySymbols: any = {};
   export let cryptoCurrencyCodes: string[] = [];
   export let fiatCurrencyCodes: string[] = [];
+  export let onBaseCurrencyChange: (base: string) => void = () => {};
+  export let onQuoteCurrencyChange: (quote: string) => void = () => {};
+  export let hideActionButtons: boolean = false;
+  export let defaultAmount: number = 1;
 
   let fromIsSelected = true;
   let toIsSelected = false;
@@ -44,7 +48,7 @@
 
   onMount(() => {
     if (browser) {
-      fromInput.handler = "1";
+      fromInput.handler = defaultAmount.toString() || "1";
       calculateFromTo();
     }
   });
@@ -65,6 +69,7 @@
         bind:selectedCurrency={base}
         {currencySymbols}
         currencyList={cryptoCurrencyCodes}
+        onChange={() => onBaseCurrencyChange(base)}
       />
     </div>
 
@@ -80,6 +85,7 @@
         bind:selectedCurrency={quote}
         {currencySymbols}
         currencyList={fiatCurrencyCodes}
+        onChange={() => onQuoteCurrencyChange(quote)}
       />
     </div>
   </div>
@@ -100,16 +106,20 @@
   </div>
 
   <!-- BUTTONS -->
-  <div class="flex flex-col md:flex-row md:justify-end gap-3 pt-4">
-    <a
-      class="px-6 py-3 rounded-lg border text-blue-600 bg-blue-50 font-semibold text-center"
-      href={`/charts/${base}-${quote}`}
-    >
-      Track exchange rates
-    </a>
+  {#if !hideActionButtons}
+    <div class="flex flex-col md:flex-row md:justify-end gap-3 pt-4">
+      <a
+        class="px-6 py-3 rounded-lg border text-blue-600 bg-blue-50 font-semibold text-center"
+        href={`/charts/${base}-${quote}`}
+      >
+        Track exchange rates
+      </a>
 
-    <button class="px-6 py-3 rounded-lg bg-blue-600 text-white font-semibold text-center">
-      Send money
-    </button>
-  </div>
+      <button
+        class="px-6 py-3 rounded-lg bg-blue-600 text-white font-semibold text-center"
+      >
+        Send money
+      </button>
+    </div>
+  {/if}
 </div>

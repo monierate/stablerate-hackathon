@@ -8,6 +8,7 @@
   export let onSelect = () => {};
   export let currencySymbols: any | null = null;
   export let currencyList: string[] = [];
+  export let onChange: () => void = () => {};
 
   const handleInput = (e: any) => {
     value = e.target.value;
@@ -43,6 +44,6 @@
     />
   </div>
   <div class="w-[40%]">
-    <CurrencyDropdown bind:selected={selectedCurrency} options={currencyList} />
+    <CurrencyDropdown bind:selected={selectedCurrency} options={currencyList} onChange={onChange} />
   </div>
 </div>
