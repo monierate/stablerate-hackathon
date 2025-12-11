@@ -80,6 +80,7 @@ export const load: PageServerLoad = async ({
     market,
     unsupportedCurrency,
     isLoading: false,
+    currencies,
   };
 };
 

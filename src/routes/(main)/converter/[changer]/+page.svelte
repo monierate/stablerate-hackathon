@@ -50,6 +50,14 @@
     setQueryParam("To", value);
   };
 
+  const getQuotedCurrenciesByCode = (currencies: any[], base: string) => {
+    const currency = currencies.find(
+      (item: any) => item.code.toLowerCase() === base.toLowerCase()
+    );
+    return currency ? currency.quoted_currencies || [] : [];
+  };
+  $: fiatCurrencies = getQuotedCurrenciesByCode(data.currencies, from);
+
   const crumbs = [
     { link: "/", label: "Home" },
     { link: "/converter", label: "Convert" },
@@ -117,7 +125,7 @@
     bind:base={from}
     bind:quote={to}
     {cryptoCurrencyCodes}
-    {fiatCurrencyCodes}
+    fiatCurrencyCodes={fiatCurrencies}
     currencySymbols={data.currencySymbols}
     hideActionButtons={true}
     onBaseCurrencyChange={(base) => {
