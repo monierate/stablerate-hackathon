@@ -2,23 +2,34 @@ import type { PageServerLoad } from "./$types";
 import {
   getMarkets,
   getAllChangers,
+  getChanger,
   getHistoricalPrices,
 } from "$lib/services/calls";
 
-export const load: PageServerLoad = async ({ params, fetch, parent }) => {
+export const load: PageServerLoad = async ({ params, url, fetch, parent }) => {
   const { pair } = params;
   const pairArray = pair.split("-");
   const [base, quote] = pairArray;
   const parentData = await parent();
   const currencies = parentData.currencies;
+  const changer = url.searchParams.get("changer") || null;
 
   const now = Math.floor(Date.now() / 1000); // current time in seconds
   const startDate = now - 24 * 60 * 60;
   const endDate = now;
 
+  const changerData = changer ? await getChanger(fetch, changer) : null;
+
   const [markets, priceData, changers]: [any, any, any] = await Promise.all([
     getMarkets(fetch, base, quote),
-    getHistoricalPrices(fetch, base, quote, "hourly", startDate, endDate),
+    getHistoricalPrices(fetch, {
+      base,
+      quote,
+      interval: "hourly",
+      startDate,
+      endDate,
+      changerCode: changer || undefined,
+    }),
     getAllChangers(fetch),
   ]);
 
@@ -48,5 +59,6 @@ export const load: PageServerLoad = async ({ params, fetch, parent }) => {
     isLoading: false,
     markets: get10Markets,
     changers: changers.result,
+    changer: changerData,
   };
 };

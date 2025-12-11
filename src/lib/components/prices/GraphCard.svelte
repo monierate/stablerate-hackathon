@@ -76,14 +76,13 @@
     base: string = "USDT",
     quote: string = "NGN"
   ) => {
-    const result = await getHistoricalPrices(
-      fetch,
+    const result = await getHistoricalPrices(fetch, {
       base,
       quote,
-      "hourly",
+      interval: "hourly",
       startDate,
-      endDate
-    );
+      endDate,
+    });
     priceChange = result?.ticker_info?.price_change_percent_24hr;
     return result?.prices;
   };

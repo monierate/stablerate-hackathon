@@ -12,7 +12,13 @@ export const load: PageServerLoad = async ({ fetch }) => {
 
   const [markets, historical, changers]: [any, any, any] = await Promise.all([
     getMarkets(fetch),
-    getHistoricalPrices(fetch, 'USDT', 'NGN', "hourly", startDate, endDate),
+    getHistoricalPrices(fetch, {
+      base: "USDT",
+      quote: "NGN",
+      interval: "hourly",
+      startDate,
+      endDate,
+    }),
     getAllChangers(fetch),
   ]);
 

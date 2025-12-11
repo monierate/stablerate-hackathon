@@ -8,6 +8,7 @@ export async function GET({ url }) {
   const interval = params.get("interval") || "daily";
   const startDate = params.get("start_date") || null;
   const endDate = params.get("end_date") || null;
+  const changer = params.get("changer") || null;
 
   if (!pair) {
     return json({ message: "Missing pair parameter" }, { status: 400 });
@@ -20,7 +21,9 @@ export async function GET({ url }) {
   const res = await apiRequest(
     `/prices/historical?pair=${pair}&page=${page}&interval=${interval}${
       startDate ? "&start_date=" + startDate : ""
-    }${endDate ? "&end_date=" + endDate : ""}`
+    }${endDate ? "&end_date=" + endDate : ""}${
+      changer ? "&changer=" + changer : ""
+    }`
   );
 
   if (!res.success) {
