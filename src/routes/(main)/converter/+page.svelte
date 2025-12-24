@@ -7,7 +7,7 @@
 
   export let data;
   const currencies = data.currencies as any[];
-  $: rate = data.rate as number;
+  let rate = data.rate as number;
   let from = data.from as string;
   let to = data.to as string;
 
@@ -81,7 +81,7 @@
   </p>
 
   <Converter
-    {rate}
+    bind:rate={rate}
     bind:base={from}
     bind:quote={to}
     {cryptoCurrencyCodes}
