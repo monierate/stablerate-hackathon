@@ -97,7 +97,7 @@
       {quote}
     </p>
     <p class="text-lg font-semibold">
-      1 {quote} = {(1 / rate).toFixed(6)}
+      1 {quote} = {rate !== 0 ? (1 / rate).toFixed(6) : '0'}
       {base}
     </p>
     <p class="text-sm text-gray-500 mt-4">
