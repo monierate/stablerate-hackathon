@@ -30,16 +30,22 @@ interface Changer {
 }
 
 // ---------- Load Function ----------
-export const load: PageServerLoad = async ({ params, url, fetch, parent, depends }) => {
+export const load: PageServerLoad = async ({
+  params,
+  url,
+  fetch,
+  parent,
+  depends,
+}) => {
   const changerCode = params.changer;
   const parentData = await parent();
 
   // Declare dependencies for query params
-  depends('query:From');
-  depends('query:To');
+  depends("query:From");
+  depends("query:To");
 
-  const from = url.searchParams.get("From") ?? "USDT";
-  const to = url.searchParams.get("To") ?? "NGN";
+  let from = url.searchParams.get("From") ?? "USDT";
+  let to = url.searchParams.get("To") ?? "NGN";
   const amount = Number(url.searchParams.get("Amount") ?? 1);
 
   let markets = (await getMarkets(fetch, from, to)) as MarketsResponse;
@@ -47,6 +53,8 @@ export const load: PageServerLoad = async ({ params, url, fetch, parent, depends
 
   if (!markets) {
     unsupportedCurrency = true;
+    from = "USDT";
+    to = "NGN";
   }
 
   const changer = (await getChanger(fetch, changerCode)) as Changer | null;
@@ -71,7 +79,8 @@ export const load: PageServerLoad = async ({ params, url, fetch, parent, depends
     changer,
     market,
     unsupportedCurrency,
-    isLoading: false
+    isLoading: false,
+    currencies,
   };
 };
 

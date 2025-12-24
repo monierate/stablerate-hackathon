@@ -28,10 +28,29 @@ export const getChanger = async (fetch: any, changerCode: string) => {
 // price fetching helper
 export const getHistoricalPrices = async (
   fetch: any,
-  base: string = "USDT",
-  quote: string = "NGN"
+  {
+    base = "USDT",
+    quote = "NGN",
+    interval = "daily",
+    startDate,
+    endDate,
+    changerCode,
+  }: {
+    base: string;
+    quote: string;
+    interval: string;
+    startDate?: number;
+    endDate?: number;
+    changerCode?: string;
+  }
 ) => {
-  const response = await fetch(`/api/prices/historical?pair=${base}${quote}`);
+  const response = await fetch(
+    `/api/prices/historical?pair=${base}${quote}&interval=${interval}${
+      startDate ? "&start_date=" + startDate : ""
+    }${endDate ? "&end_date=" + endDate : ""}${
+      changerCode ? "&changer=" + changerCode : ""
+    }`
+  );
   const result = await response.json();
   return result.data;
 };

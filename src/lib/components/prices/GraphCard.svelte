@@ -1,9 +1,10 @@
 <script lang="ts">
-  import CurrencyDropdown from "./CurrencyDropdown.svelte";
-  import PriceChart from "./PriceChart.svelte";
+  import CurrencyDropdown from "../CurrencyDropdown.svelte";
   import db from "$lib/db";
   import { onMount } from "svelte";
-  import PriceSkeleton from "./skeleton/PriceSkeleton.svelte";
+  import PriceSkeleton from "../skeleton/PriceSkeleton.svelte";
+  import PriceChart from "../charts/PriceChart.svelte";
+  import { getHistoricalPrices } from "$lib/services/calls";
 
   export let cryptoCurrencies = ["USDC", "USDT"];
   export let fiatCurrencies = ["NGN"];
@@ -27,6 +28,7 @@
   export let onToChange: (c: string) => void = () => {};
   export let isLoading: boolean = false;
   export let priceChange: number = 0;
+  export let currencySymbols: any = {};
 
   async function handleFromChange(c: string) {
     from = c;
@@ -39,6 +41,10 @@
     onToChange(c);
     await getPrice();
   }
+
+  const now = Math.floor(Date.now() / 1000); // current time in seconds
+  const startDate = now - 24 * 60 * 60;
+  const endDate = now;
 
   const getPrice = async () => {
     try {
@@ -53,7 +59,7 @@
         isLoading = false;
       }
 
-      const histPrice = await getHistoricalPrices(from, to);
+      const histPrice = await getHistoricalPricesHandler(from, to);
       if (histPrice && histPrice.length > 0) {
         prices = histPrice;
         exchangePrice = prices[prices?.length - 1]?.price || 0;
@@ -66,14 +72,19 @@
     }
   };
 
-  const getHistoricalPrices = async (
+  const getHistoricalPricesHandler = async (
     base: string = "USDT",
     quote: string = "NGN"
   ) => {
-    const response = await fetch(`/api/prices/historical?pair=${base}${quote}`);
-    const result = await response.json();
+    const result = await getHistoricalPrices(fetch, {
+      base,
+      quote,
+      interval: "hourly",
+      startDate,
+      endDate,
+    });
     priceChange = result?.ticker_info?.price_change_percent_24hr;
-    return result?.data?.prices;
+    return result?.prices;
   };
 
   const savePriceToDb = async () => {
@@ -113,7 +124,11 @@
 
     <!-- Chart -->
     <div>
-      <PriceChart data={prices} />
+      <PriceChart
+        data={prices}
+        {isLoading}
+        quote={currencySymbols[to.toUpperCase()] || to.toUpperCase()}
+      />
     </div>
   {:else}
     <div

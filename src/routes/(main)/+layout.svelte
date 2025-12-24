@@ -1,7 +1,8 @@
 <script lang="ts">
   import db from "$lib/db";
   import { onMount } from "svelte";
-  import SideNav from "$lib/components/SideNav.svelte";
+  import SideNav from "$lib/components/layout/SideNav.svelte";
+  import LoadingIndicator from "$lib/components/layout/LoadingIndicator.svelte";
   import { page } from "$app/state";
 
   export let data: any;
@@ -38,12 +39,13 @@
 	<meta property="og:image" content="https://stablerate.co/og-images/default.jpg" />
 </svelte:head> -->
 
-<div class="md:flex ">
+<LoadingIndicator />
+
+<div class="md:flex">
   <dov class="hidden md:block w-1/4 relative">
-    <SideNav currentPage="{ page.url.pathname }" />
+    <SideNav currentPage={page.url.pathname} />
   </dov>
   <dov class="w-full md:w-2/4">
     <slot />
   </dov>
 </div>
-
