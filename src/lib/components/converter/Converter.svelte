@@ -12,7 +12,7 @@
 
   export let base = "USD";
   export let quote = "EUR";
-  export let rate = 0.85745884;
+  export let rate = 0;
   export let currencySymbols: any = {};
   export let cryptoCurrencyCodes: string[] = [];
   export let fiatCurrencyCodes: string[] = [];
@@ -46,6 +46,24 @@
     fromInput.handler = toResult;
   };
 
+  let oldRate = rate;
+  $: if (rate !== oldRate) {
+    oldRate = rate;
+    if (fromIsSelected) {
+      calculateToFrom();
+    } else if (toIsSelected) {
+      calculateFromTo();
+    }
+  }
+  const onFromChange = (base: string) => {
+    onBaseCurrencyChange(base);
+    // calculateFromTo();
+  };
+  const onToChange = (quote: string) => {
+    onQuoteCurrencyChange(quote);
+    // calculateToFrom();
+  };
+
   onMount(() => {
     if (browser) {
       fromInput.handler = defaultAmount.toString() || "1";
@@ -69,7 +87,7 @@
         bind:selectedCurrency={base}
         {currencySymbols}
         currencyList={cryptoCurrencyCodes}
-        onChange={() => onBaseCurrencyChange(base)}
+        onChange={() => onFromChange(base)}
       />
     </div>
 
@@ -85,7 +103,7 @@
         bind:selectedCurrency={quote}
         {currencySymbols}
         currencyList={fiatCurrencyCodes}
-        onChange={() => onQuoteCurrencyChange(quote)}
+        onChange={() => onToChange(quote)}
       />
     </div>
   </div>
@@ -97,7 +115,7 @@
       {quote}
     </p>
     <p class="text-lg font-semibold">
-      1 {quote} = {(1 / rate).toFixed(6)}
+      1 {quote} = {rate !== 0 ? (1 / rate).toFixed(6) : "0"}
       {base}
     </p>
     <p class="text-sm text-gray-500 mt-4">

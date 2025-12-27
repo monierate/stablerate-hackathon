@@ -3,10 +3,11 @@
   import Converter from "$lib/components/converter/Converter.svelte";
   import BottomNav from "$lib/components/layout/BottomNav.svelte";
   import Breadcrumb from "$lib/components/layout/Breadcrumb.svelte";
+  import { getQuote } from "$lib/services/calls";
 
   export let data;
   const currencies = data.currencies as any[];
-  const rate = data.rate as number;
+  let rate = data.rate as number;
   let from = data.from as string;
   let to = data.to as string;
 
@@ -30,6 +31,15 @@
 
   const cryptoCurrencyCodes = getCurrencyCodes(cryptoCurrencies);
   $: fiatCurrencyCodes = getQuotedCurrenciesByCode(cryptoCurrencies, from);
+
+  const fetchRate = async () => {
+    try {
+      const quote = await getQuote(fetch, from, to);
+      rate = quote?.rate || 0;
+    } catch (error) {
+      console.error("Error fetching quote:", error);
+    }
+  };
 
   const crumbs = [
     { link: "/", label: "Home" },
@@ -71,12 +81,14 @@
   </p>
 
   <Converter
-    {rate}
+    bind:rate={rate}
     bind:base={from}
     bind:quote={to}
     {cryptoCurrencyCodes}
     {fiatCurrencyCodes}
     currencySymbols={data.currencySymbols as any}
+    onBaseCurrencyChange={fetchRate}
+    onQuoteCurrencyChange={fetchRate}
   />
 </div>
 

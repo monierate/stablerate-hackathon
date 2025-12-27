@@ -45,48 +45,36 @@ export class NumberFormatter {
     return get(this._formatted);
   }
 
-  private formatNumber(value: string): string {
-    let el = this.inputElement;
-    let shouldSetToEnd = false;
+private formatNumber(value: string): string {
+  if (!value) return "";
 
-    if (el instanceof HTMLInputElement) {
-      // If the cursor is at the end of the raw value, we want to force it to the end after formatting
-      const pos = el.selectionStart ?? 0;
-      shouldSetToEnd = pos === el.value.length;
-    }
+  const { locale, useGrouping, decimals } = this.options;
 
-    if (!value) return "";
-    const num = parseFloat(value);
-    if (isNaN(num)) return "";
+  // Split manually (NO number math)
+  const [intPartRaw, fracPartRaw] = value.split(".");
 
-    const { locale, useGrouping, decimals, currency, style } = this.options;
+  // Format integer part only
+  const intNum = Number(intPartRaw || 0);
+  if (isNaN(intNum)) return "";
 
-    const formatOpts: Intl.NumberFormatOptions = {
-      useGrouping,
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals,
-      style: style || "decimal",
-    };
+  const intFormatted = new Intl.NumberFormat(locale, {
+    useGrouping,
+    maximumFractionDigits: 0,
+  }).format(intNum);
 
-    if (style === "currency" && currency) {
-      formatOpts.currency = currency;
-    }
-
-    const formatted = new Intl.NumberFormat(locale, formatOpts).format(num);
-    // --------------------------------------
-
-    // Restore caret AFTER the DOM updates the input value
-    if (el instanceof HTMLInputElement && shouldSetToEnd) {
-      setTimeout(() => {
-        if (el instanceof HTMLInputElement) {
-          const end = el.value.length;
-          el.setSelectionRange(end, end);
-        }
-      });
-    }
-
-    return formatted;
+  // If no decimals allowed
+  if (!decimals || decimals === 0) {
+    return intFormatted;
   }
+
+  // Preserve fractional part exactly (NO rounding)
+  const frac = fracPartRaw?.slice(0, decimals) ?? "";
+
+  return fracPartRaw !== undefined
+    ? `${intFormatted}.${frac}`
+    : intFormatted;
+}
+
 
   setOptions(newOpts: Partial<FormatOptions>) {
     this.options = { ...this.options, ...newOpts };
