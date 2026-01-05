@@ -4,6 +4,9 @@
   import SideNav from "$lib/components/layout/SideNav.svelte";
   import LoadingIndicator from "$lib/components/layout/LoadingIndicator.svelte";
   import { page } from "$app/state";
+  import { userCountry, userCurrency } from "$lib/client/userCountry.store";
+  import { getUserCountryClient } from "$lib/client/userCountry.client";
+  import { browser } from "$app/environment";
 
   export let data: any;
 
@@ -24,7 +27,45 @@
     }
   };
 
+  const getUserCurrency = async (country: string) => {
+    try {
+      const code = country.toUpperCase();
+      const userCurrencyCode = data.countryCodeToCurrency?.[code] || null;
+      if (
+        !currencies.some(
+          (c: any) =>
+            c.can_be_quoted && c.code.toUpperCase() === userCurrencyCode
+        )
+      ) {
+        console.warn(
+          `Currency code ${userCurrencyCode} for country ${code} is not in the supported currencies list.`
+        );
+      } else if (userCurrencyCode) {
+        userCurrency.set(userCurrencyCode);
+      }
+    } catch (error) {
+      console.error("Error fetching user currency:", error);
+    }
+  };
+
+  const fetchUserCountry = async () => {
+    try {
+      if (data.country) {
+        userCountry.set(data.country);
+      } else if (browser) {
+        const country = getUserCountryClient();
+        if (country) {
+          userCountry.set(country);
+          getUserCurrency(country);
+        }
+      }
+    } catch (error) {
+      console.error("Error fetching user country:", error);
+    }
+  };
+
   onMount(async () => {
+    fetchUserCountry();
     await saveInitialData();
   });
 </script>

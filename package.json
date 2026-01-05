@@ -16,6 +16,7 @@
 		"@sveltejs/kit": "^2.22.0",
 		"@sveltejs/vite-plugin-svelte": "^6.0.0",
 		"@tailwindcss/vite": "^4.1.13",
+		"@types/geoip-lite": "^1.4.4",
 		"svelte": "^5.0.0",
 		"svelte-check": "^4.0.0",
 		"tailwindcss": "^4.1.13",
@@ -23,6 +24,7 @@
 		"vite": "^6.3.6"
 	},
 	"dependencies": {
-		"chart.js": "^4.5.1"
+		"chart.js": "^4.5.1",
+		"geoip-lite": "^1.4.10"
 	}
 }
