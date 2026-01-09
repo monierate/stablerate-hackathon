@@ -247,7 +247,7 @@
         const userCurrency = data.countryCodeToCurrency[code];
 
         if (userCurrency) {
-          quote = userCurrency;
+          changeQuoteCurrency(userCurrency);
           console.log("Quote set from user country:", code, "→", quote);
         } else {
           console.warn(`No currency mapping found for country code: ${code}`);

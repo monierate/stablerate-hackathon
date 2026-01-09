@@ -31,6 +31,7 @@
     try {
       const code = country.toUpperCase();
       const userCurrencyCode = data.countryCodeToCurrency?.[code] || null;
+      console.log(code, userCurrencyCode);
       if (
         !currencies.some(
           (c: any) =>
@@ -53,7 +54,7 @@
       if (data.country) {
         userCountry.set(data.country);
       } else if (browser) {
-        const country = getUserCountryClient();
+        const country = await getUserCountryClient();
         if (country) {
           userCountry.set(country);
           getUserCurrency(country);
