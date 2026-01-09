@@ -55,6 +55,7 @@
         userCountry.set(data.country);
       } else if (browser) {
         const country = await getUserCountryClient();
+        console.log("Detected user country:", country);
         if (country) {
           userCountry.set(country);
           getUserCurrency(country);

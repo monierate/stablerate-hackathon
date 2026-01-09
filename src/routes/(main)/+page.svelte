@@ -20,6 +20,7 @@
   import BottomNav from "$lib/components/layout/BottomNav.svelte";
   import { RampType } from "$lib/constant";
   import { userCountry } from "$lib/client/userCountry.store";
+  import { getUserCountryClient } from "$lib/client/userCountry.client";
 
   export let data: any;
 
@@ -229,29 +230,30 @@
 
   const { start, stop } = useInactivity(5, refreshData);
 
-  const setQuoteFromUserCountry = (
+  const setQuoteFromUserCountry = async (
     $userCountry: string | null,
-    data: {
-      userCountry?: string | null;
+    {
+      countryCodeToCurrency,
+    }: {
       countryCodeToCurrency: Record<string, string>;
     }
   ) => {
     try {
-      // Do nothing if quote already exists or userCountry already detected
-      if (quote || data.userCountry) return;
+      const country = (
+        $userCountry || (await getUserCountryClient())
+      )?.toUpperCase();
+      if (!country) return;
 
-      if ($userCountry) {
-        const code = $userCountry.toUpperCase();
-
-        // Lookup currency
-        const userCurrency = data.countryCodeToCurrency[code];
-
-        if (userCurrency && userCurrency !== quote) {
-          changeQuoteCurrency(userCurrency);
-          console.log("Quote set from user country:", code, "→", quote);
-        } else {
-          console.warn(`No currency mapping found for country code: ${code}`);
-        }
+      const currency = countryCodeToCurrency[country];
+      if (
+        currency &&
+        currency !== quote &&
+        quotedCurrencies.includes(currency)
+      ) {
+        changeQuoteCurrency(currency);
+        console.log("Quote set from user country:", country, "→", currency);
+      } else {
+        console.warn(`No currency mapping found for country code: ${country}`);
       }
     } catch (error) {
       console.error("Error setting quote from user country:", error);
