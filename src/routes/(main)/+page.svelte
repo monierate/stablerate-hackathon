@@ -246,7 +246,7 @@
         // Lookup currency
         const userCurrency = data.countryCodeToCurrency[code];
 
-        if (userCurrency) {
+        if (userCurrency && userCurrency !== quote) {
           changeQuoteCurrency(userCurrency);
           console.log("Quote set from user country:", code, "→", quote);
         } else {
