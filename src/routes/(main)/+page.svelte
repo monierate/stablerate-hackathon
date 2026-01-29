@@ -19,6 +19,8 @@
   import RefreshNotice from "$lib/components/RefreshNotice.svelte";
   import BottomNav from "$lib/components/layout/BottomNav.svelte";
   import { RampType } from "$lib/constant";
+  import { userCountry } from "$lib/client/userCountry.store";
+  import { getUserCountryClient } from "$lib/client/userCountry.client";
 
   export let data: any;
 
@@ -228,8 +230,39 @@
 
   const { start, stop } = useInactivity(5, refreshData);
 
+  const setQuoteFromUserCountry = async (
+    $userCountry: string | null,
+    {
+      countryCodeToCurrency,
+    }: {
+      countryCodeToCurrency: Record<string, string>;
+    }
+  ) => {
+    try {
+      const country = (
+        $userCountry || (await getUserCountryClient())
+      )?.toUpperCase();
+      if (!country) return;
+
+      const currency = countryCodeToCurrency[country];
+      if (
+        currency &&
+        currency !== quote &&
+        quotedCurrencies.includes(currency)
+      ) {
+        changeQuoteCurrency(currency);
+        console.log("Quote set from user country:", country, "→", currency);
+      } else {
+        console.warn(`No currency mapping found for country code: ${country}`);
+      }
+    } catch (error) {
+      console.error("Error setting quote from user country:", error);
+    }
+  };
+
   onMount(async () => {
     isDataLoading = false;
+    setQuoteFromUserCountry($userCountry, data);
     fetchOfflineData();
     start();
   });
@@ -296,7 +329,7 @@
           bind:exchangePrice={quotedRate}
           bind:isLoading={isMarketSateLoading}
           bind:priceChange={tickerInfo.price_change_percent_24hr}
-          currencySymbols={currencySymbols}
+          {currencySymbols}
         />
       </div>
 

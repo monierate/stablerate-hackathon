@@ -4,6 +4,8 @@
   import BottomNav from "$lib/components/layout/BottomNav.svelte";
   import Breadcrumb from "$lib/components/layout/Breadcrumb.svelte";
   import { getQuote } from "$lib/services/calls";
+  import { userCountry } from "$lib/client/userCountry.store";
+  import { onMount } from "svelte";
 
   export let data;
   const currencies = data.currencies as any[];
@@ -40,11 +42,43 @@
       console.error("Error fetching quote:", error);
     }
   };
+  const setQuoteFromUserCountry = (
+    $userCountry: string | null,
+    data: {
+      userCountry?: string | null;
+      countryCodeToCurrency: Record<string, string>;
+    }
+  ) => {
+    try {
+      // Do nothing if from already exists or userCountry already detected
+      if (from || data.userCountry) return;
+
+      if ($userCountry) {
+        const code = $userCountry.toUpperCase();
+
+        // Lookup currency
+        const userCurrency = data.countryCodeToCurrency[code];
+
+        if (userCurrency) {
+          from = userCurrency;
+          console.log("Quote set from user country:", code, "→", from);
+        } else {
+          console.warn(`No currency mapping found for country code: ${code}`);
+        }
+      }
+    } catch (error) {
+      console.error("Error setting quote from user country:", error);
+    }
+  };
 
   const crumbs = [
     { link: "/", label: "Home" },
     { link: "/converter", label: "Convert" },
   ];
+
+  onMount(async () => {
+    setQuoteFromUserCountry($userCountry, data);
+  });
 </script>
 
 <svelte:head>
@@ -81,7 +115,7 @@
   </p>
 
   <Converter
-    bind:rate={rate}
+    bind:rate
     bind:base={from}
     bind:quote={to}
     {cryptoCurrencyCodes}
