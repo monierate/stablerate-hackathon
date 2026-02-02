@@ -39,7 +39,7 @@
   $: isLoading = data.isLoading as boolean;
   $: unsupportedCurrency = data.unsupportedCurrency as boolean;
 
-  $: rate = market?.buy ?? market?.sell ?? 0;
+  $: rate = (market?.buy as number) > 0 ? market?.buy : (market?.sell ?? 0);
 
   const onFromChange = (value: string) => {
     isLoading = true;
