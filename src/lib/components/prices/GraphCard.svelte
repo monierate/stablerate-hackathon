@@ -22,7 +22,8 @@
 
   export let from: string = cryptoCurrencies[0];
   export let to: string = fiatCurrencies[0];
-  export let exchangePrice = prices[prices?.length - 1]?.price || 0;
+  export let currentPrice = 0;
+  export let exchangePrice = prices[prices?.length - 1]?.price || currentPrice || 0;
   export let duration = "Today";
   export let onFromChange: (c: string) => void = () => {};
   export let onToChange: (c: string) => void = () => {};
@@ -59,11 +60,14 @@
         isLoading = false;
       }
 
-      const histPrice = await getHistoricalPricesHandler(from, to);
+      const { histPrice, latestPrice } = await getHistoricalPricesHandler(from, to);
+      currentPrice = latestPrice;
       if (histPrice && histPrice.length > 0) {
         prices = histPrice;
         exchangePrice = prices[prices?.length - 1]?.price || 0;
         savePriceToDb();
+      } else {
+        exchangePrice = latestPrice || 0;
       }
     } catch (e) {
       console.error(e);
@@ -84,7 +88,10 @@
       endDate,
     });
     priceChange = result?.ticker_info?.price_change_percent_24hr;
-    return result?.prices;
+    return {
+      histPrice: result?.prices,
+      latestPrice: result?.ticker_info?.price?.current || 0,
+    };
   };
 
   const savePriceToDb = async () => {
@@ -114,41 +121,45 @@
 
   {#if prices.length === 0 && isLoading}
     <PriceSkeleton />
-  {:else if prices && prices.length > 0}
-    <!-- Exchange price -->
-    <div class="text-xl font-bold flex items-center space-x-2">
-      1 {from} = {exchangePrice.toFixed(3)}
-      {to}
-      <span class="text-gray-400 font-medium ml-2">{duration}</span>
-    </div>
-
-    <!-- Chart -->
-    <div>
-      <PriceChart
-        data={prices}
-        {isLoading}
-        quote={currencySymbols[to.toUpperCase()] || to.toUpperCase()}
-      />
-    </div>
   {:else}
-    <div
-      class="flex flex-col items-center justify-center h-50 border border-dashed border-gray-200 rounded-xl bg-gray-50"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        class="w-10 h-10 text-gray-300 mb-2"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M3 3v18h18M7 14l3-3 4 4 5-6"
+    {#if exchangePrice > 0}
+      <!-- Exchange price -->
+      <div class="text-xl font-bold flex items-center space-x-2">
+        1 {from} = {exchangePrice.toFixed(3)}
+        {to}
+        <span class="text-gray-400 font-medium ml-2">{duration}</span>
+      </div>
+    {/if}
+
+    {#if prices && prices.length > 0}
+      <!-- Chart -->
+      <div>
+        <PriceChart
+          data={prices}
+          {isLoading}
+          quote={currencySymbols[to.toUpperCase()] || to.toUpperCase()}
         />
-      </svg>
-      <p class="text-gray-400 font-medium">No historical data</p>
-    </div>
+      </div>
+    {:else}
+      <div
+        class="flex flex-col items-center justify-center h-50 border border-dashed border-gray-200 rounded-xl bg-gray-50"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="w-10 h-10 text-gray-300 mb-2"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M3 3v18h18M7 14l3-3 4 4 5-6"
+          />
+        </svg>
+        <p class="text-gray-400 font-medium">No historical data</p>
+      </div>
+    {/if}
   {/if}
 </div>

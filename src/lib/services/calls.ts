@@ -1,3 +1,5 @@
+import { buildPricesFromTicker } from "$lib/utils/syntheticPrices";
+
 // Currency fetching and filtering helpers
 export const getAllCurrencies = async (fetch: any) => {
   const response = await fetch(
@@ -52,7 +54,21 @@ export const getHistoricalPrices = async (
     }`
   );
   const result = await response.json();
-  return result.data;
+  const data = result.data;
+
+  // Backend can return a real ticker_info snapshot with an empty prices
+  // series (no candles persisted for this pair). Build a sparse series from
+  // the snapshot fields it does have so the chart isn't just blank.
+  if (data && (!data.prices || data.prices.length === 0) && data.ticker_info) {
+    const now = Math.floor(Date.now() / 1000);
+    data.prices = buildPricesFromTicker(
+      data.ticker_info,
+      startDate ?? now - 24 * 60 * 60,
+      endDate ?? now
+    );
+  }
+
+  return data;
 };
 
 // market data fetching helper

@@ -52,6 +52,7 @@ export const load: PageServerLoad = async ({ fetch, parent }) => {
   return {
     markets,
     prices: historical?.prices || [],
+    historical,
     changers: changers?.result || [],
   };
 };
