@@ -128,22 +128,34 @@
     const changers = filterChangersByRamp(changersWithRates);
 
     // Step 4: Map and assign globally to `rates`
-    rates = changers.map((changer: any) => ({
+    const mappedRates = changers.map((changer: any) => ({
       provider: changer.name,
       rate:
         (filter === RampType.Onramp ? changer.pair.buy : changer.pair.sell) ||
         0,
       logo: `/icons/${changer.icon}`,
-      changePct: changer.pair?.price_change_percent_1hr || 0,
       pair: `${base}/${quote}`,
       url: changer.link,
       currencySymbol: currencySymbols[quote] || quote,
       changer_code: changer.code,
     }));
 
-    rates.sort((a: any, b: any) =>
+    mappedRates.sort((a: any, b: any) =>
       filter === RampType.Offramp ? b.rate - a.rate : a.rate - b.rate
     );
+
+    // changePct is each provider's rate vs. the best (top-of-list) rate —
+    // 0% for the best rate, going more negative the further down the list
+    // (cheaper for Buy, dearer for Sell), regardless of ramp direction.
+    const bestRate = mappedRates.find((r: any) => r.rate > 0)?.rate || 0;
+    rates = mappedRates.map((r: any) => {
+      if (bestRate <= 0 || r.rate <= 0) return { ...r, changePct: 0 };
+      const diffFromBest = ((r.rate - bestRate) / bestRate) * 100;
+      return {
+        ...r,
+        changePct: filter === RampType.Onramp ? -diffFromBest : diffFromBest,
+      };
+    });
   };
 
   $: {
