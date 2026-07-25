@@ -22,6 +22,18 @@
   let hoveredPrice: number | null = null;
   let hoveredDate: string | null = null;
   let isLoading: boolean = false;
+  let fetchError: string | null = null;
+
+  // cache fetched ranges so re-clicking an already-loaded tab doesn't refire the network request
+  const priceCache = new Map<RangeType, { prices: PriceData[]; tickerInfo: any }>();
+  let cacheKey = `${base}-${quote}`;
+  $: {
+    const newCacheKey = `${base}-${quote}`;
+    if (newCacheKey !== cacheKey) {
+      priceCache.clear();
+      cacheKey = newCacheKey;
+    }
+  }
 
   function getTimeRange(type: RangeType) {
     const now = Math.floor(Date.now() / 1000); // current time in seconds
@@ -80,37 +92,45 @@
     interval: { startDate: number; endDate: number },
     intervalType: RangeType
   ) => {
+    fetchError = null;
+
+    const cached = priceCache.get(intervalType);
+    if (cached) {
+      data = cached.prices;
+      tickerInfo = cached.tickerInfo;
+      selectedRange = intervalType;
+      isLog = false;
+      showDatePicker = false;
+      return;
+    }
+
     isLoading = true;
     try {
       let getInterval: string = "daily";
       if (intervalType === "24H") {
         getInterval = "hourly";
-      } else if (intervalType === "1M") {
-        getInterval = "daily";
-      } else if (intervalType === "7D") {
-        getInterval = "daily";
-      } else if (intervalType === "3M") {
-        getInterval = "daily";
-      } else if (intervalType == "1Y") {
+      } else if (intervalType === "1Y") {
         getInterval = "monthly";
       }
-      const response = await getHistoricalPrices(
-        fetch,
+      const response = await getHistoricalPrices(fetch, {
         base,
         quote,
-        getInterval,
-        interval.startDate,
-        interval.endDate
-      );
-      if (response) {
-        data = response.prices;
-        tickerInfo = response.ticker_info;
-        selectedRange = intervalType as RangeType;
-        isLog = false;
-        showDatePicker = false;
-      }
+        interval: getInterval,
+        startDate: interval.startDate,
+        endDate: interval.endDate,
+      });
+      const prices = response?.prices ?? [];
+      const newTickerInfo = response?.ticker_info ?? tickerInfo;
+
+      priceCache.set(intervalType, { prices, tickerInfo: newTickerInfo });
+      data = prices;
+      tickerInfo = newTickerInfo;
+      selectedRange = intervalType;
+      isLog = false;
+      showDatePicker = false;
     } catch (error) {
       console.error("Error fetching data:", error);
+      fetchError = "Unable to load price history. Please try again.";
     } finally {
       isLoading = false;
     }
@@ -276,6 +296,7 @@
     {isPositive}
     {isLog}
     {isLoading}
+    error={fetchError}
     onHover={handleChartHover}
     quote={currencySymbols[quote] || quote}
     interval={selectedRange}

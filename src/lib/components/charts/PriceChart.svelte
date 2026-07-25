@@ -35,6 +35,7 @@
   export let isPositive: boolean = true;
   export let isLog: boolean = false;
   export let isLoading: boolean = false;
+  export let error: string | null = null;
   export let onHover: (
     price: number | null,
     date: string | null
@@ -377,6 +378,15 @@
         <p class="text-sm text-gray-700">Loading chart data...</p>
       </div>
     </div>
+  {:else if error && !hasData}
+    <div
+      class="absolute inset-0 flex items-center justify-center bg-gray-50 rounded-lg border-2 border-dashed border-gray-300"
+    >
+      <div class="text-center px-4">
+        <p class="text-sm font-medium text-red-700 mb-1">Couldn't load chart</p>
+        <p class="text-xs text-gray-500">{error}</p>
+      </div>
+    </div>
   {:else if !hasData}
     <div
       class="absolute inset-0 flex items-center justify-center bg-gray-50 rounded-lg border-2 border-dashed border-gray-300"
@@ -387,6 +397,14 @@
           Price history data is not available for this period
         </p>
       </div>
+    </div>
+  {/if}
+
+  {#if error && hasData}
+    <div
+      class="absolute top-2 right-2 text-xs text-red-700 bg-red-50 border border-red-200 px-2 py-1 rounded"
+    >
+      {error}
     </div>
   {/if}
 
