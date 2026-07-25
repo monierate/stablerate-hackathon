@@ -320,6 +320,7 @@
       <div class="p-3 mb-4">
         <GraphCard
           {prices}
+          currentPrice={tickerInfo?.price?.current || 0}
           from={base}
           to={quote}
           onFromChange={(c) => changeBaseCurrency(c)}

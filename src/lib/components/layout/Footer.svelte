@@ -21,24 +21,24 @@
   const isNegative = (value: number) => value < 0;
 
   // --- Calculations ---
-  const formattedRate = formatNumber(rate);
-  const priceChangePct = marketData.price_change_percentage_24h;
-  const isPriceChangeNegative = isNegative(priceChangePct);
-  const formattedPriceChangePct = formatNumber(priceChangePct);
+  $: formattedRate = formatNumber(rate);
+  $: priceChangePct = marketData.price_change_percentage_24h;
+  $: isPriceChangeNegative = isNegative(priceChangePct);
+  $: formattedPriceChangePct = formatNumber(priceChangePct);
 
-  const marketCap = marketData.market_cap;
-  const marketCapRate = marketCap * rate;
-  const formattedMarketCap = abbrNumber(marketCap, baseSymbol);
-  const formattedMarketCapRate = abbrNumber(marketCapRate, quoteSymbol);
+  $: marketCap = marketData.market_cap;
+  $: marketCapRate = marketCap * rate;
+  $: formattedMarketCap = abbrNumber(marketCap, baseSymbol);
+  $: formattedMarketCapRate = abbrNumber(marketCapRate, quoteSymbol);
 
-  const volume24h = marketData.volume_24h;
-  const volume24hRate = volume24h * rate;
-  const formattedVolume24h = abbrNumber(volume24h, baseSymbol);
-  const formattedVolume24hRate = abbrNumber(volume24hRate, quoteSymbol);
+  $: volume24h = marketData.volume_24h;
+  $: volume24hRate = volume24h * rate;
+  $: formattedVolume24h = abbrNumber(volume24h, baseSymbol);
+  $: formattedVolume24hRate = abbrNumber(volume24hRate, quoteSymbol);
 
-  const marketCapChangePct = marketData.market_cap_change_percentage_24h;
-  const isMarketCapChangeNegative = isNegative(marketCapChangePct);
-  const formattedMarketCapChangePct = formatNumber(marketCapChangePct);
+  $: marketCapChangePct = marketData.market_cap_change_percentage_24h;
+  $: isMarketCapChangeNegative = isNegative(marketCapChangePct);
+  $: formattedMarketCapChangePct = formatNumber(marketCapChangePct);
 </script>
 
 <footer class="app-container px-3 text-gray-700 pt-8">
