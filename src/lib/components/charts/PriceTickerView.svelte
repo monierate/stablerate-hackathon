@@ -4,7 +4,9 @@
 
   interface PriceData {
     price: number;
-    date: string;
+    date?: string;
+    hour?: string;
+    month?: string;
   }
 
   type RangeType = "24H" | "7D" | "1M" | "3M" | "1Y";
