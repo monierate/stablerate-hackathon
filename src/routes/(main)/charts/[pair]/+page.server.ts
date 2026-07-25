@@ -20,7 +20,7 @@ export const load: PageServerLoad = async ({ params, url, fetch, parent }) => {
 
   const changerData = changer ? await getChanger(fetch, changer) : null;
 
-  const [markets, priceData, changers]: [any, any, any] = await Promise.all([
+  const [markets, rawPriceData, changers]: [any, any, any] = await Promise.all([
     getMarkets(fetch, base, quote),
     getHistoricalPrices(fetch, {
       base,
@@ -32,6 +32,37 @@ export const load: PageServerLoad = async ({ params, url, fetch, parent }) => {
     }),
     getAllChangers(fetch),
   ]);
+
+  // getHistoricalPrices resolves to undefined when the backend has no data
+  // for this pair (e.g. an unsupported quote currency) — fall back to a
+  // zeroed shape so pages relying on ticker_info fields don't crash.
+  const priceData = rawPriceData ?? {
+    prices: [],
+    ticker_info: {
+      price: { current: 0 },
+      is_active: false,
+      price_1hr: 0,
+      price_change_percent_1hr: 0,
+      price_24hr: 0,
+      price_change_percent_24hr: 0,
+      price_7d: 0,
+      price_change_percent_7d: 0,
+      price_30d: 0,
+      price_change_percent_30d: 0,
+      price_90d: 0,
+      price_change_percent_90d: 0,
+      price_180d: 0,
+      price_change_percent_180d: 0,
+      price_1yr: 0,
+      price_change_percent_1yr: 0,
+      price_2yr: 0,
+      price_change_percent_2yr: 0,
+      price_3yr: 0,
+      price_change_percent_3yr: 0,
+      price_change_5yr: 0,
+      price_change_percent_5yr: 0,
+    },
+  };
 
   const get10Markets = markets?.rates?.slice(0, 10);
 

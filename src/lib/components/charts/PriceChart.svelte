@@ -29,6 +29,7 @@
     price: number;
     date?: string;
     hour?: string;
+    month?: string;
   }
 
   export let data: PriceData[] = [];
@@ -83,7 +84,7 @@
 
   // labels object: { label: "...", tooltip: "FULL DATE" }
   $: labels = data.map((d) => {
-    const raw = d.date || d.hour;
+    const raw = d.date || d.hour || d.month;
     return {
       tooltip: formatFullDate(raw as string),
       label: formatLabel(raw as string),
