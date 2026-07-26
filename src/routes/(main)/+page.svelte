@@ -144,16 +144,19 @@
       filter === RampType.Offramp ? b.rate - a.rate : a.rate - b.rate
     );
 
-    // changePct is each provider's rate vs. the best (top-of-list) rate —
-    // 0% for the best rate, going more negative the further down the list
-    // (cheaper for Buy, dearer for Sell), regardless of ramp direction.
+    // changeAmount is each provider's rate vs. the best (top-of-list) rate,
+    // in raw currency terms — 0 for the best rate, going more negative the
+    // further down the list (cheaper for Buy, dearer for Sell), regardless
+    // of ramp direction. changePct is the same difference as a percentage.
     const bestRate = mappedRates.find((r: any) => r.rate > 0)?.rate || 0;
     rates = mappedRates.map((r: any) => {
-      if (bestRate <= 0 || r.rate <= 0) return { ...r, changePct: 0 };
-      const diffFromBest = ((r.rate - bestRate) / bestRate) * 100;
+      if (bestRate <= 0 || r.rate <= 0) return { ...r, changePct: 0, changeAmount: 0 };
+      const sign = filter === RampType.Onramp ? -1 : 1;
+      const diffFromBest = r.rate - bestRate;
       return {
         ...r,
-        changePct: filter === RampType.Onramp ? -diffFromBest : diffFromBest,
+        changePct: sign * ((diffFromBest / bestRate) * 100),
+        changeAmount: sign * diffFromBest,
       };
     });
   };
