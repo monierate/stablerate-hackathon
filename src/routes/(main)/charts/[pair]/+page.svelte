@@ -52,8 +52,8 @@
 
   const crumbs = [
     { link: "/", label: "Home" },
-    { link: "/charts/USDT-NGN", label: "Charts" },
-    { link: "/charts/USDT-NGN", label: `${base}/${quote}` },
+    { link: "/charts", label: "Charts" },
+    { link: `/charts/${base.toUpperCase()}-${quote.toUpperCase()}`, label: `${base}/${quote}` },
   ];
 </script>
 
