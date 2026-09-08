@@ -22,7 +22,10 @@ interface MarketsResponse {
 
 interface Changer {
   name: string;
+  // Icon filename as Monierate records it (e.g. hyperfx.svg); icon_url is that
+  // filename resolved against the Monierate icon CDN, and the one to render.
   icon: string;
+  icon_url: string;
   bio?: string;
   link?: string;
   is_active: boolean;

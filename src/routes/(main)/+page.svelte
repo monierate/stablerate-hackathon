@@ -133,7 +133,7 @@
       rate:
         (filter === RampType.Onramp ? changer.pair.buy : changer.pair.sell) ||
         0,
-      logo: `/icons/${changer.icon}`,
+      logo: changer.icon_url,
       changePct: changer.pair?.price_change_percent_1hr || 0,
       pair: `${base}/${quote}`,
       url: changer.link,

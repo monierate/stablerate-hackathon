@@ -14,7 +14,10 @@
   }
   interface Changer {
     name: string;
+    // icon is the filename Monierate records; icon_url resolves it against the
+    // Monierate icon CDN and is the one to render.
     icon: string;
+    icon_url: string;
     bio?: string;
     link?: string;
     is_active: boolean;
@@ -96,7 +99,7 @@
 
   <!-- CHANGER HEADER BOX -->
   <div class="p-4 rounded-xl border border-gray-200 bg-gray-50 flex space-x-4">
-    {#await loadImage(`/icons/${changer.icon}`, "/icons/provider-default.png") then logoSrc}
+    {#await loadImage(changer.icon_url, "/icons/provider-default.png") then logoSrc}
       <img
         src={logoSrc}
         class="w-14 h-14 rounded-lg object-contain"
