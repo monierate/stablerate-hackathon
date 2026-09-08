@@ -21,27 +21,27 @@
   const isNegative = (value: number) => value < 0;
 
   // --- Calculations ---
-  // The markup below is wrapped in {#if marketData}, but this block runs first
-  // and on every render — so a null marketData threw here and took the whole
-  // page down before the guard could hide the section.
-  const formattedRate = formatNumber(rate);
-  const priceChangePct = marketData?.price_change_percentage_24h ?? 0;
-  const isPriceChangeNegative = isNegative(priceChangePct);
-  const formattedPriceChangePct = formatNumber(priceChangePct);
+  // Reactive so the stats follow the selected pair — and guarded, because this
+  // block runs before the {#if marketData} below can hide the section, so an
+  // unguarded read threw and blanked the whole page.
+  $: formattedRate = formatNumber(rate);
+  $: priceChangePct = marketData?.price_change_percentage_24h ?? 0;
+  $: isPriceChangeNegative = isNegative(priceChangePct);
+  $: formattedPriceChangePct = formatNumber(priceChangePct);
 
-  const marketCap = marketData?.market_cap ?? 0;
-  const marketCapRate = marketCap * rate;
-  const formattedMarketCap = abbrNumber(marketCap, baseSymbol);
-  const formattedMarketCapRate = abbrNumber(marketCapRate, quoteSymbol);
+  $: marketCap = marketData?.market_cap ?? 0;
+  $: marketCapRate = marketCap * rate;
+  $: formattedMarketCap = abbrNumber(marketCap, baseSymbol);
+  $: formattedMarketCapRate = abbrNumber(marketCapRate, quoteSymbol);
 
-  const volume24h = marketData?.volume_24h ?? 0;
-  const volume24hRate = volume24h * rate;
-  const formattedVolume24h = abbrNumber(volume24h, baseSymbol);
-  const formattedVolume24hRate = abbrNumber(volume24hRate, quoteSymbol);
+  $: volume24h = marketData?.volume_24h ?? 0;
+  $: volume24hRate = volume24h * rate;
+  $: formattedVolume24h = abbrNumber(volume24h, baseSymbol);
+  $: formattedVolume24hRate = abbrNumber(volume24hRate, quoteSymbol);
 
-  const marketCapChangePct = marketData?.market_cap_change_percentage_24h ?? 0;
-  const isMarketCapChangeNegative = isNegative(marketCapChangePct);
-  const formattedMarketCapChangePct = formatNumber(marketCapChangePct);
+  $: marketCapChangePct = marketData?.market_cap_change_percentage_24h ?? 0;
+  $: isMarketCapChangeNegative = isNegative(marketCapChangePct);
+  $: formattedMarketCapChangePct = formatNumber(marketCapChangePct);
 </script>
 
 <footer class="app-container px-3 text-gray-700 pt-8">

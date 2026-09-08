@@ -1,4 +1,4 @@
-import { API_URL } from '$env/static/private';
+import { env } from '$env/dynamic/private';
 
 export interface ApiOptions<T = any> {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -13,7 +13,8 @@ export interface ApiResponse<T = any> {
   error?: string;
 }
 
-const BASE_URL = API_URL;
+const BASE_URL =
+  env.API_URL || "https://stablerate-currency-api-production.up.railway.app/core";
 
 /**
  * API request helper

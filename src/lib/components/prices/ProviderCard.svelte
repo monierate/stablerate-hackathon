@@ -46,14 +46,14 @@
     </div>
     <div
       class={`inline-flex items-center text-sm font-semibold ${
-        rate.changePct > 0
+        rate.changeAmount > 0
           ? "text-green-600"
-          : rate.changePct < 0
+          : rate.changeAmount < 0
             ? "text-red-600"
             : "text-gray-300"
       }`}
     >
-      {#if rate.changePct > 0}
+      {#if rate.changeAmount > 0}
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="12"
@@ -65,7 +65,7 @@
           <title id="upTitle">Up</title>
           <polygon points="12,5 5,19 19,19" fill="#28a745" />
         </svg>
-      {:else if rate.changePct < 0}
+      {:else if rate.changeAmount < 0}
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="12"
@@ -78,7 +78,9 @@
           <polygon points="12,19 5,5 19,5" fill="#dc3545" />
         </svg>
       {/if}
-      {rate.changePct.toFixed(2)}%
+      {rate.changeAmount > 0 ? "+" : rate.changeAmount < 0 ? "-" : ""}{rate.currencySymbol}{formatrate(
+        Math.abs(rate.changeAmount)
+      )}
     </div>
   </div>
 </a>

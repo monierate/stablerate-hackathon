@@ -1,11 +1,7 @@
 <script lang="ts">
-  import { userCurrency } from "$lib/client/userCountry.store";
-
-  const quoteCurrency = $userCurrency ?? "NGN";
-
   const links = {
     Home: "/",
-    Charts: `/charts/USDT-${quoteCurrency}`,
+    Charts: "/charts",
     Convert: "/converter",
     More: "/more",
   } as const;
