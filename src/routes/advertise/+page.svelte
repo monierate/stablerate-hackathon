@@ -5,7 +5,8 @@
 	import Turnstile from '$lib/components/Turnstile.svelte';
 	import Honeypot from '$lib/components/Honeypot.svelte';
 	import Icon from '$lib/components/Icon.svelte';
-	import { AD_OPTIONS, AD_NOTES, BRANDS, SALES_EMAIL, type AdOption } from '$lib/data/marketing';
+	import { AD_OPTIONS, AD_NOTES, BRANDS, LISTING_PERKS, SALES_EMAIL, type AdOption } from '$lib/data/marketing';
+	import ProviderIcon from '$lib/components/ProviderIcon.svelte';
 
 	let { data, form } = $props();
 	let sending = $state(false);
@@ -59,8 +60,8 @@
 
 	<section aria-labelledby="brands-h">
 		<h2 id="brands-h" class="label !text-[10px] text-muted">Brands we've worked with</h2>
-		<ul class="mt-4 flex flex-wrap gap-2">
-			{#each BRANDS as [name, url] (name)}<li><a href={url} target="_blank" rel="noopener nofollow" class="btn btn-sm !normal-case !tracking-normal !font-sans !text-[13px]">{name}</a></li>{/each}
+		<ul class="card mt-4 grid grid-cols-3 gap-y-6 px-4 py-6 sm:grid-cols-4 lg:grid-cols-6">
+			{#each BRANDS as b (b.name)}<li><a href={b.url} target="_blank" rel="noopener nofollow" class="flex flex-col items-center gap-2 text-xs text-muted hover:text-fg"><ProviderIcon src={b.icon} name={b.name} size={40} />{b.name}</a></li>{/each}
 		</ul>
 	</section>
 
@@ -81,7 +82,21 @@
 					{#if g === 'Blog sponsorships'}<p class="border-t border-line px-4 py-3 text-xs text-muted md:px-6">{AD_NOTES.blog} <a href={AD_NOTES.guidelines} target="_blank" rel="noopener" class="text-accent-fg underline underline-offset-2">Read the content guidelines</a>.</p>{/if}
 				</section>
 			{/each}
-			<p class="text-sm text-muted">Listing your exchange's rates instead? See <a href="/list-your-platform" class="text-accent-fg underline underline-offset-4">rate listing plans</a>. Want programmatic access? See the <a href="/api" class="text-accent-fg underline underline-offset-4">API page</a>.</p>
+			<section aria-labelledby="pf-h" class="flex flex-col gap-4 pt-4">
+				<h2 id="pf-h" class="label !text-[10px] text-muted">Platform features</h2>
+				<div class="grid gap-4 md:grid-cols-2">
+					<div class="card flex flex-col gap-4 p-5">
+						<div><h3 class="text-lg">Platform rate listing</h3><p class="mt-1 text-sm text-muted">Get your exchange platform listed and featured.</p></div>
+						<a href="/list-your-platform" class="btn btn-sm self-start">Go to rate listing <Icon name="arrow" size={12} /></a>
+						<ul class="flex flex-col gap-1.5 text-sm text-muted">{#each LISTING_PERKS as p (p)}<li class="flex gap-2"><span class="text-accent-fg">•</span>{p}</li>{/each}</ul>
+					</div>
+					<div class="card flex flex-col gap-4 p-5">
+						<div><h3 class="text-lg">Monierate API access</h3><p class="mt-1 text-sm text-muted">Access to all rates programmatically (tier based).</p></div>
+						<a href="/api" class="btn btn-sm self-start">View API pricing <Icon name="arrow" size={12} /></a>
+						<p class="rounded-lg border border-line bg-bg p-3.5 text-sm leading-relaxed text-muted">Integrate real-time exchange rates into your application with the REST API. Supports USD, USDT and BTC to NGN, KES, GHS and more.</p>
+					</div>
+				</div>
+			</section>
 		</div>
 
 		<section id="request" class="card scroll-mt-6 p-5 md:p-7 lg:sticky lg:top-6" aria-labelledby="req-h">
@@ -89,7 +104,7 @@
 				<div class="flex flex-col items-start gap-4 py-6" role="status">
 					<span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft text-accent-fg"><Icon name="check" size={20} /></span>
 					<h2 class="text-2xl">Thanks, we've got it</h2>
-					<p class="text-[15px] leading-relaxed text-muted">We'll get back to {form.company} about {form.options.join(', ')} by email, usually within two working days. You can also reach us at <a class="text-accent-fg underline" href="mailto:{SALES_EMAIL}">{SALES_EMAIL}</a>.</p>
+					<p class="text-[15px] leading-relaxed text-muted">We'll get back to {form.company} about {(form.options as string[]).join(', ')} by email, usually within two working days. You can also reach us at <a class="text-accent-fg underline" href="mailto:{SALES_EMAIL}">{SALES_EMAIL}</a>.</p>
 				</div>
 			{:else}
 				<h2 id="req-h" class="text-xl md:text-2xl">Request a booking</h2>

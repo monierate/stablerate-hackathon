@@ -1,10 +1,12 @@
 import { env } from '$env/dynamic/private';
 import { leadPut } from './db';
+import { sendMail, leadEmail } from './mail';
 
 /**
  * Handles advertising and listing requests: validates, rate-limits, checks the
- * optional Cloudflare Turnstile token, saves to Postgres (`leads` table) and,
- * if LEADS_WEBHOOK_URL is set, posts a short message there (Slack-compatible).
+ * optional Cloudflare Turnstile token, saves to Postgres (`leads` table), emails
+ * it to LEADS_EMAIL_TO (default hello@monierate.com) and, if LEADS_WEBHOOK_URL is
+ * set, posts a short message there (Slack-compatible).
  */
 
 const recent = new Map<string, number[]>();
@@ -47,7 +49,18 @@ export async function submitLead(kind: string, form: FormData, fields: Field[], 
 		return { ok: false as const, values, errors: { form: 'Please complete the security check.' } };
 
 	const record = { ...values, ...extra, ip, submitted_at: new Date().toISOString() };
-	await leadPut(kind, record);
+	await leadPut(kind, record).catch((e) => console.error('[leads] save failed', e));
+
+	const label = (k: string) => fields.find((f) => f.name === k)?.label ?? k.charAt(0).toUpperCase() + k.slice(1);
+	const rows: [string, string][] = [
+		...Object.entries(values).map(([k, v]) => [label(k), v] as [string, string]),
+		...Object.entries(extra).map(([k, v]) => [label(k), Array.isArray(v) ? v.join(', ') : String(v ?? '')] as [string, string]),
+		['Submitted', new Date().toUTCString()]
+	];
+	const who = values[fields[0].name];
+	const mail = leadEmail(`New ${kind} request${who ? `: ${who}` : ''}`, rows);
+	const emailed = await sendMail({ subject: `[Stablerate] New ${kind} request${who ? ` from ${who}` : ''}`, ...mail, replyTo: values.email || undefined });
+	if (!emailed) console.warn(`[leads] ${kind} request saved but not emailed`);
 	if (env.LEADS_WEBHOOK_URL) {
 		const lines = Object.entries({ ...values, ...extra }).filter(([, v]) => v !== '' && v !== undefined).map(([k, v]) => `*${k}*: ${Array.isArray(v) ? v.join(', ') : v}`);
 		await fetch(env.LEADS_WEBHOOK_URL, {

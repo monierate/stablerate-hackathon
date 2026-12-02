@@ -38,11 +38,15 @@ export const AD_NOTES = {
 	banners: 'Book for 3 or more months and get 30% off.'
 };
 
+// [name, website, logo on Monierate's icon CDN]
 export const BRANDS = [
-	['Bitnob', 'https://bitnob.com'], ['Busha', 'https://busha.co'], ['Cedar Money', 'https://cedar.money'], ['Spenda', 'https://spenda.co'],
-	['nSave', 'https://nsave.com'], ['HyperFX', 'https://hyperfx.finance'], ['Textile', 'https://textilecredit.com'], ['Cardtonic', 'https://cardtonic.com'],
-	['Breet', 'https://breet.io'], ['Nearpays', 'https://nearpays.com'], ['Vban', 'https://vban.com'], ['Mavapay', 'https://mavapay.co']
-] as const;
+	['Bitnob', 'https://bitnob.com', 'png/bitnob.png'], ['Busha', 'https://busha.co', 'png/busha.png'], ['Cedar Money', 'https://cedar.money', 'png/cedarmoney.png'],
+	['Spenda', 'https://spenda.co', 'png/spenda.png'], ['nSave', 'https://nsave.com', 'png/nsave.png'], ['HyperFX', 'https://hyperfx.finance', 'png/hyperfx.png'],
+	['Textile', 'https://textilecredit.com', 'png/textile.png'], ['Cardtonic', 'https://cardtonic.com', 'png/cardtonic.png'], ['Breet', 'https://breet.io', 'png/breet.png'],
+	['Nearpays', 'https://nearpays.com', 'png/nearpays.png'], ['Vban', 'https://vban.com', 'svg/vban.svg'], ['Mavapay', 'https://mavapay.co', 'svg/mavapay.svg']
+].map(([name, url, icon]) => ({ name, url, icon: `https://monierate.com/icons/${icon}` }));
+
+export const LISTING_PERKS = ['Listing announcements across channels', 'AI-optimised blog post for SEO', 'No recurring fees', 'Product breakdown video', 'Stablerate onboarding', 'Homepage banner ads'];
 
 export type ListingPlan = { id: string; tagline: string; price: string; features: [string, boolean][]; popular?: boolean };
 

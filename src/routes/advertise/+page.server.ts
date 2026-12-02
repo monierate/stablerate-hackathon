@@ -10,6 +10,7 @@ const FIELDS: Field[] = [
 	{ name: 'months', label: 'How long', max: 10 },
 	{ name: 'start', label: 'Start date', max: 20 },
 	{ name: 'message', label: 'Message', max: 3000 }
+	// 'options' (the chosen ads) is added as an extra field below.
 ];
 
 export function load() {
@@ -25,7 +26,7 @@ export const actions = {
 			return fail(400, { values, selected: ids, errors: { options: 'Choose at least one ad option' } as Record<string, string> });
 		}
 		const options = ids.map((id) => AD_OPTIONS.find((o) => o.id === id)!.name);
-		const r = await submitLead('advertising', form, FIELDS, getClientAddress(), { options });
+		const r = await submitLead('advertising', form, FIELDS, getClientAddress(), { 'Ad options': options });
 		if (!r.ok) return fail(400, { values: r.values, selected: ids, errors: r.errors });
 		return { sent: true, company: r.values.company, options };
 	}

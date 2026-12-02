@@ -37,10 +37,13 @@ The app builds with `@sveltejs/adapter-node`; `railway.json` sets the build, the
    - `MONIERATE_API_KEY`, `COINGECKO_API_KEY`, `COINGECKO_PLAN`
    - `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`
    - `PROTOCOL_HEADER=x-forwarded-proto` and `HOST_HEADER=x-forwarded-host` (or `ORIGIN=https://your-domain`), so form submissions pass SvelteKit's origin check behind Railway's proxy
+   - email for form requests (sent to `LEADS_EMAIL_TO`, default hello@monierate.com, with Reply-To set to the sender), one of:
+     - `RESEND_API_KEY` and `MAIL_FROM` on a domain verified in Resend, or
+     - `SMTP_URL`, e.g. `smtps://hello%40monierate.com:APP_PASSWORD@smtp.gmail.com:465`, and `MAIL_FROM`
    - optional: `LEADS_WEBHOOK_URL`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`
 3. Deploy. Tables are created on first use.
 
-Advertising and listing requests land in the `leads` table:
+Advertising and listing requests are emailed and also saved in the `leads` table, so none are lost if email fails:
 
 ```sql
 select kind, data->>'email' as email, data, created_at from leads order by created_at desc;
