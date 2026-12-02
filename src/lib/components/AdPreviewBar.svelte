@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { SLOTS, type SlotId } from '$lib/ads';
-	const slot = $derived((page.data.adPreview ?? null) as SlotId | null);
+	const slot = $derived(page.url.searchParams.has('frame') ? null : ((page.data.adPreview ?? null) as SlotId | null));
 </script>
 
 {#if slot}
