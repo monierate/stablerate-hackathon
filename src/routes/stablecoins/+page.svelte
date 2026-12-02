@@ -1,0 +1,157 @@
+<script lang="ts">
+	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
+	import Chips from '$lib/components/Chips.svelte';
+	import Kpi from '$lib/components/Kpi.svelte';
+	import Sparkline from '$lib/components/Sparkline.svelte';
+	import CoinIcon from '$lib/components/CoinIcon.svelte';
+	import Faq from '$lib/components/Faq.svelte';
+	import Empty from '$lib/components/Empty.svelte';
+	import Icon from '$lib/components/Icon.svelte';
+	import { currencyMeta } from '$lib/currencies';
+	import { compact, money, pct, usd } from '$lib/format';
+
+	let { data } = $props();
+	const meta = $derived(currencyMeta(data.local));
+
+	const PEGS = ['All', 'USD', 'EUR', 'Gold', 'Local currency'] as const;
+	const TYPES = ['All types', 'Fiat-backed', 'Crypto-backed', 'Synthetic', 'Hybrid', 'Commodity'] as const;
+	const REGIONS = ['All regions', 'Africa', 'Europe', 'Asia', 'Middle East', 'Latin America', 'North America', 'No single HQ'] as const;
+
+	let peg = $state<(typeof PEGS)[number]>('All');
+	let type = $state<(typeof TYPES)[number]>('All types');
+	let region = $state<(typeof REGIONS)[number]>('All regions');
+	let localOnly = $state(false);
+	let query = $state('');
+
+	const rows = $derived(
+		data.coins.filter((c) => {
+			if (peg !== 'All' && (peg === 'Local currency' ? !c.peg || ['USD', 'EUR', 'Gold'].includes(c.peg) : c.peg !== peg)) return false;
+			if (type !== 'All types' && c.type !== type) return false;
+			if (region !== 'All regions' && c.issuerRegion !== region) return false;
+			if (localOnly && c.localPrice === null) return false;
+			const qq = query.trim().toLowerCase();
+			if (qq && !`${c.symbol} ${c.name} ${c.issuer ?? ''}`.toLowerCase().includes(qq)) return false;
+			return true;
+		})
+	);
+	const total = $derived(data.coins.reduce((a, c) => a + (c.marketCap ?? 0), 0));
+	const usdShare = $derived(total ? (data.coins.filter((c) => c.peg === 'USD').reduce((a, c) => a + (c.marketCap ?? 0), 0) / total) * 100 : null);
+	const quoted = $derived(data.coins.filter((c) => c.localPrice !== null).length);
+
+	const explainer = [
+		['Fiat-backed', 'Held 1:1 by cash and short-term government bonds at a regulated issuer. Examples: USDT, USDC, PYUSD.'],
+		['Crypto-backed', 'Locked crypto collateral worth more than the coins issued, managed by smart contracts. Examples: DAI, USDS.'],
+		['Synthetic', 'Holds its value through hedged trading positions rather than cash reserves. Example: USDe.'],
+		['Commodity', 'Each token represents a fixed amount of a physical asset, usually gold. Examples: XAUT, PAXG.']
+	];
+	const faq = $derived([
+		{ q: 'What is a stablecoin?', a: 'A stablecoin is a crypto token designed to keep a steady price, usually one US dollar. Most are backed by reserves held by the company that issues them.' },
+		{ q: `Which stablecoins can I buy with ${meta.name}?`, a: quoted ? `${data.coins.filter((c) => c.localPrice !== null).map((c) => c.display).join(', ')} — turn on “Quoted in ${data.local} only” to see them.` : `None are quoted in ${data.local} right now.` },
+		{ q: 'What does “peg deviation” mean?', a: 'How far a coin’s own price has drifted from the value it aims to hold. A USD stablecoin at $0.997 is 0.3% below its peg.' },
+		{ q: 'What does “Issuer based in” mean?', a: 'Where the company that issues the coin is headquartered. Coins run by a decentralised community, with no single company behind them, are listed under “No single HQ”.' }
+	]);
+</script>
+
+<svelte:head>
+	<title>Every stablecoin in the world · Stablerate</title>
+	<meta name="description" content="What each stablecoin is pegged to, who issues it, how close it is to its peg, and whether you can trade it for {meta.name}." />
+</svelte:head>
+
+<Breadcrumbs items={[['Home', '/'], ['Stablecoins']]} />
+<main class="wrap flex flex-col gap-6 pt-2 md:gap-8 md:pt-4">
+	<div class="flex flex-wrap items-end justify-between gap-6">
+		<h1 class="text-[34px] leading-[1.06] tracking-[-0.03em] md:text-[64px] md:leading-[1.02]">Every <span class="text-accent">stablecoin</span> in the world</h1>
+		<p class="max-w-md text-sm leading-relaxed text-muted md:text-[15px]">What each one is pegged to, who issues it, how close it is to its peg, and whether you can trade it for your local currency.</p>
+	</div>
+
+	<section class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Totals">
+		<Kpi label="Stablecoins tracked" value={String(data.coins.length)} sub="Across every chain" />
+		<Kpi label="Total market cap" value={compact(total || null)} sub="All stablecoins listed" />
+		<Kpi label="Pegged to USD" value={usdShare !== null ? pct(usdShare, 1).replace('+', '') : '—'} sub="Share of market cap" />
+		<Kpi label="Quoted in {data.local}" value={String(quoted)} sub="Tradeable for {meta.name} today" />
+	</section>
+
+	<div class="flex flex-col gap-3 border-y border-line py-4">
+		<div class="flex flex-wrap items-center gap-3">
+			<Chips options={PEGS} value={peg} label="Peg" onpick={(v) => (peg = v)} small />
+			<span class="hidden h-6 w-px bg-line md:block"></span>
+			<Chips options={TYPES} value={type} label="Type" onpick={(v) => (type = v)} small />
+		</div>
+		<div class="flex flex-wrap items-center justify-between gap-3">
+			<div class="flex min-w-0 flex-wrap items-center gap-2.5">
+				<span class="label !text-[10px] text-muted">Issuer based in</span>
+				<Chips options={REGIONS} value={region} label="Issuer based in" onpick={(v) => (region = v)} small />
+			</div>
+			<div class="flex flex-wrap items-center gap-4">
+				<button type="button" role="switch" aria-checked={localOnly} onclick={() => (localOnly = !localOnly)} class="flex min-h-11 items-center gap-2.5 text-sm">
+					<span class="relative inline-block h-[22px] w-10 rounded-full transition-colors {localOnly ? 'bg-accent' : 'bg-line-strong'}"><span class="absolute top-[3px] h-4 w-4 rounded-full transition-all {localOnly ? 'left-[21px] bg-white' : 'left-[3px] bg-muted'}"></span></span>
+					Quoted in {data.local} only
+				</button>
+				<label class="field !h-10 w-full md:w-56"><span class="text-muted"><Icon name="search" size={14} /></span><span class="sr-only">Search stablecoins</span><input type="search" placeholder="Search name or issuer" class="!text-[13px]" bind:value={query} /></label>
+			</div>
+		</div>
+	</div>
+
+	<section class="card overflow-hidden" aria-labelledby="tb-h">
+		<div class="flex items-center justify-between gap-3 px-4 pt-4 md:px-6 md:pt-5">
+			<h2 id="tb-h" class="text-lg">All stablecoins <span class="text-sm text-muted">· showing {rows.length} of {data.coins.length}</span></h2>
+		</div>
+		{#if !rows.length}
+			<Empty>{region !== 'All regions' ? `No stablecoin issuers based in ${region} match these filters yet.` : 'No stablecoins match these filters.'}</Empty>
+		{:else}
+			<div class="mt-3 hidden overflow-x-auto md:block">
+				<table class="num w-full min-w-[1100px] text-sm">
+					<thead>
+						<tr class="label !text-[9px] text-muted">
+							<th scope="col" class="py-2.5 pl-6 text-left font-normal">#</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Stablecoin</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Peg</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Type</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Issuer</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Issuer based in</th>
+							<th scope="col" class="px-3 py-2.5 text-right font-normal">Price</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Peg deviation</th><th scope="col" class="px-3 py-2.5 text-right font-normal">7D</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Market cap</th><th scope="col" class="py-2.5 pr-6 pl-3 text-right font-normal">In {data.local}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each rows as c, i (c.symbol)}
+							<tr class="border-t border-line hover:bg-surface-2">
+								<td class="py-3 pl-6 text-muted">{i + 1}</td>
+								<td class="px-3 py-3"><a href="/stablecoins/{c.symbol.toLowerCase()}" class="flex items-center gap-2.5"><CoinIcon src={c.image} symbol={c.display} /><span class="flex flex-col"><span>{c.name}</span><span class="font-mono text-[10px] tracking-[0.08em] text-muted">{c.display}</span></span></a></td>
+								<td class="px-3 py-3">{#if c.peg}<span class="tag">{c.peg}</span>{:else}<span class="text-muted">—</span>{/if}</td>
+								<td class="px-3 py-3 text-[13px] text-muted">{c.type ?? '—'}</td>
+								<td class="px-3 py-3 text-[13px] text-muted">{c.issuer ?? '—'}</td>
+								<td class="px-3 py-3 text-[13px] text-muted">{c.issuerHq ?? '—'}</td>
+								<td class="px-3 py-3 text-right">{c.peg === 'Gold' ? '1 oz · ' : ''}{usd(c.price, c.price && c.price > 10 ? 2 : 4)}</td>
+								<td class="px-3 py-3 text-right {c.deviation !== null && Math.abs(c.deviation) >= 0.5 ? 'text-down' : 'text-muted'}">{pct(c.deviation)}</td>
+								<td class="px-3 py-1.5 text-right">{#if c.spark.length > 1}<Sparkline values={c.spark} baseline={c.pegValue ?? undefined} label="{c.display} 7-day price" />{/if}</td>
+								<td class="px-3 py-3 text-right">{compact(c.marketCap)}</td>
+								<td class="py-3 pr-6 pl-3 text-right"><span class="flex flex-col items-end"><span>{c.localPrice !== null ? money(c.localPrice, data.local) : '—'}</span><span class="text-[11px] text-muted">{c.localPrice !== null ? `${c.localExchanges ?? '—'} exchanges` : 'Not quoted'}</span></span></td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+			<ul class="mt-3 md:hidden">
+				{#each rows as c (c.symbol)}
+					<li class="border-t border-line">
+						<a href="/stablecoins/{c.symbol.toLowerCase()}" class="grid grid-cols-[30px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
+							<CoinIcon src={c.image} symbol={c.display} />
+							<span class="min-w-0">
+								<span class="block truncate text-[15px]">{c.name}</span>
+								<span class="flex items-center gap-1.5 text-xs text-muted"><span class="font-mono">{c.display}</span>{#if c.peg}<span class="tag">{c.peg}</span>{/if}<span class="truncate">{c.issuer ?? ''}{c.issuerHq ? ` · ${c.issuerHq}` : ''}</span></span>
+							</span>
+							<span class="num text-right text-sm"><span class="block">{usd(c.price, c.price && c.price > 10 ? 2 : 4)}</span><span class="block text-xs {c.deviation !== null && Math.abs(c.deviation) >= 0.5 ? 'text-down' : 'text-muted'}">{pct(c.deviation)}</span></span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	</section>
+
+	<section aria-labelledby="ty-h">
+		<h2 id="ty-h" class="mb-5 text-[26px] md:text-4xl">How stablecoins <span class="text-accent">hold their value</span></h2>
+		<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+			{#each explainer as [t, d] (t)}
+				<div class="card p-5"><p class="label !text-[10px] text-accent-fg">{t}</p><p class="mt-2.5 text-sm leading-relaxed text-muted">{d}</p></div>
+			{/each}
+		</div>
+	</section>
+
+	<Faq items={faq} />
+	<p class="text-xs leading-relaxed text-muted">Prices, market caps and supply from CoinGecko; local prices from Monierate. Issuer details are maintained by Stablerate from CoinGecko and each issuer's website. A stablecoin aims to hold its peg but is not guaranteed to. For information only.</p>
+</main>

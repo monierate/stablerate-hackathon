@@ -1,0 +1,21 @@
+{
+	"$comment": "Maintained by the Stablerate team. Monierate's provider profile (name, bio, about, links, social handles) is used first; these fields add what Monierate doesn't provide. Keyed by Monierate provider code. kind is one of: Exchange, P2P, Fintech, Remittance, Bank, Official. Empty arrays are hidden on the page.",
+	"exchanges": {
+		"binance_p2p": { "kind": "P2P", "paymentMethods": [], "faq": [] },
+		"binance": { "kind": "Exchange", "paymentMethods": [], "faq": [] },
+		"bybit": { "kind": "Exchange", "paymentMethods": [], "faq": [] },
+		"quidax": { "kind": "Exchange", "paymentMethods": [], "faq": [] },
+		"luno": { "kind": "Exchange", "paymentMethods": [], "faq": [] },
+		"busha": { "kind": "Exchange", "paymentMethods": [], "faq": [] },
+		"coinex": { "kind": "Exchange", "paymentMethods": [], "faq": [] },
+		"gate": { "kind": "Exchange", "paymentMethods": [], "faq": [] },
+		"remitano": { "kind": "P2P", "paymentMethods": [], "faq": [] },
+		"noones": { "kind": "P2P", "paymentMethods": [], "faq": [] },
+		"bitnob": { "kind": "Fintech", "paymentMethods": [], "faq": [] },
+		"breet": { "kind": "Fintech", "paymentMethods": [], "faq": [] },
+		"blockradar": { "kind": "Fintech", "paymentMethods": [], "faq": [] },
+		"mavapay": { "kind": "Fintech", "paymentMethods": [], "faq": [] },
+		"grey": { "kind": "Fintech", "paymentMethods": [], "faq": [] },
+		"cbn": { "kind": "Official", "paymentMethods": [], "faq": [] }
+	}
+}

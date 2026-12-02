@@ -1,11 +1,21 @@
 <script lang="ts">
-  import "../app.css";
+	import '../app.css';
+	import Header from '$lib/components/Header.svelte';
+	import Footer from '$lib/components/Footer.svelte';
 
-  let { children } = $props();
+	let { data, children } = $props();
 </script>
 
-<svelte:head>
-  <title>Stablerate</title>
-</svelte:head>
-
-{@render children?.()}
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 btn">Skip to content</a>
+{#if data.sample}
+	<div class="border-b border-line bg-accent-soft">
+		<p class="wrap py-2 text-center text-xs">
+			<span class="tag mr-2 !text-fg">Sample data</span>Set MONIERATE_API_KEY to show live rates. Every number on this page is made up.
+		</p>
+	</div>
+{/if}
+<Header locals={data.coverage.locals} local={data.local} ticker={data.ticker} />
+<div id="main">
+	{@render children()}
+</div>
+<Footer />

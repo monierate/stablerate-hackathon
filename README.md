@@ -1,38 +1,47 @@
-# sv
+# Stablerate
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Stablecoin-to-local-currency exchange rates: which exchange is cheapest to buy or sell USDT, USDC and other stablecoins in every market Monierate covers.
 
-## Creating a project
+SvelteKit 2 · Svelte 5 · Tailwind 4. Design rules live in [design.md](design.md); read it before adding or changing UI.
 
-If you're seeing this, you've probably already done this step. Congrats!
-
-```sh
-# create a new project in the current directory
-npx sv create
-
-# create a new project in my-app
-npx sv create my-app
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+## Run it
 
 ```sh
+npm install
+cp .env.example .env   # add your keys
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
 ```
 
-## Building
+Without `MONIERATE_API_KEY`, development uses built-in sample data and shows a "Sample data" banner. Set `SAMPLE_DATA=false` to call the real APIs anyway.
 
-To create a production version of your app:
+## Data
 
-```sh
-npm run build
+| Source | Used for | Code |
+|---|---|---|
+| Monierate | Coverage (which countries and coins), live quotes per exchange, pair summaries, daily history, spreads, volatility, exchange profiles | `src/lib/server/monierate.ts` |
+| CoinGecko | Stablecoin prices in USD, market cap, supply, chains, peg history | `src/lib/server/coingecko.ts` |
+| `src/lib/data/stablecoins.json` | Issuer, where it's based, peg, type, backing, links (checked against issuer websites) | maintained by us |
+| `src/lib/data/exchanges.json` | Exchange type, payment methods, extra FAQ | maintained by us |
+| `src/content/blog/*.md` | Blog posts (front matter documented in `src/lib/server/blog.ts`) | maintained by us |
+
+Pages only call `src/lib/server/data.ts`, which caches every upstream response (`src/lib/server/cache.ts`). With `DATABASE_URL` set, the cache, daily candles and every rate snapshot are saved in Postgres (tables are created automatically), so each day of history is paid for once and restarts don't refetch. Browsers cache pages for 60 seconds.
+
+Cache lifetimes are in `TTL` in `src/lib/server/cache.ts`. Monierate bills per request (history per day returned), so change them with care.
+
+## Deploy (Railway)
+
+The app builds with `@sveltejs/adapter-node`; `railway.json` sets the build, the start command (`node build`) and a health check at `/healthz`.
+
+1. Create a project called `stablerate` with this repo as a service and add a **Postgres** database.
+2. Set the service variables:
+   - `MONIERATE_API_KEY`, `COINGECKO_API_KEY`, `COINGECKO_PLAN`
+   - `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`
+   - `PROTOCOL_HEADER=x-forwarded-proto` and `HOST_HEADER=x-forwarded-host` (or `ORIGIN=https://your-domain`), so form submissions pass SvelteKit's origin check behind Railway's proxy
+   - optional: `LEADS_WEBHOOK_URL`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`
+3. Deploy. Tables are created on first use.
+
+Advertising and listing requests land in the `leads` table:
+
+```sql
+select kind, data->>'email' as email, data, created_at from leads order by created_at desc;
 ```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.

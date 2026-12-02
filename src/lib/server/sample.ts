@@ -1,0 +1,243 @@
+/**
+ * Built-in sample data with the same shapes as the Monierate and CoinGecko
+ * clients. Used only when SAMPLE_DATA=true, or in development without a
+ * MONIERATE_API_KEY. The site shows a "Sample data" banner whenever it is on.
+ * Nothing here is real.
+ */
+import type * as MR from './monierate';
+import type * as CG from './coingecko';
+import coins from '$lib/data/stablecoins.json';
+
+function rng(seed: string) {
+	let h = 2166136261;
+	for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+	return () => {
+		h += 0x6d2b79f5;
+		let t = h;
+		t = Math.imul(t ^ (t >>> 15), t | 1);
+		t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+	};
+}
+
+const MID: Record<string, number> = {
+	NGN: 1532.4, GHS: 11.62, KES: 129.1, TZS: 2585, ZAR: 18.04, XAF: 566.2, XOF: 566.2, CNY: 7.12, EUR: 0.862, CNGN: 1532.4,
+	GBP: 0.745, USD: 1, USDT: 1, USDC: 1
+};
+const PREMIUM: Record<string, number> = { NGN: 0.041, GHS: 0.018, KES: 0.006, TZS: 0.012, ZAR: 0.004, XAF: 0.021, XOF: 0.019, CNY: 0.003, EUR: 0.002, CNGN: 0.04 };
+
+const PARALLEL: Record<string, string[]> = {
+	USDT: ['CNGN', 'CNY', 'EUR', 'GHS', 'KES', 'NGN', 'TZS', 'XAF', 'XOF', 'ZAR'],
+	USDC: ['CNGN', 'GHS', 'KES', 'NGN', 'ZAR']
+};
+
+const PROVIDERS: [string, string, string][] = [
+	['binance_p2p', 'Binance P2P', 'binance_p2p.svg'],
+	['quidax', 'Quidax', 'quidax.svg'],
+	['luno', 'Luno', 'luno.png'],
+	['bybit', 'Bybit', 'bybit.png'],
+	['busha', 'Busha', 'busha.png'],
+	['breet', 'Breet', 'breet.png'],
+	['bitnob', 'Bitnob', 'bitnob.png'],
+	['remitano', 'Remitano', 'remitano.png'],
+	['noones', 'NoOnes', 'noones.png'],
+	['coinex', 'CoinEx', 'coinex.svg'],
+	['gate', 'Gate', 'gate.png'],
+	['blockradar', 'Blockradar', 'blockradar.svg'],
+	['mavapay', 'MavaPay', 'mavapay.png'],
+	['cashwyre', 'Cashwyre', 'cashwyre.svg']
+];
+
+function split(ticker: string) {
+	const t = ticker.toUpperCase();
+	for (const b of ['USDT', 'USDC']) if (t.startsWith(b)) return [b, t.slice(b.length)];
+	return [t.slice(0, 3), t.slice(3)];
+}
+
+function providersFor(ticker: string) {
+	const [base, quote] = split(ticker);
+	const r = rng('p' + ticker);
+	const n = quote === 'NGN' ? (base === 'USDT' ? 14 : 9) : 3 + Math.floor(r() * 4);
+	const mid = (MID[quote] ?? 1) * (1 + (PREMIUM[quote] ?? 0.01));
+	return PROVIDERS.slice(0, n).map(([code, name, icon], i) => {
+		const off = (r() - 0.45) * 0.012 * mid;
+		const spread = mid * (0.002 + r() * 0.012);
+		const buy = mid + off + spread / 2;
+		const sell = mid + off - spread / 2;
+		return {
+			provider_id: code,
+			name,
+			icon,
+			is_active: true,
+			is_validator: false,
+			index_contributor: i < 8,
+			rate_type: 'parallel',
+			rate_buy: +buy.toFixed(4),
+			rate_sell: +sell.toFixed(4),
+			rate_mid: +((buy + sell) / 2).toFixed(4),
+			spread: +(buy - sell).toFixed(4),
+			timestamp: new Date(Date.now() - Math.floor(r() * 25) * 60000).toISOString()
+		} satisfies MR.PairProvider;
+	});
+}
+
+function candles(seed: string, level: number, start: string, end: string) {
+	const out: MR.PairCandle[] = [];
+	const s = Date.parse(start + 'T00:00:00Z');
+	const e = Math.min(Date.parse(end + 'T00:00:00Z'), Date.now() - 86400000);
+	const r = rng(seed);
+	const days = Math.max(0, Math.floor((e - s) / 86400000));
+	let v = level * (1 - 0.06 * (days / 365));
+	for (let t = s; t <= e; t += 86400000) {
+		const drift = (level - v) * 0.02;
+		const o = v;
+		v = v + drift + (r() - 0.5) * level * 0.008;
+		const hi = Math.max(o, v) + r() * level * 0.004;
+		const lo = Math.min(o, v) - r() * level * 0.004;
+		out.push({ date: new Date(t).toISOString().slice(0, 10), pair: seed, open: o, high: hi, low: lo, close: v, avg_composite_rate: (o + v) / 2 });
+	}
+	return out.reverse();
+}
+
+export const monierate = {
+	markets: async (): Promise<MR.MarketCoverage[]> => [
+		{ market: 'mid', available: true, cross_rates: true, currencies: Object.keys(MID) },
+		{ market: 'parallel', available: true, cross_rates: false, currencies: [...new Set(Object.values(PARALLEL).flat())], pairs: PARALLEL },
+		{ market: 'official', available: false }
+	],
+	currencies: async () => ({}) as Record<string, { name: string; symbol: string }>,
+	latest: async (base: string): Promise<MR.LatestRates> => ({
+		timestamp: Date.now(),
+		base,
+		market: 'mid',
+		rates: Object.fromEntries(Object.entries(MID).map(([k, v]) => [k, v / (MID[base] ?? 1)]))
+	}),
+	pairs: async (): Promise<MR.PairSummary[]> =>
+		Object.entries(PARALLEL).flatMap(([b, qs]) => qs.map((q) => sampleSummary((b + q).toLowerCase()))),
+	pair: async (code: string) => sampleSummary(code),
+	pairProviders: async (code: string) => {
+		const list = providersFor(code);
+		if (code === 'usdngn') list.push({ ...list[0], provider_id: 'cbn', name: 'Central Bank of Nigeria', icon: 'cbn.png', rate_buy: MID.NGN, rate_sell: MID.NGN, rate_mid: MID.NGN, spread: 0 });
+		return list;
+	},
+	pairHistory: async (code: string, start: string, end: string) => {
+		const [, q] = split(code);
+		const entries = candles(code, (MID[q] ?? 1) * (1 + (PREMIUM[q] ?? 0.01)), start, end);
+		return { total: entries.length, count: entries.length, entries };
+	},
+	providers: async () => ({
+		total: PROVIDERS.length,
+		providers: PROVIDERS.map(([code, name, icon]) => profile(code, name, icon))
+	}),
+	provider: async (code: string) => {
+		const p = PROVIDERS.find((x) => x[0] === code);
+		if (!p) throw Object.assign(new Error('not_found'), { status: 404 });
+		const latest_rates: MR.ProviderRate[] = Object.entries(PARALLEL).flatMap(([b, qs]) =>
+			qs
+				.map((q) => {
+					const pr = providersFor((b + q).toLowerCase()).find((x) => x.provider_id === code);
+					const r: MR.ProviderRate | null = pr ? { pair: (b + q).toLowerCase(), rate_type: 'parallel', rate_buy: pr.rate_buy, rate_sell: pr.rate_sell, rate_mid: pr.rate_mid, spread: pr.spread, timestamp: pr.timestamp } : null;
+					return r;
+				})
+				.filter((x): x is MR.ProviderRate => !!x)
+		);
+		return { provider: profile(...p), latest_rates };
+	},
+	providerHistory: async (code: string, pair: string, start: string, end: string) => {
+		const [, q] = split(pair);
+		const snaps = candles(code + pair, (MID[q] ?? 1) * (1 + (PREMIUM[q] ?? 0.01)), start, end).map((c) => ({ ...c, provider_id: code, availability_pct: 97 }));
+		if (code === 'cbn') return { total: snaps.length, count: snaps.length, snapshots: candles('cbn', MID.NGN, start, end).map((c) => ({ ...c, provider_id: 'cbn' })) };
+		return { total: snaps.length, count: snaps.length, snapshots: snaps };
+	},
+	volatility: async (pair: string, days: number): Promise<MR.Volatility> => {
+		const [, q] = split(pair);
+		const lvl = (MID[q] ?? 1) * (1 + (PREMIUM[q] ?? 0.01));
+		return { pair, data_points: days * 24, avg_rate: lvl, max_rate: lvl * 1.02, min_rate: lvl * 0.98, range: lvl * 0.04, std_dev: lvl * 0.006, avg_spread: lvl * 0.007 };
+	},
+	spreadAnalysis: async (pair: string, days: number): Promise<MR.SpreadAnalysis> => {
+		const [, q] = split(pair);
+		const lvl = (MID[q] ?? 1) * 0.007;
+		const r = rng('s' + pair);
+		const trend = Array.from({ length: days }, (_, i) => {
+			const d = new Date(Date.now() - (days - i) * 86400000).toISOString().slice(0, 10);
+			const a = lvl * (0.7 + r() * 0.6);
+			return { period: d, avg_spread: a, min_spread: a * 0.4, max_spread: a * 2, provider_count: 8 };
+		});
+		return {
+			pair, days, group_by: 'day', since: trend[0]?.period ?? '',
+			by_provider: providersFor(pair).map((p) => ({ provider_id: p.provider_id, avg_spread: p.spread ?? 0, min_spread: (p.spread ?? 0) * 0.5, max_spread: (p.spread ?? 0) * 2, data_points: 2000 })),
+			trend
+		};
+	}
+};
+
+function sampleSummary(code: string): MR.PairSummary {
+	const ps = providersFor(code);
+	const buy = ps.reduce((a, p) => a + (p.rate_buy ?? 0), 0) / ps.length;
+	const sell = ps.reduce((a, p) => a + (p.rate_sell ?? 0), 0) / ps.length;
+	const r = rng('c' + code);
+	const c24 = (r() - 0.45) * 1.6;
+	return {
+		code,
+		is_active: true,
+		price: { average: (buy + sell) / 2, current: (buy + sell) / 2, buy, sell },
+		price_24hr: ((buy + sell) / 2) / (1 + c24 / 100),
+		price_change_percent_24hr: c24,
+		price_30d: null,
+		price_change_percent_30d: (r() - 0.4) * 5,
+		updatedAt: new Date(Date.now() - 4 * 60000).toISOString()
+	};
+}
+
+function profile(code: string, name: string, icon: string): MR.ProviderProfile {
+	return {
+		code,
+		name,
+		bio: `${name} — sample profile text. The live site shows the description Monierate holds for this platform.`,
+		about: null,
+		icon,
+		link: null,
+		links: [],
+		media_handles: [],
+		is_active: true,
+		is_trading: true
+	};
+}
+
+export const coingecko = {
+	stablecoinMarkets: async (): Promise<CG.CgMarket[]> => {
+		const r = rng('cg');
+		return coins.coins.map((c, i) => {
+			const price = c.peg === 'USD' ? 1 + (r() - 0.5) * 0.004 : c.peg === 'EUR' ? 1.16 : c.peg === 'Gold' ? 2650 : c.peg === 'NGN' ? 1 / 1532 : 0.06;
+			const mcap = Math.round(1.6e11 / Math.pow(i + 1, 1.9));
+			return {
+				id: c.coingeckoId ?? c.symbol.toLowerCase(),
+				symbol: c.symbol.toLowerCase(),
+				name: c.name,
+				image: '',
+				current_price: price,
+				market_cap: mcap,
+				market_cap_rank: i + 1,
+				total_volume: mcap * 0.2,
+				circulating_supply: mcap / price,
+				total_supply: mcap / price,
+				price_change_percentage_24h: (r() - 0.5) * 0.2,
+				sparkline_in_7d: { price: Array.from({ length: 168 }, () => price * (1 + (r() - 0.5) * 0.002)) }
+			};
+		});
+	},
+	coin: async (id: string): Promise<CG.CgCoin> => ({
+		id,
+		symbol: id,
+		name: id,
+		genesis_date: null,
+		links: { homepage: [] },
+		detail_platforms: { ethereum: {}, tron: {}, solana: {}, 'binance-smart-chain': {}, polygon: {} }
+	}),
+	marketChart: async (id: string, days: number) => {
+		const r = rng('mc' + id);
+		const now = Date.now();
+		const prices: [number, number][] = Array.from({ length: days + 1 }, (_, i) => [now - (days - i) * 86400000, 1 + (r() - 0.5) * 0.003 - (i === Math.floor(days * 0.6) ? 0.004 : 0)]);
+		return { prices, market_caps: [] };
+	}
+};

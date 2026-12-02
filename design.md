@@ -1,0 +1,127 @@
+# Stablerate design system
+
+Every page and component in this repo follows this file. When you add something new, build it from the tokens and components below; if you need something that isn't here, add it here first.
+
+The approved mockups live on the design canvas: https://claude.ai/artifact/TgbYyLAGgJ5zL9pzKGCkpT (one page per screen, web and mobile, dark and light).
+
+## Principles
+
+- **Data first.** Numbers are the product. Prices use tabular figures, align right in tables, and never wrap.
+- **Flat.** No shadows, no gradients on surfaces, no filled buttons. Depth comes from a 1px border and a slightly lighter surface.
+- **Two accents, two jobs.** Cobalt marks what is selected, linked or highlighted. Orange is only for the one outlined call to action in a view, and for the active nav item.
+- **Up and down are blue and orange,** never green and red, so they stay distinguishable for colour-blind readers. Always pair them with ▲/▼ or a sign.
+- **Dark and light are both first-class.** Every colour is a token with a value in each theme. Never hard-code a hex in a component.
+- **Mobile is designed, not squeezed.** Tables become stacked rows on small screens; touch targets are at least 44px tall.
+
+## Tokens
+
+Defined as CSS variables in `src/app.css` and exposed to Tailwind through `@theme`, so `bg-surface`, `text-muted`, `border-line` and so on work everywhere. The theme is set by `data-theme="dark|light"` on `<html>`.
+
+### Colour
+
+| Token | Tailwind | Dark | Light | Use |
+|---|---|---|---|---|
+| `--bg` | `bg-bg` | `#000000` | `#ffffff` | Page background |
+| `--surface` | `bg-surface` | `#0d0d0f` | `#f5f8fc` | Cards, inputs, menus |
+| `--surface-2` | `bg-surface-2` | `#121317` | `#eef3fa` | Row hover, pressed states |
+| `--fg` | `text-fg` | `#d8eaff` | `#0d0d0f` | Primary text, icons |
+| `--muted` | `text-muted` | `#8a95a3` | `#565e66` | Secondary text, labels, axes |
+| `--line` | `border-line` | `rgb(216 234 255 / 14%)` | `rgb(13 13 15 / 14%)` | Card borders, dividers |
+| `--line-strong` | `border-line-strong` | `rgb(216 234 255 / 22%)` | `rgb(13 13 15 / 22%)` | Buttons, inputs |
+| `--accent` | `text-accent` / `bg-accent` | `#1f58f2` | `#1f58f2` | Selected state, highlight words in headings |
+| `--accent-fg` | `text-accent-fg` | `#7aa2ff` | `#1f58f2` | Links and accent text on the page background |
+| `--accent-soft` | `bg-accent-soft` | `rgb(31 88 242 / 18%)` | `rgb(31 88 242 / 10%)` | Selected chip/tab fill |
+| `--cta` | `text-cta` / `border-cta` | `#ff4105` | `#d63a05` | Outlined primary action, active nav |
+| `--up` | `text-up` | `#7aa2ff` | `#1f58f2` | Price rose |
+| `--down` | `text-down` | `#ff8a5c` | `#c73700` | Price fell, off-peg warnings |
+| `--chart-buy` | — | `#5b8bff` | `#1f58f2` | Buy series |
+| `--chart-sell` | — | `#f2662b` | `#c73700` | Sell series |
+| `--chart-ref` | — | `#8a95a3` | `#565e66` | Reference (official or mid-market) line, always dashed |
+| `--chart-grid` | — | `rgb(216 234 255 / 8%)` | `rgb(13 13 15 / 8%)` | Gridlines |
+| `--logo` | — | `#ffffff` | `#172bed` | Logo mark fill |
+
+The chart colours were checked for colour-blind separation and contrast against each theme's surface. Don't add series colours without re-validating; fold extra series into small multiples or "Other" instead.
+
+### Type
+
+- **Sans:** Inter (stand-in for Monument), weights 400 and 500 only. Stylistic sets `ss01`, `ss02` on.
+- **Mono:** JetBrains Mono 400, used for labels, eyebrows, table headers, tags and buttons. Always uppercase with wide tracking: use the `.label` utility (`text-[11px] uppercase tracking-[0.16em] font-mono`).
+- Headings are weight 400 with tight tracking (`tracking-[-0.03em]`). One or two words in a heading may be set in `text-accent` for emphasis — never a whole heading.
+- Numbers: add `tabular-nums` (the `.num` utility).
+
+| Role | Desktop | Mobile |
+|---|---|---|
+| Page title (h1) | 64px / 1.02 | 34px / 1.06 |
+| Section title (h2) | 36px | 26px |
+| Card title | 18–24px | 17–20px |
+| Body | 15px | 14px |
+| Small / meta | 12–13px | 12px |
+| Label (mono) | 9–11px | 9–10px |
+
+### Space, radius, layout
+
+- Page max width `1400px`, horizontal padding `32px` desktop / `16px` mobile.
+- Vertical rhythm between sections: `48px` desktop, `24–32px` mobile. Card padding `24px` (`16px` on mobile).
+- Radius: cards `16px`, buttons and inputs `8px`, tags `6px`, avatars full.
+- Breakpoint: the layout switches at Tailwind's `md` (768px); grids widen again at `lg` (1024px).
+
+## Components
+
+All live in `src/lib/components/`. Reuse them; don't restyle them inline.
+
+| Component | What it is |
+|---|---|
+| `Logo` | The Stablerate mark (SVG only, filled with `--logo`) plus the wordmark set in Inter 500. |
+| `Header` | Ticker strip, logo, main nav, search, country picker, theme toggle. Log in / Sign up link to `pro.monierate.com`. Collapses to a menu on mobile. |
+| `Footer` | Product / Company / Legal columns and the "Data powered by Monierate" line. |
+| `Button` | Outlined, 40px (44px on touch). Variants: default (`border-line-strong`), `cta` (orange outline), `on` (selected: accent border + `accent-soft` fill). Never filled. |
+| `Chips` | Single-select row of `Button`s with `aria-pressed`; scrolls horizontally on mobile. Used for coin, range, peg, type and region filters. |
+| `Card` | `bg-surface border border-line rounded-2xl`. |
+| `Kpi` | Label (mono), value (large, tabular), optional sub-line. Laid out in a 2-col (mobile) / 3–6-col (desktop) grid. |
+| `Tag` | Small mono label in a 1px border. Use for categories, "Sample data", peg. |
+| `ProviderIcon` | Exchange logo from the Monierate CDN with an initials fallback. |
+| `RateChart` | Buy/sell lines, shaded spread band, dashed reference line, crosshair tooltip on hover, HTML axis labels. |
+| `Sparkline` | 1.5px line, no axes, for table rows. |
+| `Faq` | Accordion using `<details>`; first item open. |
+| `Breadcrumbs` | `Home / Section / Page`, muted with the current page in `fg`. |
+| `Empty` | Centred muted sentence for empty filters and missing data. |
+| `FormField` | Label, input / select / textarea and inline error. 48px tall, `bg-bg`, `border-line-strong`, accent border on focus, `text-down` for errors. Required fields get an orange `*`. |
+| `Honeypot`, `Turnstile` | Spam protection for every public form: a hidden field bots fill in, plus Cloudflare Turnstile when its keys are set. |
+
+## Charts
+
+- One y-axis only. Two measures with different scales go in two charts.
+- Lines are 2px; sparklines 1.5px; reference lines dashed `4 4`.
+- Buy is always `--chart-buy`, sell always `--chart-sell`, reference always `--chart-ref` dashed.
+- Every chart with two or more series has a legend; axis labels are HTML, not SVG text, so they stay crisp when the SVG stretches.
+- Every line or area chart gets a crosshair tooltip; bars get per-bar tooltips.
+- Provide a table alternative (Table view toggle or a table below) for anything that matters for decisions.
+
+## Forms
+
+- One outlined `btn-cta` submit button per form, full width inside a `card`.
+- Validate on the server (SvelteKit form actions) and show errors next to the field; keep what the person typed.
+- After sending, replace the form with a short confirmation that says what happens next and gives the email address.
+- Requests are saved to the `leads` table (and optionally posted to `LEADS_WEBHOOK_URL`). Never collect passwords or payment details in our own forms.
+
+## Content and voice
+
+- Plain words: "Buy price", "Sell price", "Spread", "Best place to buy". No jargon without a tooltip or FAQ entry.
+- Say where numbers come from: rates from Monierate, market caps and supply from CoinGecko.
+- Every page with prices carries "For information only, not financial advice."
+- Missing data shows "—" and, where useful, an `Empty` message. Never invent a number.
+
+## Data sources (for reference when designing)
+
+- **Monierate:** local-currency stablecoin rates per exchange, pair summaries, composite index, history, volatility, spread analysis, exchange profiles. Coverage is read from `/rates/markets.json`, never hard-coded.
+- **CoinGecko:** stablecoin prices in USD, market cap, supply, chains, peg history.
+- **Maintained files:** `src/lib/data/stablecoins.json` (issuer, where it's based, backing, links) and `src/lib/data/exchanges.json` (profile extras: payment methods, FAQ).
+- **Blog:** Markdown files in `src/content/blog/`.
+
+## Adding a page — checklist
+
+1. Mock it up on the canvas (web + mobile, dark + light) and get approval first.
+2. Use `Header`/`Footer` from the root layout and `Breadcrumbs` at the top.
+3. Build from tokens and existing components; no raw hex values.
+4. Check it at 390px and 1440px in both themes.
+5. Every interactive control is a real `<button>`/`<a>` with a visible focus ring and an accessible name.

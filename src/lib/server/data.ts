@@ -1,0 +1,443 @@
+/**
+ * Everything pages need, assembled from Monierate, CoinGecko and our maintained
+ * files. All upstream calls go through `cached()` (saved in Postgres when
+ * DATABASE_URL is set), and daily history is stored permanently in `candles`,
+ * so each day of history is paid for once.
+ */
+import { env } from '$env/dynamic/private';
+import { dev } from '$app/environment';
+import * as realMr from './monierate';
+import * as realCg from './coingecko';
+import { monierate as sampleMr, coingecko as sampleCg } from './sample';
+import { cached, TTL } from './cache';
+import { cacheGet, cacheSet, candlesGet, candlesPut, snapshotPut, type Candle } from './db';
+import { iconUrl } from './monierate';
+import coinFile from '$lib/data/stablecoins.json';
+import exchangeFile from '$lib/data/exchanges.json';
+import type { Board, CoinFacts, CoinRow, Coverage, MarketRow, Point, ProviderRow, Reference } from '$lib/types';
+import { currencyMeta } from '$lib/currencies';
+
+export function usingSample() {
+	return env.SAMPLE_DATA === 'true' || (dev && !env.MONIERATE_API_KEY && env.SAMPLE_DATA !== 'false');
+}
+const mr = () => (usingSample() ? sampleMr : realMr);
+const cg = () => (usingSample() ? sampleCg : realCg);
+const k = (key: string) => (usingSample() ? 'sample:' : '') + key;
+
+// ---------- maintained facts ----------
+
+export const COINS: CoinFacts[] = coinFile.coins.map((c) => ({
+	symbol: c.symbol,
+	display: (c as { display?: string }).display ?? c.symbol,
+	name: c.name,
+	coingeckoId: c.coingeckoId,
+	issuer: c.issuer,
+	issuerHq: c.issuerHq,
+	issuerRegion: c.issuerRegion,
+	peg: c.peg,
+	type: c.type,
+	launched: c.launched,
+	reserves: c.reserves,
+	website: c.website,
+	transparency: c.transparency,
+	verified: c.verified
+}));
+const STABLE = new Set(COINS.map((c) => c.symbol));
+const EXCHANGES = exchangeFile.exchanges as Record<string, { kind: string; paymentMethods: string[]; faq: { q: string; a: string }[] }>;
+
+export const coinFacts = (symbol: string) => COINS.find((c) => c.symbol === symbol.toUpperCase()) ?? null;
+export const displaySymbol = (symbol: string) => coinFacts(symbol)?.display ?? symbol.toUpperCase();
+export const exchangeExtras = (code: string) => EXCHANGES[code] ?? { kind: 'Exchange', paymentMethods: [], faq: [] };
+
+const today = () => new Date().toISOString().slice(0, 10);
+const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+const tickerOf = (coin: string, local: string) => (coin + local).toLowerCase();
+
+// ---------- coverage ----------
+
+export function coverage(): Promise<Coverage> {
+	return cached(k('mr:coverage'), TTL.coverage, async () => {
+		const markets = await mr().markets();
+		const parallel = markets.find((m) => m.market === 'parallel' && m.available);
+		const pairs = parallel?.pairs ?? {};
+		const coinsByLocal: Record<string, string[]> = {};
+		const localsByCoin: Record<string, string[]> = {};
+		for (const [base, quotes] of Object.entries(pairs)) {
+			if (!STABLE.has(base)) continue;
+			for (const q of quotes) {
+				if (STABLE.has(q) || q === 'BTC' || q === 'USD') continue;
+				(coinsByLocal[q] ??= []).push(base);
+				(localsByCoin[base] ??= []).push(q);
+			}
+		}
+		const order = ['NGN', 'GHS', 'KES', 'ZAR', 'TZS', 'UGX', 'XOF', 'XAF'];
+		const locals = Object.keys(coinsByLocal).sort((a, b) => {
+			const ia = order.indexOf(a), ib = order.indexOf(b);
+			return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+		});
+		for (const l of locals) coinsByLocal[l].sort((a, b) => (a === 'USDT' ? -1 : b === 'USDT' ? 1 : a.localeCompare(b)));
+		return { locals, coinsByLocal, localsByCoin };
+	});
+}
+
+// ---------- live quotes ----------
+
+function summaries() {
+	return cached(k('mr:pairs'), TTL.summary, () => mr().pairs());
+}
+
+async function summary(ticker: string) {
+	const all = await summaries().catch(() => []);
+	return all.find((p) => p.code === ticker) ?? null;
+}
+
+/** A pair's per-exchange quotes. `ttl` lets secondary views accept older copies. */
+function pairProviders(ticker: string, ttl: number = TTL.rates) {
+	return cached(k(`mr:pp:${ticker}`), ttl, async () => {
+		const list = await mr().pairProviders(ticker);
+		if (!usingSample()) snapshotPut(ticker, list.map((p) => ({ provider: p.provider_id, buy: p.rate_buy, sell: p.rate_sell })));
+		return list;
+	});
+}
+
+function midRates() {
+	return cached(k('mr:latest:USD:mid'), TTL.reference, () => mr().latest('USD', 'mid'));
+}
+
+export async function reference(local: string): Promise<Reference> {
+	if (local === 'NGN') {
+		const official = await pairProviders('usdngn', TTL.reference)
+			.then((l) => l.find((p) => p.provider_id === 'cbn'))
+			.catch(() => undefined);
+		const rate = official?.rate_mid ?? official?.rate_sell ?? null;
+		if (rate) return { rate, label: 'Official rate (CBN)', short: 'official' };
+	}
+	const mid = await midRates().catch(() => null);
+	return { rate: mid?.rates?.[local] ?? null, label: 'Mid-market rate', short: 'mid-market' };
+}
+
+function toRow(p: realMr.PairProvider): ProviderRow {
+	return {
+		code: p.provider_id,
+		name: p.name ?? p.provider_id.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+		icon: iconUrl(p.icon),
+		kind: exchangeExtras(p.provider_id).kind,
+		buy: p.rate_buy,
+		sell: p.rate_sell,
+		mid: p.rate_mid,
+		spread: p.spread ?? (p.rate_buy && p.rate_sell ? p.rate_buy - p.rate_sell : null),
+		updated: p.timestamp,
+		inIndex: p.index_contributor
+	};
+}
+
+export async function board(coin: string, local: string): Promise<Board> {
+	const ticker = tickerOf(coin, local);
+	const [list, sum, ref] = await Promise.all([
+		pairProviders(ticker).catch(() => []),
+		summary(ticker),
+		reference(local)
+	]);
+	const providers = list
+		.filter((p) => p.provider_id !== 'cbn' && (p.rate_buy || p.rate_sell))
+		.map(toRow);
+	const buys = providers.filter((p) => p.buy && p.buy > 0);
+	const sells = providers.filter((p) => p.sell && p.sell > 0);
+	const bestBuy = buys.length ? buys.reduce((a, b) => (b.buy! < a.buy! ? b : a)) : null;
+	const bestSell = sells.length ? sells.reduce((a, b) => (b.sell! > a.sell! ? b : a)) : null;
+	const avgOf = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+	const buy = sum?.price?.buy ?? avgOf(buys.map((p) => p.buy!));
+	const sell = sum?.price?.sell ?? avgOf(sells.map((p) => p.sell!));
+	const avg = sum?.price?.average ?? (buy && sell ? (buy + sell) / 2 : null);
+	return {
+		coin,
+		local,
+		ticker,
+		stats: {
+			buy,
+			sell,
+			avg,
+			change24h: sum?.price_change_percent_24hr ?? null,
+			change30d: sum?.price_change_percent_30d ?? null,
+			updatedAt: sum?.updatedAt ?? providers[0]?.updated ?? null
+		},
+		providers,
+		reference: ref,
+		bestBuy,
+		bestSell,
+		premium: avg && ref.rate ? (avg / ref.rate - 1) * 100 : null
+	};
+}
+
+/** The same coin across every local currency that quotes it. */
+export async function acrossMarkets(coin: string): Promise<MarketRow[]> {
+	const cov = await coverage();
+	const locals = cov.localsByCoin[coin] ?? [];
+	const [all, mid] = await Promise.all([summaries().catch(() => []), midRates().catch(() => null)]);
+	const rows = await Promise.all(
+		locals.map(async (local) => {
+			const s = all.find((p) => p.code === tickerOf(coin, local));
+			const ref = local === 'NGN' ? (await reference('NGN')).rate : mid?.rates?.[local] ?? null;
+			const avg = s?.price?.average ?? null;
+			return {
+				local,
+				buy: s?.price?.buy ?? null,
+				sell: s?.price?.sell ?? null,
+				avg,
+				reference: ref,
+				premium: avg && ref ? (avg / ref - 1) * 100 : null,
+				change24h: s?.price_change_percent_24hr ?? null
+			};
+		})
+	);
+	return rows.sort((a, b) => currencyMeta(a.local).country.localeCompare(currencyMeta(b.local).country));
+}
+
+/** Number of exchanges quoting a pair (accepts a copy up to 30 minutes old). */
+export async function exchangeCount(coin: string, local: string) {
+	const l = await pairProviders(tickerOf(coin, local), 1800).catch(() => null);
+	return l ? l.filter((p) => p.provider_id !== 'cbn' && (p.rate_buy || p.rate_sell)).length : null;
+}
+
+// ---------- history (stored permanently, fetched once per day) ----------
+
+async function syncCandles(series: string, days: number, fetchRange: (start: string, end: string) => Promise<Candle[]>) {
+	const end = daysAgo(1); // candles cover completed UTC days only
+	const start = daysAgo(days);
+	const key = k(`chk:${series}`);
+	const checked = (await cacheGet<{ from: string; to: string }>(key))?.value;
+	const ranges: [string, string][] = [];
+	if (!checked) ranges.push([start, end]);
+	else {
+		if (checked.to < end) ranges.push([next(checked.to), end]);
+		if (checked.from > start) ranges.push([start, prev(checked.from)]);
+	}
+	for (const [a, b] of ranges) {
+		if (a > b) continue;
+		const got = await fetchRange(a, b);
+		await candlesPut(k(series), got);
+	}
+	if (ranges.length) await cacheSet(key, { from: checked && checked.from < start ? checked.from : start, to: end });
+	return candlesGet(k(series), start, end);
+}
+const next = (d: string) => new Date(Date.parse(d + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10);
+const prev = (d: string) => new Date(Date.parse(d + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
+
+export async function pairHistory(coin: string, local: string, days: number): Promise<Point[]> {
+	const ticker = tickerOf(coin, local);
+	try {
+		return await syncCandles(`pair:${ticker}`, days, async (start, end) => {
+			const out: Candle[] = [];
+			for (let page = 1; page < 20; page++) {
+				const r = await mr().pairHistory(ticker, start, end, page, 500);
+				out.push(...r.entries.map((e) => ({ date: e.date.slice(0, 10), open: e.open, high: e.high, low: e.low, close: e.close, avg: e.avg_composite_rate })));
+				if (r.entries.length < 500) break;
+			}
+			return out;
+		});
+	} catch (e) {
+		console.error('[data] pairHistory', ticker, (e as Error).message);
+		return [];
+	}
+}
+
+export async function providerHistory(code: string, ticker: string, days: number): Promise<Point[]> {
+	try {
+		return await syncCandles(`prov:${code}:${ticker}`, days, async (start, end) => {
+			const out: Candle[] = [];
+			for (let page = 1; page < 40; page++) {
+				const r = await mr().providerHistory(code, ticker, start, end, page, 100);
+				out.push(...r.snapshots.map((s) => ({ date: s.date.slice(0, 10), open: s.open, high: s.high, low: s.low, close: s.close })));
+				if (r.snapshots.length < 100) break;
+			}
+			return out;
+		});
+	} catch (e) {
+		console.error('[data] providerHistory', code, ticker, (e as Error).message);
+		return [];
+	}
+}
+
+/** Official-rate history where Monierate has one (CBN for naira). */
+export async function referenceHistory(local: string, days: number): Promise<Point[]> {
+	if (local !== 'NGN') return [];
+	return providerHistory('cbn', 'usdngn', days);
+}
+
+export async function volatility(coin: string, local: string, days = 30) {
+	const ticker = tickerOf(coin, local);
+	return cached(k(`mr:vol:${ticker}:${days}`), TTL.analytics, () => mr().volatility(ticker, days)).catch(() => null);
+}
+
+export async function spreadTrend(coin: string, local: string, days: number) {
+	const ticker = tickerOf(coin, local);
+	const d = Math.min(365, Math.max(7, days));
+	return cached(k(`mr:spread:${ticker}:${d}`), TTL.analytics, () => mr().spreadAnalysis(ticker, d, d > 120 ? 'week' : 'day')).catch(() => null);
+}
+
+// ---------- exchanges ----------
+
+export function exchangeProfiles() {
+	return cached(k('mr:providers'), TTL.profiles, async () => {
+		const out: realMr.ProviderProfile[] = [];
+		for (let page = 1; page < 10; page++) {
+			const r = await mr().providers(page, 200);
+			out.push(...r.providers);
+			if (r.providers.length < 200) break;
+		}
+		return out;
+	});
+}
+
+export async function exchange(code: string) {
+	try {
+		const d = await cached(k(`mr:provider:${code}`), TTL.rates, () => mr().provider(code));
+		const rates = d.latest_rates.filter((r) => {
+			const base = [...STABLE].find((s) => r.pair.toUpperCase().startsWith(s));
+			return !!base && !STABLE.has(r.pair.toUpperCase().slice(base.length));
+		});
+		return { profile: d.provider, rates, extras: exchangeExtras(code), icon: iconUrl(d.provider.icon) };
+	} catch (e) {
+		const status = (e as { status?: number }).status;
+		if (status === 404) return null;
+		throw e;
+	}
+}
+
+export function splitTicker(ticker: string) {
+	const t = ticker.toUpperCase();
+	const base = [...STABLE].sort((a, b) => b.length - a.length).find((s) => t.startsWith(s)) ?? t.slice(0, 4);
+	return { coin: base, local: t.slice(base.length) };
+}
+
+// ---------- stablecoin market data (CoinGecko) ----------
+
+function cgMarkets() {
+	return cached(k('cg:stable'), TTL.market, () => cg().stablecoinMarkets()).catch(() => [] as realCg.CgMarket[]);
+}
+
+function matchMarket(markets: realCg.CgMarket[], f: CoinFacts) {
+	return (f.coingeckoId && markets.find((m) => m.id === f.coingeckoId)) || markets.find((m) => m.symbol.toUpperCase() === f.symbol) || null;
+}
+
+function pegUsd(peg: string | null, mid: Record<string, number> | undefined) {
+	if (!peg) return null;
+	if (peg === 'USD') return 1;
+	if (peg === 'Gold') return null;
+	const r = mid?.[peg];
+	return r ? 1 / r : null;
+}
+
+/** All stablecoins: maintained ones first, then the rest of CoinGecko's category. */
+export async function stablecoinDirectory(local: string): Promise<CoinRow[]> {
+	const [markets, mid, cov, sums] = await Promise.all([
+		cgMarkets(),
+		midRates().catch(() => null),
+		coverage(),
+		summaries().catch(() => [])
+	]);
+	const quoted = new Set(cov.coinsByLocal[local] ?? []);
+	const counts = Object.fromEntries(
+		await Promise.all([...quoted].map(async (c) => [c, await exchangeCount(c, local)] as const))
+	);
+	const rows: CoinRow[] = COINS.map((f) => row(f, matchMarket(markets, f)));
+	const known = new Set(rows.map((r) => r.symbol));
+	for (const m of markets) {
+		const sym = m.symbol.toUpperCase();
+		if (known.has(sym) || !m.market_cap) continue;
+		known.add(sym);
+		rows.push(
+			row(
+				{ symbol: sym, display: m.symbol.toUpperCase(), name: m.name, coingeckoId: m.id, issuer: null, issuerHq: null, issuerRegion: null, peg: null, type: null, launched: null, reserves: null, website: null, transparency: null, verified: false },
+				m
+			)
+		);
+	}
+	return rows.sort((a, b) => (b.marketCap ?? -1) - (a.marketCap ?? -1));
+
+	function row(f: CoinFacts, m: realCg.CgMarket | null): CoinRow {
+		const pv = pegUsd(f.peg, mid?.rates);
+		const price = m?.current_price ?? null;
+		const s = sums.find((p) => p.code === tickerOf(f.symbol, local));
+		return {
+			...f,
+			image: m?.image || null,
+			price,
+			pegValue: pv,
+			deviation: price && pv ? (price / pv - 1) * 100 : null,
+			marketCap: m?.market_cap ?? null,
+			supply: m?.circulating_supply ?? null,
+			change24h: m?.price_change_percentage_24h ?? null,
+			spark: (m?.sparkline_in_7d?.price ?? []).filter((_, i) => i % 6 === 0),
+			localPrice: quoted.has(f.symbol) ? s?.price?.average ?? null : null,
+			localExchanges: quoted.has(f.symbol) ? counts[f.symbol] ?? null : null
+		};
+	}
+}
+
+export async function stablecoinDetail(symbol: string, local: string, days: number) {
+	const facts = coinFacts(symbol);
+	const markets = await cgMarkets();
+	const m = facts ? matchMarket(markets, facts) : markets.find((x) => x.symbol.toUpperCase() === symbol.toUpperCase()) ?? null;
+	const f: CoinFacts | null =
+		facts ??
+		(m
+			? { symbol: m.symbol.toUpperCase(), display: m.symbol.toUpperCase(), name: m.name, coingeckoId: m.id, issuer: null, issuerHq: null, issuerRegion: null, peg: null, type: null, launched: null, reserves: null, website: null, transparency: null, verified: false }
+			: null);
+	if (!f) return null;
+	const id = m?.id ?? f.coingeckoId;
+	const [detail, chart, mid, cov] = await Promise.all([
+		id ? cached(k(`cg:coin:${id}`), TTL.coinDetail, () => cg().coin(id)).catch(() => null) : null,
+		id ? cached(k(`cg:chart:${id}:${days}`), TTL.pegHistory, () => cg().marketChart(id, days)).catch(() => null) : null,
+		midRates().catch(() => null),
+		coverage()
+	]);
+	const pv = pegUsd(f.peg, mid?.rates);
+	const chains = Object.keys(detail?.detail_platforms ?? {})
+		.filter(Boolean)
+		.map((c) => c.replace(/-/g, ' ').replace(/\b\w/g, (x) => x.toUpperCase()));
+	const peg = (chart?.prices ?? []).map(([t, p]) => ({ date: new Date(t).toISOString().slice(0, 10), price: p }));
+	const quotedHere = (cov.localsByCoin[f.symbol] ?? []).includes(local);
+	return {
+		facts: f,
+		image: m?.image || null,
+		price: m?.current_price ?? null,
+		pegValue: pv,
+		deviation: m?.current_price && pv ? (m.current_price / pv - 1) * 100 : null,
+		marketCap: m?.market_cap ?? null,
+		supply: m?.circulating_supply ?? null,
+		rank: m?.market_cap_rank ?? null,
+		change24h: m?.price_change_percentage_24h ?? null,
+		chains,
+		homepage: detail?.links?.homepage?.find(Boolean) ?? f.website,
+		pegHistory: peg,
+		markets: (cov.localsByCoin[f.symbol] ?? []).length ? await acrossMarkets(f.symbol) : [],
+		board: quotedHere ? await board(f.symbol, local) : null
+	};
+}
+
+/** Light market data for comparing coins (peg health). */
+export async function pegSnapshot(symbols: string[]) {
+	const [markets, mid] = await Promise.all([cgMarkets(), midRates().catch(() => null)]);
+	return symbols.map((s) => {
+		const f = coinFacts(s);
+		const m = f ? matchMarket(markets, f) : null;
+		const pv = pegUsd(f?.peg ?? 'USD', mid?.rates);
+		const price = m?.current_price ?? null;
+		return { symbol: s, display: f?.display ?? s, price, deviation: price && pv ? (price / pv - 1) * 100 : null, spark: (m?.sparkline_in_7d?.price ?? []).filter((_, i) => i % 4 === 0) };
+	});
+}
+
+export { today };
+
+/** Ticker strip: average price and 24h change for every stablecoin pair. */
+export async function tickerStrip() {
+	const [cov, all] = await Promise.all([coverage(), summaries().catch(() => [])]);
+	const out: { coin: string; local: string; avg: number | null; change: number | null }[] = [];
+	for (const local of cov.locals)
+		for (const coin of cov.coinsByLocal[local]) {
+			const s = all.find((p) => p.code === tickerOf(coin, local));
+			if (s) out.push({ coin, local, avg: s.price?.average ?? null, change: s.price_change_percent_24hr ?? null });
+		}
+	return out;
+}

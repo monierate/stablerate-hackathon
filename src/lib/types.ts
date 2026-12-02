@@ -1,0 +1,115 @@
+// Shapes the server hands to pages. Kept free of server imports so components can use them.
+
+export interface Coverage {
+	/** Local currencies with at least one stablecoin quote, in display order. */
+	locals: string[];
+	/** Stablecoins quoted in each local currency. */
+	coinsByLocal: Record<string, string[]>;
+	/** Local currencies quoted for each stablecoin. */
+	localsByCoin: Record<string, string[]>;
+}
+
+export interface ProviderRow {
+	code: string;
+	name: string;
+	icon: string | null;
+	kind: string;
+	buy: number | null;
+	sell: number | null;
+	mid: number | null;
+	spread: number | null;
+	updated: string;
+	inIndex: boolean;
+}
+
+export interface Reference {
+	rate: number | null;
+	label: string; // "Official rate (CBN)" | "Mid-market rate"
+	short: string; // "official" | "mid-market"
+}
+
+export interface PairStats {
+	buy: number | null; // market average buy
+	sell: number | null;
+	avg: number | null;
+	change24h: number | null;
+	change30d: number | null;
+	updatedAt: string | null;
+}
+
+export interface Board {
+	coin: string;
+	local: string;
+	ticker: string;
+	stats: PairStats;
+	providers: ProviderRow[];
+	reference: Reference;
+	bestBuy: ProviderRow | null; // lowest price to buy the coin
+	bestSell: ProviderRow | null; // highest price when selling the coin
+	premium: number | null; // % above the reference rate
+}
+
+export interface Point {
+	date: string;
+	open: number;
+	high: number;
+	low: number;
+	close: number;
+}
+
+export interface CoinFacts {
+	symbol: string;
+	display: string;
+	name: string;
+	coingeckoId: string | null;
+	issuer: string | null;
+	issuerHq: string | null;
+	issuerRegion: string | null;
+	peg: string | null;
+	type: string | null;
+	launched: number | null;
+	reserves: string | null;
+	website: string | null;
+	transparency: string | null;
+	verified: boolean;
+}
+
+export interface CoinRow extends CoinFacts {
+	image: string | null;
+	price: number | null;
+	pegValue: number | null; // USD value the coin should hold
+	deviation: number | null; // % off peg
+	marketCap: number | null;
+	supply: number | null;
+	change24h: number | null;
+	spark: number[];
+	localPrice: number | null; // in the selected currency, if quoted
+	localExchanges: number | null;
+}
+
+export interface MarketRow {
+	local: string;
+	buy: number | null;
+	sell: number | null;
+	avg: number | null;
+	reference: number | null;
+	premium: number | null;
+	change24h: number | null;
+}
+
+export interface Post {
+	slug: string;
+	title: string;
+	description: string;
+	date: string;
+	category: string;
+	author: string;
+	cover: string | null;
+	featured: boolean;
+	readingMinutes: number;
+}
+
+export interface PostFull extends Post {
+	html: string;
+	toc: { id: string; text: string }[];
+}
