@@ -26,9 +26,7 @@ export const AD_OPTIONS: AdOption[] = [
 	{ id: 'banner-home-top', group: 'Display banners', name: 'Homepage, top', price: '$20 / day · $600 / 30 days', monthly: 600 },
 	{ id: 'banner-home-bottom', group: 'Display banners', name: 'Homepage, bottom', price: '$5 / day · $150 / 30 days', monthly: 150 },
 	{ id: 'banner-converter-top', group: 'Display banners', name: 'Converter page, top', price: '$10 / day · $300 / 30 days', monthly: 300 },
-	{ id: 'banner-converter-bottom', group: 'Display banners', name: 'Converter page, bottom', price: '$10 / day · $300 / 30 days', monthly: 300 },
-	{ id: 'banner-price-alert', group: 'Display banners', name: 'Price alert page', price: '$5 / day · $150 / 30 days', monthly: 150 },
-	{ id: 'banner-ussd', group: 'Display banners', name: 'USSD pages', price: '$5 / day · $150 / 30 days', monthly: 150 }
+	{ id: 'banner-converter-bottom', group: 'Display banners', name: 'Converter page, bottom', price: '$10 / day · $300 / 30 days', monthly: 300 }
 ];
 
 export const AD_NOTES = {
