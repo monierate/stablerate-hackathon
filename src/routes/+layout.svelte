@@ -2,6 +2,8 @@
 	import '../app.css';
 	import Header from '$lib/components/Header.svelte';
 	import Footer from '$lib/components/Footer.svelte';
+	import StickyAd from '$lib/components/StickyAd.svelte';
+	import AdPreviewBar from '$lib/components/AdPreviewBar.svelte';
 
 	let { data, children } = $props();
 </script>
@@ -14,6 +16,8 @@
 		</p>
 	</div>
 {/if}
+<AdPreviewBar />
+<StickyAd />
 <Header locals={data.coverage.locals} local={data.local} ticker={data.ticker} />
 <div id="main">
 	{@render children()}

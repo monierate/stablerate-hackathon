@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Logo from './Logo.svelte';
+	import SponsoredLink from './SponsoredLink.svelte';
 	const cols = [
 		{ t: 'Product', l: [['/', "Today's rates"], ['/converter', 'Converter'], ['/charts', 'Charts'], ['/stablecoins', 'Stablecoins'], ['/exchanges', 'Exchanges']] },
 		{ t: 'Company', l: [['/blog', 'Blog'], ['/api', 'API'], ['/advertise', 'Advertise'], ['/list-your-platform', 'List your platform'], ['https://pro.monierate.com', 'Monierate Pro']] }
@@ -21,6 +22,7 @@
 					{#each c.l as [href, label] (href)}
 						<a {href} class="py-0.5 hover:text-accent-fg" target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noopener' : undefined}>{label}</a>
 					{/each}
+					{#if c.t === 'Company'}<SponsoredLink variant="footer" />{/if}
 				</div>
 			{/each}
 		</div>

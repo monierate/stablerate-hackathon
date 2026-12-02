@@ -7,6 +7,7 @@
 	import Faq from '$lib/components/Faq.svelte';
 	import PostCard from '$lib/components/PostCard.svelte';
 	import Icon from '$lib/components/Icon.svelte';
+	import AdBanner from '$lib/components/AdBanner.svelte';
 	import { currencyMeta } from '$lib/currencies';
 	import { displayCoin } from '$lib/coins';
 	import { money, pct, ago, change } from '$lib/format';
@@ -37,6 +38,7 @@
 </svelte:head>
 
 <main class="wrap flex flex-col gap-8 pt-6 md:gap-12 md:pt-10">
+	<AdBanner slot="banner-home-top" />
 	<section class="flex flex-col gap-5">
 		<p class="label flex items-center gap-2 !text-[10px] text-muted md:!text-[11px]">
 			<span class="h-1.5 w-1.5 rounded-full bg-accent"></span>Live · {meta.flag} {meta.country} · updated {ago(b.stats.updatedAt)}
@@ -98,6 +100,8 @@
 			</div>
 		</section>
 	{/if}
+
+	<AdBanner slot="banner-home-bottom" />
 
 	<p class="text-xs leading-relaxed text-muted">Rates from Monierate. Prices are indicative and may change before you trade. For information only, not financial advice.</p>
 </main>

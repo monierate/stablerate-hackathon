@@ -4,6 +4,7 @@
 	import Icon from './Icon.svelte';
 	import ThemeToggle from './ThemeToggle.svelte';
 	import CountryPicker from './CountryPicker.svelte';
+	import SponsoredLink from './SponsoredLink.svelte';
 	import { money, change } from '$lib/format';
 	import { displayCoin } from '$lib/coins';
 
@@ -52,6 +53,7 @@
 					{#if active(n.href)}<span class="h-[5px] w-[5px] rounded-full bg-cta"></span>{/if}{n.label}
 				</a>
 			{/each}
+			<SponsoredLink variant="header" />
 		</nav>
 		<div class="ml-auto flex items-center gap-2 md:gap-3">
 			<form action="/search" class="hidden 2xl:block" role="search">
@@ -74,6 +76,7 @@
 				{#each nav as n (n.href)}
 					<a href={n.href} aria-current={active(n.href) ? 'page' : undefined} class="flex min-h-12 items-center border-b border-line text-[17px] {active(n.href) ? 'text-cta' : ''}">{n.label}</a>
 				{/each}
+				<SponsoredLink variant="menu" />
 				<form action="/search" class="py-4" role="search">
 					<label class="field"><span class="text-muted"><Icon name="search" size={14} /></span><span class="sr-only">Search</span><input type="search" name="q" placeholder="Search exchange or coin" /></label>
 				</form>

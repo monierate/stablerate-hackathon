@@ -86,6 +86,7 @@ All live in `src/lib/components/`. Reuse them; don't restyle them inline.
 | `Breadcrumbs` | `Home / Section / Page`, muted with the current page in `fg`. |
 | `Empty` | Centred muted sentence for empty filters and missing data. |
 | `FormField` | Label, input / select / textarea and inline error. 48px tall, `bg-bg`, `border-line-strong`, accent border on focus, `text-down` for errors. Required fields get an orange `*`. |
+| `AdBanner`, `StickyAd`, `SponsoredLink` | Ad slots. Render nothing unless an ad is booked in `src/lib/data/ads.json`, or the page is opened with `?ad=<slot>` (shows a sample, outlined in dashed accent). Always labelled Sponsored / Ad; links use `rel="sponsored"`. Banners: 970 × 90 desktop, 320 × 100 mobile. |
 | `Honeypot`, `Turnstile` | Spam protection for every public form: a hidden field bots fill in, plus Cloudflare Turnstile when its keys are set. |
 
 ## Charts

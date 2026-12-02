@@ -7,6 +7,7 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import { AD_OPTIONS, AD_NOTES, BRANDS, LISTING_PERKS, SALES_EMAIL, type AdOption } from '$lib/data/marketing';
 	import ProviderIcon from '$lib/components/ProviderIcon.svelte';
+	import { SLOTS, isSlot } from '$lib/ads';
 
 	let { data, form } = $props();
 	let sending = $state(false);
@@ -73,8 +74,8 @@
 					<ul class="mt-3">
 						{#each byGroup(g) as o (o.id)}
 							<li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-t border-line px-4 py-4 md:px-6">
-								<span class="min-w-0"><span class="block text-[15px]">{o.name}</span>{#if o.description}<span class="mt-0.5 block text-[13px] leading-normal text-muted">{o.description}</span>{/if}<span class="num mt-1.5 block text-sm text-accent-fg md:hidden">{o.price}</span></span>
-								<span class="flex items-center gap-4"><span class="num hidden text-right text-sm md:block">{o.price}</span><button type="button" class="btn btn-sm" aria-pressed={selected.includes(o.id)} onclick={() => pick(o.id)}>{selected.includes(o.id) ? 'Added' : 'Add'}</button></span>
+								<span class="min-w-0"><span class="block text-[15px]">{o.name}</span>{#if o.description}<span class="mt-0.5 block text-[13px] leading-normal text-muted">{o.description}</span>{/if}{#if isSlot(o.id)}<span class="mt-0.5 block text-xs text-muted">{SLOTS[o.id].size}</span>{/if}<span class="num mt-1.5 block text-sm text-accent-fg md:hidden">{o.price}</span></span>
+								<span class="flex items-center gap-2 md:gap-4"><span class="num hidden text-right text-sm md:block">{o.price}</span>{#if isSlot(o.id)}<a href="{SLOTS[o.id].path}?ad={o.id}" target="_blank" rel="noopener" class="btn btn-sm" aria-label="Preview {o.name} on Stablerate">Preview <Icon name="ext" size={11} /></a>{/if}<button type="button" class="btn btn-sm" aria-pressed={selected.includes(o.id)} onclick={() => pick(o.id)}>{selected.includes(o.id) ? 'Added' : 'Add'}</button></span>
 							</li>
 						{/each}
 					</ul>

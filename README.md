@@ -28,6 +28,10 @@ Pages only call `src/lib/server/data.ts`, which caches every upstream response (
 
 Cache lifetimes are in `TTL` in `src/lib/server/cache.ts`. Monierate bills per request (history per day returned), so change them with care.
 
+## Ads
+
+Booked ads go in `src/lib/data/ads.json` (slot, brand, text, link, optional banner images in `static/ads/`, start and end dates). Slots: `sticky-header`, `sponsored-link`, `banner-home-top`, `banner-home-bottom`, `banner-converter-top`, `banner-converter-bottom`. Add `?ad=<slot>` to a page URL to preview a slot with a sample ad; the Advertise page links to each preview.
+
 ## Deploy (Railway)
 
 The app builds with `@sveltejs/adapter-node`; `railway.json` sets the build, the start command (`node build`) and a health check at `/healthz`.

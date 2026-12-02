@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
+	import AdBanner from '$lib/components/AdBanner.svelte';
 	import Converter from '$lib/components/Converter.svelte';
 	import Faq from '$lib/components/Faq.svelte';
 	import { displayCoin } from '$lib/coins';
@@ -32,6 +33,7 @@
 
 <Breadcrumbs items={[['Home', '/'], ['Converter', `/converter?coin=${data.coin}&cur=${data.local}`], [title]]} />
 <main class="wrap flex flex-col gap-6 pt-2 md:gap-8 md:pt-4">
+	<AdBanner slot="banner-converter-top" />
 	<div class="flex flex-col gap-3">
 		<p class="label !text-[10px] text-muted">Conversion · {meta.flag} {meta.country}</p>
 		<h1 class="text-[34px] leading-[1.06] tracking-[-0.03em] md:text-[56px] md:leading-[1.04]">{amountLabel} = <span class="text-accent">{out(best)}</span></h1>
@@ -66,5 +68,6 @@
 		</aside>
 	</div>
 	<Faq items={faq} />
+	<AdBanner slot="banner-converter-bottom" />
 	<p class="text-xs leading-relaxed text-muted">Rates from Monierate. Amounts are estimates before fees. For information only, not financial advice.</p>
 </main>

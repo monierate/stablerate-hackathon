@@ -38,7 +38,7 @@
 			<span class="field !h-14">
 				<input inputmode="decimal" class="num !text-2xl" bind:value={amountText} aria-label="Amount in {fromCode}" />
 				{#if dir === 'sell' && coins.length > 1}
-					<select class="!w-auto font-mono !text-sm" aria-label="Stablecoin" value={coin} onchange={(e) => (location.href = `/converter?coin=${(e.currentTarget as HTMLSelectElement).value}&cur=${local}`)}>
+					<select class="!w-[72px] shrink-0 font-mono !text-sm" aria-label="Stablecoin" value={coin} onchange={(e) => (location.href = `/converter?coin=${(e.currentTarget as HTMLSelectElement).value}&cur=${local}`)}>
 						{#each coins as c (c)}<option value={c}>{displayCoin(c)}</option>{/each}
 					</select>
 				{:else}
