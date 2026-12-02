@@ -1,4 +1,4 @@
-import { acrossMarkets, board, pairHistory, pegSnapshot, referenceHistory, spreadTrend, volatility } from '$lib/server/data';
+import { acrossMarkets, board, pairHistory, pegSnapshot, referenceHistory, spreadTrend, volatility } from '#lib/server/data.ts';
 
 const RANGES = { '30D': 30, '90D': 90, '1Y': 365 } as const;
 type Range = keyof typeof RANGES;

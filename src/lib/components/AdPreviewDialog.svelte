@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Pop-up that shows a slot on the real page (in a frame) with a sample ad.
-	import { SLOTS, type SlotId } from '$lib/ads';
+	import { SLOTS, type SlotId } from '#lib/ads.ts';
 	import Icon from './Icon.svelte';
 	import Chips from './Chips.svelte';
 

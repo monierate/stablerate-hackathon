@@ -1,9 +1,9 @@
 <script lang="ts">
-	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
-	import Chips from '$lib/components/Chips.svelte';
-	import ProviderTable from '$lib/components/ProviderTable.svelte';
-	import { displayCoin } from '$lib/coins';
-	import { currencyMeta } from '$lib/currencies';
+	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
+	import Chips from '#lib/components/Chips.svelte';
+	import ProviderTable from '#lib/components/ProviderTable.svelte';
+	import { displayCoin } from '#lib/coins.ts';
+	import { currencyMeta } from '#lib/currencies.ts';
 
 	let { data } = $props();
 	const meta = $derived(currencyMeta(data.local));

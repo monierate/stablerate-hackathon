@@ -1,5 +1,5 @@
-import { board, pairHistory } from '$lib/server/data';
-import { posts } from '$lib/server/blog';
+import { board, pairHistory } from '#lib/server/data.ts';
+import { posts } from '#lib/server/blog.ts';
 
 export async function load({ parent }) {
 	const { coin, local } = await parent();

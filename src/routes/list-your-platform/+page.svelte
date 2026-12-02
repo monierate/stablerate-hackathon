@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
-	import FormField from '$lib/components/FormField.svelte';
-	import Turnstile from '$lib/components/Turnstile.svelte';
-	import Honeypot from '$lib/components/Honeypot.svelte';
-	import Icon from '$lib/components/Icon.svelte';
-	import { LISTING_PLANS, SALES_EMAIL } from '$lib/data/marketing';
+	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
+	import FormField from '#lib/components/FormField.svelte';
+	import Turnstile from '#lib/components/Turnstile.svelte';
+	import Honeypot from '#lib/components/Honeypot.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import { LISTING_PLANS, SALES_EMAIL } from '#lib/data/marketing.ts';
 
 	let { data, form } = $props();
 	let sending = $state(false);
@@ -85,7 +85,7 @@
 							<li class="flex items-center gap-2.5 {ok ? '' : 'text-muted line-through'}"><span class={ok ? 'text-accent-fg' : 'text-muted'}><Icon name={ok ? 'check' : 'close'} size={14} /></span><span>{f}<span class="sr-only">{ok ? ', included' : ', not included'}</span></span></li>
 						{/each}
 					</ul>
-					<a href="?plan={p.id}#request" data-sveltekit-noscroll={false} class="btn mt-auto {p.popular ? 'btn-cta' : ''}">Get started</a>
+					<a href="?plan={p.id}#request" class="btn mt-auto {p.popular ? 'btn-cta' : ''}">Get started</a>
 				</article>
 			{/each}
 		</div>

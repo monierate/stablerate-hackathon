@@ -1,6 +1,6 @@
 import type { Cookies } from '@sveltejs/kit';
-import { DEFAULT_COIN, DEFAULT_CURRENCY } from '$lib/currencies';
-import type { Coverage } from '$lib/types';
+import { DEFAULT_COIN, DEFAULT_CURRENCY } from '#lib/currencies.ts';
+import type { Coverage } from '#lib/types.ts';
 
 /**
  * The visitor's chosen local currency and stablecoin. A ?cur= / ?coin= query

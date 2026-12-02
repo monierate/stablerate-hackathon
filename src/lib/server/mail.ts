@@ -1,4 +1,4 @@
-import { env } from '$env/dynamic/private';
+import { LEADS_EMAIL_TO, MAIL_FROM, RESEND_API_KEY, SMTP_URL } from '$app/env/private';
 
 /**
  * Sends form submissions by email. Uses Resend's HTTP API when RESEND_API_KEY is
@@ -6,24 +6,52 @@ import { env } from '$env/dynamic/private';
  * Returns false if neither is configured or sending fails, so the caller can
  * still rely on the copy saved in the database.
  */
-export async function sendMail(msg: { subject: string; text: string; html: string; replyTo?: string }): Promise<boolean> {
-	const to = env.LEADS_EMAIL_TO || 'hello@monierate.com';
-	const from = env.MAIL_FROM || 'Stablerate <notifications@stablerate.co>';
+export async function sendMail(
+	msg: { 
+		subject: string;
+		text: string;
+		html: string;
+		replyTo?: string
+	 }
+): Promise<boolean> {
+	const to = LEADS_EMAIL_TO || 'hello@monierate.com';
+	const from = MAIL_FROM || 'Stablerate <notifications@stablerate.co>';
+
 	try {
-		if (env.RESEND_API_KEY) {
+		if (RESEND_API_KEY) {
 			const r = await fetch('https://api.resend.com/emails', {
 				method: 'POST',
-				headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-				body: JSON.stringify({ from, to: [to], subject: msg.subject, text: msg.text, html: msg.html, reply_to: msg.replyTo }),
+				headers: {
+					authorization: `Bearer ${RESEND_API_KEY}`,
+					'content-type': 'application/json'
+				},
+
+				body: JSON.stringify({
+					from,
+					to: [to],
+					subject: msg.subject,
+					text: msg.text,
+					html: msg.html,
+					reply_to: msg.replyTo
+				}),
 				signal: AbortSignal.timeout(15000)
 			});
 			if (!r.ok) throw new Error(`resend ${r.status}: ${await r.text().catch(() => '')}`);
 			return true;
 		}
-		if (env.SMTP_URL) {
+		if (SMTP_URL) {
 			const nodemailer = await import('nodemailer');
-			const t = nodemailer.createTransport(env.SMTP_URL);
-			await t.sendMail({ from, to, subject: msg.subject, text: msg.text, html: msg.html, replyTo: msg.replyTo });
+			const t = nodemailer.createTransport(SMTP_URL);
+
+			await t.sendMail({
+				from,
+				to,
+				subject: msg.subject,
+				text: msg.text,
+				html: msg.html,
+				replyTo: msg.replyTo
+			});
+
 			return true;
 		}
 		console.warn('[mail] RESEND_API_KEY / SMTP_URL not set; email not sent');

@@ -1,16 +1,16 @@
 <script lang="ts">
-	import Chips from '$lib/components/Chips.svelte';
-	import Kpi from '$lib/components/Kpi.svelte';
-	import ProviderTable from '$lib/components/ProviderTable.svelte';
-	import RateChart from '$lib/components/RateChart.svelte';
-	import Legend from '$lib/components/Legend.svelte';
-	import Faq from '$lib/components/Faq.svelte';
-	import PostCard from '$lib/components/PostCard.svelte';
-	import Icon from '$lib/components/Icon.svelte';
-	import AdBanner from '$lib/components/AdBanner.svelte';
-	import { currencyMeta } from '$lib/currencies';
-	import { displayCoin } from '$lib/coins';
-	import { money, pct, ago, change } from '$lib/format';
+	import Chips from '#lib/components/Chips.svelte';
+	import Kpi from '#lib/components/Kpi.svelte';
+	import ProviderTable from '#lib/components/ProviderTable.svelte';
+	import RateChart from '#lib/components/RateChart.svelte';
+	import Legend from '#lib/components/Legend.svelte';
+	import Faq from '#lib/components/Faq.svelte';
+	import PostCard from '#lib/components/PostCard.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import AdBanner from '#lib/components/AdBanner.svelte';
+	import { currencyMeta } from '#lib/currencies.ts';
+	import { displayCoin } from '#lib/coins.ts';
+	import { money, pct, ago, change } from '#lib/format.ts';
 
 	let { data } = $props();
 	const b = $derived(data.board);

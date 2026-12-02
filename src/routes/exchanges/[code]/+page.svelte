@@ -1,16 +1,16 @@
 <script lang="ts">
-	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
-	import Chips from '$lib/components/Chips.svelte';
-	import Kpi from '$lib/components/Kpi.svelte';
-	import RateChart from '$lib/components/RateChart.svelte';
-	import Legend from '$lib/components/Legend.svelte';
-	import ProviderIcon from '$lib/components/ProviderIcon.svelte';
-	import Faq from '$lib/components/Faq.svelte';
-	import Empty from '$lib/components/Empty.svelte';
-	import Icon from '$lib/components/Icon.svelte';
-	import { displayCoin } from '$lib/coins';
-	import { currencyMeta } from '$lib/currencies';
-	import { money, signed, ago, longDate, pct, num } from '$lib/format';
+	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
+	import Chips from '#lib/components/Chips.svelte';
+	import Kpi from '#lib/components/Kpi.svelte';
+	import RateChart from '#lib/components/RateChart.svelte';
+	import Legend from '#lib/components/Legend.svelte';
+	import ProviderIcon from '#lib/components/ProviderIcon.svelte';
+	import Faq from '#lib/components/Faq.svelte';
+	import Empty from '#lib/components/Empty.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import { displayCoin } from '#lib/coins.ts';
+	import { currencyMeta } from '#lib/currencies.ts';
+	import { money, signed, ago, longDate, pct, num } from '#lib/format.ts';
 
 	let { data } = $props();
 	const p = $derived(data.ex.profile);

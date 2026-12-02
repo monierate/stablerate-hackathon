@@ -1,7 +1,7 @@
-import type { Coverage } from '$lib/types';
-import { coverage, tickerStrip, usingSample } from '$lib/server/data';
-import { prefs } from '$lib/server/prefs';
-import { activeAds, isSlot } from '$lib/ads';
+import type { Coverage } from '#lib/types.ts';
+import { coverage, tickerStrip, usingSample } from '#lib/server/data.ts';
+import { prefs } from '#lib/server/prefs.ts';
+import { activeAds, isSlot } from '#lib/ads.ts';
 
 export async function load({ url, cookies, setHeaders }) {
 	const cov: Coverage = await coverage().catch((e) => {
@@ -22,6 +22,6 @@ export async function load({ url, cookies, setHeaders }) {
 		ticker: await tickerStrip().catch(() => []),
 		sample: usingSample(),
 		ads: activeAds(),
-		adPreview: isSlot(url.searchParams.get('ad')) ? (url.searchParams.get('ad') as import('$lib/ads').SlotId) : null
+		adPreview: isSlot(url.searchParams.get('ad')) ? (url.searchParams.get('ad') as import('#lib/ads.ts').SlotId) : null
 	};
 }

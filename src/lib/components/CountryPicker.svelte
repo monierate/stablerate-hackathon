@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { invalidateAll, goto } from '$app/navigation';
+	import { refreshAll, goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { currencyMeta } from '$lib/currencies';
+	import { currencyMeta } from '#lib/currencies.ts';
 	import Icon from './Icon.svelte';
 
 	let { locals, value }: { locals: string[]; value: string } = $props();
@@ -10,11 +10,11 @@
 	async function pick(e: Event) {
 		const code = (e.currentTarget as HTMLSelectElement).value;
 		document.cookie = `cur=${code}; path=/; max-age=31536000; samesite=lax`;
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		if (url.searchParams.has('cur')) {
 			url.searchParams.set('cur', code);
-			await goto(url, { invalidateAll: true, noScroll: true, keepFocus: true });
-		} else await invalidateAll();
+			await goto(url, { refreshAll: true, reset: false });
+		} else await refreshAll();
 	}
 </script>
 

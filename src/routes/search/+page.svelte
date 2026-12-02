@@ -1,8 +1,8 @@
 <script lang="ts">
-	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
-	import ProviderIcon from '$lib/components/ProviderIcon.svelte';
-	import Empty from '$lib/components/Empty.svelte';
-	import Icon from '$lib/components/Icon.svelte';
+	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
+	import ProviderIcon from '#lib/components/ProviderIcon.svelte';
+	import Empty from '#lib/components/Empty.svelte';
+	import Icon from '#lib/components/Icon.svelte';
 	let { data } = $props();
 </script>
 

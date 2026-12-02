@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
-	import FormField from '$lib/components/FormField.svelte';
-	import Turnstile from '$lib/components/Turnstile.svelte';
-	import Honeypot from '$lib/components/Honeypot.svelte';
-	import Icon from '$lib/components/Icon.svelte';
-	import { AD_OPTIONS, AD_NOTES, BRANDS, LISTING_PERKS, type AdOption } from '$lib/data/marketing';
-	import { SLOTS, isSlot, type SlotId } from '$lib/ads';
-	import AdPreviewDialog from '$lib/components/AdPreviewDialog.svelte';
+	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
+	import FormField from '#lib/components/FormField.svelte';
+	import Turnstile from '#lib/components/Turnstile.svelte';
+	import Honeypot from '#lib/components/Honeypot.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import { AD_OPTIONS, AD_NOTES, BRANDS, LISTING_PERKS, type AdOption } from '#lib/data/marketing.ts';
+	import { SLOTS, isSlot, type SlotId } from '#lib/ads.ts';
+	import AdPreviewDialog from '#lib/components/AdPreviewDialog.svelte';
 
 	let { data, form } = $props();
 	let sending = $state(false);

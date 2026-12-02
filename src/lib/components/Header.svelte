@@ -5,8 +5,8 @@
 	import ThemeToggle from './ThemeToggle.svelte';
 	import CountryPicker from './CountryPicker.svelte';
 	import SponsoredLink from './SponsoredLink.svelte';
-	import { money, change } from '$lib/format';
-	import { displayCoin } from '$lib/coins';
+	import { money, change } from '#lib/format.ts';
+	import { displayCoin } from '#lib/coins.ts';
 
 	type Tick = { coin: string; local: string; avg: number | null; change: number | null };
 	let { locals, local, ticker }: { locals: string[]; local: string; ticker: Tick[] } = $props();

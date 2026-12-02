@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
-	import PostCard from '$lib/components/PostCard.svelte';
-	import { longDate } from '$lib/format';
+	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
+	import PostCard from '#lib/components/PostCard.svelte';
+	import { longDate } from '#lib/format.ts';
 	import { page } from '$app/state';
 
 	let { data } = $props();

@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
-import { board, coverage, coinFacts } from '$lib/server/data';
-import { parseSlug } from '$lib/convert';
+import { board, coverage, coinFacts } from '#lib/server/data.ts';
+import { parseSlug } from '#lib/convert.ts';
 
 export async function load({ params }) {
 	const p = parseSlug(params.slug);

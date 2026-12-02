@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { ProviderRow } from '$lib/types';
-	import { money, signed, ago } from '$lib/format';
+	import type { ProviderRow } from '#lib/types.ts';
+	import { money, signed, ago } from '#lib/format.ts';
 	import ProviderIcon from './ProviderIcon.svelte';
 	import Chips from './Chips.svelte';
 	import Empty from './Empty.svelte';

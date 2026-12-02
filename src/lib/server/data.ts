@@ -4,24 +4,24 @@
  * DATABASE_URL is set), and daily history is stored permanently in `candles`,
  * so each day of history is paid for once.
  */
-import { env } from '$env/dynamic/private';
-import { dev } from '$app/environment';
+import { SAMPLE_DATA, MONIERATE_API_KEY } from '$app/env/private';
+import { dev } from '$app/env';
 import * as realMr from './monierate';
 import * as realCg from './coingecko';
 import { monierate as sampleMr, coingecko as sampleCg } from './sample';
 import { cached, TTL } from './cache';
 import { cacheGet, cacheSet, candlesGet, candlesPut, snapshotPut, type Candle } from './db';
 import { iconUrl } from './monierate';
-import coinFile from '$lib/data/stablecoins.json';
-import exchangeFile from '$lib/data/exchanges.json';
-import type { Board, CoinFacts, CoinRow, Coverage, MarketRow, Point, ProviderRow, Reference } from '$lib/types';
-import { currencyMeta } from '$lib/currencies';
+import coinFile from '#lib/data/stablecoins.json';
+import exchangeFile from '#lib/data/exchanges.json';
+import type { Board, CoinFacts, CoinRow, Coverage, MarketRow, Point, ProviderRow, Reference } from '#lib/types.ts';
+import { currencyMeta } from '#lib/currencies.ts';
 
 export function usingSample() {
-	return env.SAMPLE_DATA === 'true' || (dev && !env.MONIERATE_API_KEY && env.SAMPLE_DATA !== 'false');
+	return SAMPLE_DATA === 'true' || dev && !MONIERATE_API_KEY && SAMPLE_DATA !== 'false';
 }
-const mr = () => (usingSample() ? sampleMr : realMr);
-const cg = () => (usingSample() ? sampleCg : realCg);
+const mr = () => usingSample() ? sampleMr : realMr;
+const cg = () => usingSample() ? sampleCg : realCg;
 const k = (key: string) => (usingSample() ? 'sample:' : '') + key;
 
 // ---------- maintained facts ----------
@@ -75,7 +75,7 @@ export function coverage(): Promise<Coverage> {
 			const ia = order.indexOf(a), ib = order.indexOf(b);
 			return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
 		});
-		for (const l of locals) coinsByLocal[l].sort((a, b) => (a === 'USDT' ? -1 : b === 'USDT' ? 1 : a.localeCompare(b)));
+		for (const l of locals) coinsByLocal[l].sort((a, b) => a === 'USDT' ? -1 : b === 'USDT' ? 1 : a.localeCompare(b));
 		return { locals, coinsByLocal, localsByCoin };
 	});
 }
@@ -143,9 +143,13 @@ export async function board(coin: string, local: string): Promise<Board> {
 		.map(toRow);
 	const buys = providers.filter((p) => p.buy && p.buy > 0);
 	const sells = providers.filter((p) => p.sell && p.sell > 0);
-	const bestBuy = buys.length ? buys.reduce((a, b) => (b.buy! < a.buy! ? b : a)) : null;
-	const bestSell = sells.length ? sells.reduce((a, b) => (b.sell! > a.sell! ? b : a)) : null;
-	const avgOf = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+	const bestBuy = buys.length ? buys.reduce((a, b) => b.buy! < a.buy! ? b : a) : null;
+
+	const bestSell = sells.length
+		? sells.reduce((a, b) => b.sell! > a.sell! ? b : a)
+		: null;
+
+	const avgOf = (xs: number[]) => xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
 	const buy = sum?.price?.buy ?? avgOf(buys.map((p) => p.buy!));
 	const sell = sum?.price?.sell ?? avgOf(sells.map((p) => p.sell!));
 	const avg = sum?.price?.average ?? (buy && sell ? (buy + sell) / 2 : null);
@@ -317,7 +321,7 @@ function cgMarkets() {
 }
 
 function matchMarket(markets: realCg.CgMarket[], f: CoinFacts) {
-	return (f.coingeckoId && markets.find((m) => m.id === f.coingeckoId)) || markets.find((m) => m.symbol.toUpperCase() === f.symbol) || null;
+	return f.coingeckoId && markets.find((m) => m.id === f.coingeckoId) || markets.find((m) => m.symbol.toUpperCase() === f.symbol) || null;
 }
 
 function pegUsd(peg: string | null, mid: Record<string, number> | undefined) {

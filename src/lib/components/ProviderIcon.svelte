@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { initials } from '$lib/format';
+	import { initials } from '#lib/format.ts';
 	let { src, name, size = 32 }: { src: string | null; name: string; size?: number } = $props();
 	let failed = $state(false);
 </script>

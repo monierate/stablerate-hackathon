@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Sponsored menu link, shown in the header nav, mobile menu and footer.
 	import { page } from '$app/state';
-	import { adFor, type Ad } from '$lib/ads';
+	import { adFor, type Ad } from '#lib/ads.ts';
 	import Icon from './Icon.svelte';
 
 	let { variant }: { variant: 'header' | 'menu' | 'footer' } = $props();

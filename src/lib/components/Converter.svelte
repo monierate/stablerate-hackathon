@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import type { ProviderRow } from '$lib/types';
-	import { payouts, slugFor, type Direction } from '$lib/convert';
-	import { money, num, signed } from '$lib/format';
-	import { displayCoin } from '$lib/coins';
-	import { currencyMeta } from '$lib/currencies';
+	import type { ProviderRow } from '#lib/types.ts';
+	import { payouts, slugFor, type Direction } from '#lib/convert.ts';
+	import { money, num, signed } from '#lib/format.ts';
+	import { displayCoin } from '#lib/coins.ts';
+	import { currencyMeta } from '#lib/currencies.ts';
 	import ProviderIcon from './ProviderIcon.svelte';
 	import Icon from './Icon.svelte';
 	import Empty from './Empty.svelte';

@@ -1,5 +1,5 @@
-import { COINS, exchangeProfiles } from '$lib/server/data';
-import { iconUrl } from '$lib/server/monierate';
+import { COINS, exchangeProfiles } from '#lib/server/data.ts';
+import { iconUrl } from '#lib/server/monierate.ts';
 
 export async function load({ url }) {
 	const q = (url.searchParams.get('q') ?? '').trim();

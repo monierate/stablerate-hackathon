@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { board, exchange, pairHistory, providerHistory, splitTicker } from '$lib/server/data';
+import { board, exchange, pairHistory, providerHistory, splitTicker } from '#lib/server/data.ts';
 
 const RANGES = { '30D': 30, '90D': 90, '1Y': 365 } as const;
 type Range = keyof typeof RANGES;

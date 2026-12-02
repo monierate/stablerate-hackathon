@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Sticky header ad: one line of text and a link, pinned to the top of every page.
 	import { page } from '$app/state';
-	import { adFor, type Ad } from '$lib/ads';
+	import { adFor, type Ad } from '#lib/ads.ts';
 	import Icon from './Icon.svelte';
 
 	const ad = $derived(adFor('sticky-header', (page.data.ads ?? []) as Ad[], page.data.adPreview ?? null));

@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { post, posts } from '$lib/server/blog';
+import { post, posts } from '#lib/server/blog.ts';
 
 export const prerender = false;
 
