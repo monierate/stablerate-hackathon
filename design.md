@@ -72,7 +72,7 @@ All live in `src/lib/components/`. Reuse them; don't restyle them inline.
 | Component | What it is |
 |---|---|
 | `Logo` | The Stablerate mark (SVG only, filled with `--logo`) plus the wordmark set in Inter 500. |
-| `Header` | Ticker strip, logo, main nav, search, country picker, theme toggle. Log in / Sign up link to `pro.monierate.com`. Collapses to a menu on mobile. |
+| `Header` | Ticker strip, logo, main nav, search, country picker, theme toggle. No log in / sign up buttons. Collapses to a menu on mobile. |
 | `Footer` | Product / Company / Legal columns and the "Data powered by Monierate" line. |
 | `Button` | Outlined, 40px (44px on touch). Variants: default (`border-line-strong`), `cta` (orange outline), `on` (selected: accent border + `accent-soft` fill). Never filled. |
 | `Chips` | Single-select row of `Button`s with `aria-pressed`; scrolls horizontally on mobile. Used for coin, range, peg, type and region filters. |

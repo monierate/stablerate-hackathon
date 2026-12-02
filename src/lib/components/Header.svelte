@@ -10,7 +10,6 @@
 	type Tick = { coin: string; local: string; avg: number | null; change: number | null };
 	let { locals, local, ticker }: { locals: string[]; local: string; ticker: Tick[] } = $props();
 
-	const PRO = 'https://pro.monierate.com';
 	const nav = [
 		{ href: '/', label: "Today's rates" },
 		{ href: '/converter', label: 'Converter' },
@@ -29,7 +28,7 @@
 </script>
 
 <div class="hidden border-b border-line md:block">
-	<div class="wrap flex items-center justify-between gap-6 py-3">
+	<div class="wrap flex items-center gap-6 py-3">
 		<div class="noscroll flex min-w-0 items-center gap-6 overflow-x-auto text-[13px]" aria-label="Live prices">
 			{#each ticker.slice(0, 8) as t (t.coin + t.local)}
 				<a href="/?coin={t.coin}&cur={t.local}" class="flex shrink-0 items-center gap-2">
@@ -40,10 +39,6 @@
 					{/if}
 				</a>
 			{/each}
-		</div>
-		<div class="flex shrink-0 gap-3">
-			<a href={PRO} target="_blank" rel="noopener" class="btn btn-sm">Log in</a>
-			<a href={PRO} target="_blank" rel="noopener" class="btn btn-sm btn-cta">Sign up</a>
 		</div>
 	</div>
 </div>
@@ -82,10 +77,6 @@
 				<form action="/search" class="py-4" role="search">
 					<label class="field"><span class="text-muted"><Icon name="search" size={14} /></span><span class="sr-only">Search</span><input type="search" name="q" placeholder="Search exchange or coin" /></label>
 				</form>
-				<div class="grid grid-cols-2 gap-3 pb-4">
-					<a href={PRO} target="_blank" rel="noopener" class="btn">Log in</a>
-					<a href={PRO} target="_blank" rel="noopener" class="btn btn-cta">Sign up</a>
-				</div>
 			</nav>
 		</div>
 	{/if}
