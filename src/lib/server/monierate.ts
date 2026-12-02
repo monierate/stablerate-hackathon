@@ -1,4 +1,4 @@
-import { env } from '$env/dynamic/private';
+import { MONIERATE_API_KEY } from '$app/env/private';
 
 /**
  * Thin typed client for the Monierate API (https://docs.monierate.com).
@@ -23,8 +23,8 @@ async function get<T>(path: string, params: Record<string, string | number | und
 	for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== '') url.searchParams.set(k, String(v));
 	const headers: Record<string, string> = { accept: 'application/json' };
 	if (auth) {
-		if (!env.MONIERATE_API_KEY) throw new MonierateError('missing_api_key', 401, 'MONIERATE_API_KEY is not set');
-		headers.api_key = env.MONIERATE_API_KEY;
+		if (!MONIERATE_API_KEY) throw new MonierateError('missing_api_key', 401, 'MONIERATE_API_KEY is not set');
+		headers.api_key = MONIERATE_API_KEY;
 	}
 	const res = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
 	const body = await res.json().catch(() => null);
@@ -158,40 +158,35 @@ export const latest = (base: string, market: 'mid' | 'parallel' = 'mid') =>
 
 export const pairs = () => get<{ count: number; pairs: PairSummary[] }>('/pairs', { is_active: 'true' }).then((d) => d.pairs);
 
-export const pair = (code: string) =>
-	get<{ pair: PairSummary; platform_count: number }>(`/pairs/${code}`).then((d) => d.pair);
+export const pair = (code: string) => get<{ pair: PairSummary; platform_count: number }>(`/pairs/${code}`).then((d) => d.pair);
+export const pairProviders = (code: string) => get<{ pair: string; count: number; providers: PairProvider[] }>(`/pairs/${code}/providers`).then((d) => d.providers);
+export const pairHistory = (
+	code: string,
+	start: string,
+	end: string,
+	page = 1,
+	limit = 500
+) => get<{ total: number; count: number; entries: PairCandle[] }>(`/pairs/${code}/history`, { start_date: start, end_date: end, page, limit });
 
-export const pairProviders = (code: string) =>
-	get<{ pair: string; count: number; providers: PairProvider[] }>(`/pairs/${code}/providers`).then((d) => d.providers);
+export const providers = (page = 1, limit = 200) => get<{ total: number; providers: ProviderProfile[] }>('/providers', { page, limit, is_active: 'true' });
+export const provider = (code: string) => get<{ provider: ProviderProfile; latest_rates: ProviderRate[] }>(`/providers/${code}`);
 
-export const pairHistory = (code: string, start: string, end: string, page = 1, limit = 500) =>
-	get<{ total: number; count: number; entries: PairCandle[] }>(`/pairs/${code}/history`, {
-		start_date: start,
-		end_date: end,
-		page,
-		limit
-	});
+export const providerHistory = (
+	code: string,
+	pair: string,
+	start: string,
+	end: string,
+	page = 1,
+	limit = 100
+) => get<{ total: number; count: number; snapshots: ProviderSnapshot[] }>(`/providers/${code}/history`, { pair, start_date: start, end_date: end, page, limit });
 
-export const providers = (page = 1, limit = 200) =>
-	get<{ total: number; providers: ProviderProfile[] }>('/providers', { page, limit, is_active: 'true' });
+export const volatility = (pair: string, days: number) => get<{ metrics: Volatility | null }>('/index/volatility', { pair, days }).then((d) => d.metrics);
 
-export const provider = (code: string) =>
-	get<{ provider: ProviderProfile; latest_rates: ProviderRate[] }>(`/providers/${code}`);
-
-export const providerHistory = (code: string, pair: string, start: string, end: string, page = 1, limit = 100) =>
-	get<{ total: number; count: number; snapshots: ProviderSnapshot[] }>(`/providers/${code}/history`, {
-		pair,
-		start_date: start,
-		end_date: end,
-		page,
-		limit
-	});
-
-export const volatility = (pair: string, days: number) =>
-	get<{ metrics: Volatility | null }>('/index/volatility', { pair, days }).then((d) => d.metrics);
-
-export const spreadAnalysis = (pair: string, days: number, group_by: 'day' | 'week' | 'month' = 'day') =>
-	get<SpreadAnalysis>('/index/spread-analysis', { pair, days, group_by });
+export const spreadAnalysis = (
+	pair: string,
+	days: number,
+	group_by: 'day' | 'week' | 'month' = 'day'
+) => get<SpreadAnalysis>('/index/spread-analysis', { pair, days, group_by });
 
 /** Icons live on Monierate's site as /icons/png/<file> or /icons/svg/<file>. */
 export function iconUrl(icon: string | null | undefined): string | null {

@@ -1,10 +1,10 @@
 <script lang="ts">
-	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
-	import Chips from '$lib/components/Chips.svelte';
-	import PostCard from '$lib/components/PostCard.svelte';
-	import Empty from '$lib/components/Empty.svelte';
-	import { displayCoin } from '$lib/coins';
-	import { money, longDate } from '$lib/format';
+	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
+	import Chips from '#lib/components/Chips.svelte';
+	import PostCard from '#lib/components/PostCard.svelte';
+	import Empty from '#lib/components/Empty.svelte';
+	import { displayCoin } from '#lib/coins.ts';
+	import { money, longDate } from '#lib/format.ts';
 
 	let { data } = $props();
 	let cat = $state('All');

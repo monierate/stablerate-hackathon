@@ -1,4 +1,4 @@
-import { stablecoinDirectory } from '$lib/server/data';
+import { stablecoinDirectory } from '#lib/server/data.ts';
 
 export async function load({ parent }) {
 	const { local } = await parent();

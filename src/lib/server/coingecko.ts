@@ -1,4 +1,4 @@
-import { env } from '$env/dynamic/private';
+import { COINGECKO_PLAN, COINGECKO_API_KEY } from '$app/env/private';
 
 /**
  * CoinGecko client (https://docs.coingecko.com). Demo keys use the public host
@@ -6,7 +6,7 @@ import { env } from '$env/dynamic/private';
  */
 
 function base() {
-	const pro = env.COINGECKO_PLAN === 'pro';
+	const pro = COINGECKO_PLAN === 'pro';
 	return {
 		url: pro ? 'https://pro-api.coingecko.com/api/v3' : 'https://api.coingecko.com/api/v3',
 		header: pro ? 'x-cg-pro-api-key' : 'x-cg-demo-api-key'
@@ -18,7 +18,7 @@ async function get<T>(path: string, params: Record<string, string | number | und
 	const url = new URL(b.url + path);
 	for (const [k, v] of Object.entries(params)) if (v !== undefined) url.searchParams.set(k, String(v));
 	const headers: Record<string, string> = { accept: 'application/json' };
-	if (env.COINGECKO_API_KEY) headers[b.header] = env.COINGECKO_API_KEY;
+	if (COINGECKO_API_KEY) headers[b.header] = COINGECKO_API_KEY;
 	const res = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
 	if (!res.ok) throw new Error(`coingecko ${path} ${res.status}`);
 	return res.json() as Promise<T>;

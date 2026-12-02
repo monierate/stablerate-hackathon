@@ -1,15 +1,15 @@
 <script lang="ts">
-	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
-	import Chips from '$lib/components/Chips.svelte';
-	import Kpi from '$lib/components/Kpi.svelte';
-	import RateChart from '$lib/components/RateChart.svelte';
-	import Legend from '$lib/components/Legend.svelte';
-	import Sparkline from '$lib/components/Sparkline.svelte';
-	import ProviderIcon from '$lib/components/ProviderIcon.svelte';
-	import Empty from '$lib/components/Empty.svelte';
-	import { displayCoin } from '$lib/coins';
-	import { currencyMeta } from '$lib/currencies';
-	import { money, pct, num, longDate, change, usd } from '$lib/format';
+	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
+	import Chips from '#lib/components/Chips.svelte';
+	import Kpi from '#lib/components/Kpi.svelte';
+	import RateChart from '#lib/components/RateChart.svelte';
+	import Legend from '#lib/components/Legend.svelte';
+	import Sparkline from '#lib/components/Sparkline.svelte';
+	import ProviderIcon from '#lib/components/ProviderIcon.svelte';
+	import Empty from '#lib/components/Empty.svelte';
+	import { displayCoin } from '#lib/coins.ts';
+	import { currencyMeta } from '#lib/currencies.ts';
+	import { money, pct, num, longDate, change, usd } from '#lib/format.ts';
 
 	let { data } = $props();
 	const b = $derived(data.board);

@@ -3,7 +3,7 @@
 	// page is opened with ?ad=<slot> to preview it.
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
-	import { adFor, SLOTS, type SlotId, type Ad } from '$lib/ads';
+	import { adFor, SLOTS, type SlotId, type Ad } from '#lib/ads.ts';
 	import Icon from './Icon.svelte';
 
 	let { slot }: { slot: SlotId } = $props();

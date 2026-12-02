@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
-import { submitLead, turnstileSiteKey, type Field } from '$lib/server/leads';
-import { AD_OPTIONS } from '$lib/data/marketing';
+import { submitLead, turnstileSiteKey, type Field } from '#lib/server/leads.ts';
+import { AD_OPTIONS } from '#lib/data/marketing.ts';
 
 const FIELDS: Field[] = [
 	{ name: 'company', label: 'Company name', required: true, max: 120 },

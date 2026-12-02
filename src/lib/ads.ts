@@ -1,4 +1,4 @@
-import file from '$lib/data/ads.json';
+import file from '#lib/data/ads.json';
 
 export type SlotId =
 	| 'sticky-header'

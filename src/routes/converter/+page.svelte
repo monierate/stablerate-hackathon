@@ -1,11 +1,11 @@
 <script lang="ts">
-	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
-	import AdBanner from '$lib/components/AdBanner.svelte';
-	import Converter from '$lib/components/Converter.svelte';
-	import { displayCoin } from '$lib/coins';
-	import { currencyMeta } from '$lib/currencies';
-	import { slugFor } from '$lib/convert';
-	import { money } from '$lib/format';
+	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
+	import AdBanner from '#lib/components/AdBanner.svelte';
+	import Converter from '#lib/components/Converter.svelte';
+	import { displayCoin } from '#lib/coins.ts';
+	import { currencyMeta } from '#lib/currencies.ts';
+	import { slugFor } from '#lib/convert.ts';
+	import { money } from '#lib/format.ts';
 
 	let { data } = $props();
 	const coins = $derived(data.coverage.coinsByLocal[data.local] ?? [data.coin]);

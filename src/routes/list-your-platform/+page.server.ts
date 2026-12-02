@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
-import { submitLead, turnstileSiteKey, type Field } from '$lib/server/leads';
-import { LISTING_PLANS } from '$lib/data/marketing';
+import { submitLead, turnstileSiteKey, type Field } from '#lib/server/leads.ts';
+import { LISTING_PLANS } from '#lib/data/marketing.ts';
 
 const FIELDS: Field[] = [
 	{ name: 'platform', label: 'Platform name', required: true, max: 120 },

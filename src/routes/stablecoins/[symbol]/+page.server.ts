@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { stablecoinDetail } from '$lib/server/data';
+import { stablecoinDetail } from '#lib/server/data.ts';
 
 const RANGES = { '30D': 30, '90D': 90, '1Y': 365 } as const;
 

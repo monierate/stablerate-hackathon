@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
-	import Faq from '$lib/components/Faq.svelte';
-	import Icon from '$lib/components/Icon.svelte';
+	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
+	import Faq from '#lib/components/Faq.svelte';
+	import Icon from '#lib/components/Icon.svelte';
 
 	// Plans and figures from monierate.com/api and coingecko.com/en/api (checked 2 Dec 2026).
 	const providers = [

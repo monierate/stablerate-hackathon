@@ -6,7 +6,7 @@
  */
 import type * as MR from './monierate';
 import type * as CG from './coingecko';
-import coins from '$lib/data/stablecoins.json';
+import coins from '#lib/data/stablecoins.json';
 
 function rng(seed: string) {
 	let h = 2166136261;

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { Post } from '$lib/types';
-	import { longDate } from '$lib/format';
+	import type { Post } from '#lib/types.ts';
+	import { longDate } from '#lib/format.ts';
 	let { post, large = false }: { post: Post; large?: boolean } = $props();
 </script>
 

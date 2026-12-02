@@ -3,7 +3,7 @@
 	 * Line chart with optional shaded band, dashed reference series and a hover
 	 * crosshair. One y-axis only (design.md → Charts). Axis labels are HTML.
 	 */
-	import { longDate, shortDate } from '$lib/format';
+	import { longDate, shortDate } from '#lib/format.ts';
 
 	type Series = { label: string; color: string; values: (number | null)[]; dashed?: boolean };
 	let {

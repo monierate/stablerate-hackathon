@@ -1,5 +1,5 @@
 import { marked } from 'marked';
-import type { Post, PostFull } from '$lib/types';
+import type { Post, PostFull } from '#lib/types.ts';
 
 /**
  * Blog posts are Markdown files in src/content/blog/<slug>.md with a front-matter

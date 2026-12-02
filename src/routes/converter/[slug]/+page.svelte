@@ -1,12 +1,12 @@
 <script lang="ts">
-	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
-	import AdBanner from '$lib/components/AdBanner.svelte';
-	import Converter from '$lib/components/Converter.svelte';
-	import Faq from '$lib/components/Faq.svelte';
-	import { displayCoin } from '$lib/coins';
-	import { currencyMeta } from '$lib/currencies';
-	import { money, num } from '$lib/format';
-	import { slugFor } from '$lib/convert';
+	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
+	import AdBanner from '#lib/components/AdBanner.svelte';
+	import Converter from '#lib/components/Converter.svelte';
+	import Faq from '#lib/components/Faq.svelte';
+	import { displayCoin } from '#lib/coins.ts';
+	import { currencyMeta } from '#lib/currencies.ts';
+	import { money, num } from '#lib/format.ts';
+	import { slugFor } from '#lib/convert.ts';
 
 	let { data } = $props();
 	const b = $derived(data.board);

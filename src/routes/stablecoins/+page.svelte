@@ -1,14 +1,14 @@
 <script lang="ts">
-	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
-	import Chips from '$lib/components/Chips.svelte';
-	import Kpi from '$lib/components/Kpi.svelte';
-	import Sparkline from '$lib/components/Sparkline.svelte';
-	import CoinIcon from '$lib/components/CoinIcon.svelte';
-	import Faq from '$lib/components/Faq.svelte';
-	import Empty from '$lib/components/Empty.svelte';
-	import Icon from '$lib/components/Icon.svelte';
-	import { currencyMeta } from '$lib/currencies';
-	import { compact, money, pct, usd } from '$lib/format';
+	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
+	import Chips from '#lib/components/Chips.svelte';
+	import Kpi from '#lib/components/Kpi.svelte';
+	import Sparkline from '#lib/components/Sparkline.svelte';
+	import CoinIcon from '#lib/components/CoinIcon.svelte';
+	import Faq from '#lib/components/Faq.svelte';
+	import Empty from '#lib/components/Empty.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import { currencyMeta } from '#lib/currencies.ts';
+	import { compact, money, pct, usd } from '#lib/format.ts';
 
 	let { data } = $props();
 	const meta = $derived(currencyMeta(data.local));

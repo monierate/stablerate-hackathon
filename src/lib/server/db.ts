@@ -1,5 +1,5 @@
 import postgres from 'postgres';
-import { env } from '$env/dynamic/private';
+import { DATABASE_URL } from '$app/env/private';
 
 /**
  * Storage for cached API responses and daily candles.
@@ -15,9 +15,9 @@ let sql: Sql | null = null;
 let ready: Promise<void> | null = null;
 
 function db(): Sql | null {
-	if (!env.DATABASE_URL) return null;
+	if (!DATABASE_URL) return null;
 	if (!sql) {
-		sql = postgres(env.DATABASE_URL, { max: 5, idle_timeout: 30, onnotice: () => {} });
+		sql = postgres(DATABASE_URL, { max: 5, idle_timeout: 30, onnotice: () => {} });
 		ready = migrate(sql);
 	}
 	return sql;

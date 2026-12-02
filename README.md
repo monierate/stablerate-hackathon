@@ -2,7 +2,7 @@
 
 Stablecoin-to-local-currency exchange rates: which exchange is cheapest to buy or sell USDT, USDC and other stablecoins in every market Monierate covers.
 
-SvelteKit 2 · Svelte 5 · Tailwind 4. Design rules live in [design.md](design.md); read it before adding or changing UI.
+SvelteKit 3 · Svelte 5 · Vite 8 · Tailwind 4 · Node 22.17+. Dependencies are kept on their latest releases by Dependabot (`.github/dependabot.yml`), which opens pull requests into `dev`. Import shared code with `#lib/...` (the `$lib` alias was removed in SvelteKit 3). Design rules live in [design.md](design.md); read it before adding or changing UI.
 
 ## Run it
 
@@ -34,13 +34,13 @@ Booked ads go in `src/lib/data/ads.json` (slot, brand, text, link, optional bann
 
 ## Deploy (Railway)
 
-The app builds with `@sveltejs/adapter-node`; `railway.json` sets the build, the start command (`node build`) and a health check at `/healthz`.
+The app runs on SvelteKit 3 with `@sveltejs/adapter-node` (Node 22.17 or newer); `railway.json` sets the build, the start command (`node build`) and a health check at `/healthz`.
 
 1. Create a project called `stablerate` with this repo as a service and add a **Postgres** database.
 2. Set the service variables:
    - `MONIERATE_API_KEY`, `COINGECKO_API_KEY`, `COINGECKO_PLAN`
    - `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`
-   - `PROTOCOL_HEADER=x-forwarded-proto` and `HOST_HEADER=x-forwarded-host` (or `ORIGIN=https://your-domain`), so form submissions pass SvelteKit's origin check behind Railway's proxy
+   - `PROTOCOL_HEADER=x-forwarded-proto` and `HOST_HEADER=x-forwarded-host`, so form submissions pass SvelteKit's origin check behind Railway's proxy (or set `paths.origin` in `vite.config.ts` once the domain is fixed)
    - email for form requests (sent to `LEADS_EMAIL_TO`, default hello@monierate.com, with Reply-To set to the sender), one of:
      - `RESEND_API_KEY` and `MAIL_FROM` on a domain verified in Resend, or
      - `SMTP_URL`, e.g. `smtps://hello%40monierate.com:APP_PASSWORD@smtp.gmail.com:465`, and `MAIL_FROM`
