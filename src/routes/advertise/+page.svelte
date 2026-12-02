@@ -5,8 +5,7 @@
 	import Turnstile from '$lib/components/Turnstile.svelte';
 	import Honeypot from '$lib/components/Honeypot.svelte';
 	import Icon from '$lib/components/Icon.svelte';
-	import { AD_OPTIONS, AD_NOTES, BRANDS, LISTING_PERKS, SALES_EMAIL, type AdOption } from '$lib/data/marketing';
-	import ProviderIcon from '$lib/components/ProviderIcon.svelte';
+	import { AD_OPTIONS, AD_NOTES, BRANDS, LISTING_PERKS, type AdOption } from '$lib/data/marketing';
 	import { SLOTS, isSlot, type SlotId } from '$lib/ads';
 	import AdPreviewDialog from '$lib/components/AdPreviewDialog.svelte';
 
@@ -48,7 +47,7 @@
 
 <svelte:head>
 	<title>Advertise · Stablerate</title>
-	<meta name="description" content="Sponsored posts, videos, banners and sponsored links on Stablerate and Monierate. See prices and request a booking." />
+	<meta name="description" content="Sponsored posts, videos, banners and sponsored links on Stablerate. See prices and request a booking." />
 </svelte:head>
 
 <Breadcrumbs items={[['Home', '/'], ['Advertise']]} />
@@ -58,14 +57,25 @@
 			<p class="label !text-[10px] text-muted md:!text-[11px]">Advertising options</p>
 			<h1 class="mt-3 max-w-4xl text-[34px] leading-[1.06] tracking-[-0.03em] md:text-[64px] md:leading-[1.02]">Reach people <span class="text-accent">deciding where to trade</span></h1>
 		</div>
-		<p class="max-w-md text-sm leading-relaxed text-muted md:text-[15px]">Reach a highly engaged audience of finance and crypto enthusiasts in Nigeria and beyond, through Stablerate and Monierate.</p>
+		<p class="max-w-md text-sm leading-relaxed text-muted md:text-[15px]">Reach a highly engaged audience of finance and crypto enthusiasts in Nigeria and beyond, right when they are deciding where to trade.</p>
 	</div>
 
 	<section aria-labelledby="brands-h">
 		<h2 id="brands-h" class="label !text-[10px] text-muted">Brands we've worked with</h2>
-		<ul class="card mt-4 grid grid-cols-3 gap-y-6 px-4 py-6 sm:grid-cols-4 lg:grid-cols-6">
-			{#each BRANDS as b (b.name)}<li><a href={b.url} target="_blank" rel="noopener nofollow" class="flex flex-col items-center gap-2 text-xs text-muted hover:text-fg"><ProviderIcon src={b.icon} name={b.name} size={40} />{b.name}</a></li>{/each}
-		</ul>
+		<div class="marquee mt-4 overflow-hidden border-y border-line py-5">
+			<div class="track flex w-max">
+				{#each [0, 1] as copy (copy)}
+					<ul class="flex shrink-0 items-center" aria-hidden={copy === 1 ? 'true' : undefined}>
+						{#each BRANDS as b (b.name)}
+							<li class="flex items-center">
+								<a href={b.url} target="_blank" rel="noopener nofollow" tabindex={copy === 1 ? -1 : undefined} class="px-6 text-2xl whitespace-nowrap text-muted tracking-[-0.02em] transition-colors hover:text-fg md:px-8 md:text-[32px]">{b.name}</a>
+								<span aria-hidden="true" class="text-accent">✦</span>
+							</li>
+						{/each}
+					</ul>
+				{/each}
+			</div>
+		</div>
 	</section>
 
 	<div class="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(340px,2fr)]">
@@ -94,7 +104,7 @@
 						<ul class="flex flex-col gap-1.5 text-sm text-muted">{#each LISTING_PERKS as p (p)}<li class="flex gap-2"><span class="text-accent-fg">•</span>{p}</li>{/each}</ul>
 					</div>
 					<div class="card flex flex-col gap-4 p-5">
-						<div><h3 class="text-lg">Monierate API access</h3><p class="mt-1 text-sm text-muted">Access to all rates programmatically (tier based).</p></div>
+						<div><h3 class="text-lg">API access</h3><p class="mt-1 text-sm text-muted">Access to all rates programmatically (tier based).</p></div>
 						<a href="/api" class="btn btn-sm self-start">View API pricing <Icon name="arrow" size={12} /></a>
 						<p class="rounded-lg border border-line bg-bg p-3.5 text-sm leading-relaxed text-muted">Integrate real-time exchange rates into your application with the REST API. Supports USD, USDT and BTC to NGN, KES, GHS and more.</p>
 					</div>
@@ -107,7 +117,7 @@
 				<div class="flex flex-col items-start gap-4 py-6" role="status">
 					<span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft text-accent-fg"><Icon name="check" size={20} /></span>
 					<h2 class="text-2xl">Thanks, we've got it</h2>
-					<p class="text-[15px] leading-relaxed text-muted">We'll get back to {form.company} about {(form.options as string[]).join(', ')} by email, usually within two working days. You can also reach us at <a class="text-accent-fg underline" href="mailto:{SALES_EMAIL}">{SALES_EMAIL}</a>.</p>
+					<p class="text-[15px] leading-relaxed text-muted">We'll get back to {form.company} about {(form.options as string[]).join(', ')} by email, usually within two working days.</p>
 				</div>
 			{:else}
 				<h2 id="req-h" class="text-xl md:text-2xl">Request a booking</h2>
@@ -146,7 +156,6 @@
 					<Turnstile siteKey={data.siteKey} />
 					{#if e.form}<p class="text-sm text-down" role="alert">{e.form}</p>{/if}
 					<button type="submit" class="btn btn-cta !h-12" disabled={sending}>{sending ? 'Sending…' : 'Send booking request'}</button>
-					<p class="text-xs text-muted">Or email <a href="mailto:{SALES_EMAIL}" class="text-accent-fg underline">{SALES_EMAIL}</a>.</p>
 				</form>
 			{/if}
 		</section>
@@ -154,3 +163,29 @@
 </main>
 
 <AdPreviewDialog bind:slot={previewing} />
+
+<style>
+	.track {
+		animation: brands 40s linear infinite;
+	}
+	.marquee:hover .track,
+	.marquee:focus-within .track {
+		animation-play-state: paused;
+	}
+	@keyframes brands {
+		to {
+			transform: translateX(-50%);
+		}
+	}
+	.marquee {
+		mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.track {
+			animation: none;
+		}
+		.marquee {
+			overflow-x: auto;
+		}
+	}
+</style>
