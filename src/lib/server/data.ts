@@ -472,8 +472,56 @@ export async function stablecoinDetail(symbol: string, local: string, days: numb
 		homepage: detail?.links?.homepage?.find(Boolean) ?? f.website,
 		pegHistory: peg,
 		markets: (cov.localsByCoin[f.symbol] ?? []).length ? await acrossMarkets(f.symbol) : [],
-		board: quotedHere ? await board(f.symbol, local) : null
+		board: quotedHere ? await board(f.symbol, local) : null,
+		...(await marketBests(f.symbol)),
+		peers: await dollarPeers(f.symbol, local, markets)
 	};
+}
+
+/**
+ * Best buy and sell in every market that quotes a coin, and how many distinct
+ * exchanges quote it worldwide (copies up to 30 minutes old are fine here).
+ */
+async function marketBests(coin: string) {
+	const cov = await coverage();
+	const rows = await Promise.all(
+		(cov.localsByCoin[coin] ?? []).map(async (local) => {
+			const list = (await pairProviders(tickerOf(coin, local), 1800).catch(() => [])).filter((p) => p.provider_id !== 'cbn' && (p.rate_buy || p.rate_sell));
+			const buys = list.map((p) => p.rate_buy).filter((v): v is number => !!v && v > 0);
+			const sells = list.map((p) => p.rate_sell).filter((v): v is number => !!v && v > 0);
+			return { local, bestBuy: buys.length ? Math.min(...buys) : null, bestSell: sells.length ? Math.max(...sells) : null, exchanges: list.length, codes: list.map((p) => p.provider_id) };
+		})
+	);
+	return {
+		bests: Object.fromEntries(rows.map((r) => [r.local, { bestBuy: r.bestBuy, bestSell: r.bestSell, exchanges: r.exchanges }])),
+		exchangesWorldwide: new Set(rows.flatMap((r) => r.codes)).size
+	};
+}
+
+/** This coin and the largest other dollar stablecoins, with their spread and exchange count in `local`. */
+async function dollarPeers(symbol: string, local: string, markets: realCg.CgMarket[]) {
+	const cov = await coverage();
+	const dollar = COINS.filter((c) => c.peg === 'USD');
+	const withCap = dollar
+		.map((f) => ({ f, m: matchMarket(markets, f) }))
+		.sort((a, b) => (b.m?.market_cap ?? 0) - (a.m?.market_cap ?? 0));
+	const mine = withCap.find((x) => x.f.symbol === symbol.toUpperCase());
+	const list = [...(mine ? [mine] : []), ...withCap.filter((x) => x !== mine)].slice(0, 4);
+	return Promise.all(
+		list.map(async ({ f, m }) => {
+			const quoted = (cov.localsByCoin[f.symbol] ?? []).includes(local);
+			const b = quoted ? await board(f.symbol, local).catch(() => null) : null;
+			return {
+				symbol: f.symbol,
+				display: f.display,
+				type: f.type,
+				price: m?.current_price ?? null,
+				deviation: m?.current_price ? (m.current_price - 1) * 100 : null,
+				spread: b?.stats.buy && b?.stats.sell ? b.stats.buy - b.stats.sell : null,
+				exchanges: b ? b.providers.length : null
+			};
+		})
+	);
 }
 
 /** Light market data for comparing coins (peg health). */
