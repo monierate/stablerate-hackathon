@@ -32,8 +32,9 @@
 
 	let kind = $state('All');
 	let query = $state('');
-	let size = $state(10);
-	let pageNo = $state(1);
+	// The first 100 exchanges load at once; the next 100 each time you reach the end, until all are shown.
+	const BATCH = 100;
+	let count = $state(BATCH);
 	let menu = $state(false); // desktop sort menu
 	let panel = $state(false); // mobile filters
 
@@ -49,23 +50,28 @@
 		};
 		return [...list].sort(by[sort]);
 	});
-	const pages = $derived(Math.max(1, Math.ceil(filtered.length / size)));
-	const shown = $derived(filtered.slice((pageNo - 1) * size, pageNo * size));
+	const shown = $derived(filtered.slice(0, count));
 	$effect(() => {
-		// Back to page 1 whenever the filters change.
-		kind; query; size; sort; rows;
-		pageNo = 1;
+		// Back to the first batch whenever the filters change.
+		kind; query; sort; rows;
+		count = BATCH;
 	});
-	/** 1 2 3 … 8, keeping the current page and its neighbours visible. */
-	const pageList = $derived.by(() => {
-		const keep = new Set([1, pages, pageNo - 1, pageNo, pageNo + 1, ...(pageNo <= 3 ? [2, 3] : [])]);
-		const out: (number | '…')[] = [];
-		for (let p = 1; p <= pages; p++) {
-			if (!keep.has(p)) continue;
-			if (out.length && p - (out[out.length - 1] as number) > 1) out.push('…');
-			out.push(p);
-		}
-		return out;
+	// Load the next batch once the end of the list is near or above the bottom of
+	// the screen (also after a fast jump past it, e.g. the End key).
+	let sentinel = $state<HTMLElement>();
+	function more() {
+		if (sentinel && sentinel.getBoundingClientRect().top < innerHeight + 400) count += BATCH;
+	}
+	$effect(() => {
+		count; // check again after each batch: the end may still be in view
+		if (!sentinel) return;
+		requestAnimationFrame(more);
+		addEventListener('scroll', more, { passive: true });
+		addEventListener('resize', more);
+		return () => {
+			removeEventListener('scroll', more);
+			removeEventListener('resize', more);
+		};
 	});
 
 	const now = Date.now();
@@ -177,7 +183,7 @@
 									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
 								</a>
 							</td>
-							<td class="px-3 py-3.5 text-muted">{(pageNo - 1) * size + i + 1}</td>
+							<td class="px-3 py-3.5 text-muted">{i + 1}</td>
 							<td class="px-3 py-3.5">
 								<a href={href(r)} class="inline-flex items-center gap-2.5 hover:text-accent-fg">
 									<ProviderIcon src={r.icon} name={r.name} size={26} />
@@ -210,7 +216,7 @@
 			</div>
 			{#each shown as r, i (r.coin + r.code)}
 				<a href={href(r)} class="num grid grid-cols-[28px_minmax(0,1fr)_92px_92px] items-center gap-2 border-t border-line px-3.5 py-3 text-[13px]">
-					<span class="text-muted">{(pageNo - 1) * size + i + 1}</span>
+					<span class="text-muted">{i + 1}</span>
 					<span class="flex min-w-0 items-center gap-2">
 						<ProviderIcon src={r.icon} name={r.name} size={24} />
 						<span class="flex min-w-0 flex-col">
@@ -224,24 +230,9 @@
 			{/each}
 		</div>
 
-		<!-- Pagination -->
-		<div class="flex flex-wrap items-center justify-center gap-4 py-5 md:justify-between md:py-6">
-			<span class="hidden text-[13px] text-muted md:inline">Showing {(pageNo - 1) * size + 1}–{Math.min(pageNo * size, filtered.length)} of {filtered.length} exchanges</span>
-			<nav aria-label="Pagination" class="flex gap-1.5">
-				<button type="button" aria-label="Previous page" disabled={pageNo === 1} class="btn !h-11 !w-11 !px-0 disabled:opacity-40 md:!h-9 md:!w-9" onclick={() => (pageNo = Math.max(1, pageNo - 1))}>‹</button>
-				{#each pageList as p, i (i)}
-					{#if p === '…'}
-						<span class="inline-flex h-11 w-7 items-center justify-center text-muted md:h-9">…</span>
-					{:else}
-						<button type="button" aria-current={p === pageNo ? 'page' : undefined} class="btn !h-11 !w-11 !px-0 font-sans text-[13px] md:!h-9 md:!w-9 {p === pageNo ? 'btn-on' : ''}" onclick={() => (pageNo = p)}>{p}</button>
-					{/if}
-				{/each}
-				<button type="button" aria-label="Next page" disabled={pageNo === pages} class="btn !h-11 !w-11 !px-0 disabled:opacity-40 md:!h-9 md:!w-9" onclick={() => (pageNo = Math.min(pages, pageNo + 1))}>›</button>
-			</nav>
-			<label class="hidden items-center gap-2.5 text-[13px] text-muted md:flex">
-				Rows
-				<span class="field !h-9 !w-auto !px-2.5"><select bind:value={size} class="!text-[13px]"><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></span>
-			</label>
-		</div>
+		{#if shown.length < filtered.length}
+			<div bind:this={sentinel} class="flex justify-center py-5" aria-hidden="true"><span class="text-xs text-muted">Loading more exchanges…</span></div>
+		{/if}
+		<div class="pb-6 md:pb-8"></div>
 	{/if}
 </section>
