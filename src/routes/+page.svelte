@@ -1,107 +1,181 @@
 <script lang="ts">
-	import Chips from '#lib/components/Chips.svelte';
-	import Kpi from '#lib/components/Kpi.svelte';
-	import ProviderTable from '#lib/components/ProviderTable.svelte';
-	import RateChart from '#lib/components/RateChart.svelte';
-	import Legend from '#lib/components/Legend.svelte';
-	import Faq from '#lib/components/Faq.svelte';
-	import PostCard from '#lib/components/PostCard.svelte';
-	import Icon from '#lib/components/Icon.svelte';
+	// Homepage, laid out as the approved homepage design (canvas: Main / Mobile).
+	import { onMount, tick } from 'svelte';
+	import RatesTable, { type Sort } from '#lib/components/RatesTable.svelte';
+	import ProviderIcon from '#lib/components/ProviderIcon.svelte';
 	import AdBanner from '#lib/components/AdBanner.svelte';
 	import { currencyMeta } from '#lib/currencies.ts';
 	import { displayCoin } from '#lib/coins.ts';
-	import { money, pct, ago, change } from '#lib/format.ts';
+	import { money, change, longDate } from '#lib/format.ts';
+	import type { HomeRow } from '#lib/types.ts';
 
 	let { data } = $props();
 	const b = $derived(data.board);
 	const meta = $derived(currencyMeta(data.local));
 	const coin = $derived(displayCoin(data.coin));
 	const coins = $derived(data.coverage.coinsByLocal[data.local] ?? [data.coin]);
+	const coinWord = $derived(data.all ? 'stablecoin' : coin);
+	const localWord = $derived.by(() => {
+		const w = meta.name.split(' ').pop() ?? meta.name;
+		return w[0].toUpperCase() + w.slice(1);
+	});
+	const count = $derived(new Set(data.rows.map((r) => r.code)).size);
 
-	// 30 daily closes plus today's live average.
-	const dates = $derived([...data.history.map((p) => p.date), ...(b.stats.avg ? [new Date().toISOString().slice(0, 10)] : [])]);
-	const closes = $derived([...data.history.map((p) => p.close), ...(b.stats.avg ? [b.stats.avg] : [])]);
-	const ref = $derived(dates.map(() => b.reference.rate));
+	// Highlights: on by default, the visitor's choice is remembered on this device.
+	let showHighlights = $state(true);
+	onMount(() => {
+		if (localStorage.getItem('sr-highlights') === 'off') showHighlights = false;
+	});
+	function toggleHighlights() {
+		showHighlights = !showHighlights;
+		localStorage.setItem('sr-highlights', showHighlights ? 'on' : 'off');
+	}
 
+	type Card = { title: string; sort?: Sort; rows: { r: HomeRow; value: number | null; chg: number | null }[]; empty: string };
+	const top = (list: HomeRow[], key: (r: HomeRow) => number | null, dir: 1 | -1) =>
+		list.filter((r) => key(r) !== null && key(r)! > 0).sort((a, b) => dir * (key(a)! - key(b)!)).slice(0, 4);
+	const cards = $derived.by((): Card[] => {
+		const rows = data.rows;
+		return [
+			{ title: 'Best buying rate', sort: 'buy', rows: top(rows, (r) => r.buy, 1).map((r) => ({ r, value: r.buy, chg: r.buyChange })), empty: 'No buy quotes right now.' },
+			{ title: 'Best selling rate', sort: 'sell', rows: top(rows, (r) => r.sell, -1).map((r) => ({ r, value: r.sell, chg: r.sellChange })), empty: 'No sell quotes right now.' },
+			{ title: 'Lowest spread', sort: 'spread', rows: top(rows, (r) => r.spread, 1).map((r) => ({ r, value: r.spread, chg: r.spreadChange })), empty: 'No spreads to compare right now.' },
+			{
+				title: 'Most visited',
+				rows: rows.filter((r) => r.views > 0).sort((a, b) => b.views - a.views).slice(0, 4).map((r) => ({ r, value: r.buy, chg: r.buyChange })),
+				empty: 'Not enough visits yet. This fills in as people open exchange pages.'
+			}
+		];
+	});
+
+	let sort = $state<Sort>('buy');
+	async function seeAll(s: Sort) {
+		sort = s;
+		await tick();
+		document.getElementById('rates')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	}
+	const tone = (n: number | null) => (n === null ? 'text-muted' : n >= 0 ? 'text-up' : 'text-down');
+
+	let faqOpen = $state(false);
 	const faq = $derived([
 		{ q: `What is today's ${coin} to ${meta.name} rate?`, a: b.stats.avg ? `Across ${b.providers.length} exchanges, ${coin} is trading at an average of ${money(b.stats.avg, data.local)}. The cheapest place to buy right now is ${b.bestBuy?.name ?? '—'} at ${money(b.bestBuy?.buy, data.local)}, and the best place to sell is ${b.bestSell?.name ?? '—'} at ${money(b.bestSell?.sell, data.local)}.` : `No exchange is quoting ${coin} in ${meta.name} right now.` },
 		{ q: 'What is the difference between the buy and sell price?', a: `The buy price is what you pay for one ${coin}; the sell price is what you receive when you sell one. The gap between them is the spread, which is roughly what a round trip costs you on that exchange.` },
-		{ q: `Why is ${coin} more expensive than the ${b.reference.short} rate?`, a: `The ${b.reference.label.replace(/^O/, 'o').replace(/^M/, 'm')} is a reference for the dollar. The ${coin} price reflects what traders actually pay, which rises when dollars are hard to get locally. The gap is shown as the premium.` },
-		{ q: 'How often are rates updated?', a: 'Prices come from Monierate, which collects quotes from each exchange throughout the day. Each row shows when that exchange last updated.' },
+		{ q: `Why is ${coin} more expensive than the ${b.reference.short} rate?`, a: `The ${b.reference.label.replace(/^O/, 'o').replace(/^M/, 'm')} is a reference for the dollar. The ${coin} price reflects what traders actually pay, which rises when dollars are hard to get locally.` },
+		{ q: 'How often are rates updated?', a: 'Prices come from Monierate, which collects quotes from each exchange throughout the day. Stablerate refreshes them every 2 minutes, and each row shows when that exchange last updated.' },
 		{ q: 'Does Stablerate sell stablecoins?', a: 'No. Stablerate compares prices so you can choose where to trade. We do not handle money or trades.' }
 	]);
 </script>
 
 <svelte:head>
-	<title>{coin} to {data.local} rate today · Stablerate</title>
-	<meta name="description" content="Compare today's {coin} to {meta.name} buy and sell prices across {b.providers.length} exchanges and P2P markets." />
+	<title>{coinWord} to {data.local} rates today · Stablerate</title>
+	<meta name="description" content="Compare today's {coinWord} to {meta.name} buy and sell prices across {count} exchanges and P2P markets." />
 </svelte:head>
 
-<main class="wrap flex flex-col gap-8 pt-6 md:gap-12 md:pt-10">
-	<AdBanner slot="banner-home-top" />
-	<section class="flex flex-col gap-5">
-		<p class="label flex items-center gap-2 !text-[10px] text-muted md:!text-[11px]">
-			<span class="h-1.5 w-1.5 rounded-full bg-accent"></span>Live · {meta.flag} {meta.country} · updated {ago(b.stats.updatedAt)}
-		</p>
-		<div class="flex flex-wrap items-end justify-between gap-6">
-			<h1 class="max-w-4xl text-[34px] leading-[1.06] tracking-[-0.03em] md:text-[64px] md:leading-[1.02]">
-				Today's <span class="text-accent">{coin}</span> to {meta.name.split(' ').pop()} rate
+<div class="wrap pt-4 md:pt-6"><AdBanner slot="banner-home-top" house /></div>
+
+<main class="wrap pt-6 md:pt-16">
+	<!-- Hero -->
+	<section class="flex flex-col gap-5 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-8">
+		<div class="max-w-220">
+			<p class="label mb-3.5 text-[10px]! text-muted md:mb-5 md:text-[11px]!">Live · Updated every 2 min<span class="hidden md:inline">{' · '}{meta.country}</span></p>
+			<h1 class="text-[34px] leading-[1.08] tracking-[-0.03em] md:text-[64px] md:leading-[1.06]">
+				Today's <span class="text-accent">{coinWord}</span> to <span class="text-accent">{localWord}</span> rates on exchanges
 			</h1>
-			<p class="max-w-sm text-sm leading-relaxed text-muted md:text-[15px]">
-				Compare stablecoin buy and sell prices from {b.providers.length} exchanges and P2P markets in {meta.country}, side by side.
+			<p class="mt-3.5 max-w-140 text-sm leading-relaxed text-muted md:mt-5 md:text-base">
+				Compare stablecoin buy and sell prices from {count} exchanges and P2P markets<span class="hidden md:inline">, side by side</span>.
 			</p>
 		</div>
-		{#if coins.length > 1}
-			<Chips options={coins} value={data.coin} label="Stablecoin" format={displayCoin} href={(c) => `/?coin=${c}&cur=${data.local}`} />
-		{/if}
+		<button type="button" aria-pressed={showHighlights} class="flex min-h-11 shrink-0 items-center gap-3 self-start md:min-h-0 md:self-end md:py-2" onclick={toggleHighlights}>
+			<span class="label text-[10px]! md:text-[11px]!">Highlights</span>
+			<!-- 40 × 22 track, 16px knob with a 3px gap; never squeezed by the flex row -->
+			<span class="relative block h-5.5 w-10 shrink-0 rounded-full transition-colors {showHighlights ? 'bg-accent' : 'bg-(--track-off)'}" aria-hidden="true">
+				<span class="absolute top-0.75 left-0.75 h-4 w-4 rounded-full bg-(--knob) transition-transform {showHighlights ? 'translate-x-4.5' : ''}"></span>
+			</span>
+		</button>
 	</section>
 
-	<section aria-label="Highlights" class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
-		<Kpi label="Average price" value={money(b.stats.avg, data.local)} sub={b.stats.change24h !== null ? `${change(b.stats.change24h)} in 24h` : undefined} tone={b.stats.change24h === null ? undefined : b.stats.change24h >= 0 ? 'up' : 'down'} />
-		<Kpi label="Best place to buy" value={money(b.bestBuy?.buy, data.local)} sub={b.bestBuy?.name ?? 'No quotes'} />
-		<Kpi label="Best place to sell" value={money(b.bestSell?.sell, data.local)} sub={b.bestSell?.name ?? 'No quotes'} />
-		<Kpi label="Average spread" value={money(b.stats.buy && b.stats.sell ? b.stats.buy - b.stats.sell : null, data.local)} sub="Buy minus sell" />
-		<Kpi label={b.reference.label} value={money(b.reference.rate, data.local)} sub="Reference for the dollar" />
-		<Kpi label="Premium" value={pct(b.premium)} sub="Above the {b.reference.short} rate" />
-	</section>
-
-	<div class="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
-		<ProviderTable rows={b.providers} local={data.local} coin={data.coin} title="{coin} prices by exchange" />
-		<div class="flex flex-col gap-6">
-			<section class="card p-4 md:p-6" aria-labelledby="ch-h">
-				<div class="mb-4 flex items-start justify-between gap-3">
-					<div>
-						<h2 id="ch-h" class="text-lg">Last 30 days</h2>
-						<p class="mt-1 text-xs text-muted">Daily market rate · {coin}/{data.local}</p>
+	<!-- Highlight cards -->
+	{#if showHighlights}
+		<section aria-label="Highlights" class="mt-2 grid gap-3 md:mt-10 md:grid-cols-[repeat(auto-fit,minmax(280px,1fr))] md:gap-4">
+			{#each cards as c (c.title)}
+				<article class="card px-4 pt-4 pb-1 md:px-5 md:pt-5 md:pb-2">
+					<div class="mb-1.5 flex items-center justify-between md:mb-2">
+						<h2 class="label flex items-center gap-2 text-[10px]! md:text-[11px]!"><span class="h-1.5 w-1.5 rounded-[1px] bg-accent"></span>{c.title}</h2>
+						{#if c.sort}
+							<button type="button" class="py-2 text-xs text-accent-fg hover:underline md:py-0" onclick={() => seeAll(c.sort!)}>See all</button>
+						{:else}
+							<a href="/exchanges" class="py-2 text-xs text-accent-fg hover:underline md:py-0">See all</a>
+						{/if}
 					</div>
-					<a href="/charts?coin={data.coin}&cur={data.local}" class="btn btn-sm">Charts <Icon name="arrow" size={12} /></a>
-				</div>
-				<RateChart {dates} height={200} format={(n) => money(n, data.local, 0)} label="{coin} to {data.local}, last 30 days" series={[{ label: 'Market rate', color: 'var(--chart-buy)', values: closes }, { label: b.reference.label, color: 'var(--chart-ref)', values: ref, dashed: true }]} />
-				<div class="mt-4"><Legend items={[{ label: 'Market rate', color: 'var(--chart-buy)' }, { label: b.reference.label, color: 'var(--chart-ref)', dashed: true }]} /></div>
-			</section>
-			<section class="card flex flex-col gap-3 p-4 md:p-6">
-				<h2 class="text-lg">Convert {coin}</h2>
-				<p class="text-sm text-muted">See exactly how much you'd get from each exchange for your amount.</p>
-				<a href="/converter?coin={data.coin}&cur={data.local}" class="btn btn-cta self-start">Open converter <Icon name="arrow" size={12} /></a>
-			</section>
-		</div>
-	</div>
-
-	<Faq items={faq} />
-
-	{#if data.posts.length}
-		<section aria-labelledby="blog-h" class="flex flex-col gap-5">
-			<div class="flex items-end justify-between gap-4">
-				<div><p class="label !text-[10px] text-muted">Journal</p><h2 id="blog-h" class="mt-2 text-[26px] md:text-4xl">Latest <span class="text-accent">stablecoin</span> news</h2></div>
-				<a href="/blog" class="btn btn-sm">All posts</a>
-			</div>
-			<div class="grid gap-6 md:grid-cols-3">
-				{#each data.posts as p (p.slug)}<PostCard post={p} />{/each}
-			</div>
+					{#each c.rows as { r, value, chg } (r.coin + r.code)}
+						<a href="/exchanges/{r.code}?coin={r.coin}&cur={data.local}" class="num flex items-center gap-2.5 border-t border-line-soft py-2.5 text-[13px] hover:text-accent-fg">
+							<ProviderIcon src={r.icon} name={r.name} size={22} />
+							<span class="min-w-0 flex-1 truncate">{r.name}{#if data.all}<span class="ml-1.5 text-[10px] text-accent-fg">{displayCoin(r.coin)}</span>{/if}</span>
+							<span>{money(value, data.local)}</span>
+							<span class="min-w-13 text-right text-[11px] {tone(chg)}">{chg === null ? '—' : change(chg)}</span>
+						</a>
+					{:else}
+						<p class="border-t border-line-soft py-4 text-[13px] text-muted">{c.empty}</p>
+					{/each}
+				</article>
+			{/each}
 		</section>
 	{/if}
 
-	<AdBanner slot="banner-home-bottom" />
+	<div class="mt-8 md:mt-12">
+		<RatesTable rows={data.rows} local={data.local} coin={data.coin} {coins} all={data.all} bind:sort />
+	</div>
 
-	<p class="text-xs leading-relaxed text-muted">Rates from Monierate. Prices are indicative and may change before you trade. For information only, not financial advice.</p>
+	<!-- FAQ -->
+	<section aria-labelledby="faq-h" class="border-y border-line-mid">
+		<div class="flex items-center justify-between py-2.5 md:py-4">
+			<h2 id="faq-h" class="text-sm tracking-normal md:text-[15px]">Frequently asked questions</h2>
+			<button type="button" aria-expanded={faqOpen} aria-controls="faq-list" class="btn btn-sm h-11! font-mono md:h-9! md:text-[11px]!" onclick={() => (faqOpen = !faqOpen)}>{faqOpen ? 'Hide −' : 'Show +'}</button>
+		</div>
+		{#if faqOpen}
+			<div id="faq-list" class="pb-2">
+				{#each faq as it (it.q)}
+					<details class="group border-t border-line-soft">
+						<summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 text-[15px] [&::-webkit-details-marker]:hidden">
+							{it.q}<span aria-hidden="true" class="text-lg text-muted group-open:hidden">+</span><span aria-hidden="true" class="hidden text-lg text-muted group-open:inline">−</span>
+						</summary>
+						<p class="max-w-3xl pb-4 text-sm leading-relaxed text-muted">{it.a}</p>
+					</details>
+				{/each}
+			</div>
+		{/if}
+	</section>
+
+	<div class="mt-8 md:mt-12"><AdBanner slot="banner-home-bottom" house /></div>
 </main>
+
+<!-- News -->
+{#if data.posts.length}
+	<section aria-labelledby="news-h" class="mt-12 border-y border-line-mid bg-surface md:mt-25">
+		<div class="wrap py-10 md:py-20">
+			<div class="mb-6 flex items-end justify-between gap-4 md:mb-10">
+				<div>
+					<p class="label mb-3 hidden text-[11px]! text-muted md:block">Journal</p>
+					<h2 id="news-h" class="text-[26px] leading-[1.1] tracking-[-0.02em] md:text-[40px]">Latest <span class="text-accent">stablecoin</span> news</h2>
+				</div>
+				<a href="/blog" class="label py-2.5 text-[10px]! underline underline-offset-2 md:text-[11px]!">See all</a>
+			</div>
+			<div class="grid gap-4 md:grid-cols-4 md:gap-6">
+				{#each data.posts as p, i (p.slug)}
+					<article class="flex flex-col overflow-hidden rounded-2xl border border-line bg-bg {i === 3 ? 'max-md:hidden' : ''}">
+						{#if p.cover}
+							<img src={p.cover} alt="" loading="lazy" class="h-45 w-full object-cover md:h-42" />
+						{:else}
+							<div class="dots h-45 md:h-42" aria-hidden="true"></div>
+						{/if}
+						<div class="flex flex-1 flex-col gap-2.5 p-4 md:gap-3 md:p-5">
+							<p class="label text-[9px]! text-muted md:text-[10px]!">{p.category} · {longDate(p.date)}</p>
+							<h3 class="flex-1 text-lg leading-[1.35] tracking-[-0.01em]">{p.title}</h3>
+							<a href="/blog/{p.slug}" class="btn btn-cta btn-sm h-auto! self-start font-mono px-4! py-3.5 md:px-3.5! md:py-2.5 md:text-[11px]!" aria-label="Read: {p.title}">Read</a>
+						</div>
+					</article>
+				{/each}
+			</div>
+		</div>
+	</section>
+{/if}

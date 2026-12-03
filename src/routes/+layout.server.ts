@@ -1,5 +1,5 @@
 import type { Coverage } from '#lib/types.ts';
-import { coverage, tickerStrip, usingSample } from '#lib/server/data.ts';
+import { coverage, exchangeCount, tickerStrip, usingSample } from '#lib/server/data.ts';
 import { prefs } from '#lib/server/prefs.ts';
 import { activeAds, isSlot } from '#lib/ads.ts';
 
@@ -20,6 +20,7 @@ export async function load({ url, cookies, setHeaders }) {
 		local: p.local,
 		coin: p.coin,
 		ticker: await tickerStrip().catch(() => []),
+		exchangeCount: await exchangeCount(p.coin, p.local).catch(() => null),
 		sample: usingSample(),
 		ads: activeAds(),
 		adPreview: isSlot(url.searchParams.get('ad')) ? (url.searchParams.get('ad') as import('#lib/ads.ts').SlotId) : null

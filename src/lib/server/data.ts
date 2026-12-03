@@ -10,11 +10,11 @@ import * as realMr from './monierate';
 import * as realCg from './coingecko';
 import { monierate as sampleMr, coingecko as sampleCg } from './sample';
 import { cached, TTL } from './cache';
-import { cacheGet, cacheSet, candlesGet, candlesPut, snapshotPut, type Candle } from './db';
+import { cacheGet, cacheSet, candlesGet, candlesPut, snapshotPut, snapshotsAgo, snapshotsPrune, viewsByProvider, type Candle } from './db';
 import { iconUrl } from './monierate';
 import coinFile from '#lib/data/stablecoins.json';
 import exchangeFile from '#lib/data/exchanges.json';
-import type { Board, CoinFacts, CoinRow, Coverage, MarketRow, Point, ProviderRow, Reference } from '#lib/types.ts';
+import type { Board, CoinFacts, CoinRow, Coverage, HomeRow, MarketRow, Point, ProviderRow, Reference } from '#lib/types.ts';
 import { currencyMeta } from '#lib/currencies.ts';
 
 export function usingSample() {
@@ -95,7 +95,10 @@ async function summary(ticker: string) {
 function pairProviders(ticker: string, ttl: number = TTL.rates) {
 	return cached(k(`mr:pp:${ticker}`), ttl, async () => {
 		const list = await mr().pairProviders(ticker);
-		if (!usingSample()) snapshotPut(ticker, list.map((p) => ({ provider: p.provider_id, buy: p.rate_buy, sell: p.rate_sell })));
+		if (!usingSample()) {
+			snapshotPut(ticker, list.map((p) => ({ provider: p.provider_id, buy: p.rate_buy, sell: p.rate_sell })));
+			if (Math.random() < 0.01) snapshotsPrune();
+		}
 		return list;
 	});
 }
@@ -190,7 +193,9 @@ export async function acrossMarkets(coin: string): Promise<MarketRow[]> {
 				avg,
 				reference: ref,
 				premium: avg && ref ? (avg / ref - 1) * 100 : null,
-				change24h: s?.price_change_percent_24hr ?? null
+				change24h: s?.price_change_percent_24hr ?? null,
+				change30d: s?.price_change_percent_30d ?? null,
+				trend: (await pairHistory(coin, local, 14)).map((h) => h.close)
 			};
 		})
 	);
@@ -201,6 +206,57 @@ export async function acrossMarkets(coin: string): Promise<MarketRow[]> {
 export async function exchangeCount(coin: string, local: string) {
 	const l = await pairProviders(tickerOf(coin, local), 1800).catch(() => null);
 	return l ? l.filter((p) => p.provider_id !== 'cbn' && (p.rate_buy || p.rate_sell)).length : null;
+}
+
+// ---------- homepage rates table ----------
+
+/** Last 7 daily closes of every exchange on a pair (one Monierate request, kept 6 hours). */
+function weekCloses(ticker: string) {
+	return cached(k(`mr:cmp7:${ticker}`), 6 * 3600, async () => {
+		const r = await mr().providerComparison(ticker, daysAgo(7), daysAgo(1));
+		const out: Record<string, number[]> = {};
+		for (const day of r.series)
+			for (const [code, v] of Object.entries(day.providers)) if (typeof v.close === 'number') (out[code] ??= []).push(v.close);
+		return out;
+	}).catch((e) => {
+		console.error('[data] weekCloses', ticker, (e as Error).message);
+		return {} as Record<string, number[]>;
+	});
+}
+
+/** Quotes as they stood 24 hours ago, from our own snapshots (made up in sample mode). */
+async function dayAgo(ticker: string, rows: ProviderRow[]) {
+	if (!usingSample()) return snapshotsAgo(ticker, 24);
+	const out: Record<string, { buy: number | null; sell: number | null }> = {};
+	for (const r of rows) {
+		let h = 0;
+		for (const c of r.code + ticker) h = (h * 31 + c.charCodeAt(0)) % 1000;
+		const f = 1 + ((h % 200) - 100) / 20000; // within ±0.5%
+		const g = f * (1 + (((h * 7) % 40) - 20) / 100000); // sell moves with buy, so spreads change modestly
+		out[r.code] = { buy: r.buy ? r.buy / f : null, sell: r.sell ? r.sell / g : null };
+	}
+	return out;
+}
+
+const changePct = (now: number | null, then: number | null | undefined) => (now && then ? (now / then - 1) * 100 : null);
+
+/** Rows for the homepage table: each exchange's quote, its 24h change and last 7 days. */
+export async function homeRows(coin: string, local: string): Promise<HomeRow[]> {
+	const b = await board(coin, local);
+	const [week, before, views] = await Promise.all([weekCloses(b.ticker), dayAgo(b.ticker, b.providers), viewsByProvider(30)]);
+	return b.providers.map((r) => {
+		const then = before[r.code];
+		const spreadThen = then?.buy && then?.sell ? then.buy - then.sell : null;
+		return {
+			...r,
+			coin,
+			buyChange: changePct(r.buy, then?.buy),
+			sellChange: changePct(r.sell, then?.sell),
+			spreadChange: changePct(r.spread, spreadThen),
+			week: week[r.code] ?? [],
+			views: views[r.code] ?? 0
+		};
+	});
 }
 
 // ---------- history (stored permanently, fetched once per day) ----------
@@ -416,8 +472,56 @@ export async function stablecoinDetail(symbol: string, local: string, days: numb
 		homepage: detail?.links?.homepage?.find(Boolean) ?? f.website,
 		pegHistory: peg,
 		markets: (cov.localsByCoin[f.symbol] ?? []).length ? await acrossMarkets(f.symbol) : [],
-		board: quotedHere ? await board(f.symbol, local) : null
+		board: quotedHere ? await board(f.symbol, local) : null,
+		...(await marketBests(f.symbol)),
+		peers: await dollarPeers(f.symbol, local, markets)
 	};
+}
+
+/**
+ * Best buy and sell in every market that quotes a coin, and how many distinct
+ * exchanges quote it worldwide (copies up to 30 minutes old are fine here).
+ */
+async function marketBests(coin: string) {
+	const cov = await coverage();
+	const rows = await Promise.all(
+		(cov.localsByCoin[coin] ?? []).map(async (local) => {
+			const list = (await pairProviders(tickerOf(coin, local), 1800).catch(() => [])).filter((p) => p.provider_id !== 'cbn' && (p.rate_buy || p.rate_sell));
+			const buys = list.map((p) => p.rate_buy).filter((v): v is number => !!v && v > 0);
+			const sells = list.map((p) => p.rate_sell).filter((v): v is number => !!v && v > 0);
+			return { local, bestBuy: buys.length ? Math.min(...buys) : null, bestSell: sells.length ? Math.max(...sells) : null, exchanges: list.length, codes: list.map((p) => p.provider_id) };
+		})
+	);
+	return {
+		bests: Object.fromEntries(rows.map((r) => [r.local, { bestBuy: r.bestBuy, bestSell: r.bestSell, exchanges: r.exchanges }])),
+		exchangesWorldwide: new Set(rows.flatMap((r) => r.codes)).size
+	};
+}
+
+/** This coin and the largest other dollar stablecoins, with their spread and exchange count in `local`. */
+async function dollarPeers(symbol: string, local: string, markets: realCg.CgMarket[]) {
+	const cov = await coverage();
+	const dollar = COINS.filter((c) => c.peg === 'USD');
+	const withCap = dollar
+		.map((f) => ({ f, m: matchMarket(markets, f) }))
+		.sort((a, b) => (b.m?.market_cap ?? 0) - (a.m?.market_cap ?? 0));
+	const mine = withCap.find((x) => x.f.symbol === symbol.toUpperCase());
+	const list = [...(mine ? [mine] : []), ...withCap.filter((x) => x !== mine)].slice(0, 4);
+	return Promise.all(
+		list.map(async ({ f, m }) => {
+			const quoted = (cov.localsByCoin[f.symbol] ?? []).includes(local);
+			const b = quoted ? await board(f.symbol, local).catch(() => null) : null;
+			return {
+				symbol: f.symbol,
+				display: f.display,
+				type: f.type,
+				price: m?.current_price ?? null,
+				deviation: m?.current_price ? (m.current_price - 1) * 100 : null,
+				spread: b?.stats.buy && b?.stats.sell ? b.stats.buy - b.stats.sell : null,
+				exchanges: b ? b.providers.length : null
+			};
+		})
+	);
 }
 
 /** Light market data for comparing coins (peg health). */

@@ -22,6 +22,16 @@ export interface ProviderRow {
 	inIndex: boolean;
 }
 
+/** A row of the homepage table. Changes are % over the last 24 hours. */
+export interface HomeRow extends ProviderRow {
+	coin: string;
+	buyChange: number | null;
+	sellChange: number | null;
+	spreadChange: number | null;
+	week: number[]; // last 7 daily closes
+	views: number; // exchange page views, last 30 days
+}
+
 export interface Reference {
 	rate: number | null;
 	label: string; // "Official rate (CBN)" | "Mid-market rate"
@@ -95,6 +105,8 @@ export interface MarketRow {
 	reference: number | null;
 	premium: number | null;
 	change24h: number | null;
+	change30d: number | null;
+	trend: number[]; // daily closes, last 14 days
 }
 
 export interface Post {
@@ -106,6 +118,7 @@ export interface Post {
 	author: string;
 	cover: string | null;
 	featured: boolean;
+	summary: string | null;
 	readingMinutes: number;
 }
 

@@ -9,8 +9,10 @@
 	--surface-2: #121317;
 	--fg: #d8eaff;
 	--muted: #8a95a3;
-	--line: rgb(216 234 255 / 14%);
-	--line-strong: rgb(216 234 255 / 22%);
+	--line-soft: rgb(216 234 255 / 8%); /* rows inside tables, lists and cards */
+	--line-mid: rgb(216 234 255 / 12%); /* section rules: header, footer, bars */
+	--line: rgb(216 234 255 / 14%); /* card borders */
+	--line-strong: rgb(216 234 255 / 20%);
 	--accent: #1f58f2;
 	--accent-fg: #7aa2ff;
 	--accent-soft: rgb(31 88 242 / 18%);
@@ -23,6 +25,8 @@
 	--chart-grid: rgb(216 234 255 / 8%);
 	--chart-band: rgb(91 139 255 / 12%);
 	--logo: #ffffff;
+	--knob: #d8eaff;
+	--track-off: rgb(216 234 255 / 15%);
 }
 
 [data-theme='light'] {
@@ -32,8 +36,10 @@
 	--surface-2: #eef3fa;
 	--fg: #0d0d0f;
 	--muted: #565e66;
+	--line-soft: rgb(13 13 15 / 8%);
+	--line-mid: rgb(13 13 15 / 12%);
 	--line: rgb(13 13 15 / 14%);
-	--line-strong: rgb(13 13 15 / 22%);
+	--line-strong: rgb(13 13 15 / 20%);
 	--accent: #1f58f2;
 	--accent-fg: #1f58f2;
 	--accent-soft: rgb(31 88 242 / 10%);
@@ -46,6 +52,8 @@
 	--chart-grid: rgb(13 13 15 / 8%);
 	--chart-band: rgb(31 88 242 / 10%);
 	--logo: #172bed;
+	--knob: #ffffff;
+	--track-off: rgb(13 13 15 / 15%);
 }
 
 @theme {
@@ -57,6 +65,8 @@
 	--color-surface-2: var(--surface-2);
 	--color-fg: var(--fg);
 	--color-muted: var(--muted);
+	--color-line-soft: var(--line-soft);
+	--color-line-mid: var(--line-mid);
 	--color-line: var(--line);
 	--color-line-strong: var(--line-strong);
 	--color-accent: var(--accent);
@@ -65,6 +75,16 @@
 	--color-cta: var(--cta);
 	--color-up: var(--up);
 	--color-down: var(--down);
+	/* The boards use the browser's normal line height unless a size says otherwise. */
+	--text-xs--line-height: normal;
+	--text-sm--line-height: normal;
+	--text-base--line-height: normal;
+	--text-lg--line-height: normal;
+	--text-xl--line-height: normal;
+	--text-2xl--line-height: normal;
+	--text-3xl--line-height: normal;
+	--text-4xl--line-height: normal;
+	--text-5xl--line-height: normal;
 }
 
 @layer base {
@@ -72,6 +92,7 @@
 		background: var(--bg);
 		color: var(--fg);
 		font-family: var(--font-sans);
+		line-height: normal;
 		font-feature-settings:
 			'ss01' on,
 			'ss02' on;
@@ -85,7 +106,7 @@
 	h2,
 	h3 {
 		font-weight: 400;
-		letter-spacing: -0.02em;
+		/* Card titles keep normal tracking; large headings set theirs (−0.02/−0.03em). */
 	}
 	a {
 		color: inherit;
@@ -116,12 +137,13 @@
 		border-radius: 16px;
 	}
 	.wrap {
-		max-width: 1400px;
+		max-width: calc(1400px + 32px);
 		margin-inline: auto;
 		padding-inline: 16px;
 	}
 	@media (min-width: 768px) {
 		.wrap {
+			max-width: calc(1400px + 64px);
 			padding-inline: 32px;
 		}
 	}
@@ -136,7 +158,8 @@
 		border: 1px solid var(--line-strong);
 		background: transparent;
 		color: var(--fg);
-		font-family: var(--font-mono);
+		/* Boards: .btn uses the page font (sans), uppercase with wide tracking. */
+		font-family: inherit;
 		font-size: 11px;
 		text-transform: uppercase;
 		letter-spacing: 0.16em;
@@ -153,8 +176,13 @@
 		border-color: var(--muted);
 	}
 	.btn-sm {
-		height: 36px;
+		height: 44px; /* mobile boards: every button is 44px tall */
 		font-size: 10px;
+	}
+	@media (min-width: 768px) {
+		.btn-sm {
+			height: 36px;
+		}
 	}
 	.btn-cta {
 		border-color: var(--cta);
@@ -211,6 +239,24 @@
 	}
 	.noscroll::-webkit-scrollbar {
 		display: none;
+	}
+	/* Live prices strip: two copies of the items slide left in a loop. */
+	.ticker {
+		animation: ticker var(--dur, 40s) linear infinite;
+	}
+	.ticker:hover,
+	.ticker:focus-within {
+		animation-play-state: paused;
+	}
+	@keyframes ticker {
+		to {
+			transform: translateX(-50%);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.ticker {
+			animation: none;
+		}
 	}
 	.sr-only {
 		position: absolute;

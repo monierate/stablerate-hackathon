@@ -63,8 +63,8 @@
 <main class="wrap flex flex-col gap-8 pt-2 md:gap-12 md:pt-4">
 	<div class="flex flex-wrap items-end justify-between gap-6">
 		<div>
-			<p class="label !text-[10px] text-muted md:!text-[11px]">API · Data providers</p>
-			<h1 class="mt-3 max-w-4xl text-[34px] leading-[1.06] tracking-[-0.03em] md:text-[64px] md:leading-[1.02]">The data behind <span class="text-accent">Stablerate</span>, for your app</h1>
+			<p class="label text-[10px]! text-muted md:text-[11px]!">API · Data providers</p>
+			<h1 class="mt-3 max-w-4xl text-[34px] leading-[1.06] tracking-[-0.03em] md:text-[64px] md:leading-[1.02]">The data behind <span class="text-accent">Stablerate</span>,<br class="hidden md:inline" /> for your app</h1>
 		</div>
 		<p class="max-w-md text-sm leading-relaxed text-muted md:text-[15px]">Stablerate runs on two data providers. Sign up with them to use the same rates and market data in your own product.</p>
 	</div>
@@ -73,23 +73,23 @@
 		{#each providers as p (p.id)}
 			<article class="card flex flex-col gap-6 p-5 md:p-8" aria-labelledby="{p.id}-h">
 				<div class="flex flex-wrap items-start justify-between gap-3">
-					<div class="flex items-center gap-3"><span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-2 text-sm ring-1 ring-line">{p.i}</span><h2 id="{p.id}-h" class="text-[26px] md:text-[32px]">{p.name}</h2></div>
-					<span class="tag !border-accent !text-accent-fg">{p.tag}</span>
+					<div class="flex items-center gap-3"><span class="inline-flex h-11 w-11 items-center justify-center rounded-full text-sm {p.id === 'mr' ? 'bg-accent' : 'bg-[#2b2f33]'} font-medium text-white">{p.i}</span><h2 id="{p.id}-h" class="text-[26px] tracking-[-0.02em] md:text-[32px]">{p.name}</h2></div>
+					<span class="tag border-accent! text-accent-fg!">{p.tag}</span>
 				</div>
 				<div><p class="text-[17px] leading-snug md:text-[19px]">{p.lede}</p><p class="mt-2.5 text-[13px] text-muted">{p.powers}</p></div>
 				<div>
-					<p class="label mb-3.5 !text-[10px] text-muted">What you get</p>
+					<p class="label mb-3.5 text-[10px]! text-muted">What you get</p>
 					<ul class="flex flex-col gap-3.5">
 						{#each p.offers as [t, d] (t)}<li class="flex gap-2.5"><span class="mt-1 text-accent-fg"><Icon name="check" size={14} /></span><span><span class="block text-[15px]">{t}</span><span class="mt-0.5 block text-[13px] leading-normal text-muted">{d}</span></span></li>{/each}
 					</ul>
 				</div>
 				<div>
-					<p class="label mb-2.5 !text-[10px] text-muted">Example request</p>
+					<p class="label mb-2.5 text-[10px]! text-muted">Example request</p>
 					<pre class="rounded-lg border border-line bg-bg p-3.5 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap">{p.code}</pre>
 				</div>
 				<div>
-					<p class="label mb-1 !text-[10px] text-muted">Plans</p>
-					{#each p.plans as [n, d], i (n)}<div class="flex justify-between gap-3 py-2.5 text-[13px] {i ? 'border-t border-line' : ''}"><span>{n}</span><span class="num text-right text-muted">{d}</span></div>{/each}
+					<p class="label mb-1 text-[10px]! text-muted">Plans</p>
+					{#each p.plans as [n, d], i (n)}<div class="flex justify-between gap-3 py-2.5 text-[13px] {i ? 'border-t border-line-soft' : ''}"><span>{n}</span><span class="num text-right text-muted">{d}</span></div>{/each}
 					<p class="mt-1.5 text-xs text-muted">{p.note}</p>
 				</div>
 				<div class="mt-auto flex flex-wrap gap-2 pt-2">
@@ -101,7 +101,7 @@
 	</div>
 
 	<section aria-labelledby="ch-h">
-		<h2 id="ch-h" class="mb-5 text-[26px] md:text-4xl">Which one <span class="text-accent">do you need?</span></h2>
+		<h2 id="ch-h" class="mb-5 text-[26px] tracking-[-0.02em] md:text-4xl">Which one <span class="text-accent">do you need?</span></h2>
 		<div class="grid gap-4 md:grid-cols-2">
 			<div class="card p-6"><p class="text-[17px]">Choose Monierate if you need local prices</p><p class="mt-2.5 text-sm leading-relaxed text-muted">What people actually pay for a stablecoin in naira, cedi, shilling or rand, at each exchange, and how that compares with the official rate.</p></div>
 			<div class="card p-6"><p class="text-[17px]">Choose CoinGecko if you need global market data</p><p class="mt-2.5 text-sm leading-relaxed text-muted">A stablecoin’s US dollar price, market cap, supply, the chains it runs on, and liquidity on decentralised exchanges.</p></div>
@@ -111,10 +111,13 @@
 
 	<section class="card overflow-hidden" aria-labelledby="map-h">
 		<h2 id="map-h" class="px-4 pt-5 text-lg md:px-6 md:text-[22px]">Where each number on Stablerate comes from</h2>
-		<div class="mt-3 overflow-x-auto">
-			<table class="w-full min-w-[560px] text-sm">
-				<thead><tr class="label !text-[9px] text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Page</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Data</th><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Provider</th></tr></thead>
-				<tbody>{#each map as [a, b, c], i (i)}<tr class="border-t border-line"><td class="px-4 py-3.5 md:px-6">{a}</td><td class="px-3 py-3.5 text-muted">{b}</td><td class="px-4 py-3.5 md:px-6"><span class="tag">{c}</span></td></tr>{/each}</tbody>
+		<ul class="mt-3 md:hidden">
+			{#each map as [a, b, c], i (i)}<li class="flex items-center justify-between gap-3 border-t border-line-soft px-4 py-3"><span class="min-w-0"><span class="block text-sm">{a}</span><span class="text-xs text-muted">{b}</span></span><span class="tag shrink-0">{c}</span></li>{/each}
+		</ul>
+		<div class="mt-3 hidden overflow-x-auto md:block">
+			<table class="w-full min-w-140 text-sm">
+				<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Page</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Data</th><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Provider</th></tr></thead>
+				<tbody>{#each map as [a, b, c], i (i)}<tr class="border-t border-line-soft"><td class="px-4 py-3.5 md:px-6">{a}</td><td class="px-3 py-3.5 text-muted">{b}</td><td class="px-4 py-3.5 md:px-6"><span class="tag">{c}</span></td></tr>{/each}</tbody>
 			</table>
 		</div>
 	</section>

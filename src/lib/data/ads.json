@@ -1,4 +1,4 @@
 {
-	"$comment": "Live ads. Add one entry per booking; it shows between start and end (inclusive, UTC dates). slot is one of: sticky-header, sponsored-link, banner-home-top, banner-home-bottom, banner-converter-top, banner-converter-bottom. Banners can use image (desktop, 970x90) and imageMobile (320x100) placed in static/ads/, or text. Every ad is labelled Sponsored and its link gets rel=\"sponsored\".",
+	"$comment": "Live ads. Add one entry per booking; it shows between start and end (inclusive, UTC dates). slot is one of: sticky-header, sponsored-link, banner-home-top, banner-home-bottom, banner-converter-top, banner-converter-bottom. Banners can use image and imageMobile (homepage slots: 800x96 desktop, 358x64 mobile; converter slots: 970x90 and 320x100) placed in static/ads/, or text. Every ad is labelled Sponsored and its link gets rel=\"sponsored\".",
 	"ads": []
 }

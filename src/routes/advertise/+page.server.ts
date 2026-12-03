@@ -8,7 +8,6 @@ const FIELDS: Field[] = [
 	{ name: 'email', label: 'Work email', required: true, email: true, max: 200 },
 	{ name: 'website', label: 'Website', url: true, max: 300 },
 	{ name: 'months', label: 'How long', max: 10 },
-	{ name: 'start', label: 'Start date', max: 20 },
 	{ name: 'message', label: 'Message', max: 3000 }
 	// 'options' (the chosen ads) is added as an extra field below.
 ];

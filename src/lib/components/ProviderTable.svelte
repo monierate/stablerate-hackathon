@@ -32,9 +32,9 @@
 <section class="card overflow-hidden" aria-labelledby="pt-h">
 	<div class="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 md:px-6 md:pt-5">
 		<h2 id="pt-h" class="text-lg md:text-xl">{title} <span class="text-sm text-muted">· {shown.length}</span></h2>
-		<label class="field !h-9 !w-auto text-xs">
-			<span class="label !text-[9px] text-muted">Sort</span>
-			<select bind:value={sort} class="!text-[13px]">
+		<label class="field h-9! w-auto! text-xs">
+			<span class="label text-[9px]! text-muted">Sort</span>
+			<select bind:value={sort} class="text-[13px]!">
 				{#each sorts as s (s)}<option value={s}>{s}</option>{/each}
 			</select>
 		</label>
@@ -50,7 +50,7 @@
 		<div class="mt-3 hidden overflow-x-auto md:block">
 			<table class="num w-full text-sm">
 				<thead>
-					<tr class="label !text-[9px] text-muted">
+					<tr class="label text-[9px]! text-muted">
 						<th scope="col" class="px-6 py-2.5 text-left font-normal">Exchange</th>
 						<th scope="col" class="px-3 py-2.5 text-right font-normal">Buy price</th>
 						<th scope="col" class="px-3 py-2.5 text-right font-normal">vs best buy</th>
@@ -62,16 +62,16 @@
 				</thead>
 				<tbody>
 					{#each shown as r (r.code)}
-						<tr class="border-t border-line hover:bg-surface-2">
+						<tr class="border-t border-line-soft hover:bg-surface-2">
 							<td class="px-6 py-3">
 								<a href={href(r.code)} class="flex items-center gap-3">
 									<ProviderIcon src={r.icon} name={r.name} />
 									<span class="flex flex-col"><span>{r.name}</span><span class="text-xs text-muted">{r.kind}</span></span>
 								</a>
 							</td>
-							<td class="px-3 py-3 text-right">{money(r.buy, local)}{#if r.buy === bestBuy}<span class="tag ml-2 !text-accent-fg">Best</span>{/if}</td>
+							<td class="px-3 py-3 text-right">{money(r.buy, local)}{#if r.buy === bestBuy}<span class="tag ml-2 text-accent-fg!">Best</span>{/if}</td>
 							<td class="px-3 py-3 text-right text-muted">{r.buy && r.buy !== bestBuy ? signed(r.buy - bestBuy, local) : '—'}</td>
-							<td class="px-3 py-3 text-right">{money(r.sell, local)}{#if r.sell === bestSell}<span class="tag ml-2 !text-accent-fg">Best</span>{/if}</td>
+							<td class="px-3 py-3 text-right">{money(r.sell, local)}{#if r.sell === bestSell}<span class="tag ml-2 text-accent-fg!">Best</span>{/if}</td>
 							<td class="px-3 py-3 text-right text-muted">{r.sell && r.sell !== bestSell ? signed(r.sell - bestSell, local) : '—'}</td>
 							<td class="px-3 py-3 text-right">{money(r.spread, local)}</td>
 							<td class="px-6 py-3 text-right text-muted">{ago(r.updated, now)}</td>
@@ -83,7 +83,7 @@
 		<!-- mobile -->
 		<ul class="mt-3 md:hidden">
 			{#each shown as r (r.code)}
-				<li class="border-t border-line">
+				<li class="border-t border-line-soft">
 					<a href={href(r.code)} class="grid grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
 						<ProviderIcon src={r.icon} name={r.name} />
 						<span class="min-w-0"><span class="block truncate text-[15px]">{r.name}</span><span class="text-xs text-muted">{r.kind} · {ago(r.updated, now)}</span></span>

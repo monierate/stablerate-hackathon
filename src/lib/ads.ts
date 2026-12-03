@@ -25,8 +25,8 @@ export interface Ad {
 export const SLOTS: Record<SlotId, { name: string; path: string; size: string }> = {
 	'sticky-header': { name: 'Sticky header', path: '/', size: 'One line of text and a link, every page' },
 	'sponsored-link': { name: 'Sponsored link', path: '/', size: 'Menu item in the header and footer, every page' },
-	'banner-home-top': { name: 'Homepage, top', path: '/', size: '970 × 90 desktop · 320 × 100 mobile' },
-	'banner-home-bottom': { name: 'Homepage, bottom', path: '/', size: '970 × 90 desktop · 320 × 100 mobile' },
+	'banner-home-top': { name: 'Homepage, top', path: '/', size: '800 × 96 desktop · 358 × 64 mobile' },
+	'banner-home-bottom': { name: 'Homepage, bottom', path: '/', size: '800 × 96 desktop · 358 × 64 mobile' },
 	'banner-converter-top': { name: 'Converter page, top', path: '/converter', size: '970 × 90 desktop · 320 × 100 mobile' },
 	'banner-converter-bottom': { name: 'Converter page, bottom', path: '/converter', size: '970 × 90 desktop · 320 × 100 mobile' }
 };

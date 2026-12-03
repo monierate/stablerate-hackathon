@@ -1,30 +1,44 @@
 <script lang="ts">
-	import Logo from './Logo.svelte';
+	// Footer as drawn on the boards: wordmark, one line about the data, and the
+	// Product / Company columns (desktop) or a two-column link grid (mobile).
+	// On the homepage it sits straight under the news band, so no rule or gap.
+	import { page } from '$app/state';
 	import SponsoredLink from './SponsoredLink.svelte';
-	const cols = [
-		{ t: 'Product', l: [['/', "Today's rates"], ['/converter', 'Converter'], ['/charts', 'Charts'], ['/stablecoins', 'Stablecoins'], ['/exchanges', 'Exchanges']] },
-		{ t: 'Company', l: [['/blog', 'Blog'], ['/api', 'API'], ['/advertise', 'Advertise'], ['/list-your-platform', 'List your platform'], ['https://pro.monierate.com', 'Monierate Pro']] }
-	];
+
+	const product: [string, string][] = [['/', "Today's rates"], ['/converter', 'Converter'], ['/charts', 'Charts'], ['/stablecoins', 'Stablecoins'], ['/exchanges', 'Exchanges']];
+	const company: [string, string][] = [['/blog', 'Blog'], ['/api', 'API'], ['/advertise', 'Advertise'], ['/list-your-platform', 'List your platform'], ['https://pro.monierate.com', 'Monierate Pro']];
+	// Mobile grid order, as on the mobile boards (left column, right column).
+	const mobile = product.flatMap((p, i) => [p, company[i]]);
+	const home = $derived(page.url.pathname === '/');
+	const ext = (href: string) => (href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {});
 </script>
 
-<footer class="mt-16 border-t border-line md:mt-24">
-	<div class="wrap flex flex-wrap justify-between gap-10 pt-10 pb-12 md:pt-16">
-		<div class="max-w-sm">
-			<Logo size={26} />
-			<p class="mt-3 text-sm leading-relaxed text-muted">
-				Stablecoin exchange rates for every local currency. Rates from Monierate; market data from CoinGecko. For information only, not financial advice.
-			</p>
+<footer class={home ? 'max-md:mt-0 max-md:border-t max-md:border-line-mid' : 'mt-12 border-t border-line-mid md:mt-25'}>
+	<!-- desktop -->
+	<div class="wrap hidden flex-wrap justify-between gap-8 pt-16 pb-12 md:flex">
+		<div class="max-w-90">
+			<span class="text-xl font-medium tracking-[-0.03em]">stablerate</span>
+			<p class="mt-3 text-sm leading-[1.6] text-muted">Stablecoin exchange rates for every local currency. Data powered by Monierate.{#if !home}{' '}For information only, not financial advice.{/if}</p>
 		</div>
-		<div class="flex flex-wrap gap-12 text-sm md:gap-16">
-			{#each cols as c (c.t)}
-				<div class="flex flex-col gap-2.5">
-					<span class="label !text-[10px] text-muted">{c.t}</span>
-					{#each c.l as [href, label] (href)}
-						<a {href} class="py-0.5 hover:text-accent-fg" target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noopener' : undefined}>{label}</a>
-					{/each}
-					{#if c.t === 'Company'}<SponsoredLink variant="footer" />{/if}
-				</div>
-			{/each}
+		<div class="flex flex-wrap gap-16 text-sm">
+			<div class="flex flex-col gap-2.5">
+				<span class="label text-[10px]! text-muted">Product</span>
+				{#each product as [href, label] (href)}<a {href} class="hover:text-accent-fg">{label}</a>{/each}
+			</div>
+			<div class="flex flex-col gap-2.5">
+				<span class="label text-[10px]! text-muted">Company</span>
+				{#each company as [href, label] (href)}<a {href} {...ext(href)} class="hover:text-accent-fg">{label}</a>{/each}
+				<SponsoredLink variant="footer" />
+			</div>
 		</div>
+	</div>
+	<!-- mobile -->
+	<div class="px-4 pt-10 pb-12 md:hidden">
+		<span class="text-lg font-medium tracking-[-0.03em]">stablerate</span>
+		<p class="mt-2.5 mb-6 text-[13px] leading-[1.6] text-muted">Stablecoin exchange rates for every local currency. Data powered by Monierate.</p>
+		<div class="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
+			{#each mobile as [href, label] (href)}<a {href} {...ext(href)} class="py-2.5">{label}</a>{/each}
+		</div>
+		<SponsoredLink variant="footer" />
 	</div>
 </footer>

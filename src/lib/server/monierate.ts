@@ -180,6 +180,17 @@ export const providerHistory = (
 	limit = 100
 ) => get<{ total: number; count: number; snapshots: ProviderSnapshot[] }>(`/providers/${code}/history`, { pair, start_date: start, end_date: end, page, limit });
 
+export interface ProviderComparison {
+	pair: string;
+	metric: string;
+	providers: string[];
+	series: { date: string; providers: Record<string, { close?: number; availability_pct?: number; was_excluded?: boolean }> }[];
+}
+
+/** Every exchange's daily close for a pair, side by side: one request for all of them. */
+export const providerComparison = (pair: string, start: string, end: string) =>
+	get<ProviderComparison>('/analytics/provider-comparison', { pair, providers: 'all', metric: 'close', start_date: start, end_date: end });
+
 export const volatility = (pair: string, days: number) => get<{ metrics: Volatility | null }>('/index/volatility', { pair, days }).then((d) => d.metrics);
 
 export const spreadAnalysis = (

@@ -13,6 +13,7 @@ import type { Post, PostFull } from '#lib/types.ts';
  * author: Stablerate Desk
  * cover: /blog/how-to-read-rates.jpg   (optional, put the file in static/blog/)
  * featured: true                       (optional)
+ * summary: One or two sentences for the "In short" box at the top (optional)
  * ---
  */
 
@@ -49,6 +50,7 @@ function parse(path: string, raw: string): PostFull {
 		author: meta.author ?? 'Stablerate Desk',
 		cover: meta.cover || null,
 		featured: meta.featured === 'true',
+		summary: meta.summary || null,
 		readingMinutes: Math.max(1, Math.round(words / 220)),
 		html,
 		toc

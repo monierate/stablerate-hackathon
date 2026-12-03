@@ -51,6 +51,13 @@ async function migrate(s: Sql) {
 		)`;
 	await s`create index if not exists rate_snapshots_pair_time on rate_snapshots (pair, taken_at desc)`;
 	await s`
+		create table if not exists page_views (
+			provider text not null,
+			day date not null,
+			views integer not null default 0,
+			primary key (provider, day)
+		)`;
+	await s`
 		create table if not exists leads (
 			id bigserial primary key,
 			kind text not null,
@@ -160,6 +167,64 @@ export async function snapshotPut(pair: string, rows: { provider: string; buy: n
 		await s`insert into rate_snapshots ${s(rows.map((r) => ({ pair, ...r })), 'pair', 'provider', 'buy', 'sell')}`;
 	} catch (e) {
 		console.error('[db] snapshotPut failed', e);
+	}
+}
+
+/**
+ * Each exchange's quote as it stood `hours` ago (the latest snapshot in the
+ * six hours before that moment), for 24h changes in the rates table.
+ */
+export async function snapshotsAgo(pair: string, hours: number): Promise<Record<string, { buy: number | null; sell: number | null }>> {
+	const s = await conn().catch(() => null);
+	if (!s) return {};
+	try {
+		const rows = await s`
+			select distinct on (provider) provider, buy, sell from rate_snapshots
+			where pair = ${pair}
+				and taken_at <= now() - make_interval(hours => ${hours})
+				and taken_at > now() - make_interval(hours => ${hours + 6})
+			order by provider, taken_at desc`;
+		return Object.fromEntries(rows.map((r) => [r.provider as string, { buy: r.buy as number | null, sell: r.sell as number | null }]));
+	} catch (e) {
+		console.error('[db] snapshotsAgo failed', e);
+		return {};
+	}
+}
+
+/** Drops intraday snapshots older than `days` (only 24h changes read them). */
+export async function snapshotsPrune(days = 3) {
+	const s = await conn().catch(() => null);
+	if (!s) return;
+	await s`delete from rate_snapshots where taken_at < now() - make_interval(days => ${days})`.catch((e) => console.error('[db] snapshotsPrune failed', e));
+}
+
+// ---------- exchange page views (for "Most visited") ----------
+
+const memViews = new Map<string, number>();
+
+export async function viewAdd(provider: string) {
+	const s = await conn().catch(() => null);
+	if (!s) {
+		memViews.set(provider, (memViews.get(provider) ?? 0) + 1);
+		return;
+	}
+	await s`
+		insert into page_views (provider, day, views) values (${provider}, current_date, 1)
+		on conflict (provider, day) do update set views = page_views.views + 1`.catch((e) => console.error('[db] viewAdd failed', e));
+}
+
+/** Page views per exchange over the last `days` days. */
+export async function viewsByProvider(days = 30): Promise<Record<string, number>> {
+	const s = await conn().catch(() => null);
+	if (!s) return Object.fromEntries(memViews);
+	try {
+		const rows = await s`
+			select provider, sum(views)::int as views from page_views
+			where day > current_date - ${days}::int group by provider`;
+		return Object.fromEntries(rows.map((r) => [r.provider as string, r.views as number]));
+	} catch (e) {
+		console.error('[db] viewsByProvider failed', e);
+		return {};
 	}
 }
 
