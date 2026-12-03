@@ -52,12 +52,10 @@
 
 <Breadcrumbs items={[['Home', '/'], ['Advertise']]} />
 <main class="wrap flex flex-col gap-10 pt-2 md:gap-16 md:pt-4">
-	<div class="flex flex-wrap items-end justify-between gap-6">
-		<div>
-			<p class="label !text-[10px] text-muted md:!text-[11px]">Advertising options</p>
-			<h1 class="mt-3 max-w-4xl text-[34px] leading-[1.06] tracking-[-0.03em] md:text-[64px] md:leading-[1.02]">Reach people <span class="text-accent">deciding where to trade</span></h1>
-		</div>
-		<p class="max-w-md text-sm leading-relaxed text-muted md:text-[15px]">Reach a highly engaged audience of finance and crypto enthusiasts in Nigeria and beyond, right when they are deciding where to trade.</p>
+	<div>
+		<p class="label !text-[10px] text-muted md:!text-[11px]">Advertising options</p>
+		<h1 class="mt-3 text-[34px] leading-[1.06] tracking-[-0.03em] md:mt-3.5 md:text-[64px] md:leading-[1.02]">Reach people <span class="text-accent">deciding where to trade</span></h1>
+		<p class="mt-4 max-w-[460px] text-sm leading-normal text-muted md:text-[15px]">Reach a highly engaged audience of finance and crypto enthusiasts in Nigeria and beyond, right when they are deciding where to trade.</p>
 	</div>
 
 	<section aria-labelledby="brands-h">
@@ -85,14 +83,14 @@
 					<h2 id="g-{g}" class="px-4 pt-5 text-lg md:px-6 md:text-xl">{g}</h2>
 					<ul class="mt-3">
 						{#each byGroup(g) as o (o.id)}
-							<li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-t border-line px-4 py-4 md:px-6">
+							<li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-line px-4 py-3.5 md:px-6">
 								<span class="min-w-0"><span class="block text-[15px]">{o.name}</span>{#if o.description}<span class="mt-0.5 block text-[13px] leading-normal text-muted">{o.description}</span>{/if}{#if isSlot(o.id)}<span class="mt-0.5 block text-xs text-muted">{SLOTS[o.id].size}</span>{/if}<span class="num mt-1.5 block text-sm text-accent-fg md:hidden">{o.price}</span></span>
 								<span class="flex items-center gap-2 md:gap-4"><span class="num hidden text-right text-sm md:block">{o.price}</span>{#if isSlot(o.id)}{@const id = o.id}<button type="button" class="btn btn-sm" aria-haspopup="dialog" aria-label="Preview {o.name} on Stablerate" onclick={() => (previewing = id)}>Preview</button>{/if}<button type="button" class="btn btn-sm" aria-pressed={selected.includes(o.id)} onclick={() => pick(o.id)}>{selected.includes(o.id) ? 'Added' : 'Add'}</button></span>
 							</li>
 						{/each}
 					</ul>
-					{#if notes[g]}<p class="border-t border-line px-4 py-3 text-xs text-muted md:px-6"><span class="tag mr-2 !text-accent-fg">Discount</span>{notes[g]}</p>{/if}
-					{#if g === 'Blog sponsorships'}<p class="border-t border-line px-4 py-3 text-xs text-muted md:px-6">{AD_NOTES.blog} <a href={AD_NOTES.guidelines} target="_blank" rel="noopener" class="text-accent-fg underline underline-offset-2">Read the content guidelines</a>.</p>{/if}
+					{#if notes[g]}<p class="border-t border-line px-4 py-3 text-xs text-muted md:px-6">Discount: {notes[g].charAt(0).toLowerCase() + notes[g].slice(1)}</p>{/if}
+					{#if g === 'Blog sponsorships'}<p class="border-t border-line px-4 py-3 text-xs text-muted md:px-6">We do not accept articles that do not meet our <a href={AD_NOTES.guidelines} target="_blank" rel="noopener" class="text-accent-fg underline underline-offset-2">content guidelines</a>.</p>{/if}
 				</section>
 			{/each}
 			<section aria-labelledby="pf-h" class="flex flex-col gap-4 pt-4">
@@ -137,9 +135,14 @@
 						</div>
 						{#if e.options}<p id="opt-e" class="text-xs text-down">{e.options}</p>{/if}
 					</fieldset>
-					<div class="grid gap-5 md:grid-cols-2">
-						<FormField name="months" label="How long" options={[['1', '1 month'], ['2', '2 months'], ['3', '3 months'], ['6', '6 months'], ['12', '12 months']]} value={months} />
-						<FormField name="start" label="Preferred start" type="date" value={v.start} />
+					<div>
+						<p class="mb-2 text-[13px]" id="months-l">How long</p>
+						<input type="hidden" name="months" value={months} />
+						<div role="group" aria-labelledby="months-l" class="noscroll flex gap-1.5 overflow-x-auto">
+							{#each [['1', '1 month'], ['2', '2 months'], ['3', '3 months'], ['6', '6 months'], ['12', '12 months']] as [val, label] (val)}
+								<button type="button" aria-pressed={months === val} class="btn btn-sm shrink-0 !text-[10px] {months === val ? 'btn-on' : ''}" onclick={() => (months = val)}>{label}</button>
+							{/each}
+						</div>
 					</div>
 					<div class="rounded-lg border border-line bg-surface-2 p-4" aria-live="polite">
 						<p class="label !text-[9px] text-muted">Estimated cost</p>

@@ -64,7 +64,7 @@
 	<div class="flex flex-wrap items-end justify-between gap-6">
 		<div>
 			<p class="label !text-[10px] text-muted md:!text-[11px]">API · Data providers</p>
-			<h1 class="mt-3 max-w-4xl text-[34px] leading-[1.06] tracking-[-0.03em] md:text-[64px] md:leading-[1.02]">The data behind <span class="text-accent">Stablerate</span>, for your app</h1>
+			<h1 class="mt-3 max-w-4xl text-[34px] leading-[1.06] tracking-[-0.03em] md:text-[64px] md:leading-[1.02]">The data behind <span class="text-accent">Stablerate</span>,<br class="hidden md:inline" /> for your app</h1>
 		</div>
 		<p class="max-w-md text-sm leading-relaxed text-muted md:text-[15px]">Stablerate runs on two data providers. Sign up with them to use the same rates and market data in your own product.</p>
 	</div>
@@ -73,7 +73,7 @@
 		{#each providers as p (p.id)}
 			<article class="card flex flex-col gap-6 p-5 md:p-8" aria-labelledby="{p.id}-h">
 				<div class="flex flex-wrap items-start justify-between gap-3">
-					<div class="flex items-center gap-3"><span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-2 text-sm ring-1 ring-line">{p.i}</span><h2 id="{p.id}-h" class="text-[26px] md:text-[32px]">{p.name}</h2></div>
+					<div class="flex items-center gap-3"><span class="inline-flex h-11 w-11 items-center justify-center rounded-full text-sm {p.id === 'mr' ? 'bg-accent text-white' : 'bg-surface-2 ring-1 ring-line'}">{p.i}</span><h2 id="{p.id}-h" class="text-[26px] md:text-[32px]">{p.name}</h2></div>
 					<span class="tag !border-accent !text-accent-fg">{p.tag}</span>
 				</div>
 				<div><p class="text-[17px] leading-snug md:text-[19px]">{p.lede}</p><p class="mt-2.5 text-[13px] text-muted">{p.powers}</p></div>
