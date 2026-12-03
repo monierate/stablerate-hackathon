@@ -10,7 +10,7 @@
 	// design) with an invitation to advertise, instead of leaving a gap.
 	let { slot, house = false }: { slot: SlotId; house?: boolean } = $props();
 	const home = $derived(slot.startsWith('banner-home'));
-	const box = $derived(home ? 'max-w-[800px] h-16 md:h-24' : 'max-w-[970px] min-h-[100px] md:min-h-[90px]');
+	const box = $derived(home ? 'max-w-200 h-16 md:h-24' : 'max-w-242.5 min-h-25 md:min-h-22.5');
 	const ad = $derived(adFor(slot, (page.data.ads ?? []) as Ad[], page.data.adPreview ?? null));
 	let el = $state<HTMLElement>();
 	onMount(() => {
@@ -25,7 +25,7 @@
 			{#if ad.image}
 				<picture>
 					{#if ad.imageMobile}<source media="(max-width: 767px)" srcset={ad.imageMobile} />{/if}
-					<img src={ad.image} alt="{ad.brand}: {ad.text}" class="mx-auto w-full rounded-xl object-cover {home ? 'h-16 max-w-[800px] md:h-24' : 'h-auto max-w-[970px]'}" />
+					<img src={ad.image} alt="{ad.brand}: {ad.text}" class="mx-auto w-full rounded-xl object-cover {home ? 'h-16 max-w-200 md:h-24' : 'h-auto max-w-242.5'}" />
 				</picture>
 			{:else}
 				<div class="dots relative mx-auto flex {box} items-center gap-4 overflow-hidden rounded-xl border border-line px-4 py-3 md:px-6">
@@ -34,8 +34,8 @@
 						<span class="block text-[15px] leading-snug md:text-lg">{ad.text}</span>
 						{#if ad.sub}<span class="mt-0.5 hidden text-sm text-muted md:block">{ad.sub}</span>{/if}
 					</span>
-					{#if ad.cta}<span class="btn btn-sm btn-cta hidden shrink-0 bg-bg sm:inline-flex">{ad.cta} <Icon name="arrow" size={12} /></span>{/if}
-					<span class="tag absolute top-1.5 right-2 !border-0 !px-0 !text-[8px]">Sponsored · {ad.brand}</span>
+					{#if ad.cta}<span class="btn btn-sm btn-cta hidden shrink-0 bg-bg font-mono sm:inline-flex">{ad.cta} <Icon name="arrow" size={12} /></span>{/if}
+					<span class="tag absolute top-1.5 right-2 border-0! px-0! text-[8px]!">Sponsored · {ad.brand}</span>
 				</div>
 			{/if}
 		</a>
@@ -43,7 +43,7 @@
 	</aside>
 {/if}
 {#if !ad && house}
-	<a href="/advertise" class="mx-auto flex h-16 max-w-[800px] items-center justify-center rounded-xl border border-dashed border-line-strong bg-surface md:h-24 md:rounded-2xl">
-		<span class="label !text-[10px] text-muted md:!text-[11px]">Advertise here · <span class="md:hidden">358 × 64</span><span class="hidden md:inline">800 × 96</span></span>
+	<a href="/advertise" class="mx-auto flex h-16 max-w-200 items-center justify-center rounded-xl border border-dashed border-line-strong bg-surface md:h-24 md:rounded-2xl">
+		<span class="label text-[10px]! text-muted md:text-[11px]!">Advertise here · <span class="md:hidden">358 × 64</span><span class="hidden md:inline">800 × 96</span></span>
 	</a>
 {/if}

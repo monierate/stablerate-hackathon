@@ -60,8 +60,8 @@
 <Breadcrumbs items={[['Home', '/'], ['Converter', '/converter'], [slugFor(data.amount, sell ? data.coin : data.local, sell ? data.local : data.coin)]]} />
 <div class="wrap pt-2"><AdBanner slot="banner-converter-top" /></div>
 
-<main class="mx-auto flex max-w-[1104px] flex-col gap-4 px-4 pt-4 md:gap-6 md:px-8 md:pt-12">
-	<h1 class="text-[28px] leading-[1.1] tracking-[-0.03em] md:text-[44px]">
+<main class="mx-auto flex max-w-276 flex-col gap-4 px-4 pt-4 md:gap-6 md:px-8 md:pt-12">
+	<h1 class="text-[30px] leading-[1.1] tracking-[-0.03em] md:text-[44px]">
 		{amt(data.amount)} <span class="text-accent">{fromLabel}</span> to <span class="text-accent">{toLabel}</span>
 		<span class="text-muted">— {sell ? coinName(data.coin) : currencyTitle(data.local)} to {sell ? currencyTitle(data.local) : coinName(data.coin)}</span>
 	</h1>
@@ -79,7 +79,7 @@
 		</div>
 		<table class="num w-full text-sm">
 			<thead>
-				<tr class="label !text-[9px] text-muted">
+				<tr class="label text-[9px]! text-muted">
 					<th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Exchange</th>
 					<th scope="col" class="hidden px-3 py-2.5 text-right font-normal md:table-cell">Rate</th>
 					<th scope="col" class="px-3 py-2.5 text-right font-normal">You get</th>
@@ -89,7 +89,7 @@
 			<tbody>
 				{#each shown as e, i (e.row.code)}
 					{@const vs = i ? (sell ? '−' + money(-e.diff, data.local) : '−' + num(-e.diff, 4)) : 'Best'}
-					<tr class="border-t border-line hover:bg-surface-2">
+					<tr class="border-t border-line-soft hover:bg-surface-2">
 						<td class="px-4 py-3 md:px-6">
 							<a href="/exchanges/{e.row.code}?coin={data.coin}&cur={data.local}" class="flex items-center gap-2.5">
 								<ProviderIcon src={e.row.icon} name={e.row.name} size={28} />
@@ -104,7 +104,7 @@
 			</tbody>
 		</table>
 		{#if each.length > 8 && !showAll}
-			<button type="button" class="block w-full border-t border-line p-3.5 text-center text-[13px] text-accent-fg underline" onclick={() => (showAll = true)}>Show all {each.length} exchanges</button>
+			<button type="button" class="block w-full border-t border-line-soft p-3.5 text-center text-[13px] text-accent-fg underline" onclick={() => (showAll = true)}>Show all {each.length} exchanges</button>
 		{/if}
 	</section>
 
@@ -113,24 +113,24 @@
 		<p class="mt-1.5 text-[13px] text-muted">Common amounts at the current market rate. Select a row to open that conversion.</p>
 		<div class="mt-3 flex flex-wrap gap-8">
 			<div class="min-w-0 flex-[1_1_280px]">
-				<div class="label flex justify-between py-2.5 !text-[9px] text-muted"><span>{coin} to {data.local}</span></div>
+				<div class="label flex justify-between py-2.5 text-[9px]! text-muted"><span>{coin} to {data.local}</span></div>
 				{#each coinSteps as a (a)}
-					<a href="/converter/{slugFor(a, data.coin, data.local)}" class="num flex justify-between border-t border-line py-2.5 text-[13px] hover:text-accent-fg"><span class="text-muted">{num(a, 0)} {coin}</span><span>{money(avg ? a * avg : null, data.local)}</span></a>
+					<a href="/converter/{slugFor(a, data.coin, data.local)}" class="num flex justify-between border-t border-line-soft py-2.5 text-[13px] hover:text-accent-fg"><span class="text-muted">{num(a, 0)} {coin}</span><span>{money(avg ? a * avg : null, data.local)}</span></a>
 				{/each}
 			</div>
 			<div class="min-w-0 flex-[1_1_280px]">
-				<div class="label flex justify-between py-2.5 !text-[9px] text-muted"><span>{data.local} to {coin}</span></div>
+				<div class="label flex justify-between py-2.5 text-[9px]! text-muted"><span>{data.local} to {coin}</span></div>
 				{#each localSteps as a (a)}
-					<a href="/converter/{slugFor(a, data.local, data.coin)}" class="num flex justify-between border-t border-line py-2.5 text-[13px] hover:text-accent-fg"><span class="text-muted">{money(a, data.local, 0)}</span><span>{avg ? num(a / avg, 4) : '—'} {coin}</span></a>
+					<a href="/converter/{slugFor(a, data.local, data.coin)}" class="num flex justify-between border-t border-line-soft py-2.5 text-[13px] hover:text-accent-fg"><span class="text-muted">{money(a, data.local, 0)}</span><span>{avg ? num(a / avg, 4) : '—'} {coin}</span></a>
 				{/each}
 			</div>
 		</div>
 	</section>
 
 	<section class="card px-4 py-2 md:px-6" aria-labelledby="faq-h">
-		<h2 id="faq-h" class="py-4 text-2xl tracking-[-0.01em]">Frequently asked questions</h2>
+		<h2 id="faq-h" class="py-4 text-xl tracking-[-0.01em] md:text-2xl">Frequently asked questions</h2>
 		{#each faq as f, i (f.q)}
-			<div class="border-t border-line">
+			<div class="border-t border-line-soft">
 				<button type="button" aria-expanded={open === i} class="flex min-h-13 w-full items-center justify-between gap-3 py-3 text-left text-[15px]" onclick={() => (open = open === i ? -1 : i)}>
 					{f.q}<span aria-hidden="true" class="text-lg text-muted">{open === i ? '−' : '+'}</span>
 				</button>
@@ -141,7 +141,7 @@
 
 	<div class="grid gap-4 md:grid-cols-2">
 		<section class="card p-5">
-			<p class="label !text-[9px] text-muted">Stablecoin</p>
+			<p class="label text-[9px]! text-muted">Stablecoin</p>
 			<h2 class="mt-2 mb-2.5 text-lg">{coin} · {coinName(data.coin)}</h2>
 			<p class="text-sm leading-[1.6] text-muted">
 				A stablecoin{#if data.facts?.issuer}{' '}issued by {data.facts.issuer}{/if} that aims to hold a value of one {data.facts?.peg === 'EUR' ? 'euro' : data.facts?.peg === 'NGN' ? 'naira' : 'US dollar'}.
@@ -149,7 +149,7 @@
 			</p>
 		</section>
 		<section class="card p-5">
-			<p class="label !text-[9px] text-muted">Local currency</p>
+			<p class="label text-[9px]! text-muted">Local currency</p>
 			<h2 class="mt-2 mb-2.5 text-lg">{data.local} · {currencyTitle(data.local)}</h2>
 			<p class="text-sm leading-[1.6] text-muted">The official currency of {meta.country} (symbol {meta.symbol}).</p>
 		</section>

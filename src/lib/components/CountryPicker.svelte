@@ -19,7 +19,7 @@
 </script>
 
 <!-- Shows the short code; the native select underneath opens the full list. -->
-<label class="field relative !h-11 cursor-pointer !gap-2 !px-3 md:!h-10">
+<label class="field relative h-11! cursor-pointer gap-2! px-2.5! md:h-10! {page.url.pathname === '/' ? 'md:px-3!' : 'md:px-3.5!'}">
 	<span aria-hidden="true">{meta.flag}</span>
 	<span class="text-[13px]" aria-hidden="true">{value}</span>
 	<span class="text-muted" aria-hidden="true"><Icon name="chev" size={12} /></span>

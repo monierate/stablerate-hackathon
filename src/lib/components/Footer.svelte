@@ -13,20 +13,20 @@
 	const ext = (href: string) => (href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {});
 </script>
 
-<footer class={home ? 'max-md:mt-0 max-md:border-t max-md:border-line' : 'mt-12 border-t border-line md:mt-[100px]'}>
+<footer class={home ? 'max-md:mt-0 max-md:border-t max-md:border-line-mid' : 'mt-12 border-t border-line-mid md:mt-25'}>
 	<!-- desktop -->
 	<div class="wrap hidden flex-wrap justify-between gap-8 pt-16 pb-12 md:flex">
-		<div class="max-w-[360px]">
+		<div class="max-w-90">
 			<span class="text-xl font-medium tracking-[-0.03em]">stablerate</span>
 			<p class="mt-3 text-sm leading-[1.6] text-muted">Stablecoin exchange rates for every local currency. Data powered by Monierate.{#if !home}{' '}For information only, not financial advice.{/if}</p>
 		</div>
-		<div class="flex flex-wrap gap-16 text-sm leading-normal">
+		<div class="flex flex-wrap gap-16 text-sm">
 			<div class="flex flex-col gap-2.5">
-				<span class="label !text-[10px] text-muted">Product</span>
+				<span class="label text-[10px]! text-muted">Product</span>
 				{#each product as [href, label] (href)}<a {href} class="hover:text-accent-fg">{label}</a>{/each}
 			</div>
 			<div class="flex flex-col gap-2.5">
-				<span class="label !text-[10px] text-muted">Company</span>
+				<span class="label text-[10px]! text-muted">Company</span>
 				{#each company as [href, label] (href)}<a {href} {...ext(href)} class="hover:text-accent-fg">{label}</a>{/each}
 				<SponsoredLink variant="footer" />
 			</div>

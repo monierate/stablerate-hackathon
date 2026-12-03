@@ -10,9 +10,9 @@
 
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 btn">Skip to content</a>
 {#if data.sample}
-	<div class="border-b border-line bg-accent-soft">
+	<div class="border-b border-line-mid bg-accent-soft">
 		<p class="wrap py-2 text-center text-xs">
-			<span class="tag mr-2 !text-fg">Sample data</span>Set MONIERATE_API_KEY to show live rates. Every number on this page is made up.
+			<span class="tag mr-2 text-fg!">Sample data</span>Set MONIERATE_API_KEY to show live rates. Every number on this page is made up.
 		</p>
 	</div>
 {/if}

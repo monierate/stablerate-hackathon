@@ -24,8 +24,8 @@
 <main class="wrap flex flex-col gap-12 pt-4 md:gap-20 md:pt-10">
 	<div class="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-2 lg:gap-16">
 		<section class="flex flex-col gap-6 lg:pt-6">
-			<p class="label !text-[11px] text-accent-fg">List your platform</p>
-			<h1 class="text-[34px] leading-[1.06] tracking-[-0.03em] md:text-[56px] md:leading-[1.04]">Get in front of people <span class="text-accent">ready to transact</span></h1>
+			<p class="label text-[11px]! text-accent-fg">List your platform</p>
+			<h1 class="text-[34px] leading-[1.04] tracking-[-0.03em] md:text-[56px]">Get in front of people <span class="text-accent">ready to transact</span></h1>
 			<p class="text-[15px] leading-relaxed text-muted md:text-[17px]">People come to Stablerate and Monierate to decide where to buy, sell and swap. List your exchange, fintech or P2P platform and put your rates in front of them at the moment they're making a decision.</p>
 			<div class="card border-accent/40 bg-accent-soft p-5">
 				<p class="num text-[32px] tracking-[-0.02em] text-accent-fg">10M+</p>
@@ -47,7 +47,7 @@
 					<p class="text-[15px] leading-relaxed text-muted">We'll review {form.platform}'s request and reply by email, usually within two working days. You can also reach us at <a class="text-accent-fg underline" href="mailto:{SALES_EMAIL}">{SALES_EMAIL}</a>.</p>
 				</div>
 			{:else}
-				<h2 id="req-h" class="text-xl md:text-2xl">Submit a listing request</h2>
+				<h2 id="req-h" class="text-[22px] md:text-2xl">Submit a listing request</h2>
 				<p class="mt-1 text-sm text-muted">Tell us about your platform and we'll be in touch.</p>
 				<form method="POST" class="relative mt-6 flex flex-col gap-5" use:enhance={() => { sending = true; return async ({ update }) => { await update({ reset: false }); sending = false; }; }}>
 					<Honeypot />
@@ -64,7 +64,7 @@
 					<FormField name="message" label="Anything else?" multiline placeholder="Tell us about your platform, the pairs you support, etc." value={v.message} />
 					<Turnstile siteKey={data.siteKey} />
 					{#if e.form}<p class="text-sm text-down" role="alert">{e.form}</p>{/if}
-					<button type="submit" class="btn btn-cta !h-12" disabled={sending}>{sending ? 'Sending…' : 'Submit listing request'}</button>
+					<button type="submit" class="btn btn-cta h-12!" disabled={sending}>{sending ? 'Sending…' : 'Submit listing request'}</button>
 				</form>
 			{/if}
 		</section>
@@ -72,15 +72,15 @@
 
 	<section aria-labelledby="plans-h" class="flex flex-col gap-6">
 		<div class="flex flex-wrap items-end justify-between gap-4">
-			<div><p class="label !text-[10px] text-muted">Rate listing plans</p><h2 id="plans-h" class="mt-2 text-[26px] md:text-4xl">Premium visibility, <span class="text-accent">no recurring fees</span></h2></div>
+			<div><p class="label text-[10px]! text-muted">Rate listing plans</p><h2 id="plans-h" class="mt-2 text-[26px] tracking-[-0.02em] md:text-4xl">Premium visibility, <span class="text-accent">no recurring fees</span></h2></div>
 			<p class="max-w-sm text-sm text-muted">Every plan is a one-time fee. Listing is handled by Monierate, which supplies Stablerate's rates.</p>
 		</div>
 		<div class="grid gap-4 md:grid-cols-3">
 			{#each LISTING_PLANS as p (p.id)}
-				<article class="card flex flex-col gap-5 p-6 {p.popular ? '!border-accent' : ''}" aria-labelledby="plan-{p.id}">
-					<div class="flex items-center justify-between gap-3"><h3 id="plan-{p.id}" class="font-mono text-sm tracking-[0.12em]">{p.id}</h3>{#if p.popular}<span class="tag !border-accent !text-accent-fg">Most popular</span>{/if}</div>
+				<article class="card flex flex-col gap-5 p-6 {p.popular ? 'border-accent!' : ''}" aria-labelledby="plan-{p.id}">
+					<div class="flex items-center justify-between gap-3"><h3 id="plan-{p.id}" class="font-mono text-sm tracking-[0.12em]">{p.id}</h3>{#if p.popular}<span class="tag border-accent! text-accent-fg!">Most popular</span>{/if}</div>
 					<div><p class="num text-[40px] leading-none tracking-[-0.03em]">{p.price} <span class="text-sm tracking-normal text-muted">one-time</span></p><p class="mt-2 text-sm text-muted">{p.tagline}</p></div>
-					<ul class="flex flex-col gap-2.5 border-t border-line pt-5 text-sm">
+					<ul class="flex flex-col gap-2.5 border-t border-line-soft pt-5 text-sm">
 						{#each p.features as [f, ok] (f)}
 							<li class="flex items-center gap-2.5 {ok ? '' : 'text-muted line-through'}"><span class={ok ? 'text-accent-fg' : 'text-muted'}><Icon name={ok ? 'check' : 'close'} size={14} /></span><span>{f}<span class="sr-only">{ok ? ', included' : ', not included'}</span></span></li>
 						{/each}

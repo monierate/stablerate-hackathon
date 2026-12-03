@@ -76,19 +76,20 @@
 <main class="wrap pt-6 md:pt-16">
 	<!-- Hero -->
 	<section class="flex flex-col gap-5 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-8">
-		<div class="max-w-[880px]">
-			<p class="label mb-3.5 !text-[10px] text-muted md:mb-5 md:!text-[11px]">Live · Updated every 2 min<span class="hidden md:inline">{' · '}{meta.country}</span></p>
+		<div class="max-w-220">
+			<p class="label mb-3.5 text-[10px]! text-muted md:mb-5 md:text-[11px]!">Live · Updated every 2 min<span class="hidden md:inline">{' · '}{meta.country}</span></p>
 			<h1 class="text-[34px] leading-[1.08] tracking-[-0.03em] md:text-[64px] md:leading-[1.06]">
 				Today's <span class="text-accent">{coinWord}</span> to <span class="text-accent">{localWord}</span> rates on exchanges
 			</h1>
-			<p class="mt-3.5 max-w-[560px] text-sm leading-relaxed text-muted md:mt-5 md:text-base">
+			<p class="mt-3.5 max-w-140 text-sm leading-relaxed text-muted md:mt-5 md:text-base">
 				Compare stablecoin buy and sell prices from {count} exchanges and P2P markets<span class="hidden md:inline">, side by side</span>.
 			</p>
 		</div>
-		<button type="button" aria-pressed={showHighlights} class="flex min-h-11 items-center gap-3 self-start md:self-end" onclick={toggleHighlights}>
-			<span class="label !text-[10px] md:!text-[11px]">Highlights</span>
-			<span class="relative inline-block h-[22px] w-10 rounded-full transition-colors {showHighlights ? 'bg-accent' : 'bg-line-strong'}" aria-hidden="true">
-				<span class="absolute top-[3px] h-4 w-4 rounded-full bg-[var(--knob)] transition-all {showHighlights ? 'right-[3px]' : 'left-[3px]'}"></span>
+		<button type="button" aria-pressed={showHighlights} class="flex min-h-11 shrink-0 items-center gap-3 self-start md:min-h-0 md:self-end md:py-2" onclick={toggleHighlights}>
+			<span class="label text-[10px]! md:text-[11px]!">Highlights</span>
+			<!-- 40 × 22 track, 16px knob with a 3px gap; never squeezed by the flex row -->
+			<span class="relative block h-5.5 w-10 shrink-0 rounded-full transition-colors {showHighlights ? 'bg-accent' : 'bg-(--track-off)'}" aria-hidden="true">
+				<span class="absolute top-0.75 left-0.75 h-4 w-4 rounded-full bg-(--knob) transition-transform {showHighlights ? 'translate-x-4.5' : ''}"></span>
 			</span>
 		</button>
 	</section>
@@ -99,22 +100,22 @@
 			{#each cards as c (c.title)}
 				<article class="card px-4 pt-4 pb-1 md:px-5 md:pt-5 md:pb-2">
 					<div class="mb-1.5 flex items-center justify-between md:mb-2">
-						<h2 class="label flex items-center gap-2 !text-[10px] md:!text-[11px]"><span class="h-1.5 w-1.5 rounded-[1px] bg-accent"></span>{c.title}</h2>
+						<h2 class="label flex items-center gap-2 text-[10px]! md:text-[11px]!"><span class="h-1.5 w-1.5 rounded-[1px] bg-accent"></span>{c.title}</h2>
 						{#if c.sort}
-							<button type="button" class="py-2 text-xs text-accent-fg hover:underline" onclick={() => seeAll(c.sort!)}>See all</button>
+							<button type="button" class="py-2 text-xs text-accent-fg hover:underline md:py-0" onclick={() => seeAll(c.sort!)}>See all</button>
 						{:else}
-							<a href="/exchanges" class="py-2 text-xs text-accent-fg hover:underline">See all</a>
+							<a href="/exchanges" class="py-2 text-xs text-accent-fg hover:underline md:py-0">See all</a>
 						{/if}
 					</div>
 					{#each c.rows as { r, value, chg } (r.coin + r.code)}
-						<a href="/exchanges/{r.code}?coin={r.coin}&cur={data.local}" class="num flex items-center gap-2.5 border-t border-line py-2.5 text-[13px] hover:text-accent-fg">
+						<a href="/exchanges/{r.code}?coin={r.coin}&cur={data.local}" class="num flex items-center gap-2.5 border-t border-line-soft py-2.5 text-[13px] hover:text-accent-fg">
 							<ProviderIcon src={r.icon} name={r.name} size={22} />
 							<span class="min-w-0 flex-1 truncate">{r.name}{#if data.all}<span class="ml-1.5 text-[10px] text-accent-fg">{displayCoin(r.coin)}</span>{/if}</span>
 							<span>{money(value, data.local)}</span>
-							<span class="min-w-[52px] text-right text-[11px] {tone(chg)}">{chg === null ? '—' : change(chg)}</span>
+							<span class="min-w-13 text-right text-[11px] {tone(chg)}">{chg === null ? '—' : change(chg)}</span>
 						</a>
 					{:else}
-						<p class="border-t border-line py-4 text-[13px] text-muted">{c.empty}</p>
+						<p class="border-t border-line-soft py-4 text-[13px] text-muted">{c.empty}</p>
 					{/each}
 				</article>
 			{/each}
@@ -126,15 +127,15 @@
 	</div>
 
 	<!-- FAQ -->
-	<section aria-labelledby="faq-h" class="border-y border-line">
+	<section aria-labelledby="faq-h" class="border-y border-line-mid">
 		<div class="flex items-center justify-between py-2.5 md:py-4">
-			<h2 id="faq-h" class="text-sm md:text-[15px]">Frequently asked questions</h2>
-			<button type="button" aria-expanded={faqOpen} aria-controls="faq-list" class="btn btn-sm !h-11 md:!h-9" onclick={() => (faqOpen = !faqOpen)}>{faqOpen ? 'Hide −' : 'Show +'}</button>
+			<h2 id="faq-h" class="text-sm tracking-normal md:text-[15px]">Frequently asked questions</h2>
+			<button type="button" aria-expanded={faqOpen} aria-controls="faq-list" class="btn btn-sm h-11! font-mono md:h-9! md:text-[11px]!" onclick={() => (faqOpen = !faqOpen)}>{faqOpen ? 'Hide −' : 'Show +'}</button>
 		</div>
 		{#if faqOpen}
 			<div id="faq-list" class="pb-2">
 				{#each faq as it (it.q)}
-					<details class="group border-t border-line">
+					<details class="group border-t border-line-soft">
 						<summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 text-[15px] [&::-webkit-details-marker]:hidden">
 							{it.q}<span aria-hidden="true" class="text-lg text-muted group-open:hidden">+</span><span aria-hidden="true" class="hidden text-lg text-muted group-open:inline">−</span>
 						</summary>
@@ -150,27 +151,27 @@
 
 <!-- News -->
 {#if data.posts.length}
-	<section aria-labelledby="news-h" class="mt-12 border-y border-line bg-surface md:mt-[100px]">
+	<section aria-labelledby="news-h" class="mt-12 border-y border-line-mid bg-surface md:mt-25">
 		<div class="wrap py-10 md:py-20">
 			<div class="mb-6 flex items-end justify-between gap-4 md:mb-10">
 				<div>
-					<p class="label mb-3 hidden !text-[11px] text-muted md:block">Journal</p>
+					<p class="label mb-3 hidden text-[11px]! text-muted md:block">Journal</p>
 					<h2 id="news-h" class="text-[26px] leading-[1.1] tracking-[-0.02em] md:text-[40px]">Latest <span class="text-accent">stablecoin</span> news</h2>
 				</div>
-				<a href="/blog" class="label py-2.5 !text-[10px] underline underline-offset-2 md:!text-[11px]">See all</a>
+				<a href="/blog" class="label py-2.5 text-[10px]! underline underline-offset-2 md:text-[11px]!">See all</a>
 			</div>
 			<div class="grid gap-4 md:grid-cols-4 md:gap-6">
 				{#each data.posts as p, i (p.slug)}
 					<article class="flex flex-col overflow-hidden rounded-2xl border border-line bg-bg {i === 3 ? 'max-md:hidden' : ''}">
 						{#if p.cover}
-							<img src={p.cover} alt="" loading="lazy" class="h-[180px] w-full object-cover md:h-[168px]" />
+							<img src={p.cover} alt="" loading="lazy" class="h-45 w-full object-cover md:h-42" />
 						{:else}
-							<div class="dots h-[180px] md:h-[168px]" aria-hidden="true"></div>
+							<div class="dots h-45 md:h-42" aria-hidden="true"></div>
 						{/if}
 						<div class="flex flex-1 flex-col gap-2.5 p-4 md:gap-3 md:p-5">
-							<p class="label !text-[9px] text-muted md:!text-[10px]">{p.category} · {longDate(p.date)}</p>
+							<p class="label text-[9px]! text-muted md:text-[10px]!">{p.category} · {longDate(p.date)}</p>
 							<h3 class="flex-1 text-lg leading-[1.35] tracking-[-0.01em]">{p.title}</h3>
-							<a href="/blog/{p.slug}" class="btn btn-cta btn-sm self-start" aria-label="Read: {p.title}">Read</a>
+							<a href="/blog/{p.slug}" class="btn btn-cta btn-sm h-auto! self-start font-mono px-4! py-3.5 md:px-3.5! md:py-2.5 md:text-[11px]!" aria-label="Read: {p.title}">Read</a>
 						</div>
 					</article>
 				{/each}

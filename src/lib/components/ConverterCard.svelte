@@ -64,10 +64,10 @@
 
 {#snippet picker(which: 'From' | 'To', value: string)}
 	<label class="flex min-w-0 flex-col gap-1.5">
-		<span class="label !text-[9px] text-muted">{which}</span>
-		<span class="field relative !h-[52px] cursor-pointer justify-between !bg-bg">
+		<span class="label text-[9px]! text-muted">{which}</span>
+		<span class="field relative h-13! cursor-pointer justify-between bg-bg!">
 			<span class="flex min-w-0 items-center gap-2.5">
-				<span aria-hidden="true" class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[9px] font-medium ring-1 ring-line">{isCoin(value) ? label(value).slice(0, 2).toUpperCase() : currencyMeta(value).flag}</span>
+				<span aria-hidden="true" class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#2b2f33] text-[9px] font-medium text-white">{isCoin(value) ? label(value).slice(0, 2).toUpperCase() : currencyMeta(value).flag}</span>
 				<span class="flex min-w-0 flex-col text-left">
 					<span class="text-sm">{label(value)}</span>
 					<span class="truncate text-[11px] text-muted">{name(value)}</span>
@@ -93,11 +93,11 @@
 <section class="card px-4 py-5 md:p-7" aria-label="Converter">
 	<div class="flex flex-col gap-3 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px_minmax(0,1fr)] md:items-end">
 		<label class="flex flex-col gap-1.5">
-			<span class="label !text-[9px] text-muted">Amount</span>
-			<span class="field !h-[52px] !bg-bg"><input bind:value={text} inputmode="decimal" aria-label="Amount" class="num !text-lg" /></span>
+			<span class="label text-[9px]! text-muted">Amount</span>
+			<span class="field h-13! bg-bg!"><input bind:value={text} inputmode="decimal" aria-label="Amount" class="num text-lg!" /></span>
 		</label>
 		{@render picker('From', from)}
-		<button type="button" class="btn !h-11 !w-11 self-center !px-0 md:self-auto" aria-label="Swap currencies" onclick={() => open(to, from)}><Icon name="swap" size={16} /></button>
+		<button type="button" class="btn h-11! w-11! self-center px-0! md:self-auto" aria-label="Swap currencies" onclick={() => open(to, from)}><Icon name="swap" size={16} /></button>
 		{@render picker('To', to)}
 	</div>
 	<div class="mt-7">
@@ -107,8 +107,8 @@
 			<span class="text-xl text-muted">{label(to)}</span>
 		</p>
 		<p class="mt-2.5 text-[13px]">Market rate · average of {count} exchange{count === 1 ? '' : 's'}{#if time}{' '}at {time} UTC{/if}</p>
-		<p class="num label mt-2 !text-[10px] !tracking-[0.06em] text-muted">1 {label(coin)} = {money(avg, local)} · 1 {local} = {avg ? num(1 / avg, 5) : '—'} {label(coin)}</p>
-		<p class="mt-3.5 max-w-[640px] text-xs leading-[1.6] text-muted">This is the average of what the exchanges we track are quoting right now. You will not get this exact rate: each platform sets its own price and may charge fees.</p>
+		<p class="num label mt-2 text-[10px]! tracking-[0.06em]! text-muted">1 {label(coin)} = {money(avg, local)} · 1 {local} = {avg ? num(1 / avg, 5) : '—'} {label(coin)}</p>
+		<p class="mt-3.5 max-w-160 text-xs leading-[1.6] text-muted">This is the average of what the exchanges we track are quoting right now. You will not get this exact rate: each platform sets its own price and may charge fees.</p>
 		<a href="/?coin={coin}&cur={local}" class="mt-3.5 inline-flex items-center gap-1.5 text-[13px] text-accent-fg underline">See every {label(coin)}/{local} rate <Icon name="arrow" size={12} /></a>
 	</div>
 </section>

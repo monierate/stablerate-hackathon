@@ -7,7 +7,7 @@
 {#if slot}
 	<div class="border-b border-accent bg-accent-soft" role="status">
 		<p class="wrap flex flex-wrap items-center justify-center gap-x-3 gap-y-1 py-2 text-center text-xs">
-			<span class="tag !border-accent !text-accent-fg">Ad preview</span>
+			<span class="tag border-accent! text-accent-fg!">Ad preview</span>
 			<span>{SLOTS[slot].name}, shown with a sample ad. It isn't live: visitors only see ads that have been booked.</span>
 			<a href="/advertise" class="text-accent-fg underline underline-offset-2">Back to advertising options</a>
 		</p>

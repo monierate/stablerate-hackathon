@@ -89,7 +89,7 @@
 	<p class="flex items-center justify-center text-sm text-muted" style="height: {height}px">Not enough history yet for this pair.</p>
 {:else}
 	<div class="flex gap-2">
-		<div class="num flex w-14 shrink-0 flex-col justify-between text-right font-mono text-[9px] text-muted md:w-16" style="height: {height}px" aria-hidden="true">
+		<div class="num flex w-14 shrink-0 flex-col justify-between text-right font-mono text-[9px] tracking-[0.16em] text-muted md:w-16" style="height: {height}px" aria-hidden="true">
 			{#each yTicks as t, i (i)}<span>{format(t)}</span>{/each}
 		</div>
 		<div class="min-w-0 flex-1">
@@ -125,10 +125,10 @@
 				</svg>
 				{#if hover !== null}
 					<div
-						class="card pointer-events-none absolute top-2 z-10 min-w-40 !rounded-lg px-3 py-2.5 text-xs"
+						class="card pointer-events-none absolute top-2 z-10 min-w-40 rounded-lg! px-3 py-2.5 text-xs"
 						style={x(hover) > width * 0.6 ? `right: ${width - x(hover) + 10}px` : `left: ${x(hover) + 10}px`}
 					>
-						<p class="label mb-1.5 !text-[9px] text-muted">{longDate(dates[hover])}</p>
+						<p class="label mb-1.5 text-[9px]! text-muted">{longDate(dates[hover])}</p>
 						{#each series as s (s.label)}
 							<p class="flex justify-between gap-4 py-0.5">
 								<span class="inline-flex items-center gap-1.5"><span class="h-0.5 w-2.5" style="background: {s.color}"></span>{s.label}</span>
@@ -141,7 +141,7 @@
 					</div>
 				{/if}
 			</div>
-			<div class="flex justify-between pt-2 font-mono text-[9px] text-muted uppercase" aria-hidden="true">
+			<div class="flex justify-between pt-2 font-mono text-[9px] tracking-[0.16em] text-muted uppercase" aria-hidden="true">
 				{#each xTicks as t, i (i)}<span>{shortDate(t)}</span>{/each}
 			</div>
 		</div>

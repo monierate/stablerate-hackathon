@@ -15,6 +15,6 @@
 	}
 </script>
 
-<button type="button" class="btn !w-11 !px-0 md:!w-10" onclick={toggle} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+<button type="button" class="btn w-11! px-0! md:w-10!" onclick={toggle} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
 	<Icon name={theme === 'dark' ? 'sun' : 'moon'} />
 </button>

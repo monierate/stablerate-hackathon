@@ -1,5 +1,5 @@
 <script lang="ts">
-	let { size = 32, wordmark = true }: { size?: number; wordmark?: boolean } = $props();
+	let { size = 32, wordmark = true, text }: { size?: number; wordmark?: boolean; text?: number } = $props();
 	const w = $derived(Math.round((size * 326) / 444));
 </script>
 
@@ -9,6 +9,6 @@
 		<path d="m410.17,236.34v108.58c0,3.37-1.11,6.77-3.47,9.2-2.36,2.45-5.5,3.8-8.87,3.83l-94.67-.03c-1.24,0-2.26,1.01-2.26,2.26v94.71c0,4.06-2,7.85-5.46,10.21-2.13,1.47-4.74,2.09-7.36,2.09h-108.75c-4.42,0-8.51-2.29-10.8-6.28-1.11-1.96-1.54-4.22-1.54-6.48v-108.81c0-6.81,5.53-12.34,12.34-12.3l94.67-.03c1.24,0,2.23-1.01,2.23-2.23v-94.67c0-6.84,5.56-12.37,12.34-12.34l109.27-.03c3.24,0,6.38,1.31,8.7,3.63,2.29,2.29,3.63,5.46,3.63,8.71Z" />
 	</svg>
 	{#if wordmark}
-		<span class="font-medium tracking-[-0.03em]" style="font-size: {Math.round(size * 0.62)}px">stablerate</span>
+		<span class="font-medium tracking-[-0.03em]" style="font-size: {text ?? Math.round(size * 0.62)}px">stablerate</span>
 	{/if}
 </span>
