@@ -190,41 +190,41 @@
 	{#if !filtered.length}
 		<div class="card mt-4 md:mt-0"><Empty>{rows.length ? 'No exchange matches these filters.' : 'No exchange is quoting this pair right now.'}</Empty></div>
 	{:else}
-		<!-- Table (desktop) -->
-		<div class="card hidden overflow-x-auto md:block" onscroll={(e) => (slid = e.currentTarget.scrollLeft > 0)}>
-			<table class="num w-full min-w-245 border-collapse text-sm">
+		<!-- Table: on narrow screens the exchange column stays while the rest slides -->
+		<div class="card mt-4 overflow-x-auto md:mt-0" onscroll={(e) => (slid = e.currentTarget.scrollLeft > 0)}>
+			<table class="num w-full min-w-205 border-collapse text-[13px] md:min-w-245 md:text-sm">
 				<thead>
-					<tr class="label text-[10px]! text-muted">
-						<th scope="col" class="w-10 py-4 pl-5 font-normal"><span class="sr-only">Alert</span></th>
-						<th scope="col" class="w-8 px-3 py-4 text-left font-normal">#</th>
-						<th scope="col" class="sticky left-0 z-1 bg-surface {slid ? 'shadow-[10px_0_10px_-10px_rgb(0_0_0/0.45)]' : ''} px-3 py-4 text-left font-normal">Exchange</th>
-						<th scope="col" aria-sort={ariaSort('buy')} class="px-3 py-4 text-right font-normal">{@render sortHead('buy', 'Buy price', 'text-[10px]!')}</th>
-						<th scope="col" aria-sort={ariaSort('sell')} class="px-3 py-4 text-right font-normal">{@render sortHead('sell', 'Sell price', 'text-[10px]!')}</th>
-						<th scope="col" aria-sort={ariaSort('spread')} class="px-3 py-4 text-right font-normal">{@render sortHead('spread', 'Spread', 'text-[10px]!')}</th>
-						<th scope="col" aria-sort={ariaSort('updated')} class="px-3 py-4 text-right font-normal">{@render sortHead('updated', 'Updated', 'text-[10px]!')}</th>
-						<th scope="col" class="py-4 pr-5 pl-3 text-right font-normal">Last 7 days</th>
+					<tr class="label text-[9px]! text-muted md:text-[10px]!">
+						<th scope="col" class="hidden w-10 py-4 pl-5 font-normal md:table-cell"><span class="sr-only">Alert</span></th>
+						<th scope="col" class="w-8 py-3 pr-1 pl-3.5 text-left font-normal md:px-3 md:py-4">#</th>
+						<th scope="col" class="sticky left-0 z-1 bg-surface {slid ? 'shadow-[10px_0_10px_-10px_rgb(0_0_0/0.45)]' : ''} px-2 py-3 text-left font-normal md:px-3 md:py-4">Exchange</th>
+						<th scope="col" aria-sort={ariaSort('buy')} class="px-3 py-3 text-right font-normal md:py-4">{@render sortHead('buy', 'Buy price', 'text-[9px]! md:text-[10px]!')}</th>
+						<th scope="col" aria-sort={ariaSort('sell')} class="px-3 py-3 text-right font-normal md:py-4">{@render sortHead('sell', 'Sell price', 'text-[9px]! md:text-[10px]!')}</th>
+						<th scope="col" aria-sort={ariaSort('spread')} class="px-3 py-3 text-right font-normal md:py-4">{@render sortHead('spread', 'Spread', 'text-[9px]! md:text-[10px]!')}</th>
+						<th scope="col" aria-sort={ariaSort('updated')} class="px-3 py-3 text-right font-normal md:py-4">{@render sortHead('updated', 'Updated', 'text-[9px]! md:text-[10px]!')}</th>
+						<th scope="col" class="py-3 pr-3.5 pl-3 text-right font-normal md:py-4 md:pr-5">Last 7 days</th>
 					</tr>
 				</thead>
 				<tbody>
 					{#each shown as r, i (r.coin + r.code)}
 						<tr class="group border-t border-line-soft hover:bg-surface-2">
-							<td class="py-3.5 pl-5">
+							<td class="hidden py-3.5 pl-5 md:table-cell">
 								<a href={PRO} target="_blank" rel="noopener" aria-label="Set a price alert for {r.name} on Monierate Pro" title="Set a price alert" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line text-muted hover:text-fg">
 									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
 								</a>
 							</td>
-							<td class="px-3 py-3.5 text-muted">{i + 1}</td>
-							<td class="sticky left-0 z-1 bg-surface {slid ? 'shadow-[10px_0_10px_-10px_rgb(0_0_0/0.45)]' : ''} px-3 py-3.5 group-hover:bg-surface-2">
+							<td class="py-3 pr-1 pl-3.5 text-muted md:px-3 md:py-3.5">{i + 1}</td>
+							<td class="sticky left-0 z-1 bg-surface {slid ? 'shadow-[10px_0_10px_-10px_rgb(0_0_0/0.45)]' : ''} px-2 py-3 group-hover:bg-surface-2 md:px-3 md:py-3.5">
 								<a href={href(r)} class="inline-flex items-center gap-2.5 whitespace-nowrap hover:text-accent-fg">
 									<ProviderIcon src={r.icon} name={r.name} size={26} />
-									<span>{r.name}</span>
+									<span class="max-w-30 truncate md:max-w-none">{r.name}</span>
 								</a>
 							</td>
-							<td class="px-3 py-3.5 text-right whitespace-nowrap">{money(r.buy, local)}{#if r.buyChange !== null}<span class="ml-1.5 text-[11px] {tone(r.buyChange)}">{change(r.buyChange)}</span>{/if}</td>
-							<td class="px-3 py-3.5 text-right whitespace-nowrap">{money(r.sell, local)}{#if r.sellChange !== null}<span class="ml-1.5 text-[11px] {tone(r.sellChange)}">{change(r.sellChange)}</span>{/if}</td>
-							<td class="px-3 py-3.5 text-right text-muted">{money(r.spread, local)}</td>
-							<td class="px-3 py-3.5 text-right whitespace-nowrap text-muted">{ago(r.updated, now)}</td>
-							<td class="py-2 pr-5 pl-3 text-right">
+							<td class="px-3 py-3 text-right md:py-3.5 whitespace-nowrap">{money(r.buy, local)}{#if r.buyChange !== null}<span class="ml-1.5 text-[11px] {tone(r.buyChange)}">{change(r.buyChange)}</span>{/if}</td>
+							<td class="px-3 py-3 text-right md:py-3.5 whitespace-nowrap">{money(r.sell, local)}{#if r.sellChange !== null}<span class="ml-1.5 text-[11px] {tone(r.sellChange)}">{change(r.sellChange)}</span>{/if}</td>
+							<td class="px-3 py-3 text-right md:py-3.5 text-muted">{money(r.spread, local)}</td>
+							<td class="px-3 py-3 text-right md:py-3.5 whitespace-nowrap text-muted">{ago(r.updated, now)}</td>
+							<td class="py-2 pr-3.5 pl-3 text-right md:pr-5">
 								{#if r.week.length > 1}
 									<Sparkline values={r.week} width={140} height={32} color="var(--accent)" label="Last 7 days for {r.name}" />
 								{:else}
@@ -235,27 +235,6 @@
 					{/each}
 				</tbody>
 			</table>
-		</div>
-
-		<!-- List (mobile) -->
-		<div class="card mt-4 overflow-hidden md:hidden">
-			<div class="label grid grid-cols-[28px_minmax(0,1fr)_92px_92px] gap-2 px-3.5 py-3 text-[9px]! text-muted">
-				<span>#</span><span>Exchange</span><span class="flex justify-end">{@render sortHead('buy', 'Buy', 'text-[9px]!')}</span><span class="flex justify-end">{@render sortHead('sell', 'Sell', 'text-[9px]!')}</span>
-			</div>
-			{#each shown as r, i (r.coin + r.code)}
-				<a href={href(r)} class="num grid grid-cols-[28px_minmax(0,1fr)_92px_92px] items-center gap-2 border-t border-line-soft px-3.5 py-3 text-[13px]">
-					<span class="text-muted">{i + 1}</span>
-					<span class="flex min-w-0 items-center gap-2">
-						<ProviderIcon src={r.icon} name={r.name} size={24} />
-						<span class="flex min-w-0 flex-col">
-							<span class="truncate">{r.name}</span>
-							<span class="text-[11px] text-muted">{ago(r.updated, now)}</span>
-						</span>
-					</span>
-					<span class="flex flex-col text-right"><span>{money(r.buy, local)}</span><span class="text-[10px] {tone(r.buyChange)}">{r.buyChange === null ? '' : change(r.buyChange)}</span></span>
-					<span class="flex flex-col text-right"><span>{money(r.sell, local)}</span><span class="text-[10px] {tone(r.sellChange)}">{r.sellChange === null ? '' : change(r.sellChange)}</span></span>
-				</a>
-			{/each}
 		</div>
 
 		{#if shown.length < filtered.length}
