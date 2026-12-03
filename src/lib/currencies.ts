@@ -52,3 +52,6 @@ export function currencyMeta(code: string): LocalCurrency {
 		}
 	);
 }
+
+/** "Nigerian Naira": currency names in title case, as the converter shows them. */
+export const currencyTitle = (code: string) => currencyMeta(code).name.replace(/\b\w/g, (c) => c.toUpperCase());
