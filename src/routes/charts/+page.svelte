@@ -20,6 +20,7 @@
 	const q = (o: Record<string, string>) => '?' + new URLSearchParams({ coin: data.coin, cur: data.local, range: data.range, ...o }).toString();
 
 	let tableView = $state(false);
+	let allMarkets = $state(false);
 	const avgSpread = $derived(b.stats.buy && b.stats.sell ? b.stats.buy - b.stats.sell : null);
 	const rangeChange = $derived(data.history.length > 1 ? (data.history[data.history.length - 1].close / data.history[0].open - 1) * 100 : null);
 
@@ -200,7 +201,17 @@
 
 	<section class="card overflow-hidden" aria-labelledby="am-h">
 		<div class="px-4 pt-4 md:px-6 md:pt-5"><h2 id="am-h" class="text-lg">{coin} across markets</h2><p class="mt-1 text-[13px] leading-normal text-muted">The same stablecoin priced in each local currency, against that country's official rate.</p></div>
-		<div class="mt-3 overflow-x-auto">
+		<ul class="mt-3 md:hidden">
+			{#each (allMarkets ? data.markets : data.markets.slice(0, 5)) as m (m.local)}
+				<li class="border-t border-line"><a href="/charts?coin={data.coin}&cur={m.local}&range={data.range}" class="num grid grid-cols-[minmax(0,1fr)_88px_auto] items-center gap-3 px-4 py-3">
+					<span class="min-w-0"><span class="block truncate text-sm">{currencyMeta(m.local).country} <span class="label !text-[9px] text-muted">{m.local}</span></span><span class="text-xs text-muted">{money(m.avg, m.local)}</span></span>
+					{#if m.trend.length > 1}<Sparkline values={m.trend} width={88} height={26} label="{currencyMeta(m.local).country}, 14-day trend" />{:else}<span></span>{/if}
+					<span class="text-right"><span class="block text-sm">{pct(m.premium)}</span><span class="text-[11px] {m.change30d === null ? 'text-muted' : m.change30d >= 0 ? 'text-up' : 'text-down'}">{change(m.change30d)}</span></span>
+				</a></li>
+			{/each}
+		</ul>
+		{#if data.markets.length > 5 && !allMarkets}<button type="button" class="block w-full border-t border-line p-3 text-center text-[13px] text-accent-fg underline md:hidden" onclick={() => (allMarkets = true)}>All markets</button>{/if}
+		<div class="mt-3 hidden overflow-x-auto md:block">
 			<table class="num w-full min-w-[900px] text-sm">
 				<thead><tr class="label !text-[9px] text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Market</th><th scope="col" class="px-3 py-2.5 text-right font-normal">{coin} rate</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Official rate</th><th scope="col" class="w-[220px] px-3 py-2.5 text-left font-normal">Premium</th><th scope="col" class="px-3 py-2.5 text-right font-normal">30D change</th><th scope="col" class="px-4 py-2.5 text-right font-normal md:px-6">14D trend</th></tr></thead>
 				<tbody>
@@ -223,12 +234,12 @@
 		<section class="card overflow-hidden" aria-labelledby="cmp-h">
 			<div class="px-4 pt-4 md:px-6 md:pt-5"><h2 id="cmp-h" class="text-lg">Stablecoins compared in {meta.country}</h2><p class="mt-1 text-[13px] leading-normal text-muted">Which dollar stablecoin is cheapest to trade, and how many exchanges carry it.</p></div>
 			<div class="mt-3 overflow-x-auto">
-				<table class="num w-full min-w-[560px] text-sm">
-					<thead><tr class="label !text-[9px] text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Coin</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Mid rate</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Spread</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Exchanges</th><th scope="col" class="px-4 py-2.5 text-right font-normal md:px-6">30D</th></tr></thead>
+				<table class="num w-full text-sm md:min-w-[560px]">
+					<thead><tr class="label !text-[9px] text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Coin</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Mid rate</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Spread</th><th scope="col" class="hidden px-3 py-2.5 text-right font-normal md:table-cell">Exchanges</th><th scope="col" class="px-4 py-2.5 text-right font-normal md:px-6">30D</th></tr></thead>
 					<tbody>
 						{#each data.compare as c (c.coin)}
 							{@const sp = c.stats.buy && c.stats.sell ? c.stats.buy - c.stats.sell : null}{@const ch = data.coin30[c.coin] ?? null}
-							<tr class="border-t border-line {c.coin === data.coin ? 'bg-accent-soft' : 'hover:bg-surface-2'}"><td class="px-4 py-3 md:px-6"><a href={q({ coin: c.coin })} class="hover:text-accent-fg"><span class="label !text-[11px]">{displayCoin(c.coin)}</span></a></td><td class="px-3 py-3 text-right">{money(c.stats.avg, data.local)}</td><td class="px-3 py-3 text-right">{money(sp, data.local)}{#if sp && c.stats.avg}<span class="ml-1.5 text-[11px] text-muted">{num((sp / c.stats.avg) * 100, 2)}%</span>{/if}</td><td class="px-3 py-3 text-right">{c.providers.length}</td><td class="px-4 py-3 text-right md:px-6 {ch === null ? 'text-muted' : ch >= 0 ? 'text-up' : 'text-down'}">{change(ch)}</td></tr>
+							<tr class="border-t border-line {c.coin === data.coin ? 'bg-accent-soft' : 'hover:bg-surface-2'}"><td class="px-4 py-3 md:px-6"><a href={q({ coin: c.coin })} class="hover:text-accent-fg"><span class="label !text-[11px]">{displayCoin(c.coin)}</span></a></td><td class="px-3 py-3 text-right">{money(c.stats.avg, data.local)}</td><td class="px-3 py-3 text-right">{money(sp, data.local)}{#if sp && c.stats.avg}<span class="ml-1.5 hidden text-[11px] text-muted md:inline">{num((sp / c.stats.avg) * 100, 2)}%</span>{/if}</td><td class="hidden px-3 py-3 text-right md:table-cell">{c.providers.length}</td><td class="px-4 py-3 text-right md:px-6 {ch === null ? 'text-muted' : ch >= 0 ? 'text-up' : 'text-down'}">{change(ch)}</td></tr>
 						{/each}
 					</tbody>
 				</table>

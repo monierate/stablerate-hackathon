@@ -76,8 +76,9 @@
 		</div>
 	</section>
 
-	<div class="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(340px,2fr)]">
-		<div class="flex flex-col gap-6">
+	<div class="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(340px,2fr)] lg:gap-8">
+		<!-- On mobile the booking form comes before Platform features, as on the mobile board. -->
+		<div class="flex flex-col gap-6 max-lg:contents">
 			{#each groups as g (g)}
 				<section class="card overflow-hidden" aria-labelledby="g-{g}">
 					<h2 id="g-{g}" class="px-4 pt-5 text-lg md:px-6 md:text-xl">{g}</h2>
@@ -93,7 +94,7 @@
 					{#if g === 'Blog sponsorships'}<p class="border-t border-line px-4 py-3 text-xs text-muted md:px-6">We do not accept articles that do not meet our <a href={AD_NOTES.guidelines} target="_blank" rel="noopener" class="text-accent-fg underline underline-offset-2">content guidelines</a>.</p>{/if}
 				</section>
 			{/each}
-			<section aria-labelledby="pf-h" class="flex flex-col gap-4 pt-4">
+			<section aria-labelledby="pf-h" class="flex flex-col gap-4 pt-4 max-lg:order-last">
 				<h2 id="pf-h" class="label !text-[10px] text-muted">Platform features</h2>
 				<div class="grid gap-4 md:grid-cols-2">
 					<div class="card flex flex-col gap-4 p-5">

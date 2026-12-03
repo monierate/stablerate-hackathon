@@ -111,7 +111,10 @@
 
 	<section class="card overflow-hidden" aria-labelledby="map-h">
 		<h2 id="map-h" class="px-4 pt-5 text-lg md:px-6 md:text-[22px]">Where each number on Stablerate comes from</h2>
-		<div class="mt-3 overflow-x-auto">
+		<ul class="mt-3 md:hidden">
+			{#each map as [a, b, c], i (i)}<li class="flex items-center justify-between gap-3 border-t border-line px-4 py-3"><span class="min-w-0"><span class="block text-sm">{a}</span><span class="text-xs text-muted">{b}</span></span><span class="tag shrink-0">{c}</span></li>{/each}
+		</ul>
+		<div class="mt-3 hidden overflow-x-auto md:block">
 			<table class="w-full min-w-[560px] text-sm">
 				<thead><tr class="label !text-[9px] text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Page</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Data</th><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Provider</th></tr></thead>
 				<tbody>{#each map as [a, b, c], i (i)}<tr class="border-t border-line"><td class="px-4 py-3.5 md:px-6">{a}</td><td class="px-3 py-3.5 text-muted">{b}</td><td class="px-4 py-3.5 md:px-6"><span class="tag">{c}</span></td></tr>{/each}</tbody>

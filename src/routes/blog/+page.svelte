@@ -36,7 +36,7 @@
 	</div>
 
 	{#if data.featured}
-		<section aria-label="Featured" class="grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,1.1fr)_minmax(0,1fr)] md:gap-6">
+		<section aria-label="Featured" class="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,1.1fr)_minmax(0,1fr)] md:gap-6">
 			<a href="/blog/{data.featured.slug}" class="group flex flex-col gap-3 md:gap-4">
 				{@render cover(data.featured, 'h-[220px] rounded-2xl md:h-[420px]')}
 				<span class="label !text-[9px] text-accent-fg md:!text-[10px]">{data.featured.category}</span>
@@ -66,7 +66,7 @@
 		</section>
 	{/if}
 
-	<section aria-labelledby="ln-h" class="grid items-start gap-8 border-line md:grid-cols-[minmax(0,2.4fr)_minmax(300px,1fr)] md:gap-12 md:border-t md:pt-12">
+	<section aria-labelledby="ln-h" class="grid grid-cols-[minmax(0,1fr)] items-start gap-8 border-line md:grid-cols-[minmax(0,2.4fr)_minmax(300px,1fr)] md:gap-12 md:border-t md:pt-12">
 		<div>
 			<div class="mb-3 flex flex-col gap-3.5 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-4">
 				<h2 id="ln-h" class="text-[32px] tracking-[-0.03em] md:text-5xl">Latest</h2>

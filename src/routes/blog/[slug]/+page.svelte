@@ -5,6 +5,7 @@
 	import { displayCoin } from '#lib/coins.ts';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
+	import Icon from '#lib/components/Icon.svelte';
 
 	let { data } = $props();
 	const p = $derived(data.post);
@@ -50,6 +51,14 @@
 	{#if p.cover}<meta property="og:image" content={p.cover} />{/if}
 </svelte:head>
 
+{#snippet shareButtons(cls: string)}
+<div class="flex gap-2 {cls}">
+		<a href="https://www.linkedin.com/sharing/share-offsite/?url={share}" target="_blank" rel="noopener" class="btn !w-10 !px-0 font-sans !text-xs !normal-case !tracking-normal" aria-label="Share on LinkedIn">in</a>
+		<a href="https://x.com/intent/post?url={share}&text={text}" target="_blank" rel="noopener" class="btn !w-10 !px-0 font-sans !text-xs !normal-case !tracking-normal" aria-label="Share on X">X</a>
+		<button type="button" class="btn !w-10 !px-0 font-sans !text-xs" aria-label={copied ? 'Link copied' : 'Copy link'} onclick={copy}>{copied ? '✓' : '⧉'}</button>
+	</div>
+{/snippet}
+
 {#snippet liveBox()}
 	{#if data.live}
 		<aside class="not-prose my-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-accent bg-surface p-5" aria-label="Live rates">
@@ -72,6 +81,7 @@
 		<p class="label !text-[10px] text-accent-fg md:!text-[11px]">{p.category}</p>
 		<h1 class="mt-3 text-[32px] leading-[1.1] tracking-[-0.03em] md:mt-4 md:text-[52px] md:leading-[1.08]">{p.title}</h1>
 		<p class="mt-3.5 text-xs text-muted md:mt-[18px] md:text-[13px]">{p.author} · {longDate(p.date)} · {p.readingMinutes} min read</p>
+		{@render shareButtons('mt-4 lg:hidden')}
 	</header>
 
 	<div class="mx-auto mt-6 max-w-[1100px] md:mt-10">
@@ -80,11 +90,7 @@
 
 	<div class="mt-8 grid gap-8 md:mt-12 lg:grid-cols-[240px_minmax(0,680px)_1fr] lg:gap-12">
 		<aside class="flex flex-col gap-8 lg:sticky lg:top-6 lg:self-start">
-			<div class="flex gap-2">
-				<a href="https://www.linkedin.com/sharing/share-offsite/?url={share}" target="_blank" rel="noopener" class="btn !w-10 !px-0 font-sans !text-xs !normal-case !tracking-normal" aria-label="Share on LinkedIn">in</a>
-				<a href="https://x.com/intent/post?url={share}&text={text}" target="_blank" rel="noopener" class="btn !w-10 !px-0 font-sans !text-xs !normal-case !tracking-normal" aria-label="Share on X">X</a>
-				<button type="button" class="btn !w-10 !px-0 font-sans !text-xs" aria-label={copied ? 'Link copied' : 'Copy link'} onclick={copy}>{copied ? '✓' : '⧉'}</button>
-			</div>
+			{@render shareButtons('hidden lg:flex')}
 			{#if p.toc.length}
 				<nav aria-labelledby="toc-h" class="hidden lg:block">
 					<p id="toc-h" class="label mb-3 !text-[10px] text-muted">In this article</p>
@@ -103,6 +109,12 @@
 		</aside>
 
 		<article class="min-w-0">
+			{#if p.toc.length}
+				<details class="card mb-4 lg:hidden">
+					<summary class="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 text-[13px] [&::-webkit-details-marker]:hidden">In this article<Icon name="chev" size={12} /></summary>
+					<nav aria-label="In this article" class="border-t border-line px-4 py-2">{#each p.toc as t (t.id)}<a href="#{t.id}" class="block py-2 text-[13px] text-muted hover:text-fg">{t.text}</a>{/each}</nav>
+				</details>
+			{/if}
 			{#if p.summary}<div class="card mb-[18px] p-5 text-[15px] leading-[1.65]">In short: {p.summary}</div>{/if}
 			<div class="prose-sr">{@html parts[0]}</div>
 			{@render liveBox()}

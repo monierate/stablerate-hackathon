@@ -98,7 +98,8 @@
 	{/if}
 </header>
 
-<!-- Search and ticker (mobile) -->
+<!-- Search and ticker (mobile, homepage board only) -->
+{#if home}
 <div class="md:hidden">
 	<form action="/search" class="wrap pt-3" role="search">
 		<label class="field"><span class="text-muted"><Icon name="search" size={14} /></span><span class="sr-only">Search</span><input type="search" name="q" placeholder="Search exchange or coin" /></label>
@@ -107,3 +108,4 @@
 		{#each ticks.slice(0, 8) as t (t.coin + t.local)}{@render tick(t, true)}{/each}
 	</div>
 </div>
+{/if}

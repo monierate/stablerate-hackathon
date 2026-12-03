@@ -83,21 +83,22 @@
 					<th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Exchange</th>
 					<th scope="col" class="hidden px-3 py-2.5 text-right font-normal md:table-cell">Rate</th>
 					<th scope="col" class="px-3 py-2.5 text-right font-normal">You get</th>
-					<th scope="col" class="px-4 py-2.5 text-right font-normal md:px-6">Vs best</th>
+					<th scope="col" class="hidden px-4 py-2.5 text-right font-normal md:table-cell md:px-6">Vs best</th>
 				</tr>
 			</thead>
 			<tbody>
 				{#each shown as e, i (e.row.code)}
+					{@const vs = i ? (sell ? '−' + money(-e.diff, data.local) : '−' + num(-e.diff, 4)) : 'Best'}
 					<tr class="border-t border-line hover:bg-surface-2">
 						<td class="px-4 py-3 md:px-6">
 							<a href="/exchanges/{e.row.code}?coin={data.coin}&cur={data.local}" class="flex items-center gap-2.5">
 								<ProviderIcon src={e.row.icon} name={e.row.name} size={28} />
-								<span class="flex min-w-0 flex-col"><span class="truncate">{e.row.name}</span><span class="text-[11px] text-muted">{ago(e.row.updated, now)}</span></span>
+								<span class="flex min-w-0 flex-col"><span class="truncate">{e.row.name}</span><span class="text-[11px] text-muted"><span class="md:hidden">{money(e.rate, data.local)} · </span>{ago(e.row.updated, now)}</span></span>
 							</a>
 						</td>
 						<td class="hidden px-3 py-3 text-right text-muted md:table-cell">{money(e.rate, data.local)}</td>
-						<td class="px-3 py-3 text-right">{out(e.out)}</td>
-						<td class="px-4 py-3 text-right md:px-6 {i ? 'text-down' : 'text-up'}">{i ? (sell ? '−' + money(-e.diff, data.local) : '−' + num(-e.diff, 4)) : 'Best'}</td>
+						<td class="py-3 pr-4 pl-3 text-right md:pr-3"><span class="block">{out(e.out)}</span><span class="block text-[11px] md:hidden {i ? 'text-down' : 'text-up'}">{vs}</span></td>
+						<td class="hidden px-4 py-3 text-right md:table-cell md:px-6 {i ? 'text-down' : 'text-up'}">{vs}</td>
 					</tr>
 				{/each}
 			</tbody>

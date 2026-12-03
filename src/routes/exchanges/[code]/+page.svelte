@@ -203,10 +203,10 @@
 				</section>
 			</div>
 
-			<div class="grid gap-4 md:grid-cols-3">
-				<div class="card p-[18px]"><p class="label !text-[9px] text-muted">Rank · buying {coin}</p><p class="mt-2 text-2xl">{buyRank ? `#${buyRank}` : '—'} <span class="text-sm text-muted">of {quoting} exchanges</span></p></div>
-				<div class="card p-[18px]"><p class="label !text-[9px] text-muted">Rank · selling {coin}</p><p class="mt-2 text-2xl">{sellRank ? `#${sellRank}` : '—'} <span class="text-sm text-muted">of {quoting} exchanges</span></p></div>
-				<div class="card p-[18px]"><p class="label !text-[9px] text-muted">Vs market average</p><p class="num mt-2 text-2xl">{signed(vsMarket, local)} <span class="text-sm text-muted">buy price</span></p></div>
+			<div class="grid grid-cols-3 gap-2 md:gap-4">
+				<div class="card p-3 text-center md:p-[18px] md:text-left"><p class="label !text-[8px] text-muted md:!text-[9px]"><span class="md:hidden">Buy rank</span><span class="hidden md:inline">Rank · buying {coin}</span></p><p class="mt-1.5 text-lg md:mt-2 md:text-2xl">{buyRank ? `#${buyRank}` : '—'} <span class="hidden text-sm text-muted md:inline">of {quoting} exchanges</span></p></div>
+				<div class="card p-3 text-center md:p-[18px] md:text-left"><p class="label !text-[8px] text-muted md:!text-[9px]"><span class="md:hidden">Sell rank</span><span class="hidden md:inline">Rank · selling {coin}</span></p><p class="mt-1.5 text-lg md:mt-2 md:text-2xl">{sellRank ? `#${sellRank}` : '—'} <span class="hidden text-sm text-muted md:inline">of {quoting} exchanges</span></p></div>
+				<div class="card p-3 text-center md:p-[18px] md:text-left"><p class="label !text-[8px] text-muted md:!text-[9px]"><span class="md:hidden">Vs avg</span><span class="hidden md:inline">Vs market average</span></p><p class="num mt-1.5 text-lg md:mt-2 md:text-2xl">{signed(vsMarket, local, 2)} <span class="hidden text-sm text-muted md:inline">buy price</span></p></div>
 			</div>
 
 			<section class="card relative overflow-hidden" aria-labelledby="ohlc-h">
@@ -217,10 +217,10 @@
 				{#if ohlc.length}
 					<div class="overflow-x-auto">
 						<table class="num w-full text-[13px]">
-							<thead><tr class="label !text-[9px] text-muted"><th scope="col" class="px-4 py-3 text-left font-normal md:px-5">Date</th><th scope="col" class="px-3 py-3 text-right font-normal">Open</th><th scope="col" class="px-3 py-3 text-right font-normal">High</th><th scope="col" class="px-3 py-3 text-right font-normal">Low</th><th scope="col" class="px-3 py-3 text-right font-normal">Close</th><th scope="col" class="px-4 py-3 text-right font-normal md:px-5">Change</th></tr></thead>
+							<thead><tr class="label !text-[9px] text-muted"><th scope="col" class="px-4 py-3 text-left font-normal md:px-5">Date</th><th scope="col" class="hidden px-3 py-3 text-right font-normal md:table-cell">Open</th><th scope="col" class="px-3 py-3 text-right font-normal">High</th><th scope="col" class="px-3 py-3 text-right font-normal">Low</th><th scope="col" class="px-3 py-3 text-right font-normal">Close</th><th scope="col" class="hidden px-4 py-3 text-right font-normal md:table-cell md:px-5">Change</th></tr></thead>
 							<tbody>
 								{#each ohlc as r (r.date)}
-									<tr class="border-t border-line hover:bg-surface-2"><td class="px-4 py-3 md:px-5">{longDate(r.date)}</td><td class="px-3 py-3 text-right">{money(r.open, local)}</td><td class="px-3 py-3 text-right">{money(r.high, local)}</td><td class="px-3 py-3 text-right">{money(r.low, local)}</td><td class="px-3 py-3 text-right">{money(r.close, local)}</td><td class="px-4 py-3 text-right md:px-5 {r.chg === null ? 'text-muted' : r.chg >= 0 ? 'text-up' : 'text-down'}">{r.chg === null ? '—' : change(r.chg)}</td></tr>
+									<tr class="border-t border-line hover:bg-surface-2"><td class="px-4 py-3 md:px-5"><span class="md:hidden">{shortDate(r.date)}</span><span class="hidden md:inline">{longDate(r.date)}</span></td><td class="hidden px-3 py-3 text-right md:table-cell">{money(r.open, local)}</td><td class="px-3 py-3 text-right">{money(r.high, local)}</td><td class="px-3 py-3 text-right">{money(r.low, local)}</td><td class="px-3 py-3 text-right">{money(r.close, local)}</td><td class="hidden px-4 py-3 text-right md:table-cell md:px-5 {r.chg === null ? 'text-muted' : r.chg >= 0 ? 'text-up' : 'text-down'}">{r.chg === null ? '—' : change(r.chg)}</td></tr>
 									{/each}
 							</tbody>
 						</table>
@@ -257,7 +257,7 @@
 						<p class="mt-1.5 text-[13px] leading-normal text-muted">Over the last 30 days the price moved between {money(stats[1].lo, local)} and {money(stats[1].hi, local)}, averaging {money(stats[1].avg, local)} and finishing {stats[1].chg! >= 0 ? 'up' : 'down'} {num(Math.abs(stats[1].chg!), 1)}%.</p>
 					{/if}
 					<div class="mt-3 overflow-x-auto">
-						<table class="num w-full min-w-[340px] text-[13px]">
+						<table class="num w-full text-xs md:text-[13px]">
 							<thead><tr class="label !text-[9px] text-muted"><th scope="col" class="py-2.5 text-left font-normal">Period</th><th scope="col" class="px-2 py-2.5 text-right font-normal">High</th><th scope="col" class="px-2 py-2.5 text-right font-normal">Low</th><th scope="col" class="px-2 py-2.5 text-right font-normal">Average</th><th scope="col" class="py-2.5 text-right font-normal">Change</th></tr></thead>
 							<tbody>
 								{#each stats as s (s.d)}
@@ -302,10 +302,10 @@
 				<div class="card overflow-hidden">
 					<h3 class="px-4 py-[18px] text-lg md:px-5">Stablecoin pairs on {p.name}</h3>
 					<table class="num w-full text-[13px]">
-						<thead><tr class="label !text-[9px] text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-5">Pair</th><th scope="col" class="px-2 py-2.5 text-right font-normal">Buy</th><th scope="col" class="px-2 py-2.5 text-right font-normal">Sell</th><th scope="col" class="px-4 py-2.5 text-right font-normal md:px-5">Updated</th></tr></thead>
+						<thead><tr class="label !text-[9px] text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-5">Pair</th><th scope="col" class="px-2 py-2.5 text-right font-normal">Buy</th><th scope="col" class="px-2 py-2.5 text-right font-normal">Sell</th><th scope="col" class="hidden px-4 py-2.5 text-right font-normal md:table-cell md:px-5">Updated</th></tr></thead>
 						<tbody>
 							{#each data.pairs as x (x.coin + x.local)}
-								<tr class="border-t border-line hover:bg-surface-2"><td class="px-4 py-3.5 md:px-5"><a href="?coin={x.coin}&cur={x.local}" class="hover:text-accent-fg">{displayCoin(x.coin)}/{x.local}</a></td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_buy, x.local)}</td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_sell, x.local)}</td><td class="px-4 py-3.5 text-right text-muted md:px-5">{ago(x.rate.timestamp, now)}</td></tr>
+								<tr class="border-t border-line hover:bg-surface-2"><td class="px-4 py-3.5 md:px-5"><a href="?coin={x.coin}&cur={x.local}" class="hover:text-accent-fg">{displayCoin(x.coin)}/{x.local}</a></td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_buy, x.local)}</td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_sell, x.local)}</td><td class="hidden px-4 py-3.5 text-right text-muted md:table-cell md:px-5">{ago(x.rate.timestamp, now)}</td></tr>
 							{/each}
 						</tbody>
 					</table>

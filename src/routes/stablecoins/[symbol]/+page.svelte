@@ -71,11 +71,26 @@
 	<meta name="description" content="{f.name}: live price, peg history, issuer details and where to buy {f.display} in {meta.country} and other markets." />
 </svelte:head>
 
+{#snippet aboutCard(hid: string)}
+<section class="card flex flex-col gap-4 p-5" aria-labelledby={hid}>
+	<h2 id={hid} class="text-lg">About {f.name}</h2>
+	<p class="text-sm leading-[1.6] text-muted">{describe}</p>
+	<div class="rounded-lg border border-line text-[13px]">
+		{#each about as [k, v], i (k)}<div class="flex justify-between gap-3 p-3 {i ? 'border-t border-line' : ''}"><span class="shrink-0 text-muted">{k}</span><span class="text-right">{v}</span></div>{/each}
+		{#if f.transparency}<div class="flex justify-between gap-3 border-t border-line p-3"><span class="text-muted">Attestations</span><a href={f.transparency} target="_blank" rel="noopener nofollow" class="text-accent-fg underline">Latest report</a></div>{/if}
+	</div>
+	{#if d.chains.length}
+		<div><p class="label mb-2.5 !text-[9px] text-muted">Available on</p><div class="flex flex-wrap gap-1.5">{#each d.chains.slice(0, 12) as c (c)}<span class="tag">{c}</span>{/each}{#if d.chains.length > 12}<span class="tag">+{d.chains.length - 12}</span>{/if}</div></div>
+	{/if}
+	{#if d.homepage}<a href={d.homepage} target="_blank" rel="noopener nofollow" class="btn font-sans !text-xs !normal-case !tracking-normal">Official website <Icon name="ext" size={12} /></a>{/if}
+</section>
+{/snippet}
+
 <Breadcrumbs items={[['Home', '/'], ['Stablecoins', '/stablecoins'], [f.name]]} />
 <main class="wrap flex flex-col gap-6 pt-4 md:pt-6">
 	<header class="flex flex-wrap items-end justify-between gap-6">
 		<div class="flex items-center gap-[18px]">
-			<CoinIcon src={d.image} symbol={f.display} size={64} />
+			<span class="md:hidden"><CoinIcon src={d.image} symbol={f.display} size={40} /></span><span class="hidden md:block"><CoinIcon src={d.image} symbol={f.display} size={64} /></span>
 			<div>
 				<div class="flex flex-wrap items-center gap-2.5">
 					<h1 class="text-[32px] leading-[1.05] tracking-[-0.03em] md:text-5xl">{nameHead} <span class="text-accent">{nameTail}</span></h1>
@@ -135,18 +150,7 @@
 			</section>
 		</div>
 
-		<section class="card flex flex-col gap-4 p-5" aria-labelledby="ab-h">
-			<h2 id="ab-h" class="text-lg">About {f.name}</h2>
-			<p class="text-sm leading-[1.6] text-muted">{describe}</p>
-			<div class="rounded-lg border border-line text-[13px]">
-				{#each about as [k, v], i (k)}<div class="flex justify-between gap-3 p-3 {i ? 'border-t border-line' : ''}"><span class="shrink-0 text-muted">{k}</span><span class="text-right">{v}</span></div>{/each}
-				{#if f.transparency}<div class="flex justify-between gap-3 border-t border-line p-3"><span class="text-muted">Attestations</span><a href={f.transparency} target="_blank" rel="noopener nofollow" class="text-accent-fg underline">Latest report</a></div>{/if}
-			</div>
-			{#if d.chains.length}
-				<div><p class="label mb-2.5 !text-[9px] text-muted">Available on</p><div class="flex flex-wrap gap-1.5">{#each d.chains.slice(0, 12) as c (c)}<span class="tag">{c}</span>{/each}{#if d.chains.length > 12}<span class="tag">+{d.chains.length - 12}</span>{/if}</div></div>
-			{/if}
-			{#if d.homepage}<a href={d.homepage} target="_blank" rel="noopener nofollow" class="btn font-sans !text-xs !normal-case !tracking-normal">Official website <Icon name="ext" size={12} /></a>{/if}
-		</section>
+		<div class="hidden lg:block">{@render aboutCard('ab-h')}</div>
 	</div>
 
 	{#if d.markets.length}
@@ -156,7 +160,16 @@
 				<Chips options={REGIONS} value={region} label="Market region" onpick={(v) => (region = v)} small />
 			</div>
 			{#if markets.length}
-				<div class="mt-3 overflow-x-auto">
+				<ul class="mt-3 md:hidden">
+					{#each markets as m (m.local)}
+						{@const bb = d.bests[m.local]}
+						<li class="border-t border-line"><a href="/?coin={f.symbol}&cur={m.local}" class="num flex items-center justify-between gap-3 px-4 py-3">
+							<span class="min-w-0"><span class="block truncate text-sm">{currencyMeta(m.local).country} <span class="label !text-[9px] text-muted">{m.local}</span></span><span class="text-[11px] text-muted">{bb?.exchanges ?? '—'} exchanges · premium {pct(m.premium)}</span></span>
+							<span class="text-right"><span class="block text-sm">{money(bb?.bestBuy, m.local)}</span><span class="text-[11px] text-muted">sell {money(bb?.bestSell, m.local)}</span></span>
+						</a></li>
+					{/each}
+				</ul>
+				<div class="mt-3 hidden overflow-x-auto md:block">
 					<table class="num w-full min-w-[960px] text-sm">
 						<thead><tr class="label !text-[9px] text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Country</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Region</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Best buy</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Best sell</th><th scope="col" class="w-[200px] px-3 py-2.5 text-left font-normal">Premium vs official</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Exchanges</th><th scope="col" class="px-4 py-2.5 md:px-6"><span class="sr-only">Action</span></th></tr></thead>
 						<tbody>
@@ -181,20 +194,22 @@
 		</section>
 	{/if}
 
+	<div class="lg:hidden">{@render aboutCard('ab-h-m')}</div>
+
 	{#if d.peers.length > 1}
 		<section class="card overflow-hidden" aria-labelledby="cm-h">
 			<div class="px-4 py-[18px] md:px-6"><h2 id="cm-h" class="text-lg">{f.display} vs other dollar stablecoins</h2><p class="mt-1 text-[13px] text-muted">Spread and exchange count are for {meta.country}.</p></div>
 			<div class="overflow-x-auto">
-				<table class="num w-full min-w-[520px] text-sm">
-					<thead><tr class="label !text-[9px] text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Coin</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Price</th><th scope="col" class="px-3 py-2.5 text-right font-normal">From peg</th><th scope="col" class="px-3 py-2.5 text-right font-normal">{data.local} spread</th><th scope="col" class="px-4 py-2.5 text-right font-normal md:px-6">Exchanges</th></tr></thead>
+				<table class="num w-full text-sm md:min-w-[520px]">
+					<thead><tr class="label !text-[9px] text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Coin</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Price</th><th scope="col" class="px-3 py-2.5 text-right font-normal">From peg</th><th scope="col" class="px-3 py-2.5 text-right font-normal">{data.local} spread</th><th scope="col" class="hidden px-4 py-2.5 text-right font-normal md:table-cell md:px-6">Exchanges</th></tr></thead>
 					<tbody>
 						{#each d.peers as c (c.symbol)}
 							<tr class="border-t border-line {c.symbol === f.symbol ? 'bg-accent-soft' : 'hover:bg-surface-2'}">
-								<td class="px-4 py-3 md:px-6"><a href="/stablecoins/{c.symbol.toLowerCase()}" class="hover:text-accent-fg"><span class="label !text-[11px]">{c.display}</span></a>{#if c.type}<span class="ml-2 text-xs text-muted">{c.type}</span>{/if}</td>
+								<td class="px-4 py-3 md:px-6"><a href="/stablecoins/{c.symbol.toLowerCase()}" class="hover:text-accent-fg"><span class="label !text-[11px]">{c.display}</span></a>{#if c.type}<span class="ml-2 hidden text-xs text-muted md:inline">{c.type}</span>{/if}</td>
 								<td class="px-3 py-3 text-right">{c.price !== null ? usd(c.price, 4) : '—'}</td>
 								<td class="px-3 py-3 text-right text-muted">{pct(c.deviation)}</td>
 								<td class="px-3 py-3 text-right">{money(c.spread, data.local)}</td>
-								<td class="px-4 py-3 text-right md:px-6">{c.exchanges ?? '—'}</td>
+								<td class="hidden px-4 py-3 text-right md:table-cell md:px-6">{c.exchanges ?? '—'}</td>
 							</tr>
 						{/each}
 					</tbody>
