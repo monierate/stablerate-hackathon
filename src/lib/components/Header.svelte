@@ -54,7 +54,7 @@
 <!-- Ticker (desktop) -->
 <div class="hidden border-b border-line-mid md:block">
 	<div class="wrap overflow-hidden py-3 text-[13px] whitespace-nowrap" aria-label="Live prices">
-		<div class="ticker flex w-max" style="--dur:{ticks.length * 6}s">
+		<div class="ticker flex w-max" style="--dur:{ticks.length * 9}s">
 			{#each [false, true] as copy (copy)}
 				<div class="flex shrink-0 items-center gap-6 pr-6" aria-hidden={copy || undefined}>
 					{#each ticks as t (t.coin + t.local)}{@render tick(t, false, copy)}{/each}
@@ -111,7 +111,7 @@
 		<label class="field"><span class="text-muted"><Icon name="search" size={14} /></span><span class="sr-only">Search</span><input type="search" name="q" placeholder="Search exchange or coin" /></label>
 	</form>
 	<div class="mt-3 overflow-hidden border-y border-line-mid px-4 py-2.5 text-xs whitespace-nowrap" aria-label="Live prices">
-		<div class="ticker flex w-max" style="--dur:{ticks.length * 5}s">
+		<div class="ticker flex w-max" style="--dur:{ticks.length * 8}s">
 			{#each [false, true] as copy (copy)}
 				<div class="flex shrink-0 gap-5 pr-5" aria-hidden={copy || undefined}>
 					{#each ticks as t (t.coin + t.local)}{@render tick(t, true, copy)}{/each}
