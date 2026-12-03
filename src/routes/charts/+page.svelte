@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import Chips from '#lib/components/Chips.svelte';
+	import CountryPicker from '#lib/components/CountryPicker.svelte';
 	import Kpi from '#lib/components/Kpi.svelte';
 	import RateChart from '#lib/components/RateChart.svelte';
 	import Legend from '#lib/components/Legend.svelte';
@@ -9,7 +10,7 @@
 	import Empty from '#lib/components/Empty.svelte';
 	import { displayCoin } from '#lib/coins.ts';
 	import { currencyMeta } from '#lib/currencies.ts';
-	import { money, pct, num, longDate, change, usd } from '#lib/format.ts';
+	import { money, pct, num, longDate, shortDate, change, usd } from '#lib/format.ts';
 
 	let { data } = $props();
 	const b = $derived(data.board);
@@ -19,6 +20,9 @@
 	const q = (o: Record<string, string>) => '?' + new URLSearchParams({ coin: data.coin, cur: data.local, range: data.range, ...o }).toString();
 
 	let tableView = $state(false);
+	const avgSpread = $derived(b.stats.buy && b.stats.sell ? b.stats.buy - b.stats.sell : null);
+	const rangeChange = $derived(data.history.length > 1 ? (data.history[data.history.length - 1].close / data.history[0].open - 1) * 100 : null);
+
 
 	const dates = $derived(data.history.map((h) => h.date));
 	const closes = $derived(data.history.map((h) => h.close));
@@ -29,6 +33,8 @@
 	const volPct = $derived(data.vol ? (data.vol.std_dev / data.vol.avg_rate) * 100 : null);
 	const spreadDates = $derived((data.spread?.trend ?? []).map((t) => (t.period.includes('W') ? weekStart(t.period) : t.period.slice(0, 10))));
 	const spreadVals = $derived((data.spread?.trend ?? []).map((t) => t.avg_spread));
+	// Average spread as daily bars.
+	const spreadMax = $derived(Math.max(0, ...spreadVals));
 
 	function weekStart(p: string) {
 		const [y, w] = p.split('-W').map(Number);
@@ -64,32 +70,36 @@
 	<meta name="description" content="{coin} to {meta.name} price history, premium over the {b.reference.short} rate, spreads, volatility and how exchanges compare." />
 </svelte:head>
 
-<Breadcrumbs items={[['Home', '/'], ['Charts']]} />
-<main class="wrap flex flex-col gap-6 pt-2 md:gap-8 md:pt-4">
+<Breadcrumbs items={[['Home', '/'], ['Charts', '/charts'], [`${coin}/${data.local}`]]} />
+<main class="wrap flex flex-col gap-6 pt-4 md:pt-8">
 	<div class="flex flex-wrap items-end justify-between gap-6">
-		<h1 class="text-[34px] leading-[1.06] tracking-[-0.03em] md:text-[64px] md:leading-[1.02]"><span class="text-accent">{coin}</span>/{data.local} charts</h1>
-		<p class="max-w-sm text-sm leading-relaxed text-muted md:text-[15px]">The numbers that matter before you trade: where the price is heading, how far it sits above the {b.reference.short} rate, and which exchanges are cheapest.</p>
+		<div>
+			<p class="label mb-3.5 !text-[10px] text-muted md:!text-[11px]">Market charts{#if b.stats.updatedAt}{' '}· updated {new Date(b.stats.updatedAt).toISOString().slice(11, 16)} UTC{/if}</p>
+			<h1 class="text-[34px] leading-[1.06] tracking-[-0.03em] md:text-[56px] md:leading-[1.04]"><span class="text-accent">{coin}</span>/{data.local} market</h1>
+		</div>
+		<p class="max-w-[440px] text-sm leading-normal text-muted md:text-[15px]">Price, premium, spread and peg health for dollar stablecoins in {meta.country}, from {b.providers.length} exchanges.</p>
 	</div>
 
-	<div class="flex flex-wrap items-center justify-between gap-3 border-y border-line py-3">
-		<div class="flex flex-wrap items-center gap-3">
-			{#if coins.length > 1}<Chips options={coins} value={data.coin} label="Stablecoin" format={displayCoin} href={(c) => q({ coin: c })} small />{/if}
-			<Chips options={['30D', '90D', '1Y']} value={data.range} label="Range" href={(r) => q({ range: r })} small />
+	<div class="flex flex-wrap items-center justify-between gap-3 border-y border-line py-3.5">
+		<div class="flex flex-wrap items-center gap-4">
+			{#if coins.length > 1}<Chips options={coins} value={data.coin} label="Stablecoin" format={displayCoin} href={(c) => q({ coin: c })} small />
+			<span class="hidden h-6 w-px bg-line-strong md:block" aria-hidden="true"></span>{/if}
+			<Chips options={data.ranges} value={data.range} label="Time range" href={(r) => q({ range: r })} small />
 		</div>
-		<div class="flex gap-2">
+		<div class="flex gap-1.5">
+			<CountryPicker locals={data.coverage.locals} value={data.local} />
 			<button type="button" class="btn btn-sm" aria-pressed={tableView} onclick={() => (tableView = !tableView)}>Table view</button>
 			<button type="button" class="btn btn-sm" onclick={exportCsv} disabled={!data.history.length}>Export CSV</button>
 		</div>
 	</div>
 
-	<section class="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-7" aria-label="Key figures">
-		<Kpi label="Market rate" value={money(b.stats.avg, data.local)} sub={b.stats.change24h !== null ? `${change(b.stats.change24h)} 24h` : undefined} tone={b.stats.change24h === null ? undefined : b.stats.change24h >= 0 ? 'up' : 'down'} />
-		<Kpi label="Premium" value={pct(b.premium)} sub="vs {b.reference.short} rate" />
-		<Kpi label="Average spread" value={money(b.stats.buy && b.stats.sell ? b.stats.buy - b.stats.sell : null, data.local)} sub="Buy minus sell" />
-		<Kpi label="Volatility 30D" value={volPct !== null ? num(volPct, 2) + '%' : '—'} sub="Std. dev. of the rate" />
-		<Kpi label="Best buy" value={money(b.bestBuy?.buy, data.local)} sub={b.bestBuy?.name} />
-		<Kpi label="Best sell" value={money(b.bestSell?.sell, data.local)} sub={b.bestSell?.name} />
-		<Kpi label="Exchanges" value={String(b.providers.length)} sub="Quoting right now" />
+	<section class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" aria-label="Key figures">
+		<Kpi label="Market rate" value={money(b.stats.avg, data.local)} sub={rangeChange !== null ? `${change(rangeChange)} in ${data.range}` : undefined} tone={rangeChange === null ? undefined : rangeChange >= 0 ? 'up' : 'down'} />
+		<Kpi label="Premium vs {b.reference.short}" value={pct(b.premium)} sub="{b.reference.short === 'official' ? 'Official' : 'Mid-market'} {money(b.reference.rate, data.local)}" />
+		<Kpi label="Average spread" value={money(avgSpread, data.local)} sub={avgSpread && b.stats.avg ? `${num((avgSpread / b.stats.avg) * 100, 2)}% of the rate` : 'Buy minus sell'} />
+		<Kpi label="30D volatility" value={volPct !== null ? num(volPct, 1) + '%' : '—'} sub="Daily std. deviation" />
+		<Kpi label="Best buy / sell" value={money(b.bestBuy?.buy, data.local)} sub="{b.bestBuy?.name ?? '—'} · sell {money(b.bestSell?.sell, data.local)} {b.bestSell?.name ?? ''}" />
+		<Kpi label="Exchanges quoting" value={String(b.providers.length)} sub="Quoting right now" />
 	</section>
 
 	<section class="card p-4 md:p-6" aria-labelledby="mr-h">
@@ -118,16 +128,30 @@
 			<h2 id="pr-h" class="text-lg">Premium over the official rate</h2>
 			<p class="mt-1 mb-4 text-xs text-muted">How much more {coin} costs than the {b.reference.label.replace(/^O/, 'o').replace(/^M/, 'm')}, each day</p>
 			{#if hasRef}
-				<RateChart {dates} height={200} area format={(n) => num(n, 1) + '%'} label="Premium of {coin} over the official rate" series={[{ label: 'Premium', color: 'var(--chart-sell)', values: premium }]} />
+				<RateChart {dates} height={200} area format={(n) => num(n, 1) + '%'} label="Premium of {coin} over the official rate" series={[{ label: 'Premium', color: 'var(--chart-buy)', values: premium }]} />
 			{:else}
 				<Empty>Monierate doesn't publish an official-rate history for {meta.country}. Today's premium over the mid-market rate is {pct(b.premium)}.</Empty>
 			{/if}
 		</section>
 		<section class="card p-4 md:p-6" aria-labelledby="sp-h">
 			<h2 id="sp-h" class="text-lg">Average spread</h2>
-			<p class="mt-1 mb-4 text-xs text-muted">Gap between buy and sell prices across exchanges, in {data.local}. Wider means pricier to trade.</p>
+			<p class="mt-1 mb-4 text-xs text-muted">Daily gap between average buy and sell price across all exchanges. Lower is cheaper to trade.</p>
 			{#if spreadVals.length > 1}
-				<RateChart dates={spreadDates} height={200} area format={(n) => money(n, data.local, 1)} label="Average {coin}/{data.local} spread" series={[{ label: 'Average spread', color: 'var(--chart-buy)', values: spreadVals }]} />
+				<div class="flex gap-2">
+					<div class="num flex h-[200px] w-14 shrink-0 flex-col justify-between text-right font-mono text-[9px] text-muted" aria-hidden="true">
+						{#each [1, 0.75, 0.5, 0.25, 0] as k (k)}<span>{money(spreadMax * k, data.local, 0)}</span>{/each}
+					</div>
+					<div class="min-w-0 flex-1">
+						<div class="flex h-[200px] items-end gap-[2px] border-b border-line" role="img" aria-label="Average {coin}/{data.local} spread, daily">
+							{#each spreadVals as v, i (i)}
+								<span class="min-w-0 flex-1 rounded-t-[3px] bg-[var(--chart-buy)] hover:opacity-80" style="height: {spreadMax ? (v / spreadMax) * 100 : 0}%" title="{longDate(spreadDates[i])}: {money(v, data.local)}"></span>
+							{/each}
+						</div>
+						<div class="flex justify-between pt-2 font-mono text-[9px] text-muted uppercase" aria-hidden="true">
+							{#each [0, 1, 2, 3, 4].map((k) => spreadDates[Math.round((k * (spreadDates.length - 1)) / 4)]) as d, i (i)}<span>{shortDate(d)}</span>{/each}
+						</div>
+					</div>
+				</div>
 			{:else}
 				<Empty>No spread history for this pair yet.</Empty>
 			{/if}
@@ -137,24 +161,24 @@
 	<div class="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
 		<section class="card p-4 md:p-6" aria-labelledby="pe-h">
 			<div class="mb-4 flex flex-wrap items-start justify-between gap-3">
-				<div><h2 id="pe-h" class="text-lg">Price by exchange</h2><p class="mt-1 text-xs text-muted">Each line runs from the sell price to the buy price. Shorter is cheaper to trade.</p></div>
+				<div><h2 id="pe-h" class="text-lg">Price by exchange, right now</h2><p class="mt-1 text-xs text-muted">Sell price to buy price for each exchange. A shorter line is a tighter spread.</p></div>
 				<Legend items={[{ label: 'Sell', color: 'var(--chart-sell)' }, { label: 'Buy', color: 'var(--chart-buy)' }]} />
 			</div>
 			{#if dumb.rows.length}
 				<ul class="flex flex-col">
 					{#each dumb.rows as r (r.code)}
-						<li class="grid grid-cols-[120px_minmax(0,1fr)] items-center gap-3 py-1.5 md:grid-cols-[160px_minmax(0,1fr)_150px]" title="{r.name}: sell {money(r.sell, data.local)}, buy {money(r.buy, data.local)}">
+						<li class="grid grid-cols-[120px_minmax(0,1fr)] items-center gap-3 py-1.5 md:grid-cols-[160px_minmax(0,1fr)_90px]" title="{r.name}: sell {money(r.sell, data.local)}, buy {money(r.buy, data.local)}">
 							<a href="/exchanges/{r.code}?coin={data.coin}&cur={data.local}" class="flex min-w-0 items-center gap-2 text-sm hover:text-accent-fg"><ProviderIcon src={r.icon} name={r.name} size={20} /><span class="truncate">{r.name}</span></a>
 							<span class="relative block h-5" aria-hidden="true">
 								<span class="absolute top-1/2 h-0.5 -translate-y-1/2 bg-line-strong" style="left: {pos(r.sell!)}%; width: {pos(r.buy!) - pos(r.sell!)}%"></span>
 								<span class="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-surface" style="left: {pos(r.sell!)}%; background: var(--chart-sell)"></span>
 								<span class="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-surface" style="left: {pos(r.buy!)}%; background: var(--chart-buy)"></span>
 							</span>
-							<span class="num col-span-2 text-right text-xs text-muted md:col-span-1">{money(r.sell, data.local, 0)} – {money(r.buy, data.local, 0)}</span>
+							<span class="num col-span-2 text-right text-xs text-muted md:col-span-1">{money(r.buy! - r.sell!, data.local)}</span>
 						</li>
 					{/each}
 				</ul>
-				<div class="mt-2 flex justify-between pl-[132px] font-mono text-[9px] text-muted md:pr-[162px] md:pl-[172px]" aria-hidden="true"><span>{money(dumb.lo, data.local, 0)}</span><span>{money(dumb.hi, data.local, 0)}</span></div>
+				<div class="mt-2 flex justify-between pl-[132px] font-mono text-[9px] text-muted uppercase md:pl-[172px]" aria-hidden="true"><span>{money(dumb.lo, data.local, 0)}</span><span class="md:mr-auto md:ml-auto">{money(dumb.hi, data.local, 0)}</span><span class="hidden md:inline">Spread</span></div>
 			{:else}
 				<Empty>No exchange is quoting both sides right now.</Empty>
 			{/if}
@@ -175,19 +199,19 @@
 	</div>
 
 	<section class="card overflow-hidden" aria-labelledby="am-h">
-		<div class="px-4 pt-4 md:px-6 md:pt-5"><h2 id="am-h" class="text-lg md:text-xl">{coin} across markets</h2><p class="mt-1 text-xs text-muted">Average prices in every country Monierate covers, and the premium over each country's reference rate.</p></div>
+		<div class="px-4 pt-4 md:px-6 md:pt-5"><h2 id="am-h" class="text-lg">{coin} across markets</h2><p class="mt-1 text-[13px] leading-normal text-muted">The same stablecoin priced in each local currency, against that country's official rate.</p></div>
 		<div class="mt-3 overflow-x-auto">
-			<table class="num w-full min-w-[640px] text-sm">
-				<thead><tr class="label !text-[9px] text-muted"><th scope="col" class="px-4 py-2 text-left font-normal md:px-6">Market</th><th scope="col" class="px-3 py-2 text-right font-normal">Buy</th><th scope="col" class="px-3 py-2 text-right font-normal">Sell</th><th scope="col" class="px-3 py-2 text-right font-normal">Reference</th><th scope="col" class="w-48 px-3 py-2 text-left font-normal">Premium</th><th scope="col" class="px-4 py-2 text-right font-normal md:px-6">24h</th></tr></thead>
+			<table class="num w-full min-w-[900px] text-sm">
+				<thead><tr class="label !text-[9px] text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Market</th><th scope="col" class="px-3 py-2.5 text-right font-normal">{coin} rate</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Official rate</th><th scope="col" class="w-[220px] px-3 py-2.5 text-left font-normal">Premium</th><th scope="col" class="px-3 py-2.5 text-right font-normal">30D change</th><th scope="col" class="px-4 py-2.5 text-right font-normal md:px-6">14D trend</th></tr></thead>
 				<tbody>
 					{#each data.markets as m (m.local)}
 						<tr class="border-t border-line hover:bg-surface-2">
-							<td class="px-4 py-3 md:px-6"><a href="/charts?coin={data.coin}&cur={m.local}&range={data.range}" class="hover:text-accent-fg">{currencyMeta(m.local).flag} {currencyMeta(m.local).country} <span class="text-xs text-muted">{m.local}</span></a></td>
-							<td class="px-3 py-3 text-right">{money(m.buy, m.local)}</td>
-							<td class="px-3 py-3 text-right">{money(m.sell, m.local)}</td>
+							<td class="px-4 py-3 md:px-6"><a href="/charts?coin={data.coin}&cur={m.local}&range={data.range}" class="hover:text-accent-fg">{currencyMeta(m.local).country} <span class="label ml-1.5 !text-[10px] text-muted">{m.local}</span></a></td>
+							<td class="px-3 py-3 text-right">{money(m.avg, m.local)}</td>
 							<td class="px-3 py-3 text-right text-muted">{money(m.reference, m.local)}</td>
-							<td class="px-3 py-3"><span class="flex items-center gap-2"><span class="h-1.5 rounded-full {(m.premium ?? 0) >= 0 ? 'bg-[var(--chart-sell)]' : 'bg-[var(--chart-buy)]'}" style="width: {(Math.abs(m.premium ?? 0) / maxPrem) * 100}px"></span><span class="text-xs">{pct(m.premium)}</span></span></td>
-							<td class="px-4 py-3 text-right md:px-6 {m.change24h === null ? 'text-muted' : m.change24h >= 0 ? 'text-up' : 'text-down'}">{change(m.change24h)}</td>
+							<td class="px-3 py-3"><span class="flex items-center gap-2.5"><span class="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--chart-grid)]"><span class="block h-full rounded-full bg-[var(--chart-buy)]" style="width: {(Math.abs(m.premium ?? 0) / maxPrem) * 100}%"></span></span><span class="w-[52px] text-right">{pct(m.premium)}</span></span></td>
+							<td class="px-3 py-3 text-right {m.change30d === null ? 'text-muted' : m.change30d >= 0 ? 'text-up' : 'text-down'}">{change(m.change30d)}</td>
+							<td class="px-4 py-2 text-right md:px-6">{#if m.trend.length > 1}<Sparkline values={m.trend} width={100} height={28} label="{currencyMeta(m.local).country}, 14-day trend" />{:else}<span class="text-xs text-muted">—</span>{/if}</td>
 						</tr>
 					{/each}
 				</tbody>
@@ -197,13 +221,14 @@
 
 	{#if data.compare.length > 1}
 		<section class="card overflow-hidden" aria-labelledby="cmp-h">
-			<div class="px-4 pt-4 md:px-6 md:pt-5"><h2 id="cmp-h" class="text-lg md:text-xl">Stablecoins compared in {meta.country}</h2></div>
+			<div class="px-4 pt-4 md:px-6 md:pt-5"><h2 id="cmp-h" class="text-lg">Stablecoins compared in {meta.country}</h2><p class="mt-1 text-[13px] leading-normal text-muted">Which dollar stablecoin is cheapest to trade, and how many exchanges carry it.</p></div>
 			<div class="mt-3 overflow-x-auto">
 				<table class="num w-full min-w-[560px] text-sm">
-					<thead><tr class="label !text-[9px] text-muted"><th scope="col" class="px-4 py-2 text-left font-normal md:px-6">Coin</th><th scope="col" class="px-3 py-2 text-right font-normal">Average</th><th scope="col" class="px-3 py-2 text-right font-normal">Spread</th><th scope="col" class="px-3 py-2 text-right font-normal">Premium</th><th scope="col" class="px-4 py-2 text-right font-normal md:px-6">Exchanges</th></tr></thead>
+					<thead><tr class="label !text-[9px] text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Coin</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Mid rate</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Spread</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Exchanges</th><th scope="col" class="px-4 py-2.5 text-right font-normal md:px-6">30D</th></tr></thead>
 					<tbody>
 						{#each data.compare as c (c.coin)}
-							<tr class="border-t border-line"><td class="px-4 py-3 md:px-6"><a href={q({ coin: c.coin })} class="hover:text-accent-fg">{displayCoin(c.coin)}</a></td><td class="px-3 py-3 text-right">{money(c.stats.avg, data.local)}</td><td class="px-3 py-3 text-right">{money(c.stats.buy && c.stats.sell ? c.stats.buy - c.stats.sell : null, data.local)}</td><td class="px-3 py-3 text-right">{pct(c.premium)}</td><td class="px-4 py-3 text-right md:px-6">{c.providers.length}</td></tr>
+							{@const sp = c.stats.buy && c.stats.sell ? c.stats.buy - c.stats.sell : null}{@const ch = data.coin30[c.coin] ?? null}
+							<tr class="border-t border-line {c.coin === data.coin ? 'bg-accent-soft' : 'hover:bg-surface-2'}"><td class="px-4 py-3 md:px-6"><a href={q({ coin: c.coin })} class="hover:text-accent-fg"><span class="label !text-[11px]">{displayCoin(c.coin)}</span></a></td><td class="px-3 py-3 text-right">{money(c.stats.avg, data.local)}</td><td class="px-3 py-3 text-right">{money(sp, data.local)}{#if sp && c.stats.avg}<span class="ml-1.5 text-[11px] text-muted">{num((sp / c.stats.avg) * 100, 2)}%</span>{/if}</td><td class="px-3 py-3 text-right">{c.providers.length}</td><td class="px-4 py-3 text-right md:px-6 {ch === null ? 'text-muted' : ch >= 0 ? 'text-up' : 'text-down'}">{change(ch)}</td></tr>
 						{/each}
 					</tbody>
 				</table>

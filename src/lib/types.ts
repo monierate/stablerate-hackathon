@@ -105,6 +105,8 @@ export interface MarketRow {
 	reference: number | null;
 	premium: number | null;
 	change24h: number | null;
+	change30d: number | null;
+	trend: number[]; // daily closes, last 14 days
 }
 
 export interface Post {

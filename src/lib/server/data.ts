@@ -193,7 +193,9 @@ export async function acrossMarkets(coin: string): Promise<MarketRow[]> {
 				avg,
 				reference: ref,
 				premium: avg && ref ? (avg / ref - 1) * 100 : null,
-				change24h: s?.price_change_percent_24hr ?? null
+				change24h: s?.price_change_percent_24hr ?? null,
+				change30d: s?.price_change_percent_30d ?? null,
+				trend: (await pairHistory(coin, local, 14)).map((h) => h.close)
 			};
 		})
 	);
