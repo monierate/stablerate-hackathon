@@ -1,15 +1,18 @@
 import { error } from '@sveltejs/kit';
 import { board, exchange, pairHistory, providerHistory, splitTicker } from '#lib/server/data.ts';
+import { viewAdd } from '#lib/server/db.ts';
 
 const RANGES = { '30D': 30, '90D': 90, '1Y': 365 } as const;
 type Range = keyof typeof RANGES;
 
-export async function load({ params, url, parent }) {
+export async function load({ params, url, parent, request }) {
 	const ex = await exchange(params.code.toLowerCase()).catch((e) => {
 		console.error('[exchange]', params.code, (e as Error).message);
 		error(503, 'Exchange data is temporarily unavailable');
 	});
 	if (!ex) error(404, 'Exchange not found');
+	// Counts toward "Most visited" on the homepage (crawlers left out).
+	if (!/bot|crawl|spider|slurp|preview/i.test(request.headers.get('user-agent') ?? '')) viewAdd(ex.profile.code);
 	const { coin, local } = await parent();
 
 	// Use the visitor's pair if this exchange quotes it; otherwise its first stablecoin pair.

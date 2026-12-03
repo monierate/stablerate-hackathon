@@ -21,8 +21,7 @@
 <!-- Shows the short code; the native select underneath opens the full list. -->
 <label class="field relative !h-11 cursor-pointer !gap-2 !px-3 md:!h-10">
 	<span aria-hidden="true">{meta.flag}</span>
-	<span class="font-mono text-[13px]" aria-hidden="true">{value}</span>
-	<span class="hidden text-[13px] text-muted xl:inline" aria-hidden="true">{meta.country}</span>
+	<span class="text-[13px]" aria-hidden="true">{value}</span>
 	<span class="text-muted" aria-hidden="true"><Icon name="chev" size={12} /></span>
 	<select class="absolute inset-0 cursor-pointer opacity-0" aria-label="Local currency: {meta.country}, {value}" {value} onchange={pick}>
 		{#each locals as code (code)}

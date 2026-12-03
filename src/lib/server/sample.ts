@@ -149,6 +149,17 @@ export const monierate = {
 		if (code === 'cbn') return { total: snaps.length, count: snaps.length, snapshots: candles('cbn', MID.NGN, start, end).map((c) => ({ ...c, provider_id: 'cbn' })) };
 		return { total: snaps.length, count: snaps.length, snapshots: snaps };
 	},
+	providerComparison: async (pair: string, start: string, end: string): Promise<MR.ProviderComparison> => {
+		const [, q] = split(pair);
+		const level = (MID[q] ?? 1) * (1 + (PREMIUM[q] ?? 0.01));
+		const codes = providersFor(pair).map((p) => p.provider_id);
+		const byCode = Object.fromEntries(codes.map((c) => [c, candles(c + pair, level, start, end)]));
+		const dates = byCode[codes[0]]?.map((c) => c.date) ?? [];
+		return {
+			pair, metric: 'close', providers: codes,
+			series: dates.map((date, i) => ({ date, providers: Object.fromEntries(codes.map((c) => [c, { close: byCode[c][i].close }])) }))
+		};
+	},
 	volatility: async (pair: string, days: number): Promise<MR.Volatility> => {
 		const [, q] = split(pair);
 		const lvl = (MID[q] ?? 1) * (1 + (PREMIUM[q] ?? 0.01));

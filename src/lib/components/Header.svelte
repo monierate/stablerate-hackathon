@@ -9,7 +9,9 @@
 	import { displayCoin } from '#lib/coins.ts';
 
 	type Tick = { coin: string; local: string; avg: number | null; change: number | null };
-	let { locals, local, ticker }: { locals: string[]; local: string; ticker: Tick[] } = $props();
+	let { locals, local, ticker, exchanges = null }: { locals: string[]; local: string; ticker: Tick[]; exchanges?: number | null } = $props();
+	// The visitor's own market first, then the rest.
+	const ticks = $derived([...ticker.filter((t) => t.local === local), ...ticker.filter((t) => t.local !== local)]);
 
 	const nav = [
 		{ href: '/', label: "Today's rates" },
@@ -28,19 +30,30 @@
 	});
 </script>
 
+{#snippet tick(t: Tick, small: boolean)}
+	<a href="/?coin={t.coin}&cur={t.local}" class="flex shrink-0 items-center {small ? 'gap-1.5' : 'gap-2'}">
+		<span class="label {small ? '!text-[10px]' : '!text-[11px]'} text-muted">{displayCoin(t.coin)}/{t.local}</span>
+		<span class="num">{money(t.avg, t.local)}</span>
+		{#if t.change !== null}<span class="num {small ? 'text-[11px]' : 'text-xs'} {t.change >= 0 ? 'text-up' : 'text-down'}">{change(t.change)}</span>{/if}
+	</a>
+{/snippet}
+
+<!-- Announcement -->
+<div class="border-b border-line bg-surface">
+	<p class="wrap flex items-center gap-2 overflow-hidden py-2.5 text-xs whitespace-nowrap md:justify-center md:gap-3 md:text-[13px]">
+		<span class="label !text-[10px] md:!text-[11px]">Stablerate API</span>
+		<span class="h-1 w-1 shrink-0 rounded-full bg-muted/60" aria-hidden="true"></span>
+		<span class="truncate text-muted"><span class="md:hidden">Stablecoin rates for every market.</span><span class="hidden md:inline">Stablecoin-to-local-currency rates for every market, in one feed.</span></span>
+		<a href="/api" class="shrink-0 text-accent-fg underline underline-offset-3">Get access</a>
+	</p>
+</div>
+
+<!-- Ticker (desktop) -->
 <div class="hidden border-b border-line md:block">
-	<div class="wrap flex items-center gap-6 py-3">
-		<div class="noscroll flex min-w-0 items-center gap-6 overflow-x-auto text-[13px]" aria-label="Live prices">
-			{#each ticker.slice(0, 8) as t (t.coin + t.local)}
-				<a href="/?coin={t.coin}&cur={t.local}" class="flex shrink-0 items-center gap-2">
-					<span class="label !text-[11px] text-muted">{displayCoin(t.coin)}/{t.local}</span>
-					<span class="num">{money(t.avg, t.local)}</span>
-					{#if t.change !== null}
-						<span class="num text-xs {t.change >= 0 ? 'text-up' : 'text-down'}">{change(t.change)}</span>
-					{/if}
-				</a>
-			{/each}
-		</div>
+	<div class="wrap flex items-center gap-6 overflow-hidden py-3 text-[13px] whitespace-nowrap" aria-label="Live prices">
+		{#each ticks.slice(0, 4) as t (t.coin + t.local)}{@render tick(t, false)}{/each}
+		{#if exchanges}<span class="label shrink-0 !text-[11px] text-muted">Exchanges <span class="num text-fg">{exchanges}</span></span>{/if}
+		<span class="label shrink-0 !text-[11px] text-muted">Markets <span class="num text-fg">{locals.length}</span></span>
 	</div>
 </div>
 
@@ -56,7 +69,7 @@
 			<SponsoredLink variant="header" />
 		</nav>
 		<div class="ml-auto flex items-center gap-2 md:gap-3">
-			<form action="/search" class="hidden 2xl:block" role="search">
+			<form action="/search" class="hidden md:block lg:hidden xl:block" role="search">
 				<label class="field !h-10 w-56">
 					<span class="text-muted"><Icon name="search" size={14} /></span>
 					<span class="sr-only">Search</span>
@@ -77,10 +90,17 @@
 					<a href={n.href} aria-current={active(n.href) ? 'page' : undefined} class="flex min-h-12 items-center border-b border-line text-[17px] {active(n.href) ? 'text-cta' : ''}">{n.label}</a>
 				{/each}
 				<SponsoredLink variant="menu" />
-				<form action="/search" class="py-4" role="search">
-					<label class="field"><span class="text-muted"><Icon name="search" size={14} /></span><span class="sr-only">Search</span><input type="search" name="q" placeholder="Search exchange or coin" /></label>
-				</form>
 			</nav>
 		</div>
 	{/if}
 </header>
+
+<!-- Search and ticker (mobile) -->
+<div class="md:hidden">
+	<form action="/search" class="wrap pt-3" role="search">
+		<label class="field"><span class="text-muted"><Icon name="search" size={14} /></span><span class="sr-only">Search</span><input type="search" name="q" placeholder="Search exchange or coin" /></label>
+	</form>
+	<div class="noscroll mt-3 flex gap-5 overflow-x-auto border-y border-line px-4 py-2.5 text-xs whitespace-nowrap" aria-label="Live prices">
+		{#each ticks.slice(0, 8) as t (t.coin + t.local)}{@render tick(t, true)}{/each}
+	</div>
+</div>

@@ -18,7 +18,7 @@
 {/if}
 <AdPreviewBar />
 <StickyAd />
-<Header locals={data.coverage.locals} local={data.local} ticker={data.ticker} />
+<Header locals={data.coverage.locals} local={data.local} ticker={data.ticker} exchanges={data.exchangeCount} />
 <div id="main">
 	{@render children()}
 </div>
