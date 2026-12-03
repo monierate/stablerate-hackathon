@@ -22,6 +22,7 @@
 		{ href: '/blog', label: 'Blog' },
 		{ href: '/api', label: 'API' }
 	];
+	const home = $derived(page.url.pathname === '/');
 	const active = (href: string) => (href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href));
 	let open = $state(false);
 	$effect(() => {
@@ -38,7 +39,8 @@
 	</a>
 {/snippet}
 
-<!-- Announcement -->
+<!-- Announcement (homepage board only) -->
+{#if home}
 <div class="border-b border-line bg-surface">
 	<p class="wrap flex items-center gap-2 overflow-hidden py-2.5 text-xs whitespace-nowrap md:justify-center md:gap-3 md:text-[13px]">
 		<span class="label !text-[10px] md:!text-[11px]">Stablerate API</span>
@@ -47,13 +49,14 @@
 		<a href="/api" class="shrink-0 text-accent-fg underline underline-offset-3">Get access</a>
 	</p>
 </div>
+{/if}
 
 <!-- Ticker (desktop) -->
 <div class="hidden border-b border-line md:block">
 	<div class="wrap flex items-center gap-6 overflow-hidden py-3 text-[13px] whitespace-nowrap" aria-label="Live prices">
 		{#each ticks.slice(0, 5) as t (t.coin + t.local)}{@render tick(t, false)}{/each}
-		{#if exchanges}<span class="label shrink-0 !text-[11px] text-muted">Exchanges <span class="num text-fg">{exchanges}</span></span>{/if}
-		<span class="label shrink-0 !text-[11px] text-muted">Markets <span class="num text-fg">{locals.length}</span></span>
+		{#if home && exchanges}<span class="label shrink-0 !text-[11px] text-muted">Exchanges <span class="num text-fg">{exchanges}</span></span>{/if}
+		{#if home}<span class="label shrink-0 !text-[11px] text-muted">Markets <span class="num text-fg">{locals.length}</span></span>{/if}
 	</div>
 </div>
 
