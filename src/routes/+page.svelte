@@ -71,7 +71,7 @@
 	<meta name="description" content="Compare today's {coinWord} to {meta.name} buy and sell prices across {count} exchanges and P2P markets." />
 </svelte:head>
 
-<div class="wrap pt-4 md:pt-6"><AdBanner slot="banner-home-top" /></div>
+<div class="wrap pt-4 md:pt-6"><AdBanner slot="banner-home-top" house /></div>
 
 <main class="wrap pt-6 md:pt-16">
 	<!-- Hero -->
@@ -82,13 +82,13 @@
 				Today's <span class="text-accent">{coinWord}</span> to <span class="text-accent">{localWord}</span> rates on exchanges
 			</h1>
 			<p class="mt-3.5 max-w-[560px] text-sm leading-relaxed text-muted md:mt-5 md:text-base">
-				Compare stablecoin buy and sell prices from {count} exchanges and P2P markets, side by side.
+				Compare stablecoin buy and sell prices from {count} exchanges and P2P markets<span class="hidden md:inline">, side by side</span>.
 			</p>
 		</div>
 		<button type="button" aria-pressed={showHighlights} class="flex min-h-11 items-center gap-3 self-start md:self-end" onclick={toggleHighlights}>
 			<span class="label !text-[10px] md:!text-[11px]">Highlights</span>
 			<span class="relative inline-block h-[22px] w-10 rounded-full transition-colors {showHighlights ? 'bg-accent' : 'bg-line-strong'}" aria-hidden="true">
-				<span class="absolute top-[3px] h-4 w-4 rounded-full bg-fg transition-all {showHighlights ? 'right-[3px]' : 'left-[3px]'}"></span>
+				<span class="absolute top-[3px] h-4 w-4 rounded-full bg-[var(--knob)] transition-all {showHighlights ? 'right-[3px]' : 'left-[3px]'}"></span>
 			</span>
 		</button>
 	</section>
@@ -145,7 +145,7 @@
 		{/if}
 	</section>
 
-	<div class="mt-8 md:mt-12"><AdBanner slot="banner-home-bottom" /></div>
+	<div class="mt-8 md:mt-12"><AdBanner slot="banner-home-bottom" house /></div>
 </main>
 
 <!-- News -->
@@ -157,9 +157,9 @@
 					<p class="label mb-3 hidden !text-[11px] text-muted md:block">Journal</p>
 					<h2 id="news-h" class="text-[26px] leading-[1.1] tracking-[-0.02em] md:text-[40px]">Latest <span class="text-accent">stablecoin</span> news</h2>
 				</div>
-				<a href="/blog" class="label py-2.5 !text-[10px] md:!text-[11px]">See all</a>
+				<a href="/blog" class="label py-2.5 !text-[10px] underline underline-offset-2 md:!text-[11px]">See all</a>
 			</div>
-			<div class="grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(260px,1fr))] md:gap-6">
+			<div class="grid gap-4 md:grid-cols-4 md:gap-6">
 				{#each data.posts as p, i (p.slug)}
 					<article class="flex flex-col overflow-hidden rounded-2xl border border-line bg-bg {i === 3 ? 'max-md:hidden' : ''}">
 						{#if p.cover}

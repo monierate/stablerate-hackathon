@@ -51,7 +51,7 @@
 <!-- Ticker (desktop) -->
 <div class="hidden border-b border-line md:block">
 	<div class="wrap flex items-center gap-6 overflow-hidden py-3 text-[13px] whitespace-nowrap" aria-label="Live prices">
-		{#each ticks.slice(0, 4) as t (t.coin + t.local)}{@render tick(t, false)}{/each}
+		{#each ticks.slice(0, 5) as t (t.coin + t.local)}{@render tick(t, false)}{/each}
 		{#if exchanges}<span class="label shrink-0 !text-[11px] text-muted">Exchanges <span class="num text-fg">{exchanges}</span></span>{/if}
 		<span class="label shrink-0 !text-[11px] text-muted">Markets <span class="num text-fg">{locals.length}</span></span>
 	</div>
@@ -60,7 +60,7 @@
 <header class="border-b border-line">
 	<div class="wrap flex items-center gap-6 py-3 md:py-4 xl:gap-8">
 		<a href="/" aria-label="Stablerate home" class="shrink-0"><span class="md:hidden"><Logo size={27} /></span><span class="hidden md:inline"><Logo size={35} /></span></a>
-		<nav aria-label="Main" class="hidden flex-1 gap-5 lg:flex xl:gap-6">
+		<nav aria-label="Main" class="hidden flex-1 gap-5 lg:flex xl:gap-7">
 			{#each nav as n (n.href)}
 				<a href={n.href} aria-current={active(n.href) ? 'page' : undefined} class="label inline-flex items-center gap-1.5 whitespace-nowrap {active(n.href) ? 'text-cta' : 'hover:text-accent-fg'}">
 					{#if active(n.href)}<span class="h-[5px] w-[5px] rounded-full bg-cta"></span>{/if}{n.label}

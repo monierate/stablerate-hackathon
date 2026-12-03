@@ -6,7 +6,11 @@
 	import { adFor, SLOTS, type SlotId, type Ad } from '#lib/ads.ts';
 	import Icon from './Icon.svelte';
 
-	let { slot }: { slot: SlotId } = $props();
+	// `house`: when nothing is booked, keep the slot's box (as drawn in the
+	// design) with an invitation to advertise, instead of leaving a gap.
+	let { slot, house = false }: { slot: SlotId; house?: boolean } = $props();
+	const home = $derived(slot.startsWith('banner-home'));
+	const box = $derived(home ? 'max-w-[800px] h-16 md:h-24' : 'max-w-[970px] min-h-[100px] md:min-h-[90px]');
 	const ad = $derived(adFor(slot, (page.data.ads ?? []) as Ad[], page.data.adPreview ?? null));
 	let el = $state<HTMLElement>();
 	onMount(() => {
@@ -21,10 +25,10 @@
 			{#if ad.image}
 				<picture>
 					{#if ad.imageMobile}<source media="(max-width: 767px)" srcset={ad.imageMobile} />{/if}
-					<img src={ad.image} alt="{ad.brand}: {ad.text}" class="mx-auto h-auto w-full max-w-[970px] rounded-xl" />
+					<img src={ad.image} alt="{ad.brand}: {ad.text}" class="mx-auto w-full rounded-xl object-cover {home ? 'h-16 max-w-[800px] md:h-24' : 'h-auto max-w-[970px]'}" />
 				</picture>
 			{:else}
-				<div class="dots relative mx-auto flex min-h-[100px] max-w-[970px] items-center gap-4 overflow-hidden rounded-xl border border-line px-4 py-3 md:min-h-[90px] md:px-6">
+				<div class="dots relative mx-auto flex {box} items-center gap-4 overflow-hidden rounded-xl border border-line px-4 py-3 md:px-6">
 					<span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-medium text-white md:h-12 md:w-12">{initials(ad.brand)}</span>
 					<span class="min-w-0 flex-1">
 						<span class="block text-[15px] leading-snug md:text-lg">{ad.text}</span>
@@ -37,4 +41,9 @@
 		</a>
 		{#if ad.sample}<p class="mt-2.5 text-center font-mono text-[10px] tracking-[0.12em] text-accent-fg uppercase">Sample · {SLOTS[slot].name} · {SLOTS[slot].size}</p>{/if}
 	</aside>
+{/if}
+{#if !ad && house}
+	<a href="/advertise" class="mx-auto flex h-16 max-w-[800px] items-center justify-center rounded-xl border border-dashed border-line-strong bg-surface md:h-24 md:rounded-2xl">
+		<span class="label !text-[10px] text-muted md:!text-[11px]">Advertise here · <span class="md:hidden">358 × 64</span><span class="hidden md:inline">800 × 96</span></span>
+	</a>
 {/if}

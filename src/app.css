@@ -23,6 +23,7 @@
 	--chart-grid: rgb(216 234 255 / 8%);
 	--chart-band: rgb(91 139 255 / 12%);
 	--logo: #ffffff;
+	--knob: #d8eaff;
 }
 
 [data-theme='light'] {
@@ -46,6 +47,7 @@
 	--chart-grid: rgb(13 13 15 / 8%);
 	--chart-band: rgb(31 88 242 / 10%);
 	--logo: #172bed;
+	--knob: #ffffff;
 }
 
 @theme {
@@ -116,12 +118,13 @@
 		border-radius: 16px;
 	}
 	.wrap {
-		max-width: 1400px;
+		max-width: calc(1400px + 32px);
 		margin-inline: auto;
 		padding-inline: 16px;
 	}
 	@media (min-width: 768px) {
 		.wrap {
+			max-width: calc(1400px + 64px);
 			padding-inline: 32px;
 		}
 	}
