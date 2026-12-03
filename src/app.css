@@ -240,6 +240,24 @@
 	.noscroll::-webkit-scrollbar {
 		display: none;
 	}
+	/* Live prices strip: two copies of the items slide left in a loop. */
+	.ticker {
+		animation: ticker var(--dur, 40s) linear infinite;
+	}
+	.ticker:hover,
+	.ticker:focus-within {
+		animation-play-state: paused;
+	}
+	@keyframes ticker {
+		to {
+			transform: translateX(-50%);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.ticker {
+			animation: none;
+		}
+	}
 	.sr-only {
 		position: absolute;
 		width: 1px;

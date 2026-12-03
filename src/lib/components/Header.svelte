@@ -31,8 +31,8 @@
 	});
 </script>
 
-{#snippet tick(t: Tick, small: boolean)}
-	<a href="/?coin={t.coin}&cur={t.local}" class="flex shrink-0 items-center {small ? 'gap-1.5' : 'gap-2'}">
+{#snippet tick(t: Tick, small: boolean, copy = false)}
+	<a href="/?coin={t.coin}&cur={t.local}" tabindex={copy ? -1 : undefined} class="flex shrink-0 items-center {small ? 'gap-1.5' : 'gap-2'}">
 		<span class="label {small ? 'text-[10px]!' : 'text-[11px]!'} text-muted">{displayCoin(t.coin)}/{t.local}</span>
 		<span class="num">{money(t.avg, t.local)}</span>
 		{#if t.change !== null}<span class="num {small ? 'text-[11px]' : 'text-xs'} {t.change >= 0 ? 'text-up' : 'text-down'}">{change(t.change)}</span>{/if}
@@ -53,10 +53,16 @@
 
 <!-- Ticker (desktop) -->
 <div class="hidden border-b border-line-mid md:block">
-	<div class="wrap flex items-center gap-6 overflow-hidden py-3 text-[13px] whitespace-nowrap" aria-label="Live prices">
-		{#each ticks.slice(0, 5) as t (t.coin + t.local)}{@render tick(t, false)}{/each}
-		{#if home && exchanges}<span class="label shrink-0 text-[11px]! text-muted">Exchanges <span class="num text-fg">{exchanges}</span></span>{/if}
-		{#if home}<span class="label shrink-0 text-[11px]! text-muted">Markets <span class="num text-fg">{locals.length}</span></span>{/if}
+	<div class="wrap overflow-hidden py-3 text-[13px] whitespace-nowrap" aria-label="Live prices">
+		<div class="ticker flex w-max" style="--dur:{ticks.length * 6}s">
+			{#each [false, true] as copy (copy)}
+				<div class="flex shrink-0 items-center gap-6 pr-6" aria-hidden={copy || undefined}>
+					{#each ticks as t (t.coin + t.local)}{@render tick(t, false, copy)}{/each}
+					{#if home && exchanges}<span class="label shrink-0 text-[11px]! text-muted">Exchanges <span class="num text-fg">{exchanges}</span></span>{/if}
+					{#if home}<span class="label shrink-0 text-[11px]! text-muted">Markets <span class="num text-fg">{locals.length}</span></span>{/if}
+				</div>
+			{/each}
+		</div>
 	</div>
 </div>
 
@@ -104,8 +110,14 @@
 	<form action="/search" class="wrap pt-3" role="search">
 		<label class="field"><span class="text-muted"><Icon name="search" size={14} /></span><span class="sr-only">Search</span><input type="search" name="q" placeholder="Search exchange or coin" /></label>
 	</form>
-	<div class="noscroll mt-3 flex gap-5 overflow-x-auto border-y border-line-mid px-4 py-2.5 text-xs whitespace-nowrap" aria-label="Live prices">
-		{#each ticks.slice(0, 8) as t (t.coin + t.local)}{@render tick(t, true)}{/each}
+	<div class="mt-3 overflow-hidden border-y border-line-mid px-4 py-2.5 text-xs whitespace-nowrap" aria-label="Live prices">
+		<div class="ticker flex w-max" style="--dur:{ticks.length * 5}s">
+			{#each [false, true] as copy (copy)}
+				<div class="flex shrink-0 gap-5 pr-5" aria-hidden={copy || undefined}>
+					{#each ticks as t (t.coin + t.local)}{@render tick(t, true, copy)}{/each}
+				</div>
+			{/each}
+		</div>
 	</div>
 </div>
 {/if}
