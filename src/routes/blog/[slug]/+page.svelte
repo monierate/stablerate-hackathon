@@ -1,11 +1,14 @@
 <script lang="ts">
+	// Article, as on the Article / Article-mobile boards.
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
-	import PostCard from '#lib/components/PostCard.svelte';
-	import { longDate } from '#lib/format.ts';
+	import { longDate, money } from '#lib/format.ts';
+	import { displayCoin } from '#lib/coins.ts';
 	import { page } from '$app/state';
+	import { onMount } from 'svelte';
 
 	let { data } = $props();
 	const p = $derived(data.post);
+	const coin = $derived(displayCoin(data.coin));
 	let copied = $state(false);
 	async function copy() {
 		await navigator.clipboard.writeText(page.url.href);
@@ -14,6 +17,29 @@
 	}
 	const share = $derived(encodeURIComponent(page.url.href));
 	const text = $derived(encodeURIComponent(p.title));
+
+	// The live-rate box sits inside the article, before its third section
+	// (or the last one in shorter posts).
+	const parts = $derived.by(() => {
+		const at = [...p.html.matchAll(/<h2 /g)].map((m) => m.index!);
+		const cut = at.length >= 3 ? at[2] : at.length ? at[at.length - 1] : p.html.length;
+		return [p.html.slice(0, cut), p.html.slice(cut)];
+	});
+
+	// "In this article": highlight the section being read.
+	let active = $state('');
+	onMount(() => {
+		const els = p.toc.map((t) => document.getElementById(t.id)).filter(Boolean) as HTMLElement[];
+		const io = new IntersectionObserver(
+			(entries) => {
+				for (const e of entries) if (e.isIntersecting) active = e.target.id;
+			},
+			{ rootMargin: '0px 0px -70% 0px' }
+		);
+		els.forEach((el) => io.observe(el));
+		return () => io.disconnect();
+	});
+	const current = $derived(active || p.toc[0]?.id);
 </script>
 
 <svelte:head>
@@ -24,41 +50,84 @@
 	{#if p.cover}<meta property="og:image" content={p.cover} />{/if}
 </svelte:head>
 
-<Breadcrumbs items={[['Home', '/'], ['Blog', '/blog'], [p.title]]} />
-<main class="wrap pt-4 md:pt-10">
-	<header class="mx-auto max-w-3xl text-center">
-		<p class="label !text-[10px] text-accent-fg">{p.category}</p>
-		<h1 class="mt-4 text-[32px] leading-[1.1] tracking-[-0.03em] md:text-[52px] md:leading-[1.05]">{p.title}</h1>
-		{#if p.description}<p class="mt-4 text-[15px] leading-relaxed text-muted md:text-[17px]">{p.description}</p>{/if}
-		<p class="mt-5 text-xs text-muted">{p.author} · {longDate(p.date)} · {p.readingMinutes} min read</p>
-	</header>
-	{#if p.cover}<img src={p.cover} alt="" class="mx-auto mt-10 aspect-[16/8] w-full max-w-5xl rounded-2xl object-cover" />{/if}
-
-	<div class="mx-auto mt-10 grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-10 md:mt-14 lg:grid-cols-[200px_minmax(0,1fr)]">
-		<aside class="flex flex-col gap-6 lg:sticky lg:top-6 lg:self-start">
-			{#if p.toc.length > 1}
-				<nav aria-label="Contents" class="hidden lg:block">
-					<p class="label !text-[10px] text-muted">Contents</p>
-					<ol class="mt-3 flex flex-col gap-2 text-sm">{#each p.toc as t (t.id)}<li><a href="#{t.id}" class="text-muted hover:text-fg">{t.text}</a></li>{/each}</ol>
-				</nav>
-			{/if}
+{#snippet liveBox()}
+	{#if data.live}
+		<aside class="not-prose my-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-accent bg-surface p-5" aria-label="Live rates">
 			<div>
-				<p class="label !text-[10px] text-muted">Share</p>
-				<div class="mt-3 flex flex-wrap gap-2">
-					<a class="btn btn-sm" target="_blank" rel="noopener" href="https://x.com/intent/post?url={share}&text={text}">X</a>
-					<a class="btn btn-sm" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url={share}">LinkedIn</a>
-					<a class="btn btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text={text}%20{share}">WhatsApp</a>
-					<button type="button" class="btn btn-sm" onclick={copy}>{copied ? 'Copied' : 'Copy link'}</button>
+				<p class="label !text-[9px] text-muted">Live · {coin}/{data.local}</p>
+				<div class="mt-2 flex gap-6">
+					<div><p class="text-xs text-muted">Best buy</p><p class="num text-xl">{money(data.live.buy, data.local)}</p></div>
+					<div><p class="text-xs text-muted">Best sell</p><p class="num text-xl">{money(data.live.sell, data.local)}</p></div>
 				</div>
 			</div>
+			<a href="/?coin={data.coin}&cur={data.local}" class="btn btn-cta btn-sm !no-underline">Compare all {data.live.count}</a>
 		</aside>
-		<article class="prose-sr min-w-0">{@html p.html}</article>
+	{/if}
+{/snippet}
+
+<Breadcrumbs items={[['Home', '/'], ['Blog', '/blog'], [p.category, `/blog?category=${encodeURIComponent(p.category.toLowerCase())}`]]} />
+
+<main class="wrap pt-6 md:pt-12">
+	<header class="mx-auto max-w-[820px] md:text-center">
+		<p class="label !text-[10px] text-accent-fg md:!text-[11px]">{p.category}</p>
+		<h1 class="mt-3 text-[32px] leading-[1.1] tracking-[-0.03em] md:mt-4 md:text-[52px] md:leading-[1.08]">{p.title}</h1>
+		<p class="mt-3.5 text-xs text-muted md:mt-[18px] md:text-[13px]">{p.author} · {longDate(p.date)} · {p.readingMinutes} min read</p>
+	</header>
+
+	<div class="mx-auto mt-6 max-w-[1100px] md:mt-10">
+		{#if p.cover}<img src={p.cover} alt="" class="h-[220px] w-full rounded-2xl object-cover md:h-[440px]" />{:else}<div class="dots h-[220px] rounded-2xl md:h-[440px]" aria-hidden="true"></div>{/if}
+	</div>
+
+	<div class="mt-8 grid gap-8 md:mt-12 lg:grid-cols-[240px_minmax(0,680px)_1fr] lg:gap-12">
+		<aside class="flex flex-col gap-8 lg:sticky lg:top-6 lg:self-start">
+			<div class="flex gap-2">
+				<a href="https://www.linkedin.com/sharing/share-offsite/?url={share}" target="_blank" rel="noopener" class="btn !w-10 !px-0 font-sans !text-xs !normal-case !tracking-normal" aria-label="Share on LinkedIn">in</a>
+				<a href="https://x.com/intent/post?url={share}&text={text}" target="_blank" rel="noopener" class="btn !w-10 !px-0 font-sans !text-xs !normal-case !tracking-normal" aria-label="Share on X">X</a>
+				<button type="button" class="btn !w-10 !px-0 font-sans !text-xs" aria-label={copied ? 'Link copied' : 'Copy link'} onclick={copy}>{copied ? '✓' : '⧉'}</button>
+			</div>
+			{#if p.toc.length}
+				<nav aria-labelledby="toc-h" class="hidden lg:block">
+					<p id="toc-h" class="label mb-3 !text-[10px] text-muted">In this article</p>
+					{#each p.toc as t (t.id)}
+						<a href="#{t.id}" class="block border-l-2 py-2 pl-3 text-[13px] {current === t.id ? 'border-cta text-fg' : 'border-line text-muted hover:text-fg'}">{t.text}</a>
+					{/each}
+				</nav>
+			{/if}
+			{#if data.live}
+				<div class="card hidden p-4 lg:block">
+					<p class="text-sm">Compare before you trade</p>
+					<p class="mt-1.5 text-xs leading-normal text-muted">Live {coin} rates from {data.live.count} exchanges.</p>
+					<a href="/?coin={data.coin}&cur={data.local}" class="btn btn-cta mt-3 !h-9 !text-[10px]">Open rates</a>
+				</div>
+			{/if}
+		</aside>
+
+		<article class="min-w-0">
+			{#if p.summary}<div class="card mb-[18px] p-5 text-[15px] leading-[1.65]">In short: {p.summary}</div>{/if}
+			<div class="prose-sr">{@html parts[0]}</div>
+			{@render liveBox()}
+			<div class="prose-sr">{@html parts[1]}</div>
+			<p class="mt-6 flex flex-col gap-1 text-sm">
+				<a href="/?coin={data.coin}&cur={data.local}" class="text-accent-fg underline">See today's {coin}/{data.local} rates</a>
+				<a href="/charts?coin={data.coin}&cur={data.local}" class="text-accent-fg underline">Open the {coin}/{data.local} chart</a>
+			</p>
+		</article>
+		<div class="hidden lg:block"></div>
 	</div>
 
 	{#if data.related.length}
-		<section class="mx-auto mt-16 max-w-5xl md:mt-24" aria-labelledby="rel-h">
-			<h2 id="rel-h" class="mb-6 text-[26px] md:text-4xl">Keep <span class="text-accent">reading</span></h2>
-			<div class="grid gap-8 md:grid-cols-3">{#each data.related as r (r.slug)}<PostCard post={r} />{/each}</div>
+		<section aria-labelledby="rel-h" class="mt-16 md:mt-24">
+			<p class="label !text-[10px] text-muted">Read more</p>
+			<h2 id="rel-h" class="mt-2.5 mb-6 text-[28px] tracking-[-0.03em] md:text-[40px]">Related articles</h2>
+			<div class="grid gap-6 md:grid-cols-3">
+				{#each data.related as r (r.slug)}
+					<a href="/blog/{r.slug}" class="group flex flex-col gap-2.5 border-t border-line-strong pt-[18px]">
+						<span class="text-xl leading-[1.3] tracking-[-0.01em] group-hover:text-accent-fg">{r.title}</span>
+						<span class="text-sm leading-normal text-muted">{r.description}</span>
+						<span class="label !text-[9px] text-muted">{r.category}</span>
+					</a>
+				{/each}
+			</div>
 		</section>
 	{/if}
 </main>

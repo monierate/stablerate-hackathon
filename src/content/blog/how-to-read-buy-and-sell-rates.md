@@ -5,6 +5,7 @@ date: 2026-12-02
 category: Guides
 author: Stablerate Desk
 featured: true
+summary: Every exchange shows two prices. You pay the buy price, you receive the sell price, and the gap between them, the spread, is roughly what a round trip costs you.
 ---
 
 Every exchange on Stablerate shows two prices for a stablecoin. They are not the same, and the gap between them is what you pay to trade.

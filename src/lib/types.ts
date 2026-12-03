@@ -116,6 +116,7 @@ export interface Post {
 	author: string;
 	cover: string | null;
 	featured: boolean;
+	summary: string | null;
 	readingMinutes: number;
 }
 

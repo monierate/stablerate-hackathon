@@ -1,61 +1,121 @@
 <script lang="ts">
-	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
-	import Chips from '#lib/components/Chips.svelte';
-	import PostCard from '#lib/components/PostCard.svelte';
-	import Empty from '#lib/components/Empty.svelte';
+	// Blog index, as on the Blog / Blog-mobile boards.
+	import type { Post } from '#lib/types.ts';
+	import Icon from '#lib/components/Icon.svelte';
+	import { money, change, ago, longDate } from '#lib/format.ts';
 	import { displayCoin } from '#lib/coins.ts';
-	import { money, longDate } from '#lib/format.ts';
 
 	let { data } = $props();
-	let cat = $state('All');
-	const featured = $derived(data.posts.find((p) => p.featured) ?? data.posts[0] ?? null);
-	const rest = $derived(data.posts.filter((p) => p !== featured && (cat === 'All' || p.category === cat)));
+	const when = (p: Post) => (Date.now() - Date.parse(p.date + 'T00:00:00Z') < 7 * 86400000 ? ago(p.date + 'T00:00:00Z') : longDate(p.date));
+	const catHref = (c: string) => (c === 'All' ? '/blog' : `/blog?category=${encodeURIComponent(c.toLowerCase())}`);
+	const pageHref = (n: number) => {
+		const q = new URLSearchParams();
+		if (data.cat !== 'All') q.set('category', data.cat.toLowerCase());
+		if (n > 1) q.set('page', String(n));
+		const s = q.toString();
+		return s ? `/blog?${s}` : '/blog';
+	};
 </script>
 
 <svelte:head>
-	<title>Blog · stablecoin news and guides · Stablerate</title>
-	<meta name="description" content="Guides and news on stablecoins and local exchange rates." />
+	<title>The Stablerate journal · Stablerate</title>
+	<meta name="description" content="News, research and guides on stablecoin prices in local markets." />
 </svelte:head>
 
-<Breadcrumbs items={[['Home', '/'], ['Blog']]} />
-<main class="wrap flex flex-col gap-8 pt-2 md:gap-12 md:pt-4">
-	<h1 class="text-[34px] leading-[1.06] tracking-[-0.03em] md:text-[64px] md:leading-[1.02]">Stablecoin <span class="text-accent">news</span> and guides</h1>
-	{#if !featured}
-		<div class="card"><Empty>No posts yet.</Empty></div>
-	{:else}
-		<div class="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
-			<PostCard post={featured} large />
-			<aside class="flex flex-col gap-6">
-				{#if data.rate}
-					<section class="card p-5">
-						<p class="label !text-[10px] text-muted">Live · {displayCoin(data.coin)}/{data.local}</p>
-						<p class="num mt-3 text-3xl tracking-[-0.02em]">{money(data.rate.avg, data.local)}</p>
-						<p class="mt-1 text-xs text-muted">Average price · best buy {money(data.rate.best, data.local)}</p>
-						<a href="/" class="btn btn-sm mt-4">Compare exchanges</a>
-					</section>
-				{/if}
-				<section class="card p-5" aria-labelledby="latest-h">
-					<h2 id="latest-h" class="label !text-[10px] text-muted">Latest</h2>
-					<ol class="mt-2">
-						{#each data.posts.slice(0, 5) as p, i (p.slug)}
-							<li class="border-t border-line first:border-0"><a href="/blog/{p.slug}" class="flex gap-3 py-3 text-sm leading-snug hover:text-accent-fg"><span class="num font-mono text-[10px] text-muted">{String(i + 1).padStart(2, '0')}</span><span>{p.title}<span class="mt-1 block text-xs text-muted">{longDate(p.date)}</span></span></a></li>
-						{/each}
-					</ol>
-				</section>
-			</aside>
+{#snippet cover(p: Post, cls: string)}
+	{#if p.cover}<img src={p.cover} alt="" loading="lazy" class="w-full object-cover {cls}" />{:else}<div class="dots {cls}" aria-hidden="true"></div>{/if}
+{/snippet}
+
+<main class="wrap flex flex-col gap-8 pt-8 md:gap-12 md:pt-12">
+	<div class="flex flex-wrap items-end justify-between gap-6">
+		<div>
+			<p class="label mb-3 !text-[10px] text-muted md:mb-3.5 md:!text-[11px]">Journal</p>
+			<h1 class="text-4xl leading-[1.05] tracking-[-0.03em] md:text-[64px] md:leading-[1.02]">The <span class="text-accent">Stablerate</span> journal</h1>
 		</div>
-		{#if data.posts.length > 1}
-			<section class="flex flex-col gap-5" aria-labelledby="all-h">
-				<div class="flex flex-wrap items-center justify-between gap-3">
-					<h2 id="all-h" class="text-[26px] md:text-4xl">All posts</h2>
-					{#if data.categories.length > 1}<Chips options={['All', ...data.categories]} value={cat} label="Category" onpick={(v) => (cat = v)} small />{/if}
-				</div>
-				{#if rest.length}
-					<div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">{#each rest as p (p.slug)}<PostCard post={p} />{/each}</div>
-				{:else}
-					<div class="card"><Empty>No other posts in {cat} yet.</Empty></div>
-				{/if}
-			</section>
-		{/if}
+		<p class="max-w-[380px] text-sm leading-normal text-muted md:text-[15px]">News, research and guides on stablecoin prices in local markets.</p>
+	</div>
+
+	{#if data.featured}
+		<section aria-label="Featured" class="grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,1.1fr)_minmax(0,1fr)] md:gap-6">
+			<a href="/blog/{data.featured.slug}" class="group flex flex-col gap-3 md:gap-4">
+				{@render cover(data.featured, 'h-[220px] rounded-2xl md:h-[420px]')}
+				<span class="label !text-[9px] text-accent-fg md:!text-[10px]">{data.featured.category}</span>
+				<span class="text-2xl leading-[1.2] tracking-[-0.02em] group-hover:text-accent-fg md:text-4xl md:leading-[1.12] md:tracking-[-0.03em]">{data.featured.title}</span>
+				<span class="text-xs text-muted md:text-[13px]">{data.featured.author} · {when(data.featured)} · {data.featured.readingMinutes} min read</span>
+			</a>
+			<div class="hidden flex-col gap-6 md:flex">
+				{#each data.side as p (p.slug)}
+					<a href="/blog/{p.slug}" class="group flex flex-col gap-2.5">
+						{@render cover(p, 'h-[170px] rounded-xl')}
+						<span class="label !text-[9px] text-accent-fg">{p.category}</span>
+						<span class="text-[19px] leading-[1.3] tracking-[-0.01em] group-hover:text-accent-fg">{p.title}</span>
+						<span class="text-xs text-muted">{p.author} · {when(p)}</span>
+					</a>
+				{/each}
+			</div>
+			{#if data.headlines.length}
+				<aside aria-labelledby="th-h" class="card p-4 md:rounded-none md:border-0 md:border-l md:border-line md:bg-transparent md:p-0 md:pl-6">
+					<h2 id="th-h" class="label !text-[10px] md:!text-[11px]">Top headlines</h2>
+					<ul class="mt-2 md:mt-3">
+						{#each data.headlines as h (h.slug)}
+							<li class="border-t border-line"><a href="/blog/{h.slug}" class="flex gap-3 py-3.5 text-sm leading-[1.4] hover:text-accent-fg md:py-4 md:text-[15px]"><span aria-hidden="true" class="mt-[7px] h-1.5 w-1.5 shrink-0 bg-accent md:mt-2"></span>{h.title}</a></li>
+						{/each}
+					</ul>
+				</aside>
+			{/if}
+		</section>
 	{/if}
+
+	<section aria-labelledby="ln-h" class="grid items-start gap-8 border-line md:grid-cols-[minmax(0,2.4fr)_minmax(300px,1fr)] md:gap-12 md:border-t md:pt-12">
+		<div>
+			<div class="mb-3 flex flex-col gap-3.5 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-4">
+				<h2 id="ln-h" class="text-[32px] tracking-[-0.03em] md:text-5xl">Latest</h2>
+				<div role="group" aria-label="Category" class="noscroll -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
+					{#each ['All', ...data.cats] as c (c)}
+						<a href={catHref(c)} data-sveltekit-reset="false" aria-current={c === data.cat ? 'true' : undefined} class="btn btn-sm shrink-0 !text-[10px] max-md:!h-11 {c === data.cat ? 'btn-on' : ''}">{c}</a>
+					{/each}
+				</div>
+			</div>
+			{#each data.latest as p (p.slug)}
+				<a href="/blog/{p.slug}" class="group flex items-center gap-3.5 border-t border-line py-[18px] hover:bg-surface-2 md:gap-6">
+					{@render cover(p, 'h-[72px] w-[88px] shrink-0 rounded-lg md:h-[104px] md:w-[168px]')}
+					<span class="flex min-w-0 flex-col gap-1.5">
+						<span class="label !text-[9px] text-accent-fg">{p.category}</span>
+						<span class="text-[15px] leading-[1.35] tracking-[-0.01em] group-hover:text-accent-fg md:text-[19px]">{p.title}</span>
+						<span class="text-xs text-muted">{p.author} · {when(p)}</span>
+					</span>
+				</a>
+			{:else}
+				<p class="border-t border-line py-6 text-sm text-muted">No posts in {data.cat} yet.</p>
+			{/each}
+			<div class="flex items-center justify-between border-t border-line pt-4 md:pt-6">
+				<span class="text-[13px] text-muted">Page {data.page} of {data.pages}</span>
+				<div class="flex gap-2">
+					{#if data.page > 1}<a href={pageHref(data.page - 1)} class="btn btn-sm !text-[10px] md:!text-[11px]">Previous</a>{/if}
+					{#if data.page < data.pages}<a href={pageHref(data.page + 1)} class="btn btn-sm !text-[10px] md:!text-[11px]">Next <Icon name="arrow" size={12} /></a>{/if}
+				</div>
+			</div>
+		</div>
+
+		<div class="flex flex-col gap-6">
+			<section class="card !border-accent p-5" aria-labelledby="mr-h">
+				<h2 id="mr-h" class="text-2xl tracking-[-0.02em]">Most <span class="text-accent">read</span></h2>
+				<ol class="mt-3">
+					{#each data.mostRead as p, i (p.slug)}
+						<li class="border-t border-line"><a href="/blog/{p.slug}" class="flex gap-3.5 py-3.5 text-sm leading-[1.4] hover:text-accent-fg"><span class="label pt-[3px] !text-[10px] text-muted">0{i + 1}</span><span>{p.title}</span></a></li>
+					{:else}
+						<li class="border-t border-line py-3.5 text-sm text-muted">Not enough reads yet. This fills in as people open posts.</li>
+					{/each}
+				</ol>
+			</section>
+			{#if data.rate}
+				<section class="card hidden p-5 md:block">
+					<p class="label !text-[9px] text-muted">Live rate</p>
+					<p class="mt-2.5 text-sm">{displayCoin(data.coin)}/{data.local} market rate</p>
+					<p class="num mt-1.5 text-[32px] tracking-[-0.02em]">{money(data.rate.avg, data.local)}{#if data.rate.change !== null}{' '}<span class="text-[13px] {data.rate.change >= 0 ? 'text-up' : 'text-down'}">{change(data.rate.change)}</span>{/if}</p>
+					<a href="/?coin={data.coin}&cur={data.local}" class="btn btn-cta mt-4 w-full">Compare exchanges</a>
+				</section>
+			{/if}
+		</div>
+	</section>
 </main>

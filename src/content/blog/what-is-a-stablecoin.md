@@ -4,6 +4,7 @@ description: A plain-language introduction to stablecoins, how they hold their v
 date: 2026-11-28
 category: Stablecoins
 author: Stablerate Desk
+summary: A stablecoin is a token built to hold a steady value, usually one US dollar. Its price in your local currency still moves, because it tracks what a dollar costs where you are.
 ---
 
 A stablecoin is a crypto token designed to keep a steady value, usually one US dollar. Most are issued by a company that holds reserves, such as cash and short-term government bonds, to back every coin in circulation.
