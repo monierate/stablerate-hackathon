@@ -44,7 +44,7 @@
 			"launched": 2024,
 			"reserves": "Crypto collateral hedged with short futures positions",
 			"website": "https://ethena.fi",
-			"transparency": null,
+			"transparency": "https://app.ethena.fi/dashboards/transparency",
 			"verified": false
 		},
 		{
@@ -59,7 +59,7 @@
 			"launched": 2024,
 			"reserves": "Over-collateralised crypto and real-world assets managed by smart contracts",
 			"website": "https://sky.money",
-			"transparency": null,
+			"transparency": "https://financial.skyeco.com",
 			"verified": false
 		},
 		{
@@ -74,7 +74,7 @@
 			"launched": 2017,
 			"reserves": "Over-collateralised crypto and real-world assets managed by smart contracts",
 			"website": "https://sky.money",
-			"transparency": null,
+			"transparency": "https://financial.skyeco.com",
 			"verified": false
 		},
 		{
@@ -89,7 +89,7 @@
 			"launched": 2025,
 			"reserves": "US Treasuries, dollar deposits and cash equivalents",
 			"website": "https://worldlibertyfinancial.com",
-			"transparency": null,
+			"transparency": "https://worldlibertyfinancial.com/usd1/attestation-reports",
 			"verified": false
 		},
 		{
@@ -104,7 +104,7 @@
 			"launched": 2023,
 			"reserves": "US dollar deposits, short-term US Treasuries and similar cash equivalents",
 			"website": "https://paxos.com/pyusd/",
-			"transparency": null,
+			"transparency": "https://www.paxos.com/transparency/pyusd",
 			"verified": false
 		},
 		{
@@ -119,7 +119,7 @@
 			"launched": 2023,
 			"reserves": "Cash and cash equivalents",
 			"website": "https://firstdigitallabs.com",
-			"transparency": null,
+			"transparency": "https://www.firstdigitallabs.com/fdusd",
 			"verified": false
 		},
 		{
@@ -134,7 +134,7 @@
 			"launched": 2024,
 			"reserves": "US dollar deposits, US government bonds and cash equivalents",
 			"website": "https://ripple.com",
-			"transparency": null,
+			"transparency": "https://ripple.com/products/stablecoin/transparency/",
 			"verified": false
 		},
 		{
@@ -149,7 +149,7 @@
 			"launched": 2020,
 			"reserves": "A mix of crypto collateral and real-world assets",
 			"website": "https://frax.com",
-			"transparency": null,
+			"transparency": "https://frax.com/transparency",
 			"verified": false
 		},
 		{
@@ -179,7 +179,7 @@
 			"launched": 2020,
 			"reserves": "Physical gold, one troy ounce per token",
 			"website": "https://gold.tether.to",
-			"transparency": null,
+			"transparency": "https://gold.tether.to/reports",
 			"verified": false
 		},
 		{
@@ -194,7 +194,7 @@
 			"launched": 2019,
 			"reserves": "Physical gold, one troy ounce per token",
 			"website": "https://paxos.com/paxgold/",
-			"transparency": null,
+			"transparency": "https://www.paxos.com/transparency/paxg",
 			"verified": false
 		},
 		{
@@ -210,7 +210,7 @@
 			"launched": 2025,
 			"reserves": "Naira held in Nigerian bank accounts",
 			"website": "https://cngn.co",
-			"transparency": null,
+			"transparency": "https://cngn.co/transparency#attestation-report",
 			"verified": false
 		},
 		{
@@ -224,8 +224,8 @@
 			"type": "Fiat-backed",
 			"launched": null,
 			"reserves": "Rand held in South African bank accounts",
-			"website": "https://zarp.cc",
-			"transparency": null,
+			"website": "https://www.zarpstablecoin.com",
+			"transparency": "https://www.zarpstablecoin.com/transparency/",
 			"verified": false
 		},
 		{
@@ -240,7 +240,7 @@
 			"launched": 2020,
 			"reserves": "Singapore dollar cash and short-term government securities",
 			"website": "https://www.straitsx.com",
-			"transparency": null,
+			"transparency": "https://www.straitsx.com/xsgd#report",
 			"verified": false
 		},
 		{
@@ -254,8 +254,8 @@
 			"type": "Fiat-backed",
 			"launched": null,
 			"reserves": "Brazilian real cash and government bonds",
-			"website": "https://brztoken.io",
-			"transparency": null,
+			"website": "https://transfero.com/brz-stablecoin",
+			"transparency": "https://transfero.com/brz-stablecoin",
 			"verified": false
 		}
 	]
