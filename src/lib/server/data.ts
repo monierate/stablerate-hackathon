@@ -532,9 +532,10 @@ export async function stablecoinDetail(symbol: string, local: string, days: numb
 			: null);
 	if (!f) return null;
 	const id = m?.id ?? f.coingeckoId;
-	const [detail, chart, mid, cov, news] = await Promise.all([
+	const [detail, chart, ohlc, mid, cov, news] = await Promise.all([
 		id ? cached(k(`cg:coin:${id}`), TTL.coinDetail, () => cg().coin(id)).catch(() => null) : null,
 		id ? cached(k(`cg:chart:${id}:${days}`), TTL.pegHistory, () => cg().marketChart(id, days)).catch(() => null) : null,
+		id ? cached(k(`cg:ohlc:${id}:${days}`), TTL.pegHistory, () => cg().ohlc(id, days)).catch(() => null) : null,
 		midRates().catch(() => null),
 		coverage(),
 		id ? cached(k(`cg:news:${id}`), TTL.news, () => cg().news(id)).catch(() => [] as realCg.CgNews[]) : ([] as realCg.CgNews[])
@@ -562,6 +563,9 @@ export async function stablecoinDetail(symbol: string, local: string, days: numb
 		news: news.filter((n) => n.title && n.url).slice(0, 6).map((n) => ({ title: n.title, url: n.url, image: n.image || null, source: n.source_name, date: n.posted_at })),
 		altBest: quotedHere ? [] : await bestVia(f.symbol),
 		pegHistory: peg,
+		// Timestamps are candle close times; a daily candle closing at 00:00 belongs to the day before.
+		candles: (ohlc ?? []).map(([t, o, h, l, c]) => ({ date: new Date(t - 1).toISOString().slice(0, 10), o, h, l, c })),
+		marketCaps: (chart?.market_caps ?? []).filter(([, v]) => v > 0).map(([t, v]) => ({ date: new Date(t).toISOString().slice(0, 10), value: v })),
 		markets: (cov.localsByCoin[f.symbol] ?? []).length ? await acrossMarkets(f.symbol) : [],
 		board: quotedHere ? await board(f.symbol, local) : null,
 		...(await marketBests(f.symbol)),

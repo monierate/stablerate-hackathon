@@ -1,11 +1,13 @@
 <script lang="ts">
 	/**
 	 * Line chart with optional shaded band, dashed reference series and a hover
-	 * crosshair. One y-axis only (design.md → Charts). Axis labels are HTML.
+	 * crosshair, or candlesticks (`candles`, one per date) drawn under the series.
+	 * One y-axis only (design.md → Charts). Axis labels are HTML.
 	 */
 	import { longDate, shortDate } from '#lib/format.ts';
 
 	type Series = { label: string; color: string; values: (number | null)[]; dashed?: boolean };
+	type Candle = { o: number; h: number; l: number; c: number };
 	let {
 		dates,
 		series,
@@ -13,7 +15,8 @@
 		height = 280,
 		format,
 		label,
-		area = false
+		area = false,
+		candles
 	}: {
 		dates: string[];
 		series: Series[];
@@ -22,6 +25,7 @@
 		format: (n: number) => string;
 		label: string;
 		area?: boolean;
+		candles?: Candle[];
 	} = $props();
 
 	let width = $state(600);
@@ -32,6 +36,7 @@
 		const all: number[] = [];
 		for (const s of series) for (const v of s.values) if (v !== null && isFinite(v)) all.push(v);
 		if (band) for (const v of [...band.lo, ...band.hi]) if (v !== null && isFinite(v)) all.push(v);
+		if (candles) for (const c of candles) all.push(c.h, c.l);
 		if (!all.length) return { lo: 0, hi: 1 };
 		let lo = Math.min(...all), hi = Math.max(...all);
 		const pad = (hi - lo || Math.abs(hi) * 0.01 || 1) * 0.08;
@@ -69,6 +74,9 @@
 		const base = y(Math.max(range.lo, 0));
 		return `M${x(idx[0])} ${base}` + idx.map((i) => `L${x(i).toFixed(1)} ${y(vals[i]!).toFixed(1)}`).join('') + `L${x(idx[idx.length - 1])} ${base}Z`;
 	}
+
+	// Candle body width: most of the gap between days, within sensible bounds.
+	const bodyW = $derived(n > 1 ? Math.max(1, Math.min(14, (width / (n - 1)) * 0.6)) : 8);
 
 	const yTicks = $derived([0, 1, 2, 3, 4].map((k) => range.hi - (k * (range.hi - range.lo)) / 4));
 	const xTicks = $derived(n < 2 ? dates : [0, 1, 2, 3, 4].map((k) => dates[Math.round((k * (n - 1)) / 4)]));
@@ -110,6 +118,16 @@
 						<path d="M0 {(k * height) / 4}H{width}" stroke="var(--chart-grid)" />
 					{/each}
 					{#if band}<path d={bandPath(band.lo, band.hi)} fill="var(--chart-band)" />{/if}
+					{#if candles}
+						{#each candles as c, i (i)}
+							{@const up = c.c >= c.o}
+							{@const top = y(Math.max(c.o, c.c))}
+							<g stroke={up ? 'var(--up)' : 'var(--down)'} fill={up ? 'var(--up)' : 'var(--down)'}>
+								<path d="M{x(i).toFixed(1)} {y(c.h).toFixed(1)}V{y(c.l).toFixed(1)}" stroke-width="1" />
+								<rect x={x(i) - bodyW / 2} y={top} width={bodyW} height={Math.max(1, y(Math.min(c.o, c.c)) - top)} stroke="none" />
+							</g>
+						{/each}
+					{/if}
 					{#each series as s (s.label)}
 						{#if area && !s.dashed}<path d={areaPath(s.values)} fill={s.color} fill-opacity="0.12" />{/if}
 						<path d={path(s.values)} fill="none" stroke={s.color} stroke-width={s.dashed ? 1.5 : 2} stroke-dasharray={s.dashed ? '4 4' : undefined} stroke-linejoin="round" />
@@ -129,6 +147,12 @@
 						style={x(hover) > width * 0.6 ? `right: ${width - x(hover) + 10}px` : `left: ${x(hover) + 10}px`}
 					>
 						<p class="label mb-1.5 text-[9px]! text-muted">{longDate(dates[hover])}</p>
+						{#if candles?.[hover]}
+							{@const c = candles[hover]}
+							{#each [['Open', c.o], ['High', c.h], ['Low', c.l], ['Close', c.c]] as [k, v] (k)}
+								<p class="flex justify-between gap-4 py-0.5"><span>{k}</span><span class="num">{format(v as number)}</span></p>
+							{/each}
+						{/if}
 						{#each series as s (s.label)}
 							<p class="flex justify-between gap-4 py-0.5">
 								<span class="inline-flex items-center gap-1.5"><span class="h-0.5 w-2.5" style="background: {s.color}"></span>{s.label}</span>
