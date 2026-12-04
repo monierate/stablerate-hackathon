@@ -104,3 +104,23 @@ export const marketChart = (id: string, days: number) =>
 /** Latest news about one coin. Only paid plans have this endpoint; Demo keys get an empty list. */
 export const news = (id: string, perPage = 6) =>
 	base().header === 'x-cg-pro-api-key' ? get<CgNews[]>('/news', { coin_id: id, type: 'news', per_page: perPage }) : Promise.resolve([] as CgNews[]);
+
+export type Sentiment = 'extreme_fear' | 'fear' | 'neutral' | 'greed' | 'extreme_greed';
+
+/** Today's crypto Fear & Greed Index (0–100), from the global market data. */
+export const fearGreedNow = () =>
+	get<{ data: { fear_and_greed_index?: { value: number; sentiment: Sentiment } } }>('/global').then((d) => d.data.fear_and_greed_index ?? null);
+
+/** Daily Fear & Greed values as [timestamp ms, value, sentiment] (paid plans). */
+export const fearGreedHistory = (days: 30 | 90) =>
+	get<{ fear_and_greed: [number, number, Sentiment][] }>('/global/fear_and_greed_chart', { days: String(days) }).then((d) => d.fear_and_greed ?? []);
+
+/**
+ * USD candles as [close time ms, open, high, low, close]. Up to 90 days: daily
+ * candles (paid plans); longer ranges: CoinGecko's 4-day candles.
+ */
+export const ohlc = (id: string, days: number) => {
+	const d = days <= 30 ? '30' : days <= 90 ? '90' : days <= 365 ? '365' : 'max';
+	const daily = (d === '30' || d === '90') && base().header === 'x-cg-pro-api-key';
+	return get<[number, number, number, number, number][]>(`/coins/${id}/ohlc`, { vs_currency: 'usd', days: d, interval: daily ? 'daily' : undefined });
+};

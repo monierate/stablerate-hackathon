@@ -385,6 +385,33 @@ export function splitTicker(ticker: string) {
 	return { coin: base, local: t.slice(base.length) };
 }
 
+// ---------- crypto Fear & Greed (CoinGecko) ----------
+
+export interface FearGreed {
+	value: number;
+	sentiment: realCg.Sentiment;
+	/** The index 1, 7 and 30 days ago (null when CoinGecko has no value). */
+	yesterday: number | null;
+	week: number | null;
+	month: number | null;
+}
+
+/** Today's Fear & Greed Index with a little history, or null if CoinGecko has none. */
+export function fearGreed(): Promise<FearGreed | null> {
+	return cached(k('cg:fng'), TTL.fearGreed, async () => {
+		const [now, hist] = await Promise.all([cg().fearGreedNow(), cg().fearGreedHistory(30).catch(() => [])]);
+		if (!now) return null;
+		// Daily points, oldest first; the last completed day is "yesterday".
+		const at = (daysAgo: number) => {
+			const t = Date.now() - daysAgo * 86400000;
+			let best: [number, number, realCg.Sentiment] | null = null;
+			for (const p of hist) if (p[0] <= t && (!best || p[0] > best[0])) best = p;
+			return best ? best[1] : null;
+		};
+		return { value: now.value, sentiment: now.sentiment, yesterday: at(1), week: at(7), month: at(30) };
+	}).catch(() => null);
+}
+
 // ---------- stablecoin market data (CoinGecko) ----------
 
 function cgMarkets() {
@@ -467,26 +494,31 @@ function socialLinks(detail: realCg.CgCoin | null): { kind: 'x' | 'telegram' | '
 }
 
 /**
- * For a coin Monierate doesn't quote against the local currency (cNGN), the
- * exchanges that give the most of it per USDT or USDC, from Monierate's
- * USDT→coin / USDC→coin pairs. Null when Monierate has neither.
+ * For a coin Monierate doesn't quote against the local currency (cNGN), one
+ * list per active Monierate pair that sells it (USDT→cNGN, USDC→cNGN, …): the
+ * exchanges that give the most of it per unit paid. Empty when there is none.
  */
-async function bestVia(symbol: string): Promise<{ via: string; rows: { code: string; name: string; icon: string | null; amount: number }[] } | null> {
+async function bestVia(symbol: string): Promise<{ via: string; rows: { code: string; name: string; icon: string | null; amount: number }[] }[]> {
 	const markets = await cached(k('mr:markets'), TTL.coverage, () => mr().markets()).catch(() => [] as realMr.MarketCoverage[]);
 	const pairs = markets.find((m) => m.market === 'parallel' && m.available)?.pairs ?? {};
-	for (const via of ['USDT', 'USDC']) {
-		if (!pairs[via]?.includes(symbol)) continue;
-		const list = await pairProviders(tickerOf(via, symbol), 1800).catch(() => []);
-		// Selling one USDT on the exchange gives you `rate_sell` of the coin: more is better.
-		const rows = list
-			.map(toRow)
-			.filter((r) => r.sell !== null)
-			.sort((a, b) => b.sell! - a.sell!)
-			.slice(0, 5)
-			.map((r) => ({ code: r.code, name: r.name, icon: r.icon, amount: r.sell! }));
-		if (rows.length) return { via, rows };
-	}
-	return null;
+	const order = (c: string) => (c === 'USDT' ? 0 : c === 'USDC' ? 1 : 2);
+	const vias = Object.keys(pairs)
+		.filter((via) => via !== symbol && pairs[via]?.includes(symbol))
+		.sort((a, b) => order(a) - order(b) || a.localeCompare(b));
+	const lists = await Promise.all(
+		vias.map(async (via) => {
+			const list = await pairProviders(tickerOf(via, symbol), 1800).catch(() => []);
+			// Selling one unit of `via` on the exchange gives you `rate_sell` of the coin: more is better.
+			const rows = list
+				.map(toRow)
+				.filter((r) => r.sell !== null)
+				.sort((a, b) => b.sell! - a.sell!)
+				.slice(0, 5)
+				.map((r) => ({ code: r.code, name: r.name, icon: r.icon, amount: r.sell! }));
+			return { via, rows };
+		})
+	);
+	return lists.filter((l) => l.rows.length);
 }
 
 export async function stablecoinDetail(symbol: string, local: string, days: number) {
@@ -500,9 +532,10 @@ export async function stablecoinDetail(symbol: string, local: string, days: numb
 			: null);
 	if (!f) return null;
 	const id = m?.id ?? f.coingeckoId;
-	const [detail, chart, mid, cov, news] = await Promise.all([
+	const [detail, chart, ohlc, mid, cov, news] = await Promise.all([
 		id ? cached(k(`cg:coin:${id}`), TTL.coinDetail, () => cg().coin(id)).catch(() => null) : null,
 		id ? cached(k(`cg:chart:${id}:${days}`), TTL.pegHistory, () => cg().marketChart(id, days)).catch(() => null) : null,
+		id ? cached(k(`cg:ohlc:${id}:${days}`), TTL.pegHistory, () => cg().ohlc(id, days)).catch(() => null) : null,
 		midRates().catch(() => null),
 		coverage(),
 		id ? cached(k(`cg:news:${id}`), TTL.news, () => cg().news(id)).catch(() => [] as realCg.CgNews[]) : ([] as realCg.CgNews[])
@@ -528,8 +561,11 @@ export async function stablecoinDetail(symbol: string, local: string, days: numb
 		socials: socialLinks(detail),
 		coingeckoUrl: id ? `https://www.coingecko.com/en/coins/${detail?.web_slug || id}` : null,
 		news: news.filter((n) => n.title && n.url).slice(0, 6).map((n) => ({ title: n.title, url: n.url, image: n.image || null, source: n.source_name, date: n.posted_at })),
-		altBest: quotedHere ? null : await bestVia(f.symbol),
+		altBest: quotedHere ? [] : await bestVia(f.symbol),
 		pegHistory: peg,
+		// Timestamps are candle close times; a daily candle closing at 00:00 belongs to the day before.
+		candles: (ohlc ?? []).map(([t, o, h, l, c]) => ({ date: new Date(t - 1).toISOString().slice(0, 10), o, h, l, c })),
+		marketCaps: (chart?.market_caps ?? []).filter(([, v]) => v > 0).map(([t, v]) => ({ date: new Date(t).toISOString().slice(0, 10), value: v })),
 		markets: (cov.localsByCoin[f.symbol] ?? []).length ? await acrossMarkets(f.symbol) : [],
 		board: quotedHere ? await board(f.symbol, local) : null,
 		...(await marketBests(f.symbol)),

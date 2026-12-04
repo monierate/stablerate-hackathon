@@ -2,6 +2,7 @@
 	// Homepage, laid out as the approved homepage design (canvas: Main / Mobile).
 	import { onMount, tick } from 'svelte';
 	import RatesTable, { type Sort } from '#lib/components/RatesTable.svelte';
+	import FearGreed from '#lib/components/FearGreed.svelte';
 	import ProviderIcon from '#lib/components/ProviderIcon.svelte';
 	import AdBanner from '#lib/components/AdBanner.svelte';
 	import { currencyMeta } from '#lib/currencies.ts';
@@ -42,12 +43,7 @@
 		return [
 			{ title: 'Best buying rate', sort: 'buy', rows: top(rows, (r) => r.buy, 1).map((r) => ({ r, value: r.buy, chg: r.buyChange })), empty: 'No buy quotes right now.' },
 			{ title: 'Best selling rate', sort: 'sell', rows: top(rows, (r) => r.sell, -1).map((r) => ({ r, value: r.sell, chg: r.sellChange })), empty: 'No sell quotes right now.' },
-			{ title: 'Lowest spread', sort: 'spread', rows: top(rows, (r) => r.spread, 1).map((r) => ({ r, value: r.spread, chg: r.spreadChange })), empty: 'No spreads to compare right now.' },
-			{
-				title: 'Most visited',
-				rows: rows.filter((r) => r.views > 0).sort((a, b) => b.views - a.views).slice(0, 4).map((r) => ({ r, value: r.buy, chg: r.buyChange })),
-				empty: 'Not enough visits yet. This fills in as people open exchange pages.'
-			}
+			{ title: 'Lowest spread', sort: 'spread', rows: top(rows, (r) => r.spread, 1).map((r) => ({ r, value: r.spread, chg: r.spreadChange })), empty: 'No spreads to compare right now.' }
 		];
 	});
 
@@ -121,6 +117,20 @@
 					{/each}
 				</article>
 			{/each}
+			{#if data.fng}
+				<article class="card flex flex-col px-4 pt-4 pb-3 md:px-5 md:pt-5">
+					<div class="mb-3 flex items-center justify-between">
+						<h2 class="label flex items-center gap-2 text-[10px]! md:text-[11px]!"><span class="h-1.5 w-1.5 rounded-[1px] bg-accent"></span>Fear &amp; Greed</h2>
+						<span class="text-[11px] text-muted">Crypto market</span>
+					</div>
+					<div class="flex flex-1 items-center"><FearGreed value={data.fng.value} sentiment={data.fng.sentiment} /></div>
+					<dl class="num mt-3 grid grid-cols-3 border-t border-line-soft pt-2.5 text-center text-[11px]">
+						{#each [['Yesterday', data.fng.yesterday], ['Last week', data.fng.week], ['Last month', data.fng.month]] as [label, v] (label)}
+							<div><dt class="text-muted">{label}</dt><dd class="mt-0.5 text-[13px]">{v ?? '—'}</dd></div>
+						{/each}
+					</dl>
+				</article>
+			{/if}
 		</section>
 	{/if}
 
