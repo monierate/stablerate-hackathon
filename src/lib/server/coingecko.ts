@@ -3,10 +3,14 @@ import { COINGECKO_PLAN, COINGECKO_API_KEY } from '$app/env/private';
 /**
  * CoinGecko client (https://docs.coingecko.com). Demo keys use the public host
  * with `x-cg-demo-api-key`; paid plans use the pro host with `x-cg-pro-api-key`.
+ * COINGECKO_PLAN: `demo` (or empty) for a Demo key, anything else for a paid plan.
  */
 
 function base() {
-	const pro = COINGECKO_PLAN === 'pro';
+	// Paid plans (Analyst, Lite, Pro, Enterprise…) all use the pro host; only the
+	// free Demo key uses the public one. Accepts "pro", "Analyst plan", etc.
+	const plan = (COINGECKO_PLAN ?? '').trim().toLowerCase();
+	const pro = !!plan && !/^(demo|free)\b/.test(plan);
 	return {
 		url: pro ? 'https://pro-api.coingecko.com/api/v3' : 'https://api.coingecko.com/api/v3',
 		header: pro ? 'x-cg-pro-api-key' : 'x-cg-demo-api-key'
