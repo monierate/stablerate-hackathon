@@ -98,13 +98,10 @@
 </div>
 
 
-<!-- Search and ticker (mobile, homepage board only) -->
+<!-- Ticker (mobile, homepage board only; the search box was removed on 4 Dec 2026, as on desktop) -->
 {#if home}
 <div class="md:hidden">
-	<form action="/search" class="wrap pt-3" role="search">
-		<label class="field"><span class="text-muted"><Icon name="search" size={14} /></span><span class="sr-only">Search</span><input type="search" name="q" placeholder="Search exchange or coin" /></label>
-	</form>
-	<div class="mt-3 overflow-hidden border-y border-line-mid px-4 py-2.5 text-xs whitespace-nowrap" aria-label="Live prices">
+	<div class="overflow-hidden border-b border-line-mid px-4 py-2.5 text-xs whitespace-nowrap" aria-label="Live prices">
 		<div class="ticker flex w-max" style="--dur:{ticks.length * 8}s">
 			{#each [false, true] as copy (copy)}
 				<div class="flex shrink-0 gap-5 pr-5" aria-hidden={copy || undefined}>
