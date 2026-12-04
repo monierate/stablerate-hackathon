@@ -15,7 +15,12 @@
 	const d = $derived(data.d);
 	const f = $derived(d.facts);
 	const meta = $derived(currencyMeta(data.local));
-	const dec = (n: number) => (n > 10 ? 2 : 4);
+	// Enough decimals to tell small prices apart (cNGN is about $0.0007).
+	const dec = (n: number | null) => (!n || n >= 10 ? 2 : n >= 0.1 ? 4 : Math.min(8, 2 + Math.ceil(-Math.log10(Math.abs(n)))));
+	// A $1 peg reads $1.00; a tiny one (cNGN) gets the decimals it needs.
+	const pegDec = (n: number | null) => (n && n < 0.1 ? dec(n) : 2);
+	// The peg chart grows to fill its card when the About card beside it is taller.
+	let chartBox = $state(0);
 
 	// Name with its last word in the accent colour ("Tether USD").
 	const nameHead = $derived(f.name.split(' ').slice(0, -1).join(' '));
@@ -61,7 +66,7 @@
 	const best = $derived(d.board ? [...d.board.providers].filter((r) => r.buy).sort((a, b) => a.buy! - b.buy!).slice(0, 5) : []);
 
 	const faq = $derived([
-		{ q: `Is ${f.display} always worth ${f.peg === 'USD' ? '$1' : 'its peg'}?`, a: d.pegValue ? `${f.display} aims to trade at ${usd(d.pegValue, 2)}${offDays === 0 && rangeDays ? ` and has stayed within 0.5% of that over the last ${rangeDays} days` : `, and moved more than 0.5% away from it on ${offDays} of the last ${rangeDays} days`}. Its price can still move, especially during market stress.` : `${f.display} does not have a fixed US dollar target.` },
+		{ q: `Is ${f.display} always worth ${f.peg === 'USD' ? '$1' : 'its peg'}?`, a: d.pegValue ? `${f.display} aims to trade at ${usd(d.pegValue, pegDec(d.pegValue))}${offDays === 0 && rangeDays ? ` and has stayed within 0.5% of that over the last ${rangeDays} days` : `, and moved more than 0.5% away from it on ${offDays} of the last ${rangeDays} days`}. Its price can still move, especially during market stress.` : `${f.display} does not have a fixed US dollar target.` },
 		{ q: `Where is the cheapest place to buy ${f.display} in ${meta.country}?`, a: d.board?.bestBuy ? `Right now ${d.board.bestBuy.name} has the lowest buy price, at ${money(d.board.bestBuy.buy, data.local)}. ${d.board.providers.length} exchanges quote ${f.display} for ${meta.name}.` : `Monierate doesn't track any exchange quoting ${f.display} for ${meta.name} yet.` },
 		{ q: `Which blockchain should I use to send ${f.display}?`, a: d.chains.length ? `${f.display} is available on ${d.chains.slice(0, 6).join(', ')}${d.chains.length > 6 ? ' and more' : ''}. Use the network your exchange and the receiver both support; fees and speed differ by network.` : `Use the network your exchange and the receiver both support.` },
 		{ q: `What backs ${f.display}?`, a: f.reserves ? `${f.issuer ?? 'The issuer'} reports ${f.reserves.charAt(0).toLowerCase() + f.reserves.slice(1)}. Read the issuer's own reports for the latest figures.` : `Read the issuer's own disclosures for what backs ${f.display}.` },
@@ -77,7 +82,7 @@
 </svelte:head>
 
 {#snippet aboutCard(hid: string)}
-<section class="card flex flex-col gap-4 p-5" aria-labelledby={hid}>
+<section class="card flex h-full flex-col gap-4 p-5" aria-labelledby={hid}>
 	<h2 id={hid} class="text-lg">About {f.name}</h2>
 	<p class="text-sm leading-[1.6] text-muted">{describe}</p>
 	<div class="rounded-lg border border-line-mid text-[13px]">
@@ -126,7 +131,7 @@
 	</header>
 
 	<section class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" aria-label="Key figures">
-		{#each [['Price', d.price !== null ? usd(d.price, dec(d.price)) : '—', d.pegValue && d.deviation !== null ? `${pct(d.deviation)} from ${usd(d.pegValue, 2)}` : 'CoinGecko', ''], ['Peg health', d.pegValue ? (onPeg ? 'On peg' : 'Off peg') : '—', d.pegValue ? (offDays === 0 ? `Within ±0.5% for ${rangeDays} days` : `Off by 0.5%+ on ${offDays} of ${rangeDays} days`) : 'No fixed USD target', d.pegValue ? (onPeg && offDays === 0 ? 'text-up' : 'text-down') : ''], ['Market cap', compact(d.marketCap), 'CoinGecko', ''], ['Circulating supply', compact(d.supply, ''), 'Across all chains', ''], ['Local markets', `${d.markets.length} ${d.markets.length === 1 ? 'country' : 'countries'}`, 'Quoted for local currency', ''], ['Exchanges', String(d.exchangesWorldwide || '—'), `Quoting ${f.display} worldwide`, '']] as [label, value, sub, tone] (label)}
+		{#each [['Price', d.price !== null ? usd(d.price, dec(d.price)) : '—', d.pegValue && d.deviation !== null ? `${pct(d.deviation)} from ${usd(d.pegValue, pegDec(d.pegValue))}` : 'CoinGecko', ''], ['Peg health', d.pegValue ? (onPeg ? 'On peg' : 'Off peg') : '—', d.pegValue ? (offDays === 0 ? `Within ±0.5% for ${rangeDays} days` : `Off by 0.5%+ on ${offDays} of ${rangeDays} days`) : 'No fixed USD target', d.pegValue ? (onPeg && offDays === 0 ? 'text-up' : 'text-down') : ''], ['Market cap', compact(d.marketCap), 'CoinGecko', ''], ['Circulating supply', compact(d.supply, ''), 'Across all chains', ''], ['Local markets', `${d.markets.length} ${d.markets.length === 1 ? 'country' : 'countries'}`, 'Quoted for local currency', ''], ['Exchanges', String(d.exchangesWorldwide || '—'), `Quoting ${f.display} worldwide`, '']] as [label, value, sub, tone] (label)}
 			<div class="card p-4">
 				<p class="label text-[9px]! text-muted">{label}</p>
 				<p class="num mt-2.5 text-xl tracking-[-0.02em] md:text-2xl">{value}</p>
@@ -135,16 +140,16 @@
 		{/each}
 	</section>
 
-	<div class="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
+	<div class="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)] lg:items-stretch">
 		<div class="flex min-w-0 flex-col gap-6">
-			<section class="card p-4 md:p-6" aria-labelledby="pg-h">
+			<section class="card flex flex-1 flex-col p-4 md:p-6" aria-labelledby="pg-h">
 				<div class="mb-4 flex flex-wrap items-start justify-between gap-3">
-					<div><h2 id="pg-h" class="text-[17px] md:text-xl">Peg history</h2><p class="mt-1 text-[13px] text-muted">{f.display} price in US dollars.{#if band}{' '}The shaded band is ±0.5% around {usd(d.pegValue, 2)}.{/if} Hover for daily values.</p></div>
+					<div><h2 id="pg-h" class="text-[17px] md:text-xl">Peg history</h2><p class="mt-1 text-[13px] text-muted">{f.display} price in US dollars.{#if band}{' '}The shaded band is ±0.5% around {usd(d.pegValue, pegDec(d.pegValue))}.{/if} Hover for daily values.</p></div>
 					<Chips options={['30D', '90D', '1Y', 'ALL']} value={data.range} label="Range" href={(r) => `?range=${r}`} small cls="px-2! md:h-8! md:px-2.5!" />
 				</div>
-				<RateChart {dates} height={300} {band} format={(n) => usd(n, dec(n))} label="{f.display} price in US dollars" series={[{ label: 'Price', color: 'var(--chart-buy)', values: prices }, ...(d.pegValue ? [{ label: 'Peg', color: 'var(--chart-ref)', values: dates.map(() => d.pegValue), dashed: true }] : [])]} />
+				<div class="min-h-0 flex-1" bind:clientHeight={chartBox}><RateChart {dates} height={Math.max(300, chartBox - 34)} {band} format={(n) => usd(n, dec(n))} label="{f.display} price in US dollars" series={[{ label: 'Price', color: 'var(--chart-buy)', values: prices }, ...(d.pegValue ? [{ label: 'Peg', color: 'var(--chart-ref)', values: dates.map(() => d.pegValue), dashed: true }] : [])]} /></div>
 				{#if low && d.pegValue}
-					<p class="mt-3.5 flex items-center gap-2 text-xs text-muted"><span class="h-1.5 w-1.5 shrink-0 rounded-full bg-(--chart-sell)"></span>Lowest in {rangeDays} days: {usd(low.price, 4)} on {longDate(low.date)} ({pct((low.price / d.pegValue - 1) * 100)}){#if recovery}, back on peg within {recovery} day{recovery === 1 ? '' : 's'}{/if}.</p>
+					<p class="mt-3.5 flex items-center gap-2 text-xs text-muted"><span class="h-1.5 w-1.5 shrink-0 rounded-full bg-(--chart-sell)"></span>Lowest in {rangeDays} days: {usd(low.price, dec(low.price))} on {longDate(low.date)} ({pct((low.price / d.pegValue - 1) * 100)}){#if recovery}, back on peg within {recovery} day{recovery === 1 ? '' : 's'}{/if}.</p>
 				{/if}
 			</section>
 
