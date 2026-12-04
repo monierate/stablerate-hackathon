@@ -40,7 +40,7 @@ The app runs on Cloudflare Workers with `@sveltejs/adapter-cloudflare`. `wrangle
 
 1. **Database.** A Neon Postgres project, connected through a Hyperdrive config (Storage & databases → Postgres & MySQL) using Neon's *direct* host, without `-pooler`. Its ID is in `wrangler.jsonc`.
 2. **Worker.** Workers & Pages → Create → Import a repository → this repo. Build command `npm run build`, deploy command `npx wrangler deploy` (Node version from `.node-version`). Production branch `main`; enable builds for other branches so `dev` gets a preview link.
-3. **Secrets.** In the Worker, Settings → Variables and secrets, add (type *Secret*):
+3. **Secrets.** In the Worker, Settings → **Runtime variables and secrets** (not the Builds section, which is only used while building), add as type *Secret* (`COINGECKO_PLAN`, `ZOHO_CPAAS_HOST` and `TURNSTILE_SITE_KEY` are plain settings kept in `wrangler.jsonc`):
    - `MONIERATE_API_KEY`, `COINGECKO_API_KEY`, and `COINGECKO_PLAN` (`demo` or `pro`)
    - email for form requests (sent to `LEADS_EMAIL_TO`, default hello@stablerate.co, with Reply-To set to the sender), one of:
      - Mailgun: `MAILGUN_API_KEY`, `MAILGUN_DOMAIN` (`stablerate.co`), `MAILGUN_REGION` (`eu` for an EU account)
