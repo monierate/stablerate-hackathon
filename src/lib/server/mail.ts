@@ -1,45 +1,34 @@
-import { LEADS_EMAIL_TO, MAIL_FROM, RESEND_API_KEY } from '$app/env/private';
+import { LEADS_EMAIL_TO, MAIL_FROM, MAILGUN_API_KEY, MAILGUN_DOMAIN, MAILGUN_REGION } from '$app/env/private';
 
 /**
- * Sends form submissions by email through Resend's HTTP API (RESEND_API_KEY).
- * Returns false if it isn't configured or sending fails, so the caller can
- * still rely on the copy saved in the database.
+ * Sends form submissions by email through Mailgun's HTTP API (MAILGUN_API_KEY,
+ * MAILGUN_DOMAIN, and MAILGUN_REGION=eu for an EU account). Returns false if it
+ * isn't configured or sending fails, so the caller can still rely on the copy
+ * saved in the database.
  */
-export async function sendMail(
-	msg: { 
-		subject: string;
-		text: string;
-		html: string;
-		replyTo?: string
-	 }
-): Promise<boolean> {
-	const to = LEADS_EMAIL_TO || 'hello@monierate.com';
-	const from = MAIL_FROM || 'Stablerate <notifications@stablerate.co>';
+export async function sendMail(msg: { subject: string; text: string; html: string; replyTo?: string }): Promise<boolean> {
+	if (!MAILGUN_API_KEY || !MAILGUN_DOMAIN) {
+		console.warn('[mail] MAILGUN_API_KEY / MAILGUN_DOMAIN not set; email not sent');
+		return false;
+	}
+	const host = MAILGUN_REGION?.toLowerCase() === 'eu' ? 'api.eu.mailgun.net' : 'api.mailgun.net';
+	const body = new FormData();
+	body.set('from', MAIL_FROM || `Stablerate <notifications@${MAILGUN_DOMAIN}>`);
+	body.set('to', LEADS_EMAIL_TO || 'hello@monierate.com');
+	body.set('subject', msg.subject);
+	body.set('text', msg.text);
+	body.set('html', msg.html);
+	if (msg.replyTo) body.set('h:Reply-To', msg.replyTo);
 
 	try {
-		if (RESEND_API_KEY) {
-			const r = await fetch('https://api.resend.com/emails', {
-				method: 'POST',
-				headers: {
-					authorization: `Bearer ${RESEND_API_KEY}`,
-					'content-type': 'application/json'
-				},
-
-				body: JSON.stringify({
-					from,
-					to: [to],
-					subject: msg.subject,
-					text: msg.text,
-					html: msg.html,
-					reply_to: msg.replyTo
-				}),
-				signal: AbortSignal.timeout(15000)
-			});
-			if (!r.ok) throw new Error(`resend ${r.status}: ${await r.text().catch(() => '')}`);
-			return true;
-		}
-		console.warn('[mail] RESEND_API_KEY not set; email not sent');
-		return false;
+		const r = await fetch(`https://${host}/v3/${encodeURIComponent(MAILGUN_DOMAIN)}/messages`, {
+			method: 'POST',
+			headers: { authorization: `Basic ${btoa(`api:${MAILGUN_API_KEY}`)}` },
+			body,
+			signal: AbortSignal.timeout(15000)
+		});
+		if (!r.ok) throw new Error(`mailgun ${r.status}: ${await r.text().catch(() => '')}`);
+		return true;
 	} catch (e) {
 		console.error('[mail] send failed', (e as Error).message);
 		return false;

@@ -157,7 +157,7 @@
 					</div>
 					<FormField name="website" label="Website" type="url" placeholder="https://" value={v.website} error={e.website} />
 					<FormField name="message" label="Anything else?" multiline placeholder="Campaign goals, markets you want to reach, creative you already have…" value={v.message} />
-					<Turnstile siteKey={data.siteKey} />
+					<Turnstile siteKey={data.siteKey} reset={form} />
 					{#if e.form}<p class="text-sm text-down" role="alert">{e.form}</p>{/if}
 					<button type="submit" class="btn btn-cta h-12!" disabled={sending}>{sending ? 'Sending…' : 'Send booking request'}</button>
 				</form>

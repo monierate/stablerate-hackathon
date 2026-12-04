@@ -12,5 +12,7 @@ export const variables = defineEnvVars({
 	LEADS_WEBHOOK_URL: { schema: (input) => input },
 	LEADS_EMAIL_TO: { schema: (input) => input },
 	MAIL_FROM: { schema: (input) => input },
-	RESEND_API_KEY: { schema: (input) => input }
+	MAILGUN_API_KEY: { schema: (input) => input },
+	MAILGUN_DOMAIN: { schema: (input) => input },
+	MAILGUN_REGION: { schema: (input) => input }
 });

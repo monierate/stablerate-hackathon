@@ -42,8 +42,9 @@ The app runs on Cloudflare Workers with `@sveltejs/adapter-cloudflare`. `wrangle
 2. **Worker.** Workers & Pages → Create → Import a repository → this repo. Build command `npm run build`, deploy command `npx wrangler deploy` (Node version from `.node-version`). Production branch `main`; enable builds for other branches so `dev` gets a preview link.
 3. **Secrets.** In the Worker, Settings → Variables and secrets, add (type *Secret*):
    - `MONIERATE_API_KEY`, `COINGECKO_API_KEY`, and `COINGECKO_PLAN` (`demo` or `pro`)
-   - `RESEND_API_KEY` and `MAIL_FROM` on a domain verified in Resend (form requests go to `LEADS_EMAIL_TO`, default hello@monierate.com, with Reply-To set to the sender)
-   - optional: `LEADS_WEBHOOK_URL`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`
+   - `MAILGUN_API_KEY`, `MAILGUN_DOMAIN` (the sending domain verified in Mailgun), `MAILGUN_REGION` (`eu` for an EU account) and optionally `MAIL_FROM`; form requests go to `LEADS_EMAIL_TO`, default hello@monierate.com, with Reply-To set to the sender
+   - `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` from Cloudflare Turnstile (add `stablerate.co` and the Worker's `workers.dev` host to the widget's hostnames)
+   - optional: `LEADS_WEBHOOK_URL`
 4. **Domain.** Worker → Settings → Domains & Routes → add `stablerate.co` (and `www`) as a custom domain.
 
 Advertising and listing requests are emailed and also saved in the `leads` table, so none are lost if email fails:

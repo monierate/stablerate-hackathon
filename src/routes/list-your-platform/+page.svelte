@@ -62,7 +62,7 @@
 						<FormField name="volume" label="Approx. monthly volume" placeholder="e.g. $500k / month" value={v.volume} />
 					</div>
 					<FormField name="message" label="Anything else?" multiline placeholder="Tell us about your platform, the pairs you support, etc." value={v.message} />
-					<Turnstile siteKey={data.siteKey} />
+					<Turnstile siteKey={data.siteKey} reset={form} />
 					{#if e.form}<p class="text-sm text-down" role="alert">{e.form}</p>{/if}
 					<button type="submit" class="btn btn-cta h-12!" disabled={sending}>{sending ? 'Sending…' : 'Submit listing request'}</button>
 				</form>
