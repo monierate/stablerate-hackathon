@@ -31,6 +31,12 @@ export const SLOTS: Record<SlotId, { name: string; path: string; size: string }>
 	'banner-converter-bottom': { name: 'Converter page, bottom', path: '/converter', size: '970 × 90 desktop · 320 × 100 mobile' }
 };
 
+/**
+ * Whether empty homepage banner slots show an "Advertise here" box. Off for now
+ * (hidden since 4 Dec 2026); booked ads and ?ad= previews still show.
+ */
+export const SHOW_HOUSE_ADS = false;
+
 export const isSlot = (s: string | null): s is SlotId => !!s && s in SLOTS;
 
 /** A clearly fictional ad shown only in preview mode. */

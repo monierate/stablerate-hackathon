@@ -7,6 +7,9 @@
 	// postgres.js needs Node.js built-ins (Buffer, crypto, streams).
 	"compatibility_flags": ["nodejs_compat"],
 	"observability": { "enabled": true },
+	// Keep variables set in the dashboard when deploying from GitHub (secrets are
+	// always kept). API keys should still be added as type Secret.
+	"keep_vars": true,
 	// Neon Postgres, reached through Hyperdrive (Storage & databases → Postgres & MySQL).
 	// `localConnectionString` is only used by `npm run preview`; if no database is
 	// running there the site falls back to an in-memory cache. To use another one,

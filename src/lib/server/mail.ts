@@ -53,7 +53,8 @@ async function viaZoho(msg: Mail, to: string) {
 	const r = await fetch(`https://${host}/v1.1/email`, {
 		method: 'POST',
 		headers: {
-			authorization: `Zoho-enczapikey ${ZOHO_CPAAS_API_KEY}`,
+			// The key alone; a pasted "Zoho-enczapikey <key>" also works.
+			authorization: `Zoho-enczapikey ${ZOHO_CPAAS_API_KEY!.trim().replace(/^Zoho-enczapikey\s+/i, '')}`,
 			'content-type': 'application/json',
 			accept: 'application/json'
 		},

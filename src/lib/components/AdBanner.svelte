@@ -3,11 +3,12 @@
 	// page is opened with ?ad=<slot> to preview it.
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
-	import { adFor, SLOTS, type SlotId, type Ad } from '#lib/ads.ts';
+	import { adFor, SHOW_HOUSE_ADS, SLOTS, type SlotId, type Ad } from '#lib/ads.ts';
 	import Icon from './Icon.svelte';
 
 	// `house`: when nothing is booked, keep the slot's box (as drawn in the
 	// design) with an invitation to advertise, instead of leaving a gap.
+	// Switched off site-wide by SHOW_HOUSE_ADS in ads.ts.
 	let { slot, house = false }: { slot: SlotId; house?: boolean } = $props();
 	const home = $derived(slot.startsWith('banner-home'));
 	const box = $derived(home ? 'max-w-200 h-16 md:h-24' : 'max-w-242.5 min-h-25 md:min-h-22.5');
@@ -42,7 +43,7 @@
 		{#if ad.sample}<p class="mt-2.5 text-center font-mono text-[10px] tracking-[0.12em] text-accent-fg uppercase">Sample · {SLOTS[slot].name} · {SLOTS[slot].size}</p>{/if}
 	</aside>
 {/if}
-{#if !ad && house}
+{#if !ad && house && SHOW_HOUSE_ADS}
 	<a href="/advertise" class="mx-auto flex h-16 max-w-200 items-center justify-center rounded-xl border border-dashed border-line-strong bg-surface md:h-24 md:rounded-2xl">
 		<span class="label text-[10px]! text-muted md:text-[11px]!">Advertise here · <span class="md:hidden">358 × 64</span><span class="hidden md:inline">800 × 96</span></span>
 	</a>
