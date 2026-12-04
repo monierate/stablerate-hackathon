@@ -13,7 +13,9 @@
 		const url = new URL(page.url.href);
 		if (url.searchParams.has('cur')) {
 			url.searchParams.set('cur', code);
-			await goto(url, { refreshAll: true, reset: false });
+			// A new currency needs new rates, but it replaces the current entry so
+			// Back doesn't step through every currency tried.
+			await goto(url, { refreshAll: true, reset: false, replace: true });
 		} else await refreshAll();
 	}
 </script>

@@ -1,6 +1,5 @@
 <script lang="ts">
 	// Exchange page, as on the Exchange / Exchange-mobile boards.
-	import { goto } from '$app/navigation';
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import RateChart from '#lib/components/RateChart.svelte';
 	import ProviderIcon from '#lib/components/ProviderIcon.svelte';
@@ -10,11 +9,53 @@
 	import { displayCoin } from '#lib/coins.ts';
 	import { currencyMeta } from '#lib/currencies.ts';
 	import { money, signed, ago, shortDate, longDate, num, pct, change } from '#lib/format.ts';
+	import { loader, setQuery } from '#lib/inplace.ts';
+	import type { PairView } from '#lib/server/exchange-pair.ts';
 
 	let { data } = $props();
 	const p = $derived(data.ex.profile);
-	const c = $derived(data.chosen);
-	const b = $derived(data.board);
+
+	// The pair picker, the pairs table and the range buttons switch in place: a
+	// year of history is already here, so a range only slices it; another pair
+	// comes from /data/exchange (the others preloaded). The address updates
+	// without a new history entry, so Back leaves the page.
+	let view = $derived<PairView | null>(data.chosen ? { chosen: data.chosen, board: data.board!, history: data.history, official: data.official } : null);
+	let range = $derived(data.range);
+	const pairKey = (x: { coin: string; local: string }) => `${x.coin}/${x.local}`;
+	const pairData = $derived.by(() => {
+		const l = loader<PairView>((k) => {
+			const [cc, ll] = k.split('/');
+			return `/data/exchange?code=${data.ex.profile.code}&coin=${cc}&cur=${ll}`;
+		});
+		if (data.chosen) l.seed(pairKey(data.chosen), { chosen: data.chosen, board: data.board!, history: data.history, official: data.official });
+		return l;
+	});
+	let loadingPair = $state<string | null>(null);
+	async function choosePair(cc: string, ll: string) {
+		const k = `${cc}/${ll}`;
+		if (view && k === pairKey(view.chosen)) return;
+		setQuery({ coin: cc, cur: ll, range });
+		loadingPair = k;
+		const v = await pairData.get(k);
+		if (loadingPair !== k) return; // another pair was picked meanwhile
+		loadingPair = null;
+		if (v) view = v;
+		else location.href = `/exchanges/${p.code}?coin=${cc}&cur=${ll}&range=${range}`; // fall back to a normal load
+	}
+	function pickRange(r: string) {
+		range = r as typeof range;
+		setQuery({ range: r });
+	}
+	$effect(() => pairData.preload(data.pairs.filter((x) => !data.chosen || pairKey(x) !== pairKey(data.chosen)).slice(0, 8).map(pairKey)));
+	/** A plain click switches in place; modified clicks (new tab etc.) follow the link. */
+	const inPlace = (e: MouseEvent, run: () => void) => {
+		if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+		e.preventDefault();
+		run();
+	};
+
+	const c = $derived(view?.chosen ?? null);
+	const b = $derived(view?.board ?? null);
 	const coin = $derived(c ? displayCoin(c.coin) : '');
 	const local = $derived(c?.local ?? data.local);
 	const meta = $derived(currencyMeta(local));
@@ -36,16 +77,16 @@
 	// History (daily, oldest first) and the slices the page needs.
 	const RANGE_DAYS: Record<string, number> = { '7D': 7, '30D': 30, '90D': 90, '1Y': 365 };
 	const since = (days: number) => new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
-	const h = $derived(data.history);
+	const h = $derived(view?.history ?? []);
 	const last = (days: number) => h.filter((x) => x.date > since(days + 1));
-	const chartH = $derived(last(RANGE_DAYS[data.range]));
+	const chartH = $derived(last(RANGE_DAYS[range]));
 	const month = $derived(last(30));
 	const hi30 = $derived(month.length ? month.reduce((a, x) => (x.high > a.high ? x : a)) : null);
 	const lo30 = $derived(month.length ? month.reduce((a, x) => (x.low < a.low ? x : a)) : null);
 	const monthAgo = $derived(month[0]?.open ?? null);
 	const monthChange = $derived(buy && monthAgo ? (buy / monthAgo - 1) * 100 : null);
 	const dates = $derived(chartH.map((x) => x.date));
-	const official = $derived(dates.map((d) => data.official.find((o) => o.date === d)?.close ?? null));
+	const official = $derived(dates.map((d) => (view?.official ?? []).find((o) => o.date === d)?.close ?? null));
 	const hasOfficial = $derived(official.some((v) => v !== null));
 	const ohlc = $derived(
 		[...month].reverse().slice(0, 7).map((x, i, arr) => {
@@ -152,7 +193,7 @@
 
 	function pickPair(e: Event) {
 		const [cc, ll] = (e.currentTarget as HTMLSelectElement).value.split('/');
-		goto(`/exchanges/${p.code}?coin=${cc}&cur=${ll}`, { reset: false });
+		choosePair(cc, ll);
 	}
 </script>
 
@@ -202,7 +243,7 @@
 	{#if !c}
 		<p class="card p-6 text-sm text-muted">{p.name} has no stablecoin pairs on Stablerate right now.</p>
 	{:else}
-		<section id="analytics" aria-label="Analytics" class="flex scroll-mt-6 flex-col gap-6">
+		<section id="analytics" aria-label="Analytics" aria-busy={!!loadingPair} class="flex scroll-mt-6 flex-col gap-6 transition-opacity {loadingPair ? 'opacity-40' : ''}">
 			<div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
 				{#each [['Buy rate', money(buy, local), `${local} per ${coin}`], ['Sell rate', money(sell, local), `${local} per ${coin}`], ['Mid rate', money(mid, local), 'average of both'], ['Spread', money(spread, local), spread && mid ? `${num((spread / mid) * 100, 2)}% buy vs sell` : 'buy minus sell'], ['30D high', money(hi30?.high, local), hi30 ? shortDate(hi30.date) : 'no history yet'], ['30D low', money(lo30?.low, local), lo30 ? shortDate(lo30.date) : 'no history yet']] as [label, value, sub] (label)}
 					<div class="card p-4">
@@ -223,7 +264,7 @@
 						</div>
 						<div role="group" aria-label="Time range" class="flex gap-1.5">
 							{#each Object.keys(RANGE_DAYS) as r (r)}
-								<a href="?coin={c.coin}&cur={c.local}&range={r}" data-sveltekit-reset="false" aria-current={data.range === r ? 'true' : undefined} class="btn h-11! px-2! text-[10px]! md:h-8! md:px-2.5! {data.range === r ? 'btn-on' : ''}">{r}</a>
+								<a href="?coin={c.coin}&cur={c.local}&range={r}" data-sveltekit-preload-data="off" onclick={(e) => inPlace(e, () => pickRange(r))} aria-current={range === r ? 'true' : undefined} class="btn h-11! px-2! text-[10px]! md:h-8! md:px-2.5! {range === r ? 'btn-on' : ''}">{r}</a>
 							{/each}
 						</div>
 					</div>
@@ -355,7 +396,7 @@
 						<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-5">Pair</th><th scope="col" class="px-2 py-2.5 text-right font-normal">Buy</th><th scope="col" class="px-2 py-2.5 text-right font-normal">Sell</th><th scope="col" class="hidden px-4 py-2.5 text-right font-normal md:table-cell md:px-5">Updated</th></tr></thead>
 						<tbody>
 							{#each data.pairs as x (x.coin + x.local)}
-								<tr class="border-t border-line-soft hover:bg-surface-2"><td class="px-4 py-3.5 md:px-5"><a href="?coin={x.coin}&cur={x.local}" class="inline-flex items-center gap-2.5 hover:text-accent-fg"><PairIcon coin={x.coin} coinSrc={data.images[x.coin] ?? null} quote={x.local} />{displayCoin(x.coin)}/{x.local}</a></td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_buy, x.local)}</td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_sell, x.local)}</td><td class="hidden px-4 py-3.5 text-right text-muted md:table-cell md:px-5">{ago(x.rate.timestamp, now)}</td></tr>
+								<tr class="border-t border-line-soft hover:bg-surface-2"><td class="px-4 py-3.5 md:px-5"><a href="?coin={x.coin}&cur={x.local}" data-sveltekit-preload-data="off" onclick={(e) => inPlace(e, () => { choosePair(x.coin, x.local); document.getElementById('analytics')?.scrollIntoView({ behavior: 'smooth' }); })} class="inline-flex items-center gap-2.5 hover:text-accent-fg"><PairIcon coin={x.coin} coinSrc={data.images[x.coin] ?? null} quote={x.local} />{displayCoin(x.coin)}/{x.local}</a></td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_buy, x.local)}</td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_sell, x.local)}</td><td class="hidden px-4 py-3.5 text-right text-muted md:table-cell md:px-5">{ago(x.rate.timestamp, now)}</td></tr>
 							{/each}
 							{#each data.crossPairs as x (x.coin + x.quote)}
 								<tr class="border-t border-line-soft hover:bg-surface-2"><td class="px-4 py-3.5 md:px-5"><a href="/stablecoins/{x.quote.toLowerCase()}" class="inline-flex items-center gap-2.5 hover:text-accent-fg"><PairIcon coin={x.coin} coinSrc={data.images[x.coin] ?? null} quote={x.quote} quoteSrc={data.images[x.quote] ?? null} />{displayCoin(x.coin)}/{displayCoin(x.quote)}</a></td><td class="px-2 py-3.5 text-right">{x.rate.rate_buy ? `${num(x.rate.rate_buy, 2)} ${displayCoin(x.quote)}` : '—'}</td><td class="px-2 py-3.5 text-right">{x.rate.rate_sell ? `${num(x.rate.rate_sell, 2)} ${displayCoin(x.quote)}` : '—'}</td><td class="hidden px-4 py-3.5 text-right text-muted md:table-cell md:px-5">{ago(x.rate.timestamp, now)}</td></tr>

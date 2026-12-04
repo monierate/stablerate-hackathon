@@ -11,12 +11,47 @@
 	import { displayCoin } from '#lib/coins.ts';
 	import { currencyMeta } from '#lib/currencies.ts';
 	import { money, pct, num, longDate, shortDate, change, usd } from '#lib/format.ts';
+	import { loader, savePref, setQuery } from '#lib/inplace.ts';
+	import type { ChartsData } from '#lib/server/charts.ts';
 
-	let { data } = $props();
+	let { data: page } = $props();
+
+	// The coin and range buttons switch the page in place: each combination comes
+	// from /data/charts (the others for this coin preloaded), and the address
+	// updates without a new history entry. A new currency resets to the server's.
+	type View = ChartsData;
+	const fromPage = (): View => ({ coin: page.coin, range: page.range, board: page.board, history: page.history, refHistory: page.refHistory, spread: page.spread, vol: page.vol, markets: page.markets, peg: page.peg, compare: page.compare, coin30: page.coin30 });
+	let view = $derived<View>(fromPage());
+	const key = (c: string, r: string) => `${c}|${r}`;
+	const chartsData = $derived.by(() => {
+		const l = loader<View>((k) => {
+			const [c, r] = k.split('|');
+			return `/data/charts?coin=${c}&cur=${page.local}&range=${r}`;
+		});
+		l.seed(key(page.coin, page.range), fromPage());
+		return l;
+	});
+	let loading = $state<string | null>(null);
+	async function pick(c: string, r: string) {
+		if (c === view.coin && r === view.range) return;
+		const k = key(c, r);
+		setQuery({ coin: c, cur: page.local, range: r });
+		if (c !== view.coin) savePref('coin', c);
+		loading = k;
+		const v = await chartsData.get(k);
+		if (loading !== k) return; // another button was picked meanwhile
+		loading = null;
+		if (v) view = v;
+		else location.href = q({ coin: c, range: r }); // fall back to a normal load
+	}
+	// After the page settles: the other ranges for this coin, then the other coins.
+	$effect(() => chartsData.preload([...page.ranges.filter((r) => r !== page.range).map((r) => key(page.coin, r)), ...coins.filter((c) => c !== page.coin).map((c) => key(c, page.range))]));
+
+	const data = $derived({ ...page, ...view });
 	const b = $derived(data.board);
 	const coin = $derived(displayCoin(data.coin));
 	const meta = $derived(currencyMeta(data.local));
-	const coins = $derived(data.coverage.coinsByLocal[data.local] ?? [data.coin]);
+	const coins = $derived(page.coverage.coinsByLocal[page.local] ?? [page.coin]);
 	const q = (o: Record<string, string>) => '?' + new URLSearchParams({ coin: data.coin, cur: data.local, range: data.range, ...o }).toString();
 
 	let tableView = $state(false);
@@ -83,9 +118,9 @@
 
 	<div class="flex flex-wrap items-center justify-between gap-3 border-y border-line-mid py-3.5">
 		<div class="flex flex-wrap items-center gap-4">
-			{#if coins.length > 1}<Chips options={coins} value={data.coin} label="Stablecoin" format={displayCoin} href={(c) => q({ coin: c })} small />
+			{#if coins.length > 1}<Chips options={coins} value={data.coin} label="Stablecoin" format={displayCoin} href={(c) => q({ coin: c })} onpick={(c) => pick(c, data.range)} small />
 			<span class="hidden h-6 w-px bg-line-strong md:block" aria-hidden="true"></span>{/if}
-			<Chips options={data.ranges} value={data.range} label="Time range" href={(r) => q({ range: r })} small tight />
+			<Chips options={data.ranges} value={data.range} label="Time range" href={(r) => q({ range: r })} onpick={(r) => pick(data.coin, r)} small tight />
 		</div>
 		<div class="flex gap-1.5">
 			<CountryPicker locals={data.coverage.locals} value={data.local} />
@@ -94,6 +129,7 @@
 		</div>
 	</div>
 
+	<div class="flex flex-col gap-6 transition-opacity {loading ? 'opacity-40' : ''}" aria-busy={!!loading}>
 	<section class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" aria-label="Key figures">
 		<Kpi label="Market rate" value={money(b.stats.avg, data.local)} sub={rangeChange !== null ? `${change(rangeChange)} in ${data.range}` : undefined} tone={rangeChange === null ? undefined : rangeChange >= 0 ? 'up' : 'down'} />
 		<Kpi label="Premium vs {b.reference.short}" value={pct(b.premium)} sub="{b.reference.short === 'official' ? 'Official' : 'Mid-market'} {money(b.reference.rate, data.local)}" />
@@ -239,13 +275,15 @@
 					<tbody>
 						{#each data.compare as c (c.coin)}
 							{@const sp = c.stats.buy && c.stats.sell ? c.stats.buy - c.stats.sell : null}{@const ch = data.coin30[c.coin] ?? null}
-							<tr class="border-t border-line-soft {c.coin === data.coin ? 'bg-accent-soft' : 'hover:bg-surface-2'}"><td class="px-4 py-3 md:px-6"><a href={q({ coin: c.coin })} class="hover:text-accent-fg"><span class="label text-[11px]!">{displayCoin(c.coin)}</span></a></td><td class="px-3 py-3 text-right">{money(c.stats.avg, data.local)}</td><td class="px-3 py-3 text-right">{money(sp, data.local)}{#if sp && c.stats.avg}<span class="ml-1.5 hidden text-[11px] text-muted md:inline">{num((sp / c.stats.avg) * 100, 2)}%</span>{/if}</td><td class="hidden px-3 py-3 text-right md:table-cell">{c.providers.length}</td><td class="px-4 py-3 text-right md:px-6 {ch === null ? 'text-muted' : ch >= 0 ? 'text-up' : 'text-down'}">{change(ch)}</td></tr>
+							<tr class="border-t border-line-soft {c.coin === data.coin ? 'bg-accent-soft' : 'hover:bg-surface-2'}"><td class="px-4 py-3 md:px-6"><a href={q({ coin: c.coin })} data-sveltekit-preload-data="off" onclick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); pick(c.coin, data.range); scrollTo({ top: 0, behavior: 'smooth' }); }} class="hover:text-accent-fg"><span class="label text-[11px]!">{displayCoin(c.coin)}</span></a></td><td class="px-3 py-3 text-right">{money(c.stats.avg, data.local)}</td><td class="px-3 py-3 text-right">{money(sp, data.local)}{#if sp && c.stats.avg}<span class="ml-1.5 hidden text-[11px] text-muted md:inline">{num((sp / c.stats.avg) * 100, 2)}%</span>{/if}</td><td class="hidden px-3 py-3 text-right md:table-cell">{c.providers.length}</td><td class="px-4 py-3 text-right md:px-6 {ch === null ? 'text-muted' : ch >= 0 ? 'text-up' : 'text-down'}">{change(ch)}</td></tr>
 						{/each}
 					</tbody>
 				</table>
 			</div>
 		</section>
 	{/if}
+
+	</div>
 
 	<p class="text-xs leading-relaxed text-muted">Rates, history, spreads and volatility from Monierate; peg prices from CoinGecko. Daily candles cover completed days (UTC). For information only, not financial advice.</p>
 </main>

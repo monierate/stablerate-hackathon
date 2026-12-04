@@ -12,7 +12,8 @@ export async function load({ url, cookies, setHeaders }) {
 	// Remember an explicit choice from a shared link.
 	const opts = { path: '/', maxAge: 31536000, httpOnly: false, sameSite: 'lax' as const };
 	if (url.searchParams.has('cur')) cookies.set('cur', p.local, opts);
-	if (url.searchParams.has('coin')) cookies.set('coin', p.coin, opts);
+	// Only a coin that was actually accepted (not e.g. BTC, which falls back) is saved.
+	if (url.searchParams.get('coin')?.toUpperCase() === p.coin) cookies.set('coin', p.coin, opts);
 	// Browser-side cache: pages depend on the visitor's currency cookie, so keep it private.
 	setHeaders({ 'cache-control': 'private, max-age=60, stale-while-revalidate=240' });
 	return {

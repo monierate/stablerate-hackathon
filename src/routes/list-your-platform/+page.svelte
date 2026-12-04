@@ -6,12 +6,22 @@
 	import Honeypot from '#lib/components/Honeypot.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { LISTING_PLANS, SALES_EMAIL } from '#lib/data/marketing.ts';
+	import { setQuery } from '#lib/inplace.ts';
 
 	let { data, form } = $props();
 	let sending = $state(false);
 	const v = $derived((form && 'values' in form ? form.values : {}) as Record<string, string>);
 	const e = $derived((form && 'errors' in form ? form.errors : {}) as Record<string, string>);
 	const CALL = 'https://calendar.app.google/RMRzzUG7AprXMNwg6';
+	// "Get started" picks the plan in the form and scrolls to it, without loading the page again.
+	let plan = $derived(data.plan);
+	function choosePlan(e: MouseEvent, id: string) {
+		if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+		e.preventDefault();
+		plan = id;
+		setQuery({ plan: id });
+		document.getElementById('request')?.scrollIntoView({ behavior: 'smooth' });
+	}
 	const planOptions: [string, string][] = [['', 'Not sure yet'], ...LISTING_PLANS.map((p) => [p.id, `${p.id} · ${p.price} one-time`] as [string, string]), ['custom', 'Custom package']];
 </script>
 
@@ -58,7 +68,7 @@
 					</div>
 					<FormField name="website" label="Website" type="url" placeholder="https://" value={v.website} error={e.website} />
 					<div class="grid gap-5 md:grid-cols-2">
-						<FormField name="plan" label="Plan" options={planOptions} value={v.plan ?? data.plan} />
+						<FormField name="plan" label="Plan" options={planOptions} value={v.plan ?? plan} />
 						<FormField name="volume" label="Approx. monthly volume" placeholder="e.g. $500k / month" value={v.volume} />
 					</div>
 					<FormField name="message" label="Anything else?" multiline placeholder="Tell us about your platform, the pairs you support, etc." value={v.message} />
@@ -85,10 +95,10 @@
 							<li class="flex items-center gap-2.5 {ok ? '' : 'text-muted line-through'}"><span class={ok ? 'text-accent-fg' : 'text-muted'}><Icon name={ok ? 'check' : 'close'} size={14} /></span><span>{f}<span class="sr-only">{ok ? ', included' : ', not included'}</span></span></li>
 						{/each}
 					</ul>
-					<a href="?plan={p.id}#request" class="btn mt-auto {p.popular ? 'btn-cta' : ''}">Get started</a>
+					<a href="?plan={p.id}#request" onclick={(e) => choosePlan(e, p.id)} class="btn mt-auto {p.popular ? 'btn-cta' : ''}">Get started</a>
 				</article>
 			{/each}
 		</div>
-		<p class="text-sm text-muted">Need a custom package? <a href="?plan=custom#request" class="text-accent-fg underline underline-offset-4">Tell us what you need</a> or email <a href="mailto:{SALES_EMAIL}" class="text-accent-fg underline underline-offset-4">{SALES_EMAIL}</a>.</p>
+		<p class="text-sm text-muted">Need a custom package? <a href="?plan=custom#request" onclick={(e) => choosePlan(e, 'custom')} class="text-accent-fg underline underline-offset-4">Tell us what you need</a> or email <a href="mailto:{SALES_EMAIL}" class="text-accent-fg underline underline-offset-4">{SALES_EMAIL}</a>.</p>
 	</section>
 </main>
