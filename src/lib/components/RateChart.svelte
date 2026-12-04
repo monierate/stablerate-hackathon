@@ -1,7 +1,8 @@
 <script lang="ts">
 	/**
 	 * Line chart with optional shaded band, dashed reference series and a hover
-	 * crosshair, or candlesticks (`candles`, one per date) drawn under the series.
+	 * crosshair, or candlesticks (`candles`, one per date) drawn under the series,
+	 * or columns (`bars`: the first solid series drawn as one bar per date).
 	 * One y-axis only (design.md → Charts). Axis labels are HTML.
 	 */
 	import { longDate, shortDate } from '#lib/format.ts';
@@ -16,7 +17,8 @@
 		format,
 		label,
 		area = false,
-		candles
+		candles,
+		bars = false
 	}: {
 		dates: string[];
 		series: Series[];
@@ -26,6 +28,7 @@
 		label: string;
 		area?: boolean;
 		candles?: Candle[];
+		bars?: boolean;
 	} = $props();
 
 	let width = $state(600);
@@ -128,7 +131,17 @@
 							</g>
 						{/each}
 					{/if}
-					{#each series as s (s.label)}
+					{#if bars}
+						{@const s = series.find((x) => !x.dashed)}
+						{#if s}
+							{#each s.values as v, i (i)}
+								{#if v !== null && isFinite(v)}
+									<rect x={x(i) - bodyW / 2} y={y(v)} width={bodyW} height={Math.max(1, height - y(v))} fill={s.color} fill-opacity={hover === i ? 1 : 0.75} rx="1" />
+								{/if}
+							{/each}
+						{/if}
+					{/if}
+					{#each series.filter((s) => !bars || s.dashed) as s (s.label)}
 						{#if area && !s.dashed}<path d={areaPath(s.values)} fill={s.color} fill-opacity="0.12" />{/if}
 						<path d={path(s.values)} fill="none" stroke={s.color} stroke-width={s.dashed ? 1.5 : 2} stroke-dasharray={s.dashed ? '4 4' : undefined} stroke-linejoin="round" />
 					{/each}
