@@ -52,18 +52,26 @@ export const exchangeExtras = (code: string) => EXCHANGES[code] ?? { kind: 'Exch
 
 const today = () => new Date().toISOString().slice(0, 10);
 const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+/** Non-stablecoins offered in the homepage rates table (after the stablecoins), where Monierate quotes them. */
+const OTHER_COINS = ['BTC'];
+
 const tickerOf = (coin: string, local: string) => (coin + local).toLowerCase();
 
 // ---------- coverage ----------
 
 export function coverage(): Promise<Coverage> {
-	return cached(k('mr:coverage'), TTL.coverage, async () => {
+	return cached(k('mr:coverage:v2'), TTL.coverage, async () => {
 		const markets = await mr().markets();
 		const parallel = markets.find((m) => m.market === 'parallel' && m.available);
 		const pairs = parallel?.pairs ?? {};
 		const coinsByLocal: Record<string, string[]> = {};
 		const localsByCoin: Record<string, string[]> = {};
+		const otherCoinsByLocal: Record<string, string[]> = {};
 		for (const [base, quotes] of Object.entries(pairs)) {
+			if (OTHER_COINS.includes(base)) {
+				for (const q of quotes) if (!STABLE.has(q) && q !== 'USD' && !OTHER_COINS.includes(q)) (otherCoinsByLocal[q] ??= []).push(base);
+				continue;
+			}
 			if (!STABLE.has(base)) continue;
 			for (const q of quotes) {
 				if (STABLE.has(q) || q === 'BTC' || q === 'USD') continue;
@@ -77,7 +85,7 @@ export function coverage(): Promise<Coverage> {
 			return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
 		});
 		for (const l of locals) coinsByLocal[l].sort((a, b) => a === 'USDT' ? -1 : b === 'USDT' ? 1 : a.localeCompare(b));
-		return { locals, coinsByLocal, localsByCoin };
+		return { locals, coinsByLocal, localsByCoin, otherCoinsByLocal };
 	});
 }
 
@@ -442,6 +450,45 @@ export async function stablecoinDirectory(local: string): Promise<CoinRow[]> {
 	}
 }
 
+/** The coin's social accounts from CoinGecko, as links. */
+function socialLinks(detail: realCg.CgCoin | null): { kind: 'x' | 'telegram' | 'discord' | 'reddit' | 'github' | 'facebook'; url: string }[] {
+	const l = detail?.links;
+	if (!l) return [];
+	const out: { kind: 'x' | 'telegram' | 'discord' | 'reddit' | 'github' | 'facebook'; url: string }[] = [];
+	if (l.twitter_screen_name) out.push({ kind: 'x', url: `https://x.com/${l.twitter_screen_name}` });
+	if (l.telegram_channel_identifier) out.push({ kind: 'telegram', url: `https://t.me/${l.telegram_channel_identifier}` });
+	const discord = l.chat_url?.find((u) => /discord\.(gg|com)/.test(u));
+	if (discord) out.push({ kind: 'discord', url: discord });
+	if (l.subreddit_url && /reddit\.com\/r\/[^/]+/.test(l.subreddit_url)) out.push({ kind: 'reddit', url: l.subreddit_url });
+	const gh = l.repos_url?.github?.find(Boolean);
+	if (gh) out.push({ kind: 'github', url: gh });
+	if (l.facebook_username) out.push({ kind: 'facebook', url: `https://www.facebook.com/${l.facebook_username}` });
+	return out;
+}
+
+/**
+ * For a coin Monierate doesn't quote against the local currency (cNGN), the
+ * exchanges that give the most of it per USDT or USDC, from Monierate's
+ * USDT→coin / USDC→coin pairs. Null when Monierate has neither.
+ */
+async function bestVia(symbol: string): Promise<{ via: string; rows: { code: string; name: string; icon: string | null; amount: number }[] } | null> {
+	const markets = await cached(k('mr:markets'), TTL.coverage, () => mr().markets()).catch(() => [] as realMr.MarketCoverage[]);
+	const pairs = markets.find((m) => m.market === 'parallel' && m.available)?.pairs ?? {};
+	for (const via of ['USDT', 'USDC']) {
+		if (!pairs[via]?.includes(symbol)) continue;
+		const list = await pairProviders(tickerOf(via, symbol), 1800).catch(() => []);
+		// Selling one USDT on the exchange gives you `rate_sell` of the coin: more is better.
+		const rows = list
+			.map(toRow)
+			.filter((r) => r.sell !== null)
+			.sort((a, b) => b.sell! - a.sell!)
+			.slice(0, 5)
+			.map((r) => ({ code: r.code, name: r.name, icon: r.icon, amount: r.sell! }));
+		if (rows.length) return { via, rows };
+	}
+	return null;
+}
+
 export async function stablecoinDetail(symbol: string, local: string, days: number) {
 	const facts = coinFacts(symbol);
 	const markets = await cgMarkets();
@@ -453,11 +500,12 @@ export async function stablecoinDetail(symbol: string, local: string, days: numb
 			: null);
 	if (!f) return null;
 	const id = m?.id ?? f.coingeckoId;
-	const [detail, chart, mid, cov] = await Promise.all([
+	const [detail, chart, mid, cov, news] = await Promise.all([
 		id ? cached(k(`cg:coin:${id}`), TTL.coinDetail, () => cg().coin(id)).catch(() => null) : null,
 		id ? cached(k(`cg:chart:${id}:${days}`), TTL.pegHistory, () => cg().marketChart(id, days)).catch(() => null) : null,
 		midRates().catch(() => null),
-		coverage()
+		coverage(),
+		id ? cached(k(`cg:news:${id}`), TTL.news, () => cg().news(id)).catch(() => [] as realCg.CgNews[]) : ([] as realCg.CgNews[])
 	]);
 	const pv = pegUsd(f.peg, mid?.rates);
 	const chains = Object.keys(detail?.detail_platforms ?? {})
@@ -477,6 +525,10 @@ export async function stablecoinDetail(symbol: string, local: string, days: numb
 		change24h: m?.price_change_percentage_24h ?? null,
 		chains,
 		homepage: detail?.links?.homepage?.find(Boolean) ?? f.website,
+		socials: socialLinks(detail),
+		coingeckoUrl: id ? `https://www.coingecko.com/en/coins/${detail?.web_slug || id}` : null,
+		news: news.filter((n) => n.title && n.url).slice(0, 6).map((n) => ({ title: n.title, url: n.url, image: n.image || null, source: n.source_name, date: n.posted_at })),
+		altBest: quotedHere ? null : await bestVia(f.symbol),
 		pegHistory: peg,
 		markets: (cov.localsByCoin[f.symbol] ?? []).length ? await acrossMarkets(f.symbol) : [],
 		board: quotedHere ? await board(f.symbol, local) : null,

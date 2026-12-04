@@ -13,8 +13,11 @@
 	const b = $derived(data.board);
 	const meta = $derived(currencyMeta(data.local));
 	const coin = $derived(displayCoin(data.coin));
-	const coins = $derived(data.coverage.coinsByLocal[data.local] ?? [data.coin]);
-	const coinWord = $derived(data.all ? 'stablecoin' : coin);
+	const stables = $derived(data.coverage.coinsByLocal[data.local] ?? [data.coin]);
+	// Stablecoins first, then BTC where it's quoted in this currency.
+	const coins = $derived([...stables, ...(data.coverage.otherCoinsByLocal?.[data.local] ?? [])]);
+	const isStable = $derived(stables.includes(data.coin));
+	const coinWord = $derived(coin);
 	const localWord = $derived.by(() => {
 		const w = meta.name.split(' ').pop() ?? meta.name;
 		return w[0].toUpperCase() + w.slice(1);
@@ -60,7 +63,8 @@
 	const faq = $derived([
 		{ q: `What is today's ${coin} to ${meta.name} rate?`, a: b.stats.avg ? `Across ${b.providers.length} exchanges, ${coin} is trading at an average of ${money(b.stats.avg, data.local)}. The cheapest place to buy right now is ${b.bestBuy?.name ?? '—'} at ${money(b.bestBuy?.buy, data.local)}, and the best place to sell is ${b.bestSell?.name ?? '—'} at ${money(b.bestSell?.sell, data.local)}.` : `No exchange is quoting ${coin} in ${meta.name} right now.` },
 		{ q: 'What is the difference between the buy and sell price?', a: `The buy price is what you pay for one ${coin}; the sell price is what you receive when you sell one. The gap between them is the spread, which is roughly what a round trip costs you on that exchange.` },
-		{ q: `Why is ${coin} more expensive than the ${b.reference.short} rate?`, a: `The ${b.reference.label.replace(/^O/, 'o').replace(/^M/, 'm')} is a reference for the dollar. The ${coin} price reflects what traders actually pay, which rises when dollars are hard to get locally.` },
+		// Comparing with the dollar rate only makes sense for dollar stablecoins.
+		...(isStable ? [{ q: `Why is ${coin} more expensive than the ${b.reference.short} rate?`, a: `The ${b.reference.label.replace(/^O/, 'o').replace(/^M/, 'm')} is a reference for the dollar. The ${coin} price reflects what traders actually pay, which rises when dollars are hard to get locally.` }] : []),
 		{ q: 'How often are rates updated?', a: 'Prices come from Monierate, which collects quotes from each exchange throughout the day. Stablerate refreshes them every 2 minutes, and each row shows when that exchange last updated.' },
 		{ q: 'Does Stablerate sell stablecoins?', a: 'No. Stablerate compares prices so you can choose where to trade. We do not handle money or trades.' }
 	]);
@@ -82,7 +86,7 @@
 				Today's <span class="text-accent">{coinWord}</span> to <span class="text-accent">{localWord}</span> rates on exchanges
 			</h1>
 			<p class="mt-3.5 max-w-140 text-sm leading-relaxed text-muted md:mt-5 md:text-base">
-				Compare stablecoin buy and sell prices from {count} exchanges and P2P markets<span class="hidden md:inline">, side by side</span>.
+				Compare {isStable ? 'stablecoin' : coin} buy and sell prices from {count} exchanges and P2P markets<span class="hidden md:inline">, side by side</span>.
 			</p>
 		</div>
 		<button type="button" aria-pressed={showHighlights} class="flex min-h-11 shrink-0 items-center gap-3 self-start md:min-h-0 md:self-end md:py-2" onclick={toggleHighlights}>
@@ -103,14 +107,12 @@
 						<h2 class="label flex items-center gap-2 text-[10px]! md:text-[11px]!"><span class="h-1.5 w-1.5 rounded-[1px] bg-accent"></span>{c.title}</h2>
 						{#if c.sort}
 							<button type="button" class="py-2 text-xs text-accent-fg hover:underline md:py-0" onclick={() => seeAll(c.sort!)}>See all</button>
-						{:else}
-							<a href="/exchanges" class="py-2 text-xs text-accent-fg hover:underline md:py-0">See all</a>
 						{/if}
 					</div>
 					{#each c.rows as { r, value, chg } (r.coin + r.code)}
 						<a href="/exchanges/{r.code}?coin={r.coin}&cur={data.local}" class="num flex items-center gap-2.5 border-t border-line-soft py-2.5 text-[13px] hover:text-accent-fg">
 							<ProviderIcon src={r.icon} name={r.name} size={22} />
-							<span class="min-w-0 flex-1 truncate">{r.name}{#if data.all}<span class="ml-1.5 text-[10px] text-accent-fg">{displayCoin(r.coin)}</span>{/if}</span>
+							<span class="min-w-0 flex-1 truncate">{r.name}</span>
 							<span>{money(value, data.local)}</span>
 							<span class="min-w-13 text-right text-[11px] {tone(chg)}">{chg === null ? '—' : change(chg)}</span>
 						</a>
@@ -123,7 +125,7 @@
 	{/if}
 
 	<div class="mt-8 md:mt-12">
-		<RatesTable rows={data.rows} local={data.local} coin={data.coin} {coins} all={data.all} bind:sort />
+		<RatesTable rows={data.rows} local={data.local} coin={data.coin} {coins} bind:sort />
 	</div>
 
 	<!-- FAQ -->

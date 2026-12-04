@@ -1,11 +1,7 @@
 <script lang="ts" module>
+	// Default order (lowest buy price first); the homepage cards' "See all" can
+	// switch it. Visitors re-sort with the column headers.
 	export type Sort = 'buy' | 'sell' | 'spread' | 'name';
-	export const SORTS: { id: Sort; label: string }[] = [
-		{ id: 'buy', label: 'Best to buy' },
-		{ id: 'sell', label: 'Best to sell' },
-		{ id: 'spread', label: 'Lowest spread' },
-		{ id: 'name', label: 'A–Z' }
-	];
 </script>
 
 <script lang="ts">
@@ -25,12 +21,10 @@
 		local,
 		coin,
 		coins,
-		all,
 		sort = $bindable('buy'),
 		id = 'rates'
-	}: { rows: HomeRow[]; local: string; coin: string; coins: string[]; all: boolean; sort?: Sort; id?: string } = $props();
+	}: { rows: HomeRow[]; local: string; coin: string; coins: string[]; sort?: Sort; id?: string } = $props();
 
-	let kind = $state('All');
 	// Clicking a column header cycles: high to low, low to high, back to default.
 	type Col = 'buy' | 'sell' | 'spread' | 'updated';
 	let col = $state<{ key: Col; dir: 'hl' | 'lh' } | null>(null);
@@ -44,14 +38,12 @@
 	// The first 100 exchanges load at once; the next 100 each time you reach the end, until all are shown.
 	const BATCH = 100;
 	let count = $state(BATCH);
-	let menu = $state(false); // desktop sort menu
 	let slid = $state(false); // table scrolled sideways: the exchange column gets an edge
-	let panel = $state(false); // mobile filters
+	let panel = $state(false); // mobile exchange search
 
-	const kinds = $derived(['All', ...new Set(rows.map((r) => r.kind))]);
 	const filtered = $derived.by(() => {
 		const q = query.trim().toLowerCase();
-		const list = rows.filter((r) => (kind === 'All' || r.kind === kind) && (!q || r.name.toLowerCase().includes(q)));
+		const list = rows.filter((r) => !q || r.name.toLowerCase().includes(q));
 		const by: Record<Sort, (a: HomeRow, b: HomeRow) => number> = {
 			buy: (a, b) => (a.buy ?? Infinity) - (b.buy ?? Infinity),
 			sell: (a, b) => (b.sell ?? -Infinity) - (a.sell ?? -Infinity),
@@ -60,7 +52,7 @@
 		};
 		const sorted = [...list].sort(by[sort]);
 		if (!col) return sorted;
-		// A column header sort wins over the Filter menu; missing values go last.
+		// A column header sort wins over the default order; missing values go last.
 		const val = (r: HomeRow) => (col!.key === 'updated' ? Date.parse(r.updated) : r[col!.key]);
 		const dir = col.dir === 'hl' ? -1 : 1;
 		return sorted.sort((a, b) => {
@@ -73,7 +65,7 @@
 	const shown = $derived(filtered.slice(0, count));
 	$effect(() => {
 		// Back to the first batch whenever the filters change.
-		kind; query; sort; col; rows;
+		query; sort; col; rows;
 		count = BATCH;
 	});
 	// Load the next batch once the end of the list is near or above the bottom of
@@ -103,9 +95,9 @@
 
 {#snippet coinChips(cls: string)}
 	{#if coins.length > 1}
-		{#each ['all', ...coins] as c (c)}
-			{@const on = c === 'all' ? all : !all && c === coin}
-			<a href={coinHref(c)} data-sveltekit-reset="false" aria-current={on ? 'true' : undefined} class="btn btn-sm shrink-0 font-mono md:text-[11px]! {cls} {on ? 'btn-on' : ''}">{c === 'all' ? 'All' : displayCoin(c)}</a>
+		{#each coins as c (c)}
+			{@const on = c === coin}
+			<a href={coinHref(c)} data-sveltekit-reset="false" aria-current={on ? 'true' : undefined} class="btn btn-sm shrink-0 font-mono md:text-[11px]! {cls} {on ? 'btn-on' : ''}">{displayCoin(c)}</a>
 		{/each}
 	{:else}
 		<span class="btn btn-sm btn-on font-mono md:text-[11px]! {cls}">{displayCoin(coin)}</span>
@@ -122,68 +114,32 @@
 	</button>
 {/snippet}
 
-{#snippet typeSelect(cls: string)}
-	<label class="btn btn-sm relative shrink-0 gap-2 font-mono md:text-[11px]! {cls}">
-		<span aria-hidden="true">Type: {kind}</span>
-		<span class="text-muted" aria-hidden="true"><Icon name="chev" size={10} /></span>
-		<select bind:value={kind} aria-label="Exchange type" class="absolute inset-0 cursor-pointer opacity-0">
-			{#each kinds as k (k)}<option value={k}>{k}</option>{/each}
-		</select>
-	</label>
-{/snippet}
-
 <section {id} aria-label="Rates table" class="scroll-mt-6">
 	<!-- Filter bar (desktop) -->
 	<div class="hidden flex-wrap items-center justify-between gap-4 pb-4 md:flex">
 		<div role="group" aria-label="Stablecoin" class="flex flex-wrap items-center gap-2">
 			{@render coinChips('')}
-			<span class="mx-2 h-6 w-px bg-line-strong" aria-hidden="true"></span>
-			{@render typeSelect('')}
 		</div>
 		<div class="flex items-center gap-2">
 			<label class="field h-9! w-56">
 				<span class="text-muted"><Icon name="search" size={14} /></span>
-				<input type="search" bind:value={query} placeholder="Filter exchanges" aria-label="Filter exchanges" class="text-[13px]!" />
+				<input type="search" bind:value={query} placeholder="Search platforms" aria-label="Search platforms" class="text-[13px]!" />
 			</label>
-			<div class="relative">
-				<button type="button" class="btn btn-sm gap-2 font-mono md:text-[11px]!" aria-expanded={menu} aria-controls="{id}-sort" onclick={() => (menu = !menu)}>
-					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>Filter
-				</button>
-				{#if menu}
-					<div id="{id}-sort" class="card absolute top-11 right-0 z-20 flex w-52 flex-col p-1.5 shadow-lg" role="group" aria-label="Sort">
-						<p class="label px-2.5 pt-1.5 pb-1 text-[9px]! text-muted">Sort by</p>
-						{#each SORTS as s (s.id)}
-							<button type="button" aria-pressed={sort === s.id} class="flex min-h-9 items-center justify-between rounded-md px-2.5 text-left text-sm hover:bg-surface-2" onclick={() => { sort = s.id; col = null; menu = false; }}>
-								{s.label}{#if sort === s.id}<Icon name="check" size={14} />{/if}
-							</button>
-						{/each}
-					</div>
-				{/if}
-			</div>
 		</div>
 	</div>
 
-	<!-- Filter bar (mobile) -->
+	<!-- Coin buttons and exchange search (mobile) -->
 	<div class="flex items-center gap-2 md:hidden">
 		<div role="group" aria-label="Stablecoin" class="noscroll flex min-w-0 flex-1 gap-2 overflow-x-auto">
 			{@render coinChips('h-11!')}
 		</div>
-		<button type="button" aria-label="Filters" aria-expanded={panel} aria-controls="{id}-panel" class="btn h-11! w-11! shrink-0 px-0! {panel ? 'btn-on' : ''}" onclick={() => (panel = !panel)}>
-			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+		<button type="button" aria-label="Search platforms" aria-expanded={panel} aria-controls="{id}-panel" class="btn h-11! w-11! shrink-0 px-0! {panel ? 'btn-on' : ''}" onclick={() => (panel = !panel)}>
+			<Icon name="search" size={16} />
 		</button>
 	</div>
 	{#if panel}
 		<div id="{id}-panel" class="card mt-3 flex flex-col gap-3 p-3 md:hidden">
-			<label class="field"><span class="text-muted"><Icon name="search" size={14} /></span><input type="search" bind:value={query} placeholder="Filter exchanges" aria-label="Filter exchanges" /></label>
-			<div class="flex flex-wrap gap-2">
-				{@render typeSelect('h-11!')}
-				<label class="btn btn-sm relative h-11! gap-2 font-mono">
-					<span aria-hidden="true">{SORTS.find((s) => s.id === sort)?.label}</span><span class="text-muted" aria-hidden="true"><Icon name="chev" size={10} /></span>
-					<select bind:value={sort} onchange={() => (col = null)} aria-label="Sort" class="absolute inset-0 cursor-pointer opacity-0">
-						{#each SORTS as s (s.id)}<option value={s.id}>{s.label}</option>{/each}
-					</select>
-				</label>
-			</div>
+			<label class="field"><span class="text-muted"><Icon name="search" size={14} /></span><input type="search" bind:value={query} placeholder="Search platforms" aria-label="Search platforms" /></label>
 		</div>
 	{/if}
 

@@ -18,7 +18,6 @@
 		{ href: '/converter', label: 'Converter' },
 		{ href: '/charts', label: 'Charts' },
 		{ href: '/stablecoins', label: 'Stablecoins' },
-		{ href: '/exchanges', label: 'Exchanges' },
 		{ href: '/blog', label: 'Blog' },
 		{ href: '/api', label: 'API' }
 	];
@@ -64,13 +63,6 @@
 			<SponsoredLink variant="header" />
 		</nav>
 		<div class="ml-auto flex items-center gap-2 justify-self-end md:gap-3">
-			<form action="/search" class="hidden md:max-lg:block min-[1480px]:block" role="search">
-				<label class="field h-10! w-48">
-					<span class="text-muted"><Icon name="search" size={14} /></span>
-					<span class="sr-only">Search</span>
-					<input type="search" name="q" placeholder="Search exchange" class="text-[13px]!" />
-				</label>
-			</form>
 			<CountryPicker {locals} value={local} />
 			<ThemeToggle />
 			<button type="button" class="btn w-11! px-0! lg:hidden!" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-menu" onclick={() => (open = !open)}>

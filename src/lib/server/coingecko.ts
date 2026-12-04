@@ -45,12 +45,32 @@ export interface CgMarket {
 
 export interface CgCoin {
 	id: string;
+	web_slug?: string;
 	symbol: string;
 	name: string;
 	genesis_date: string | null;
 	description?: { en?: string };
-	links?: { homepage?: string[] };
+	links?: {
+		homepage?: string[];
+		chat_url?: string[];
+		twitter_screen_name?: string;
+		facebook_username?: string;
+		telegram_channel_identifier?: string;
+		subreddit_url?: string;
+		repos_url?: { github?: string[] };
+	};
 	detail_platforms?: Record<string, { contract_address?: string }>;
+}
+
+/** One article from CoinGecko's news feed (paid plans). */
+export interface CgNews {
+	title: string;
+	url: string;
+	image: string;
+	author: string;
+	posted_at: string;
+	type: 'news' | 'guide';
+	source_name: string;
 }
 
 /** Every coin CoinGecko files under "stablecoins", largest first (up to 250). */
@@ -80,3 +100,7 @@ export const marketChart = (id: string, days: number) =>
 		days,
 		interval: 'daily'
 	});
+
+/** Latest news about one coin. Only paid plans have this endpoint; Demo keys get an empty list. */
+export const news = (id: string, perPage = 6) =>
+	base().header === 'x-cg-pro-api-key' ? get<CgNews[]>('/news', { coin_id: id, type: 'news', per_page: perPage }) : Promise.resolve([] as CgNews[]);

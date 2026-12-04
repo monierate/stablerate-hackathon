@@ -28,8 +28,12 @@ const PREMIUM: Record<string, number> = { NGN: 0.041, GHS: 0.018, KES: 0.006, TZ
 
 const PARALLEL: Record<string, string[]> = {
 	USDT: ['CNGN', 'CNY', 'EUR', 'GHS', 'KES', 'NGN', 'TZS', 'XAF', 'XOF', 'ZAR'],
-	USDC: ['CNGN', 'GHS', 'KES', 'NGN', 'ZAR']
+	USDC: ['CNGN', 'GHS', 'KES', 'NGN', 'ZAR'],
+	BTC: ['KES', 'NGN', 'ZAR']
 };
+
+/** Rough USD price of a base coin (stablecoins are 1). */
+const usdOf = (base: string) => (base === 'BTC' ? 90000 : 1);
 
 const PROVIDERS: [string, string, string][] = [
 	['binance_p2p', 'Binance P2P', 'binance_p2p.svg'],
@@ -58,7 +62,7 @@ function providersFor(ticker: string) {
 	const [base, quote] = split(ticker);
 	const r = rng('p' + ticker);
 	const n = quote === 'NGN' ? (base === 'USDT' ? 14 : 9) : 3 + Math.floor(r() * 4);
-	const mid = (MID[quote] ?? 1) * (1 + (PREMIUM[quote] ?? 0.01));
+	const mid = (MID[quote] ?? 1) * (1 + (PREMIUM[quote] ?? 0.01)) * usdOf(base);
 	return PROVIDERS.slice(0, n).map(([code, name, icon], i) => {
 		const off = (r() - 0.45) * 0.012 * mid;
 		const spread = mid * (0.002 + r() * 0.012);
@@ -121,8 +125,8 @@ export const monierate = {
 		return list;
 	},
 	pairHistory: async (code: string, start: string, end: string) => {
-		const [, q] = split(code);
-		const entries = candles(code, (MID[q] ?? 1) * (1 + (PREMIUM[q] ?? 0.01)), start, end);
+		const [b, q] = split(code);
+		const entries = candles(code, (MID[q] ?? 1) * (1 + (PREMIUM[q] ?? 0.01)) * usdOf(b), start, end);
 		return { total: entries.length, count: entries.length, entries };
 	},
 	providers: async () => ({
@@ -242,9 +246,20 @@ export const coingecko = {
 		symbol: id,
 		name: id,
 		genesis_date: null,
-		links: { homepage: [] },
+		web_slug: id,
+		links: { homepage: [], twitter_screen_name: 'example', telegram_channel_identifier: 'example', subreddit_url: 'https://www.reddit.com/r/example', repos_url: { github: ['https://github.com/example'] }, chat_url: ['https://discord.gg/example'] },
 		detail_platforms: { ethereum: {}, tron: {}, solana: {}, 'binance-smart-chain': {}, polygon: {} }
 	}),
+	news: async (id: string): Promise<CG.CgNews[]> =>
+		Array.from({ length: 6 }, (_, i) => ({
+			title: `Sample headline ${i + 1} about ${id}: the live site shows CoinGecko's news for this coin here`,
+			url: 'https://www.coingecko.com/en/news',
+			image: '',
+			author: 'Sample',
+			posted_at: new Date(Date.now() - (i * 7 + 2) * 3600000).toISOString(),
+			type: 'news',
+			source_name: ['CoinDesk', 'The Block', 'Decrypt'][i % 3]
+		})),
 	marketChart: async (id: string, days: number) => {
 		const r = rng('mc' + id);
 		const now = Date.now();
