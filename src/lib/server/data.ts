@@ -16,7 +16,7 @@ import { later } from './scope';
 import coinFile from '#lib/data/stablecoins.json';
 import exchangeFile from '#lib/data/exchanges.json';
 import type { Board, CoinFacts, CoinRow, Coverage, HomeRow, MarketRow, Point, ProviderRow, Reference } from '#lib/types.ts';
-import { currencyMeta } from '#lib/currencies.ts';
+import { CURRENCIES, currencyMeta } from '#lib/currencies.ts';
 
 export function usingSample() {
 	return SAMPLE_DATA === 'true' || dev && !MONIERATE_API_KEY && SAMPLE_DATA !== 'false';
@@ -340,6 +340,12 @@ export async function providerHistory(code: string, ticker: string, days: number
 	}
 }
 
+/** A history for a flipped pair (EURUSDT → USDT/EUR): every value inverted, high and low swapped. */
+export function invertHistory(points: Point[]): Point[] {
+	const inv = (v: number) => (v ? 1 / v : v);
+	return points.map((p) => ({ ...p, open: inv(p.open), close: inv(p.close), high: inv(p.low), low: inv(p.high) }));
+}
+
 /** Official-rate history where Monierate has one (CBN for naira). */
 export async function referenceHistory(local: string, days: number): Promise<Point[]> {
 	if (local !== 'NGN') return [];
@@ -383,6 +389,22 @@ export async function exchange(code: string) {
 				return !!base && !STABLE.has(r.pair.toUpperCase().slice(base.length));
 			})
 			.map(clean);
+		// Some exchanges quote a currency in a stablecoin (EURUSDT: 1 EUR in USDT).
+		// Flip those into the stablecoin → currency form every other pair uses
+		// (USDT/EUR). Buying 1 USDT means selling euros, so the new buy price is
+		// 1 / the old sell price, and the new sell price 1 / the old buy price.
+		const inv = (v: number | null) => (v ? 1 / v : null);
+		for (const r of d.latest_rates) {
+			const t = r.pair.toUpperCase();
+			const fiat = t.slice(0, 3);
+			const coin = t.slice(3);
+			if (!CURRENCIES[fiat] || !STABLE.has(coin) || coinFacts(coin)?.peg !== 'USD') continue;
+			const pair = (coin + fiat).toLowerCase();
+			if (rates.some((x) => x.pair === pair)) continue; // quoted directly too
+			const c = clean(r);
+			const buy = inv(c.rate_sell), sell = inv(c.rate_buy);
+			rates.push({ ...c, pair, rate_buy: buy, rate_sell: sell, rate_mid: inv(c.rate_mid), spread: buy !== null && sell !== null ? buy - sell : null, invertedFrom: r.pair });
+		}
 		// Stablecoin → non-dollar stablecoin (USDC/cNGN): listed, not selectable.
 		const crossRates = d.latest_rates.flatMap((r) => {
 			const t = r.pair.toUpperCase();
