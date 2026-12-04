@@ -48,7 +48,9 @@ async function viaMailgun(msg: Mail, to: string) {
 
 // https://www.zoho.com/cpaas/help/api/email-sending.html
 async function viaZoho(msg: Mail, to: string) {
-	const r = await fetch(`https://${ZOHO_CPAAS_HOST || 'cpaas.zoho.com'}/v1.1/email`, {
+	// Accepts the host with or without https:// and a trailing slash.
+	const host = (ZOHO_CPAAS_HOST || 'cpaas.zoho.com').trim().replace(/^https?:\/\//, '').replace(/\/+$/, '');
+	const r = await fetch(`https://${host}/v1.1/email`, {
 		method: 'POST',
 		headers: {
 			authorization: `Zoho-enczapikey ${ZOHO_CPAAS_API_KEY}`,
