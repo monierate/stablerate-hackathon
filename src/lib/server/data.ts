@@ -467,26 +467,31 @@ function socialLinks(detail: realCg.CgCoin | null): { kind: 'x' | 'telegram' | '
 }
 
 /**
- * For a coin Monierate doesn't quote against the local currency (cNGN), the
- * exchanges that give the most of it per USDT or USDC, from Monierate's
- * USDT→coin / USDC→coin pairs. Null when Monierate has neither.
+ * For a coin Monierate doesn't quote against the local currency (cNGN), one
+ * list per active Monierate pair that sells it (USDT→cNGN, USDC→cNGN, …): the
+ * exchanges that give the most of it per unit paid. Empty when there is none.
  */
-async function bestVia(symbol: string): Promise<{ via: string; rows: { code: string; name: string; icon: string | null; amount: number }[] } | null> {
+async function bestVia(symbol: string): Promise<{ via: string; rows: { code: string; name: string; icon: string | null; amount: number }[] }[]> {
 	const markets = await cached(k('mr:markets'), TTL.coverage, () => mr().markets()).catch(() => [] as realMr.MarketCoverage[]);
 	const pairs = markets.find((m) => m.market === 'parallel' && m.available)?.pairs ?? {};
-	for (const via of ['USDT', 'USDC']) {
-		if (!pairs[via]?.includes(symbol)) continue;
-		const list = await pairProviders(tickerOf(via, symbol), 1800).catch(() => []);
-		// Selling one USDT on the exchange gives you `rate_sell` of the coin: more is better.
-		const rows = list
-			.map(toRow)
-			.filter((r) => r.sell !== null)
-			.sort((a, b) => b.sell! - a.sell!)
-			.slice(0, 5)
-			.map((r) => ({ code: r.code, name: r.name, icon: r.icon, amount: r.sell! }));
-		if (rows.length) return { via, rows };
-	}
-	return null;
+	const order = (c: string) => (c === 'USDT' ? 0 : c === 'USDC' ? 1 : 2);
+	const vias = Object.keys(pairs)
+		.filter((via) => via !== symbol && pairs[via]?.includes(symbol))
+		.sort((a, b) => order(a) - order(b) || a.localeCompare(b));
+	const lists = await Promise.all(
+		vias.map(async (via) => {
+			const list = await pairProviders(tickerOf(via, symbol), 1800).catch(() => []);
+			// Selling one unit of `via` on the exchange gives you `rate_sell` of the coin: more is better.
+			const rows = list
+				.map(toRow)
+				.filter((r) => r.sell !== null)
+				.sort((a, b) => b.sell! - a.sell!)
+				.slice(0, 5)
+				.map((r) => ({ code: r.code, name: r.name, icon: r.icon, amount: r.sell! }));
+			return { via, rows };
+		})
+	);
+	return lists.filter((l) => l.rows.length);
 }
 
 export async function stablecoinDetail(symbol: string, local: string, days: number) {
@@ -528,7 +533,7 @@ export async function stablecoinDetail(symbol: string, local: string, days: numb
 		socials: socialLinks(detail),
 		coingeckoUrl: id ? `https://www.coingecko.com/en/coins/${detail?.web_slug || id}` : null,
 		news: news.filter((n) => n.title && n.url).slice(0, 6).map((n) => ({ title: n.title, url: n.url, image: n.image || null, source: n.source_name, date: n.posted_at })),
-		altBest: quotedHere ? null : await bestVia(f.symbol),
+		altBest: quotedHere ? [] : await bestVia(f.symbol),
 		pegHistory: peg,
 		markets: (cov.localsByCoin[f.symbol] ?? []).length ? await acrossMarkets(f.symbol) : [],
 		board: quotedHere ? await board(f.symbol, local) : null,

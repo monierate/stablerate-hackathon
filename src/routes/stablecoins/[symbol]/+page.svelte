@@ -55,6 +55,9 @@
 		`${f.display} is ${f.peg === 'USD' ? 'a dollar stablecoin' : 'a stablecoin'}${f.issuer ? ` issued by ${f.issuer}` : ''}.` +
 			(f.peg && f.peg !== 'Gold' ? ` Each token is meant to be redeemable for one ${f.peg === 'USD' ? 'US dollar' : f.peg}${f.reserves ? `, backed by ${f.reserves.charAt(0).toLowerCase() + f.reserves.slice(1)}` : ''}.` : '')
 	);
+	// Coins Monierate only quotes against other coins (cNGN): one list per pair, picked with chips.
+	let via = $state<string | null>(null);
+	const alt = $derived(d.altBest.find((o) => o.via === via) ?? d.altBest[0] ?? null);
 	const best = $derived(d.board ? [...d.board.providers].filter((r) => r.buy).sort((a, b) => a.buy! - b.buy!).slice(0, 5) : []);
 
 	const faq = $derived([
@@ -154,7 +157,7 @@
 	<div class="grid items-start gap-6 lg:grid-cols-2">
 		<section class="card overflow-hidden" aria-labelledby="tx-h">
 			<div class="flex items-center justify-between px-4 py-4.5 md:px-5">
-				<h2 id="tx-h" class="text-lg">{#if !best.length && d.altBest}Best place to buy {f.display} with {d.altBest.via}{:else}Best place to buy {f.display} in {meta.country}{/if}</h2>
+				<h2 id="tx-h" class="text-lg">{#if !best.length && alt}Best place to buy {f.display}{:else}Best place to buy {f.display} in {meta.country}{/if}</h2>
 				{#if d.board}<a href="/?coin={f.symbol}&cur={data.local}" class="text-[13px] text-accent-fg underline">All {d.board.providers.length}</a>{/if}
 			</div>
 			{#each best as r, i (r.code)}
@@ -162,10 +165,13 @@
 					<span class="label w-3.5 text-[10px]! text-muted">{i + 1}</span><ProviderIcon src={r.icon} name={r.name} size={28} /><span class="flex-1 text-sm">{r.name}</span><span class="text-sm">{money(r.buy, data.local)}</span>
 				</a>
 			{:else}
-				{#if d.altBest}
-					{#each d.altBest.rows as r, i (r.code)}
+				{#if alt}
+					{#if d.altBest.length > 1}
+						<div class="border-t border-line-soft px-4 py-3 md:px-5"><Chips options={d.altBest.map((o) => o.via)} value={alt.via} label="Pay with" onpick={(v) => (via = v)} small /></div>
+					{/if}
+					{#each alt.rows as r, i (r.code)}
 						<a href="/exchanges/{r.code}" class="num flex items-center gap-3 border-t border-line-soft px-4 py-3 hover:bg-surface-2 md:px-5">
-							<span class="label w-3.5 text-[10px]! text-muted">{i + 1}</span><ProviderIcon src={r.icon} name={r.name} size={28} /><span class="flex-1 text-sm">{r.name}</span><span class="text-right text-sm">{num(r.amount, 2)} {f.display}<span class="block text-[11px] text-muted">per 1 {d.altBest.via}</span></span>
+							<span class="label w-3.5 text-[10px]! text-muted">{i + 1}</span><ProviderIcon src={r.icon} name={r.name} size={28} /><span class="flex-1 text-sm">{r.name}</span><span class="text-right text-sm">{num(r.amount, 2)} {f.display}<span class="block text-[11px] text-muted">per 1 {alt.via}</span></span>
 						</a>
 					{/each}
 				{:else}
