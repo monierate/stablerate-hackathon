@@ -1,26 +1,48 @@
-import postgres from 'postgres';
-import { DATABASE_URL } from '$app/env/private';
+import type postgres from 'postgres';
+import { env } from 'cloudflare:workers';
+import { atRequestEnd, onWorkers, perRequest } from './scope';
 
 /**
  * Storage for cached API responses and daily candles.
  *
- * With DATABASE_URL set, everything is saved in Postgres so restarts and
- * multiple instances share one copy and we never pay Monierate twice for the
- * same history. Without it, a per-process in-memory store is used.
+ * The database is Neon Postgres, reached through the Hyperdrive binding in
+ * wrangler.jsonc. Everything is saved there so every Worker shares one copy and
+ * we never pay Monierate twice for the same history.
+ *
+ * Only the Workers build uses it (`npm run preview` locally, against the
+ * binding's `localConnectionString`). `npm run dev` runs in Node, where the
+ * Workers build of postgres can't load, so it keeps everything in memory, as
+ * does production if the database can't be reached.
  */
 
 type Sql = ReturnType<typeof postgres>;
 
-let sql: Sql | null = null;
-let ready: Promise<void> | null = null;
+// Tables are created once per Worker instance.
+let tablesReady = false;
 
-function db(): Sql | null {
-	if (!DATABASE_URL) return null;
-	if (!sql) {
-		sql = postgres(DATABASE_URL, { max: 5, idle_timeout: 30, onnotice: () => {} });
-		ready = migrate(sql);
-	}
+// A client per request: Workers can't share connections between requests, and
+// Hyperdrive keeps the real connections to Neon open. It is closed when the
+// request is done (see scope.ts). postgres is loaded on first use because the
+// build analyses routes in Node, where its Workers version can't load.
+const client = perRequest(async (): Promise<Sql | null> => {
+	const url = onWorkers ? env.HYPERDRIVE?.connectionString : undefined;
+	if (!url) return null;
+	const { default: postgres } = await import('postgres');
+	const sql = postgres(url, { max: 5, fetch_types: false, onnotice: () => {} });
+	atRequestEnd(() => sql.end({ timeout: 5 }));
 	return sql;
+});
+
+async function conn(): Promise<Sql | null> {
+	const s = await client();
+	if (!s) return null;
+	if (!tablesReady) {
+		// Workers can't wait on another request's query, so each request that
+		// finds the tables unconfirmed runs the (idempotent) migration itself.
+		await migrate(s);
+		tablesReady = true;
+	}
+	return s;
 }
 
 async function migrate(s: Sql) {
@@ -66,11 +88,6 @@ async function migrate(s: Sql) {
 		)`;
 }
 
-async function conn(): Promise<Sql | null> {
-	const s = db();
-	if (s && ready) await ready;
-	return s;
-}
 
 // ---------- key/value cache ----------
 
@@ -237,7 +254,7 @@ export async function leadPut(kind: string, data: Record<string, unknown>): Prom
 	const s = await conn().catch(() => null);
 	if (!s) {
 		memLeads.push({ kind, data, at: new Date().toISOString() });
-		console.warn(`[leads] DATABASE_URL not set; ${kind} request kept in memory only`, data);
+		console.warn(`[leads] database unavailable; ${kind} request kept in memory only`, data);
 		return false;
 	}
 	await s`insert into leads (kind, data) values (${kind}, ${s.json(data as never)})`;

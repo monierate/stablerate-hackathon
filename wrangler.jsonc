@@ -1,0 +1,24 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// The Worker's name in the Cloudflare dashboard. The adapter sets the entry
+	// file and the static assets folder itself, so there is no `main` here.
+	"name": "stablerate",
+	"compatibility_date": "2026-11-29",
+	// postgres.js needs Node.js built-ins (Buffer, crypto, streams).
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": { "enabled": true },
+	// Neon Postgres, reached through Hyperdrive (Storage & databases → Postgres & MySQL).
+	// `localConnectionString` is only used by `npm run preview`; if no database is
+	// running there the site falls back to an in-memory cache. To use another one,
+	// set CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE in .env.
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "7f9ad9a0b0ea4a2e8796872edfc7d984",
+			"localConnectionString": "postgresql://postgres:postgres@localhost:5432/stablerate"
+		}
+	]
+	// Secrets (API keys) are not kept here: add them in the dashboard under
+	// Workers & Pages → stablerate → Settings → Variables and secrets,
+	// or with `npx wrangler secret put NAME`. The list is in .env.example.
+}

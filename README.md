@@ -2,7 +2,7 @@
 
 Stablecoin-to-local-currency exchange rates: which exchange is cheapest to buy or sell USDT, USDC and other stablecoins in every market Monierate covers.
 
-SvelteKit 3 · Svelte 5 · Vite 8 · Tailwind 4 · Node 22.17+. Dependencies are kept on their latest releases by Dependabot (`.github/dependabot.yml`), which opens pull requests into `dev`. Import shared code with `#lib/...` (the `$lib` alias was removed in SvelteKit 3). Design rules live in [design.md](design.md); read it before adding or changing UI.
+SvelteKit 3 · Svelte 5 · Vite 8 · Tailwind 4 · Cloudflare Workers (Node 22.17+ to build). Dependencies are kept on their latest releases by Dependabot (`.github/dependabot.yml`), which opens pull requests into `dev`. Import shared code with `#lib/...` (the `$lib` alias was removed in SvelteKit 3). Design rules live in [design.md](design.md); read it before adding or changing UI.
 
 ## Run it
 
@@ -14,6 +14,8 @@ npm run dev
 
 Without `MONIERATE_API_KEY`, development uses built-in sample data and shows a "Sample data" banner. Set `SAMPLE_DATA=false` to call the real APIs anyway.
 
+`npm run dev` runs in Node and keeps the cache in memory. `npm run preview` builds the real Worker and runs it in Cloudflare's local runtime, with the database at the Hyperdrive `localConnectionString` in `wrangler.jsonc` (falls back to memory if nothing is running there).
+
 ## Data
 
 | Source | Used for | Code |
@@ -24,7 +26,7 @@ Without `MONIERATE_API_KEY`, development uses built-in sample data and shows a "
 | `src/lib/data/exchanges.json` | Exchange type, payment methods, extra FAQ | maintained by us |
 | `src/content/blog/*.md` | Blog posts (front matter documented in `src/lib/server/blog.ts`) | maintained by us |
 
-Pages only call `src/lib/server/data.ts`, which caches every upstream response (`src/lib/server/cache.ts`). With `DATABASE_URL` set, the cache, daily candles and every rate snapshot are saved in Postgres (tables are created automatically), so each day of history is paid for once and restarts don't refetch. Browsers cache pages for 60 seconds.
+Pages only call `src/lib/server/data.ts`, which caches every upstream response (`src/lib/server/cache.ts`). On Cloudflare the cache, daily candles and every rate snapshot are saved in Neon Postgres through Hyperdrive (tables are created automatically), so each day of history is paid for once. Workers can't share a database connection between requests, so each request opens its own and closes it once the response and any background saves are done (`src/lib/server/scope.ts`, wrapped around every request in `src/hooks.server.ts`). Browsers cache pages for 60 seconds.
 
 Cache lifetimes are in `TTL` in `src/lib/server/cache.ts`. Monierate bills per request (history per day returned), so change them with care.
 
@@ -32,20 +34,17 @@ Cache lifetimes are in `TTL` in `src/lib/server/cache.ts`. Monierate bills per r
 
 Booked ads go in `src/lib/data/ads.json` (slot, brand, text, link, optional banner images in `static/ads/`, start and end dates). Slots: `sticky-header`, `sponsored-link`, `banner-home-top`, `banner-home-bottom`, `banner-converter-top`, `banner-converter-bottom`. Add `?ad=<slot>` to a page URL to preview a slot with a sample ad; the Advertise page links to each preview.
 
-## Deploy (Railway)
+## Deploy (Cloudflare Workers)
 
-The app runs on SvelteKit 3 with `@sveltejs/adapter-node` (Node 22.17 or newer); `railway.json` sets the build, the start command (`node build`) and a health check at `/healthz`.
+The app runs on Cloudflare Workers with `@sveltejs/adapter-cloudflare`. `wrangler.jsonc` holds the Worker's name, Node.js compatibility and the Hyperdrive binding to the database. `npm run deploy` builds and deploys from your machine; normally Cloudflare deploys from GitHub instead.
 
-1. Create a project called `stablerate` with this repo as a service and add a **Postgres** database.
-2. Set the service variables:
-   - `MONIERATE_API_KEY`, `COINGECKO_API_KEY`, `COINGECKO_PLAN`
-   - `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`
-   - `PROTOCOL_HEADER=x-forwarded-proto` and `HOST_HEADER=x-forwarded-host`, so form submissions pass SvelteKit's origin check behind Railway's proxy (or set `paths.origin` in `vite.config.ts` once the domain is fixed)
-   - email for form requests (sent to `LEADS_EMAIL_TO`, default hello@monierate.com, with Reply-To set to the sender), one of:
-     - `RESEND_API_KEY` and `MAIL_FROM` on a domain verified in Resend, or
-     - `SMTP_URL`, e.g. `smtps://hello%40monierate.com:APP_PASSWORD@smtp.gmail.com:465`, and `MAIL_FROM`
+1. **Database.** A Neon Postgres project, connected through a Hyperdrive config (Storage & databases → Postgres & MySQL) using Neon's *direct* host, without `-pooler`. Its ID is in `wrangler.jsonc`.
+2. **Worker.** Workers & Pages → Create → Import a repository → this repo. Build command `npm run build`, deploy command `npx wrangler deploy` (Node version from `.node-version`). Production branch `main`; enable builds for other branches so `dev` gets a preview link.
+3. **Secrets.** In the Worker, Settings → Variables and secrets, add (type *Secret*):
+   - `MONIERATE_API_KEY`, `COINGECKO_API_KEY`, and `COINGECKO_PLAN` (`demo` or `pro`)
+   - `RESEND_API_KEY` and `MAIL_FROM` on a domain verified in Resend (form requests go to `LEADS_EMAIL_TO`, default hello@monierate.com, with Reply-To set to the sender)
    - optional: `LEADS_WEBHOOK_URL`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`
-3. Deploy. Tables are created on first use.
+4. **Domain.** Worker → Settings → Domains & Routes → add `stablerate.co` (and `www`) as a custom domain.
 
 Advertising and listing requests are emailed and also saved in the `leads` table, so none are lost if email fails:
 

@@ -1,9 +1,8 @@
-import { LEADS_EMAIL_TO, MAIL_FROM, RESEND_API_KEY, SMTP_URL } from '$app/env/private';
+import { LEADS_EMAIL_TO, MAIL_FROM, RESEND_API_KEY } from '$app/env/private';
 
 /**
- * Sends form submissions by email. Uses Resend's HTTP API when RESEND_API_KEY is
- * set, otherwise SMTP when SMTP_URL is set (e.g. smtps://user:pass@smtp.gmail.com:465).
- * Returns false if neither is configured or sending fails, so the caller can
+ * Sends form submissions by email through Resend's HTTP API (RESEND_API_KEY).
+ * Returns false if it isn't configured or sending fails, so the caller can
  * still rely on the copy saved in the database.
  */
 export async function sendMail(
@@ -39,22 +38,7 @@ export async function sendMail(
 			if (!r.ok) throw new Error(`resend ${r.status}: ${await r.text().catch(() => '')}`);
 			return true;
 		}
-		if (SMTP_URL) {
-			const nodemailer = await import('nodemailer');
-			const t = nodemailer.createTransport(SMTP_URL);
-
-			await t.sendMail({
-				from,
-				to,
-				subject: msg.subject,
-				text: msg.text,
-				html: msg.html,
-				replyTo: msg.replyTo
-			});
-
-			return true;
-		}
-		console.warn('[mail] RESEND_API_KEY / SMTP_URL not set; email not sent');
+		console.warn('[mail] RESEND_API_KEY not set; email not sent');
 		return false;
 	} catch (e) {
 		console.error('[mail] send failed', (e as Error).message);

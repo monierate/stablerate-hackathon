@@ -1,16 +1,19 @@
 import { cacheGet, cacheSet } from './db';
+import { perRequest } from './scope';
 
-const inflight = new Map<string, Promise<unknown>>();
+// Upstream calls in progress, shared within a request (per process in Node).
+const inflightMap = perRequest(() => new Map<string, Promise<unknown>>());
 
 /**
  * Read-through cache. Returns the saved value while it is younger than `ttl`
  * seconds; otherwise calls `load`, saves the result and returns it.
  *
  * If `load` fails and an older copy exists, the older copy is served (rates a few
- * minutes old are better than an error page). Concurrent requests for the same
- * key share one upstream call.
+ * minutes old are better than an error page). Concurrent lookups of the same key
+ * share one upstream call.
  */
 export async function cached<T>(key: string, ttl: number, load: () => Promise<T>): Promise<T> {
+	const inflight = inflightMap();
 	const hit = await cacheGet<T>(key);
 	if (hit && Date.now() - hit.at < ttl * 1000) return hit.value;
 
