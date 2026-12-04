@@ -44,6 +44,13 @@ export const COINS: CoinFacts[] = coinFile.coins.map((c) => ({
 	verified: c.verified
 }));
 const STABLE = new Set(COINS.map((c) => c.symbol));
+// Longest first, so USDT wins over U and USDGO over USDG.
+const STABLE_LONGEST = [...STABLE].sort((a, b) => b.length - a.length);
+/** The stablecoin a pair code starts with ("USDTNGN" → "USDT"), if the rest is a 3-letter currency. "USDNGN" → null. */
+const stableBase = (pair: string) => {
+	const t = pair.toUpperCase();
+	return STABLE_LONGEST.find((s) => t.startsWith(s) && /^[A-Z]{3}$/.test(t.slice(s.length))) ?? null;
+};
 const EXCHANGES = exchangeFile.exchanges as Record<string, { kind: string; paymentMethods: string[]; faq: { q: string; a: string }[] }>;
 
 export const coinFacts = (symbol: string) => COINS.find((c) => c.symbol === symbol.toUpperCase()) ?? null;
@@ -368,7 +375,7 @@ export async function exchange(code: string) {
 	try {
 		const d = await cached(k(`mr:provider:${code}`), TTL.rates, () => mr().provider(code));
 		const rates = d.latest_rates.filter((r) => {
-			const base = [...STABLE].find((s) => r.pair.toUpperCase().startsWith(s));
+			const base = stableBase(r.pair);
 			return !!base && !STABLE.has(r.pair.toUpperCase().slice(base.length));
 		});
 		return { profile: d.provider, rates, extras: exchangeExtras(code), icon: iconUrl(d.provider.icon) };
@@ -381,7 +388,7 @@ export async function exchange(code: string) {
 
 export function splitTicker(ticker: string) {
 	const t = ticker.toUpperCase();
-	const base = [...STABLE].sort((a, b) => b.length - a.length).find((s) => t.startsWith(s)) ?? t.slice(0, 4);
+	const base = stableBase(t) ?? t.slice(0, 4);
 	return { coin: base, local: t.slice(base.length) };
 }
 
