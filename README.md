@@ -43,10 +43,10 @@ The app runs on Cloudflare Workers with `@sveltejs/adapter-cloudflare`. `wrangle
 3. **Secrets.** In the Worker, Settings → Variables and secrets, add (type *Secret*):
    - `MONIERATE_API_KEY`, `COINGECKO_API_KEY`, and `COINGECKO_PLAN` (`demo` or `pro`)
    - email for form requests (sent to `LEADS_EMAIL_TO`, default hello@monierate.com, with Reply-To set to the sender), one of:
-     - Mailgun: `MAILGUN_API_KEY`, `MAILGUN_DOMAIN` (the sending domain verified in Mailgun), `MAILGUN_REGION` (`eu` for an EU account), optionally `MAIL_FROM`
-     - Zoho CPaaS: `ZOHO_CPAAS_API_KEY` (the agent's API key) and `MAIL_FROM` on the agent's verified domain
+     - Mailgun: `MAILGUN_API_KEY`, `MAILGUN_DOMAIN` (`stablerate.co`), `MAILGUN_REGION` (`eu` for an EU account)
+     - Zoho CPaaS: `ZOHO_CPAAS_API_KEY` (the agent's API key)
 
-     Mailgun wins when both are set.
+     Mailgun wins when both are set. Mail is sent from `Stablerate <hello@stablerate.co>` (override with `MAIL_FROM`).
    - `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` from Cloudflare Turnstile (add `stablerate.co` and the Worker's `workers.dev` host to the widget's hostnames)
    - optional: `LEADS_WEBHOOK_URL`
 4. **Domain.** Worker → Settings → Domains & Routes → add `stablerate.co` (and `www`) as a custom domain.

@@ -2,6 +2,8 @@ import { LEADS_EMAIL_TO, MAIL_FROM, MAILGUN_API_KEY, MAILGUN_DOMAIN, MAILGUN_REG
 
 type Mail = { subject: string; text: string; html: string; replyTo?: string };
 
+const from = () => MAIL_FROM || 'Stablerate <hello@stablerate.co>';
+
 /**
  * Sends form submissions by email to LEADS_EMAIL_TO (default hello@monierate.com),
  * through Mailgun when MAILGUN_API_KEY and MAILGUN_DOMAIN are set, otherwise
@@ -29,7 +31,7 @@ export async function sendMail(msg: Mail): Promise<boolean> {
 async function viaMailgun(msg: Mail, to: string) {
 	const host = MAILGUN_REGION?.toLowerCase() === 'eu' ? 'api.eu.mailgun.net' : 'api.mailgun.net';
 	const body = new FormData();
-	body.set('from', MAIL_FROM || `Stablerate <notifications@${MAILGUN_DOMAIN}>`);
+	body.set('from', from());
 	body.set('to', to);
 	body.set('subject', msg.subject);
 	body.set('text', msg.text);
@@ -46,7 +48,6 @@ async function viaMailgun(msg: Mail, to: string) {
 
 // https://www.zoho.com/cpaas/help/api/email-sending.html
 async function viaZoho(msg: Mail, to: string) {
-	const from = parseAddress(MAIL_FROM || 'Stablerate <notifications@stablerate.co>');
 	const r = await fetch(`https://${ZOHO_CPAAS_HOST || 'cpaas.zoho.com'}/v1.1/email`, {
 		method: 'POST',
 		headers: {
@@ -55,7 +56,7 @@ async function viaZoho(msg: Mail, to: string) {
 			accept: 'application/json'
 		},
 		body: JSON.stringify({
-			from,
+			from: parseAddress(from()),
 			to: [{ email_address: { address: to } }],
 			subject: msg.subject,
 			htmlbody: msg.html,
