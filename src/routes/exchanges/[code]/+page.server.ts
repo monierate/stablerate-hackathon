@@ -1,6 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { board, exchange, providerHistory, referenceHistory, splitTicker } from '#lib/server/data.ts';
 import { viewAdd } from '#lib/server/db.ts';
+import { later } from '#lib/server/scope.ts';
 import { posts, post } from '#lib/server/blog.ts';
 
 const RANGES = { '7D': 7, '30D': 30, '90D': 90, '1Y': 365 } as const;
@@ -13,7 +14,7 @@ export async function load({ params, url, parent, request }) {
 	});
 	if (!ex) error(404, 'Exchange not found');
 	// Counts toward "Most visited" on the homepage (crawlers left out).
-	if (!/bot|crawl|spider|slurp|preview/i.test(request.headers.get('user-agent') ?? '')) viewAdd(ex.profile.code);
+	if (!/bot|crawl|spider|slurp|preview/i.test(request.headers.get('user-agent') ?? '')) later(viewAdd(ex.profile.code));
 	const { coin, local } = await parent();
 
 	// Use the visitor's pair if this exchange quotes it; otherwise its first stablecoin pair.

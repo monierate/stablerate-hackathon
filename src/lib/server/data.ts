@@ -1,7 +1,7 @@
 /**
  * Everything pages need, assembled from Monierate, CoinGecko and our maintained
  * files. All upstream calls go through `cached()` (saved in Postgres when
- * DATABASE_URL is set), and daily history is stored permanently in `candles`,
+ * a database is configured), and daily history is stored permanently in `candles`,
  * so each day of history is paid for once.
  */
 import { SAMPLE_DATA, MONIERATE_API_KEY } from '$app/env/private';
@@ -12,6 +12,7 @@ import { monierate as sampleMr, coingecko as sampleCg } from './sample';
 import { cached, TTL } from './cache';
 import { cacheGet, cacheSet, candlesGet, candlesPut, snapshotPut, snapshotsAgo, snapshotsPrune, viewsByProvider, type Candle } from './db';
 import { iconUrl } from './monierate';
+import { later } from './scope';
 import coinFile from '#lib/data/stablecoins.json';
 import exchangeFile from '#lib/data/exchanges.json';
 import type { Board, CoinFacts, CoinRow, Coverage, HomeRow, MarketRow, Point, ProviderRow, Reference } from '#lib/types.ts';
@@ -96,8 +97,8 @@ function pairProviders(ticker: string, ttl: number = TTL.rates) {
 	return cached(k(`mr:pp:${ticker}`), ttl, async () => {
 		const list = await mr().pairProviders(ticker);
 		if (!usingSample()) {
-			snapshotPut(ticker, list.map((p) => ({ provider: p.provider_id, buy: p.rate_buy, sell: p.rate_sell })));
-			if (Math.random() < 0.01) snapshotsPrune();
+			later(snapshotPut(ticker, list.map((p) => ({ provider: p.provider_id, buy: p.rate_buy, sell: p.rate_sell }))));
+			if (Math.random() < 0.01) later(snapshotsPrune());
 		}
 		return list;
 	});

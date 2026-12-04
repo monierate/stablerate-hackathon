@@ -1,65 +1,87 @@
-import { LEADS_EMAIL_TO, MAIL_FROM, RESEND_API_KEY, SMTP_URL } from '$app/env/private';
+import { LEADS_EMAIL_TO, MAIL_FROM, MAILGUN_API_KEY, MAILGUN_DOMAIN, MAILGUN_REGION, ZOHO_CPAAS_API_KEY, ZOHO_CPAAS_HOST } from '$app/env/private';
+
+type Mail = { subject: string; text: string; html: string; replyTo?: string };
+
+const from = () => MAIL_FROM || 'Stablerate <hello@stablerate.co>';
 
 /**
- * Sends form submissions by email. Uses Resend's HTTP API when RESEND_API_KEY is
- * set, otherwise SMTP when SMTP_URL is set (e.g. smtps://user:pass@smtp.gmail.com:465).
- * Returns false if neither is configured or sending fails, so the caller can
- * still rely on the copy saved in the database.
+ * Sends form submissions by email to LEADS_EMAIL_TO (default hello@stablerate.co),
+ * through Mailgun when MAILGUN_API_KEY and MAILGUN_DOMAIN are set, otherwise
+ * through Zoho CPaaS when ZOHO_CPAAS_API_KEY is set. Returns false if neither is
+ * configured or sending fails, so the caller can still rely on the copy saved in
+ * the database.
  */
-export async function sendMail(
-	msg: { 
-		subject: string;
-		text: string;
-		html: string;
-		replyTo?: string
-	 }
-): Promise<boolean> {
-	const to = LEADS_EMAIL_TO || 'hello@monierate.com';
-	const from = MAIL_FROM || 'Stablerate <notifications@stablerate.co>';
-
+export async function sendMail(msg: Mail): Promise<boolean> {
+	const to = LEADS_EMAIL_TO || 'hello@stablerate.co';
 	try {
-		if (RESEND_API_KEY) {
-			const r = await fetch('https://api.resend.com/emails', {
-				method: 'POST',
-				headers: {
-					authorization: `Bearer ${RESEND_API_KEY}`,
-					'content-type': 'application/json'
-				},
-
-				body: JSON.stringify({
-					from,
-					to: [to],
-					subject: msg.subject,
-					text: msg.text,
-					html: msg.html,
-					reply_to: msg.replyTo
-				}),
-				signal: AbortSignal.timeout(15000)
-			});
-			if (!r.ok) throw new Error(`resend ${r.status}: ${await r.text().catch(() => '')}`);
-			return true;
+		if (MAILGUN_API_KEY && MAILGUN_DOMAIN) await viaMailgun(msg, to);
+		else if (ZOHO_CPAAS_API_KEY) await viaZoho(msg, to);
+		else {
+			console.warn('[mail] no email provider configured (Mailgun or Zoho CPaaS); email not sent');
+			return false;
 		}
-		if (SMTP_URL) {
-			const nodemailer = await import('nodemailer');
-			const t = nodemailer.createTransport(SMTP_URL);
-
-			await t.sendMail({
-				from,
-				to,
-				subject: msg.subject,
-				text: msg.text,
-				html: msg.html,
-				replyTo: msg.replyTo
-			});
-
-			return true;
-		}
-		console.warn('[mail] RESEND_API_KEY / SMTP_URL not set; email not sent');
-		return false;
+		return true;
 	} catch (e) {
 		console.error('[mail] send failed', (e as Error).message);
 		return false;
 	}
+}
+
+// https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/messages
+async function viaMailgun(msg: Mail, to: string) {
+	const host = MAILGUN_REGION?.toLowerCase() === 'eu' ? 'api.eu.mailgun.net' : 'api.mailgun.net';
+	const body = new FormData();
+	body.set('from', from());
+	body.set('to', to);
+	body.set('subject', msg.subject);
+	body.set('text', msg.text);
+	body.set('html', msg.html);
+	if (msg.replyTo) body.set('h:Reply-To', msg.replyTo);
+	const r = await fetch(`https://${host}/v3/${encodeURIComponent(MAILGUN_DOMAIN!)}/messages`, {
+		method: 'POST',
+		headers: { authorization: `Basic ${btoa(`api:${MAILGUN_API_KEY}`)}` },
+		body,
+		signal: AbortSignal.timeout(15000)
+	});
+	if (!r.ok) throw new Error(`mailgun ${r.status}: ${await r.text().catch(() => '')}`);
+}
+
+// https://www.zoho.com/cpaas/help/api/email-sending.html
+async function viaZoho(msg: Mail, to: string) {
+	// Accepts the host with or without https:// and a trailing slash.
+	const host = (ZOHO_CPAAS_HOST || 'cpaas.zoho.com').trim().replace(/^https?:\/\//, '').replace(/\/+$/, '');
+	const r = await fetch(`https://${host}/v1.1/email`, {
+		method: 'POST',
+		headers: {
+			authorization: `Zoho-enczapikey ${ZOHO_CPAAS_API_KEY}`,
+			'content-type': 'application/json',
+			accept: 'application/json'
+		},
+		body: JSON.stringify({
+			from: parseAddress(from()),
+			to: [{ email_address: { address: to } }],
+			subject: msg.subject,
+			htmlbody: msg.html,
+			textbody: msg.text,
+			...(msg.replyTo ? { reply_to: [{ address: msg.replyTo }] } : {})
+		}),
+		signal: AbortSignal.timeout(15000)
+	});
+	const text = await r.text().catch(() => '');
+	const json = (() => {
+		try {
+			return JSON.parse(text) as { message?: string };
+		} catch {
+			return null;
+		}
+	})();
+	if (!r.ok || json?.message === 'error') throw new Error(`zoho ${r.status}: ${text}`);
+}
+
+/** "Name <address>" or a bare address → { address, name? }. */
+function parseAddress(value: string): { address: string; name?: string } {
+	const m = value.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
+	return m ? { address: m[2].trim(), ...(m[1] ? { name: m[1].replace(/^"|"$/g, '') } : {}) } : { address: value.trim() };
 }
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);

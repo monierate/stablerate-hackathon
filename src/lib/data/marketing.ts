@@ -55,4 +55,4 @@ export const LISTING_PLANS: ListingPlan[] = [
 	{ id: 'RL2', tagline: 'One-time fee + add-ons', price: '$1,000', popular: true, features: [['30 days homepage banner', true], ['Blog posts (3)', true], ['Product video (1)', true], ['Social announcements', true], ['No recurring fees', true], ['Stablerate onboarding', true]] }
 ];
 
-export const SALES_EMAIL = 'hello@monierate.com';
+export const SALES_EMAIL = 'hello@stablerate.co';
