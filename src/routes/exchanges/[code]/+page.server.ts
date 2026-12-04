@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { board, exchange, providerHistory, referenceHistory, splitTicker } from '#lib/server/data.ts';
+import { board, coinImages, exchange, providerHistory, referenceHistory, splitTicker } from '#lib/server/data.ts';
 import { viewAdd } from '#lib/server/db.ts';
 import { later } from '#lib/server/scope.ts';
 import { posts, post } from '#lib/server/blog.ts';
@@ -15,7 +15,7 @@ export async function load({ params, url, parent, request }) {
 	if (!ex) error(404, 'Exchange not found');
 	// Counts toward "Most visited" on the homepage (crawlers left out).
 	if (!/bot|crawl|spider|slurp|preview/i.test(request.headers.get('user-agent') ?? '')) later(viewAdd(ex.profile.code));
-	const { coin, local } = await parent();
+	const [{ coin, local }, images] = await Promise.all([parent(), coinImages().catch(() => ({}) as Record<string, string>)]);
 
 	// Use the visitor's pair if this exchange quotes it; otherwise its first stablecoin pair.
 	const pairs = ex.rates.map((r) => ({ ...splitTicker(r.pair), rate: r }));
@@ -33,7 +33,7 @@ export async function load({ params, url, parent, request }) {
 		.filter((p) => p.title.toLowerCase().includes(name) || (post(p.slug)?.html.toLowerCase().includes(name) ?? false))
 		.slice(0, 3);
 
-	if (!chosen) return { ex, pairs, crossPairs: ex.crossRates, chosen: null, range, board: null, history: [], official: [], news };
+	if (!chosen) return { ex, pairs, crossPairs: ex.crossRates, btcPairs: ex.btcRates, images, chosen: null, range, board: null, history: [], official: [], news };
 	const ticker = (chosen.coin + chosen.local).toLowerCase();
 	// 90 days always (statistics table), more when the chart asks for it.
 	const days = Math.max(90, RANGES[range]);
@@ -42,5 +42,5 @@ export async function load({ params, url, parent, request }) {
 		providerHistory(ex.profile.code, ticker, days),
 		referenceHistory(chosen.local, days)
 	]);
-	return { ex, pairs, crossPairs: ex.crossRates, chosen, range, board: b, history, official, news };
+	return { ex, pairs, crossPairs: ex.crossRates, btcPairs: ex.btcRates, images, chosen, range, board: b, history, official, news };
 }
