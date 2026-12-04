@@ -7,6 +7,8 @@ export interface Coverage {
 	coinsByLocal: Record<string, string[]>;
 	/** Local currencies quoted for each stablecoin. */
 	localsByCoin: Record<string, string[]>;
+	/** Other coins (BTC) quoted in each local currency; shown only in the homepage rates table. */
+	otherCoinsByLocal?: Record<string, string[]>;
 }
 
 export interface ProviderRow {

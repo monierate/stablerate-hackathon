@@ -52,18 +52,26 @@ export const exchangeExtras = (code: string) => EXCHANGES[code] ?? { kind: 'Exch
 
 const today = () => new Date().toISOString().slice(0, 10);
 const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+/** Non-stablecoins offered in the homepage rates table (after the stablecoins), where Monierate quotes them. */
+const OTHER_COINS = ['BTC'];
+
 const tickerOf = (coin: string, local: string) => (coin + local).toLowerCase();
 
 // ---------- coverage ----------
 
 export function coverage(): Promise<Coverage> {
-	return cached(k('mr:coverage'), TTL.coverage, async () => {
+	return cached(k('mr:coverage:v2'), TTL.coverage, async () => {
 		const markets = await mr().markets();
 		const parallel = markets.find((m) => m.market === 'parallel' && m.available);
 		const pairs = parallel?.pairs ?? {};
 		const coinsByLocal: Record<string, string[]> = {};
 		const localsByCoin: Record<string, string[]> = {};
+		const otherCoinsByLocal: Record<string, string[]> = {};
 		for (const [base, quotes] of Object.entries(pairs)) {
+			if (OTHER_COINS.includes(base)) {
+				for (const q of quotes) if (!STABLE.has(q) && q !== 'USD' && !OTHER_COINS.includes(q)) (otherCoinsByLocal[q] ??= []).push(base);
+				continue;
+			}
 			if (!STABLE.has(base)) continue;
 			for (const q of quotes) {
 				if (STABLE.has(q) || q === 'BTC' || q === 'USD') continue;
@@ -77,7 +85,7 @@ export function coverage(): Promise<Coverage> {
 			return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
 		});
 		for (const l of locals) coinsByLocal[l].sort((a, b) => a === 'USDT' ? -1 : b === 'USDT' ? 1 : a.localeCompare(b));
-		return { locals, coinsByLocal, localsByCoin };
+		return { locals, coinsByLocal, localsByCoin, otherCoinsByLocal };
 	});
 }
 

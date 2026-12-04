@@ -1,11 +1,7 @@
 <script lang="ts" module>
+	// Default order (lowest buy price first); the homepage cards' "See all" can
+	// switch it. Visitors re-sort with the column headers.
 	export type Sort = 'buy' | 'sell' | 'spread' | 'name';
-	export const SORTS: { id: Sort; label: string }[] = [
-		{ id: 'buy', label: 'Best to buy' },
-		{ id: 'sell', label: 'Best to sell' },
-		{ id: 'spread', label: 'Lowest spread' },
-		{ id: 'name', label: 'A–Z' }
-	];
 </script>
 
 <script lang="ts">
@@ -42,9 +38,8 @@
 	// The first 100 exchanges load at once; the next 100 each time you reach the end, until all are shown.
 	const BATCH = 100;
 	let count = $state(BATCH);
-	let menu = $state(false); // desktop sort menu
 	let slid = $state(false); // table scrolled sideways: the exchange column gets an edge
-	let panel = $state(false); // mobile filters
+	let panel = $state(false); // mobile exchange search
 
 	const filtered = $derived.by(() => {
 		const q = query.trim().toLowerCase();
@@ -57,7 +52,7 @@
 		};
 		const sorted = [...list].sort(by[sort]);
 		if (!col) return sorted;
-		// A column header sort wins over the Filter menu; missing values go last.
+		// A column header sort wins over the default order; missing values go last.
 		const val = (r: HomeRow) => (col!.key === 'updated' ? Date.parse(r.updated) : r[col!.key]);
 		const dir = col.dir === 'hl' ? -1 : 1;
 		return sorted.sort((a, b) => {
@@ -130,44 +125,21 @@
 				<span class="text-muted"><Icon name="search" size={14} /></span>
 				<input type="search" bind:value={query} placeholder="Filter exchanges" aria-label="Filter exchanges" class="text-[13px]!" />
 			</label>
-			<div class="relative">
-				<button type="button" class="btn btn-sm gap-2 font-mono md:text-[11px]!" aria-expanded={menu} aria-controls="{id}-sort" onclick={() => (menu = !menu)}>
-					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>Filter
-				</button>
-				{#if menu}
-					<div id="{id}-sort" class="card absolute top-11 right-0 z-20 flex w-52 flex-col p-1.5 shadow-lg" role="group" aria-label="Sort">
-						<p class="label px-2.5 pt-1.5 pb-1 text-[9px]! text-muted">Sort by</p>
-						{#each SORTS as s (s.id)}
-							<button type="button" aria-pressed={sort === s.id} class="flex min-h-9 items-center justify-between rounded-md px-2.5 text-left text-sm hover:bg-surface-2" onclick={() => { sort = s.id; col = null; menu = false; }}>
-								{s.label}{#if sort === s.id}<Icon name="check" size={14} />{/if}
-							</button>
-						{/each}
-					</div>
-				{/if}
-			</div>
 		</div>
 	</div>
 
-	<!-- Filter bar (mobile) -->
+	<!-- Coin buttons and exchange search (mobile) -->
 	<div class="flex items-center gap-2 md:hidden">
 		<div role="group" aria-label="Stablecoin" class="noscroll flex min-w-0 flex-1 gap-2 overflow-x-auto">
 			{@render coinChips('h-11!')}
 		</div>
-		<button type="button" aria-label="Filters" aria-expanded={panel} aria-controls="{id}-panel" class="btn h-11! w-11! shrink-0 px-0! {panel ? 'btn-on' : ''}" onclick={() => (panel = !panel)}>
-			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+		<button type="button" aria-label="Search exchanges" aria-expanded={panel} aria-controls="{id}-panel" class="btn h-11! w-11! shrink-0 px-0! {panel ? 'btn-on' : ''}" onclick={() => (panel = !panel)}>
+			<Icon name="search" size={16} />
 		</button>
 	</div>
 	{#if panel}
 		<div id="{id}-panel" class="card mt-3 flex flex-col gap-3 p-3 md:hidden">
 			<label class="field"><span class="text-muted"><Icon name="search" size={14} /></span><input type="search" bind:value={query} placeholder="Filter exchanges" aria-label="Filter exchanges" /></label>
-			<div class="flex flex-wrap gap-2">
-				<label class="btn btn-sm relative h-11! gap-2 font-mono">
-					<span aria-hidden="true">{SORTS.find((s) => s.id === sort)?.label}</span><span class="text-muted" aria-hidden="true"><Icon name="chev" size={10} /></span>
-					<select bind:value={sort} onchange={() => (col = null)} aria-label="Sort" class="absolute inset-0 cursor-pointer opacity-0">
-						{#each SORTS as s (s.id)}<option value={s.id}>{s.label}</option>{/each}
-					</select>
-				</label>
-			</div>
 		</div>
 	{/if}
 
