@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Small stroke icons used across the site.
 	let { name, size = 16, class: cls = '' }: { name: string; size?: number; class?: string } = $props();
+	// chart-line and chart-candle are from Tabler Icons (MIT, https://tabler.io/icons).
 	const paths: Record<string, string> = {
 		sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
 		moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
@@ -13,8 +14,8 @@
 		close: '<path d="M6 6l12 12M18 6 6 18"/>',
 		check: '<path d="m5 12 5 5 9-10"/>',
 		info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
-		'chart-line': '<path d="M3 17l5-6 4 3 4-6 5 5"/><path d="M3 21h18"/>',
-		'chart-candle': '<path d="M7 3v18M17 3v18"/><rect x="5" y="7" width="4" height="8" rx="0.5"/><rect x="15" y="10" width="4" height="6" rx="0.5"/>'
+		'chart-line': '<path d="M4 19l16 0"/><path d="M4 15l4 -6l4 2l4 -5l4 4"/>',
+		'chart-candle': '<path d="M4 7a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -3"/><path d="M6 4l0 2"/><path d="M6 11l0 9"/><path d="M10 15a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -3"/><path d="M12 4l0 10"/><path d="M12 19l0 1"/><path d="M16 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -4"/><path d="M18 4l0 1"/><path d="M18 11l0 9"/>'
 	};
 </script>
 

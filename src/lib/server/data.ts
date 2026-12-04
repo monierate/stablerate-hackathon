@@ -4,7 +4,7 @@
  * a database is configured), and daily history is stored permanently in `candles`,
  * so each day of history is paid for once.
  */
-import { SAMPLE_DATA, MONIERATE_API_KEY } from '$app/env/private';
+import { SAMPLE_DATA, MONIERATE_API_KEY, COINGECKO_PLAN } from '$app/env/private';
 import { dev } from '$app/env';
 import * as realMr from './monierate';
 import * as realCg from './coingecko';
@@ -374,11 +374,24 @@ export function exchangeProfiles() {
 export async function exchange(code: string) {
 	try {
 		const d = await cached(k(`mr:provider:${code}`), TTL.rates, () => mr().provider(code));
-		const rates = d.latest_rates.filter((r) => {
-			const base = stableBase(r.pair);
-			return !!base && !STABLE.has(r.pair.toUpperCase().slice(base.length));
+		// Monierate sends 0 when a side isn't quoted: treat it as missing.
+		const clean = (r: realMr.ProviderRate) => ({ ...r, rate_buy: quote(r.rate_buy), rate_sell: quote(r.rate_sell) });
+		// Stablecoin → local currency (USDT/NGN): the pairs the page can select.
+		const rates = d.latest_rates
+			.filter((r) => {
+				const base = stableBase(r.pair);
+				return !!base && !STABLE.has(r.pair.toUpperCase().slice(base.length));
+			})
+			.map(clean);
+		// Stablecoin → non-dollar stablecoin (USDC/cNGN): listed, not selectable.
+		const crossRates = d.latest_rates.flatMap((r) => {
+			const t = r.pair.toUpperCase();
+			const base = STABLE_LONGEST.find((s) => t.startsWith(s) && STABLE.has(t.slice(s.length)));
+			const to = base ? t.slice(base.length) : null;
+			if (!base || !to || to === base || coinFacts(to)?.peg === 'USD') return [];
+			return [{ coin: base, quote: to, rate: clean(r) }];
 		});
-		return { profile: d.provider, rates, extras: exchangeExtras(code), icon: iconUrl(d.provider.icon) };
+		return { profile: d.provider, rates, crossRates, extras: exchangeExtras(code), icon: iconUrl(d.provider.icon) };
 	} catch (e) {
 		const status = (e as { status?: number }).status;
 		if (status === 404) return null;
@@ -611,6 +624,54 @@ async function bestVia(symbol: string): Promise<{ via: string; rows: { code: str
 	return lists.filter((l) => l.rows.length);
 }
 
+/** Chart ranges on stablecoin pages, and the days of history each asks CoinGecko for. */
+export const CHART_RANGES = ['24H', '7D', '30D', '90D', '1Y', 'ALL'] as const;
+export type ChartRange = (typeof CHART_RANGES)[number];
+export const isChartRange = (r: string | null): r is ChartRange => !!r && (CHART_RANGES as readonly string[]).includes(r);
+export function chartDays(range: ChartRange) {
+	// CoinGecko's free Demo plan serves one year of history; paid plans go back further.
+	const paid = !!COINGECKO_PLAN && !/^(demo|free)\b/i.test(COINGECKO_PLAN.trim());
+	return { '24H': 1, '7D': 7, '30D': 30, '90D': 90, '1Y': 365, ALL: paid ? 3650 : 365 }[range];
+}
+
+/** The CoinGecko id behind a stablecoin page's symbol (maintained profile or CoinGecko's list). */
+async function coinIdFor(symbol: string) {
+	const facts = coinFacts(symbol);
+	const markets = await cgMarkets();
+	const m = facts ? matchMarket(markets, facts) : (markets.find((x) => x.symbol.toUpperCase() === symbol.toUpperCase()) ?? null);
+	return m?.id ?? facts?.coingeckoId ?? null;
+}
+
+/** Price and market-cap series (lines and candles) for one coin and range. */
+async function chartData(id: string | null, days: number) {
+	const [chart, ohlc, hourly] = await Promise.all([
+		id ? cached(k(`cg:chart:${id}:${days}`), TTL.pegHistory, () => cg().marketChart(id, days)).catch(() => null) : null,
+		id ? cached(k(`cg:ohlc:${id}:${days}`), TTL.pegHistory, () => cg().ohlc(id, days)).catch(() => null) : null,
+		id && days <= 90 ? cached(k(`cg:chartH:${id}:${days}`), TTL.pegHistory, () => cg().marketChartHourly(id, days)).catch(() => null) : null
+	]);
+	const intraday = days <= 7;
+	return {
+		pegHistory: (chart?.prices ?? []).map(([t, p]) => ({ date: stamp(t, intraday), price: p })),
+		// Timestamps are candle close times: label each candle with its start
+		// (a daily candle closing at 00:00 belongs to the day before).
+		candles: (ohlc ?? []).map(([t, o, h, l, c], i, all) => {
+			const step = all.length > 1 ? (i ? t - all[i - 1][0] : all[1][0] - t) : 86400000;
+			return { date: stamp(t - step, intraday), o, h, l, c };
+		}),
+		// Market cap has no OHLC endpoint: 24H hourly candles from 5-minute values,
+		// 7D 4-hourly and up to 90D daily from hourly values, 4-day candles beyond.
+		capCandles: hourly?.market_caps?.length ? toCandles(hourly.market_caps, days <= 1 ? 1 : days <= 7 ? 4 : 24) : toCandles(chart?.market_caps ?? [], 96),
+		marketCaps: (chart?.market_caps ?? []).filter(([, v]) => v > 0).map(([t, v]) => ({ date: stamp(t, intraday), value: v }))
+	};
+}
+export type ChartData = Awaited<ReturnType<typeof chartData>>;
+
+/** Chart data for a stablecoin page's range switcher (null if the coin is unknown). */
+export async function coinChart(symbol: string, range: ChartRange): Promise<ChartData | null> {
+	const id = await coinIdFor(symbol);
+	return id ? chartData(id, chartDays(range)) : null;
+}
+
 export async function stablecoinDetail(symbol: string, local: string, days: number) {
 	const facts = coinFacts(symbol);
 	const markets = await cgMarkets();
@@ -622,11 +683,9 @@ export async function stablecoinDetail(symbol: string, local: string, days: numb
 			: null);
 	if (!f) return null;
 	const id = m?.id ?? f.coingeckoId;
-	const [detail, chart, ohlc, hourly, mid, cov, news] = await Promise.all([
+	const [detail, series, mid, cov, news] = await Promise.all([
 		id ? cached(k(`cg:coin:${id}`), TTL.coinDetail, () => cg().coin(id)).catch(() => null) : null,
-		id ? cached(k(`cg:chart:${id}:${days}`), TTL.pegHistory, () => cg().marketChart(id, days)).catch(() => null) : null,
-		id ? cached(k(`cg:ohlc:${id}:${days}`), TTL.pegHistory, () => cg().ohlc(id, days)).catch(() => null) : null,
-		id && days <= 90 ? cached(k(`cg:chartH:${id}:${days}`), TTL.pegHistory, () => cg().marketChartHourly(id, days)).catch(() => null) : null,
+		chartData(id, days),
 		midRates().catch(() => null),
 		coverage(),
 		id ? cached(k(`cg:news:${id}`), TTL.news, () => cg().news(id)).catch(() => [] as realCg.CgNews[]) : ([] as realCg.CgNews[])
@@ -635,8 +694,6 @@ export async function stablecoinDetail(symbol: string, local: string, days: numb
 	const chains = Object.keys(detail?.detail_platforms ?? {})
 		.filter(Boolean)
 		.map((c) => c.replace(/-/g, ' ').replace(/\b\w/g, (x) => x.toUpperCase()));
-	const intraday = days <= 7;
-	const peg = (chart?.prices ?? []).map(([t, p]) => ({ date: stamp(t, intraday), price: p }));
 	const quotedHere = (cov.localsByCoin[f.symbol] ?? []).includes(local);
 	return {
 		facts: f,
@@ -655,18 +712,7 @@ export async function stablecoinDetail(symbol: string, local: string, days: numb
 		news: news.filter((n) => n.title && n.url).slice(0, 6).map((n) => ({ title: n.title, url: n.url, image: n.image || null, source: n.source_name, date: n.posted_at })),
 		altBest: quotedHere ? [] : await bestVia(f.symbol),
 		dexPools: await dexPools(detail),
-		pegHistory: peg,
-		// Timestamps are candle close times: label each candle with its start
-		// (a daily candle closing at 00:00 belongs to the day before).
-		candles: (ohlc ?? []).map(([t, o, h, l, c], i, all) => {
-			const step = all.length > 1 ? (i ? t - all[i - 1][0] : all[1][0] - t) : 86400000;
-			return { date: stamp(t - step, intraday), o, h, l, c };
-		}),
-		// Market cap has no OHLC endpoint: daily candles from hourly values up to
-		// 90 days, 4-day candles from daily values beyond.
-		// 24H: hourly candles from 5-minute values; 7D: 4-hourly from hourly.
-		capCandles: hourly?.market_caps?.length ? toCandles(hourly.market_caps, days <= 1 ? 1 : days <= 7 ? 4 : 24) : toCandles(chart?.market_caps ?? [], 96),
-		marketCaps: (chart?.market_caps ?? []).filter(([, v]) => v > 0).map(([t, v]) => ({ date: stamp(t, intraday), value: v })),
+		...series,
 		markets: (cov.localsByCoin[f.symbol] ?? []).length ? await acrossMarkets(f.symbol) : [],
 		board: quotedHere ? await board(f.symbol, local) : null,
 		...(await marketBests(f.symbol)),

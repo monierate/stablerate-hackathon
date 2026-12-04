@@ -10,6 +10,9 @@
 	import SocialIcon from '#lib/components/SocialIcon.svelte';
 	import { currencyMeta } from '#lib/currencies.ts';
 	import { compact, money, pct, usd, longDate, num, ago } from '#lib/format.ts';
+	import { onMount } from 'svelte';
+	import { replaceState } from '$app/navigation';
+	import { page } from '$app/state';
 
 	let { data } = $props();
 	const d = $derived(data.d);
@@ -24,13 +27,64 @@
 	const nameHead = $derived(f.name.split(' ').slice(0, -1).join(' '));
 	const nameTail = $derived(f.name.split(' ').slice(-1)[0]);
 
+	// Chart ranges switch in place: the data for each range is fetched from
+	// ./chart (and the others preloaded in the background), the address is
+	// updated without adding a history entry, and the page never reloads.
+	const RANGES = ['24H', '7D', '30D', '90D', '1Y', 'ALL'] as const;
+	type Range = (typeof RANGES)[number];
+	type Series = Pick<typeof data.d, 'pegHistory' | 'candles' | 'capCandles' | 'marketCaps'>;
+	const seriesOf = (x: typeof data.d): Series => ({ pegHistory: x.pegHistory, candles: x.candles, capCandles: x.capCandles, marketCaps: x.marketCaps });
+	// Writable deriveds: picking a range overrides them; a new coin (or a link
+	// with another range) resets them to what the server sent.
+	let range = $derived<Range>(data.range);
+	let ch = $derived<Series>(seriesOf(data.d));
+	let loadingRange = $state<Range | null>(null);
+	const store = $derived(new Map<Range, Promise<Series | null>>([[data.range, Promise.resolve(seriesOf(data.d))]]));
+	function fetchRange(r: Range) {
+		let p = store.get(r);
+		if (!p) {
+			p = fetch(`/stablecoins/${f.symbol.toLowerCase()}/chart?range=${r}`)
+				.then((res) => (res.ok ? (res.json() as Promise<Series>) : null))
+				.catch(() => null);
+			store.set(r, p);
+			p.then((v) => { if (!v) store.delete(r); }); // retry next time
+		}
+		return p;
+	}
+	async function pickRange(r: Range) {
+		if (r === range) return;
+		range = r;
+		const url = new URL(page.url.href);
+		url.searchParams.set('range', r);
+		replaceState(url, page.state);
+		loadingRange = r;
+		const v = await fetchRange(r);
+		if (range !== r) return; // another range was picked meanwhile
+		loadingRange = null;
+		if (v) ch = v;
+	}
+	// Once the page is up, quietly load the other ranges one at a time.
+	onMount(() => {
+		let stop = false;
+		const t = setTimeout(async () => {
+			for (const r of RANGES) {
+				if (stop) return;
+				await fetchRange(r);
+			}
+		}, 800);
+		return () => {
+			stop = true;
+			clearTimeout(t);
+		};
+	});
+
 	// Chart: price as candlesticks (with the peg band), or market cap.
 	let view = $state<'Price' | 'Market cap'>('Price');
 	// Line or bar chart, remembered per view: price opens as candlesticks, market cap as a line.
 	let styles = $state<Record<'Price' | 'Market cap', 'Line' | 'Bar'>>({ Price: 'Bar', 'Market cap': 'Line' });
 	const style = $derived(styles[view]);
-	const candleDates = $derived(d.candles.map((c) => c.date));
-	const useCandles = $derived(style === 'Bar' && d.candles.length > 1);
+	const candleDates = $derived(ch.candles.map((c) => c.date));
+	const useCandles = $derived(style === 'Bar' && ch.candles.length > 1);
 	// "hour", "4 hours", "day" or "4 days": the time each candle covers, from their spacing.
 	const ms = (iso: string) => Date.parse(iso.length === 16 ? iso + ':00Z' : iso);
 	const perCandle = (list: string[]) => {
@@ -39,25 +93,25 @@
 		const days = Math.round(hours / 24);
 		return days === 1 ? 'day' : `${days} days`;
 	};
-	const capDates = $derived(d.marketCaps.map((m) => m.date));
-	const capCandleDates = $derived(d.capCandles.map((c) => c.date));
-	const capCandles = $derived(style === 'Bar' && d.capCandles.length > 1);
+	const capDates = $derived(ch.marketCaps.map((m) => m.date));
+	const capCandleDates = $derived(ch.capCandles.map((c) => c.date));
+	const capCandles = $derived(style === 'Bar' && ch.capCandles.length > 1);
 
 	// Peg history and health.
-	const dates = $derived(d.pegHistory.map((p) => p.date));
-	const prices = $derived(d.pegHistory.map((p) => p.price));
+	const dates = $derived(ch.pegHistory.map((p) => p.date));
+	const prices = $derived(ch.pegHistory.map((p) => p.price));
 	const band = $derived(d.pegValue ? { label: '±0.5% of peg', lo: dates.map(() => d.pegValue! * 0.995), hi: dates.map(() => d.pegValue! * 1.005) } : undefined);
-	const low = $derived(d.pegHistory.length ? d.pegHistory.reduce((a, b) => (b.price < a.price ? b : a)) : null);
-	const offDays = $derived(d.pegValue ? d.pegHistory.filter((p) => Math.abs(p.price / d.pegValue! - 1) > 0.005).length : 0);
-	const rangeDays = $derived(d.pegHistory.length);
+	const low = $derived(ch.pegHistory.length ? ch.pegHistory.reduce((a, b) => (b.price < a.price ? b : a)) : null);
+	const offDays = $derived(d.pegValue ? ch.pegHistory.filter((p) => Math.abs(p.price / d.pegValue! - 1) > 0.005).length : 0);
+	const rangeDays = $derived(ch.pegHistory.length);
 	// 24H and 7D use intraday points, so their wording is about a period, not a count of days.
-	const intraday = $derived(data.range === '24H' || data.range === '7D');
-	const span = $derived(data.range === '24H' ? 'the last 24 hours' : data.range === '7D' ? 'the last 7 days' : `the last ${rangeDays} days`);
+	const intraday = $derived(range === '24H' || range === '7D');
+	const span = $derived(range === '24H' ? 'the last 24 hours' : range === '7D' ? 'the last 7 days' : `the last ${rangeDays} days`);
 	const onPeg = $derived(d.deviation !== null && Math.abs(d.deviation) <= 0.5);
 	const recovery = $derived.by(() => {
 		if (!low || !d.pegValue || intraday) return null;
-		const i = d.pegHistory.indexOf(low);
-		const back = d.pegHistory.slice(i).findIndex((p) => Math.abs(p.price / d.pegValue! - 1) <= 0.001);
+		const i = ch.pegHistory.indexOf(low);
+		const back = ch.pegHistory.slice(i).findIndex((p) => Math.abs(p.price / d.pegValue! - 1) <= 0.001);
 		return back > 0 ? back : null;
 	});
 
@@ -165,9 +219,9 @@
 			<section class="card flex flex-1 flex-col p-4 md:p-6" aria-labelledby="pg-h">
 				<div class="mb-4 flex flex-col gap-3">
 					<div><h2 id="pg-h" class="text-[17px] md:text-xl">{view === 'Price' ? 'Peg history' : 'Market cap'}</h2><p class="mt-1 text-[13px] text-muted">{#if view === 'Market cap'}{f.display} market cap in US dollars, from CoinGecko{capCandles ? `, one candle per ${perCandle(capCandleDates)}` : ''}. Hover for {capCandles ? 'each candle' : intraday ? 'values' : 'daily values'}.{:else}{f.display} price in US dollars{useCandles ? `, one candle per ${perCandle(candleDates)}` : ''}.{#if band}{' '}The shaded band is ±0.5% around {usd(d.pegValue, pegDec(d.pegValue))}.{/if} Hover for {useCandles ? 'each candle' : intraday ? 'values' : 'daily values'}.{/if}</p></div>
-					<div class="flex flex-wrap items-center gap-2"><Chips options={['Price', 'Market cap'] as const} value={view} label="Chart" onpick={(v) => (view = v)} small cls="px-2! md:h-8! md:px-2.5!" /><span class="hidden h-5 w-px bg-line-strong sm:block" aria-hidden="true"></span><div role="group" aria-label="Chart type" class="flex gap-1.5">{#each [['Line', 'chart-line', 'Line chart'], ['Bar', 'chart-candle', 'Candlestick chart']] as [k, icon, name] (k)}<button type="button" aria-pressed={style === k} aria-label={name} title={name} class="btn btn-sm w-11! px-0! md:h-8! md:w-9!" onclick={() => (styles[view] = k as 'Line' | 'Bar')}><Icon name={icon} size={16} /></button>{/each}</div><span class="hidden h-5 w-px bg-line-strong sm:block" aria-hidden="true"></span><Chips options={['24H', '7D', '30D', '90D', '1Y', 'ALL']} value={data.range} label="Range" href={(r) => `?range=${r}`} small cls="px-2! md:h-8! md:px-2.5!" /></div>
+					<div class="flex flex-wrap items-center gap-2"><Chips options={['Price', 'Market cap'] as const} value={view} label="Chart" onpick={(v) => (view = v)} small cls="px-2! md:h-8! md:px-2.5!" /><span class="hidden h-5 w-px bg-line-strong sm:block" aria-hidden="true"></span><div role="group" aria-label="Chart type" class="flex gap-1.5">{#each [['Line', 'chart-line', 'Line chart'], ['Bar', 'chart-candle', 'Candlestick chart']] as [k, icon, name] (k)}<button type="button" aria-pressed={style === k} aria-label={name} title={name} class="btn btn-sm w-11! px-0! md:h-8! md:w-9!" onclick={() => (styles[view] = k as 'Line' | 'Bar')}><Icon name={icon} size={16} /></button>{/each}</div><span class="hidden h-5 w-px bg-line-strong sm:block" aria-hidden="true"></span><Chips options={RANGES} value={range} label="Range" onpick={pickRange} small cls="px-2! md:h-8! md:px-2.5!" /></div>
 				</div>
-				<div class="relative min-h-95 flex-1">{#if view === 'Market cap'}{#if capCandles}<RateChart dates={capCandleDates} fit candles={d.capCandles} format={(n) => compact(n)} label="{f.display} market cap in US dollars, candlesticks" series={[]} />{:else}<RateChart dates={capDates} fit area format={(n) => compact(n)} label="{f.display} market cap in US dollars" series={[{ label: 'Market cap', color: 'var(--chart-buy)', values: d.marketCaps.map((m) => m.value) }]} />{/if}{:else if useCandles}<RateChart dates={candleDates} fit candles={d.candles} band={d.pegValue ? { label: '±0.5% of peg', lo: candleDates.map(() => d.pegValue! * 0.995), hi: candleDates.map(() => d.pegValue! * 1.005) } : undefined} format={(n) => usd(n, dec(n))} label="{f.display} price in US dollars, candlesticks" series={d.pegValue ? [{ label: 'Peg', color: 'var(--chart-ref)', values: candleDates.map(() => d.pegValue), dashed: true }] : []} />{:else}<RateChart {dates} fit {band} format={(n) => usd(n, dec(n))} label="{f.display} price in US dollars" series={[{ label: 'Price', color: 'var(--chart-buy)', values: prices }, ...(d.pegValue ? [{ label: 'Peg', color: 'var(--chart-ref)', values: dates.map(() => d.pegValue), dashed: true }] : [])]} />{/if}</div>
+				<div class="relative min-h-95 flex-1 transition-opacity {loadingRange ? 'opacity-40' : ''}" aria-busy={!!loadingRange}>{#if view === 'Market cap'}{#if capCandles}<RateChart dates={capCandleDates} fit candles={ch.capCandles} format={(n) => compact(n)} label="{f.display} market cap in US dollars, candlesticks" series={[]} />{:else}<RateChart dates={capDates} fit area format={(n) => compact(n)} label="{f.display} market cap in US dollars" series={[{ label: 'Market cap', color: 'var(--chart-buy)', values: ch.marketCaps.map((m) => m.value) }]} />{/if}{:else if useCandles}<RateChart dates={candleDates} fit candles={ch.candles} band={d.pegValue ? { label: '±0.5% of peg', lo: candleDates.map(() => d.pegValue! * 0.995), hi: candleDates.map(() => d.pegValue! * 1.005) } : undefined} format={(n) => usd(n, dec(n))} label="{f.display} price in US dollars, candlesticks" series={d.pegValue ? [{ label: 'Peg', color: 'var(--chart-ref)', values: candleDates.map(() => d.pegValue), dashed: true }] : []} />{:else}<RateChart {dates} fit {band} format={(n) => usd(n, dec(n))} label="{f.display} price in US dollars" series={[{ label: 'Price', color: 'var(--chart-buy)', values: prices }, ...(d.pegValue ? [{ label: 'Peg', color: 'var(--chart-ref)', values: dates.map(() => d.pegValue), dashed: true }] : [])]} />{/if}</div>
 				{#if view === 'Price' && low && d.pegValue}
 					<p class="mt-3.5 flex items-center gap-2 text-xs text-muted"><span class="h-1.5 w-1.5 shrink-0 rounded-full bg-(--chart-sell)"></span>Lowest in {intraday ? span : `${rangeDays} days`}: {usd(low.price, dec(low.price))} on {longDate(low.date)} ({pct((low.price / d.pegValue - 1) * 100)}){#if recovery}, back on peg within {recovery} day{recovery === 1 ? '' : 's'}{/if}.</p>
 				{/if}

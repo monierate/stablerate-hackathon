@@ -33,7 +33,7 @@ export async function load({ params, url, parent, request }) {
 		.filter((p) => p.title.toLowerCase().includes(name) || (post(p.slug)?.html.toLowerCase().includes(name) ?? false))
 		.slice(0, 3);
 
-	if (!chosen) return { ex, pairs, chosen: null, range, board: null, history: [], official: [], news };
+	if (!chosen) return { ex, pairs, crossPairs: ex.crossRates, chosen: null, range, board: null, history: [], official: [], news };
 	const ticker = (chosen.coin + chosen.local).toLowerCase();
 	// 90 days always (statistics table), more when the chart asks for it.
 	const days = Math.max(90, RANGES[range]);
@@ -42,5 +42,5 @@ export async function load({ params, url, parent, request }) {
 		providerHistory(ex.profile.code, ticker, days),
 		referenceHistory(chosen.local, days)
 	]);
-	return { ex, pairs, chosen, range, board: b, history, official, news };
+	return { ex, pairs, crossPairs: ex.crossRates, chosen, range, board: b, history, official, news };
 }

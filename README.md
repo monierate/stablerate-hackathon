@@ -30,6 +30,10 @@ Pages only call `src/lib/server/data.ts`, which caches every upstream response (
 
 Cache lifetimes are in `TTL` in `src/lib/server/cache.ts`. Monierate bills per request (history per day returned), so change them with care.
 
+## Icons
+
+UI icons live in `src/lib/components/Icon.svelte` and social/brand icons in `src/lib/components/SocialIcon.svelte`: 24×24 outline icons (stroke 1.8, round caps) stored as SVG path strings, so no icon package ships with the site. When an icon is missing, take it from [Tabler Icons](https://tabler.io/icons) (MIT; same outline style, brand icons under `icons/outline/brand-*.svg` in the `@tabler/icons` package) rather than drawing one.
+
 ## Reviewing stablecoins
 
 The directory lists our profiles in `src/lib/data/stablecoins.json` plus everything in CoinGecko's "stablecoins" category, which also contains coins that aren't stablecoins or no longer work. When reviewing (adding a profile, or checking that listed coins are still active and holding their peg), check each coin against these sources:
