@@ -42,7 +42,7 @@ The app runs on Cloudflare Workers with `@sveltejs/adapter-cloudflare`. `wrangle
 2. **Worker.** Workers & Pages → Create → Import a repository → this repo. Build command `npm run build`, deploy command `npx wrangler deploy` (Node version from `.node-version`). Production branch `main`; enable builds for other branches so `dev` gets a preview link.
 3. **Secrets.** In the Worker, Settings → Variables and secrets, add (type *Secret*):
    - `MONIERATE_API_KEY`, `COINGECKO_API_KEY`, and `COINGECKO_PLAN` (`demo` or `pro`)
-   - email for form requests (sent to `LEADS_EMAIL_TO`, default hello@monierate.com, with Reply-To set to the sender), one of:
+   - email for form requests (sent to `LEADS_EMAIL_TO`, default hello@stablerate.co, with Reply-To set to the sender), one of:
      - Mailgun: `MAILGUN_API_KEY`, `MAILGUN_DOMAIN` (`stablerate.co`), `MAILGUN_REGION` (`eu` for an EU account)
      - Zoho CPaaS: `ZOHO_CPAAS_API_KEY` (the agent's API key)
 

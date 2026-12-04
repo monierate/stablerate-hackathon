@@ -5,14 +5,14 @@ type Mail = { subject: string; text: string; html: string; replyTo?: string };
 const from = () => MAIL_FROM || 'Stablerate <hello@stablerate.co>';
 
 /**
- * Sends form submissions by email to LEADS_EMAIL_TO (default hello@monierate.com),
+ * Sends form submissions by email to LEADS_EMAIL_TO (default hello@stablerate.co),
  * through Mailgun when MAILGUN_API_KEY and MAILGUN_DOMAIN are set, otherwise
  * through Zoho CPaaS when ZOHO_CPAAS_API_KEY is set. Returns false if neither is
  * configured or sending fails, so the caller can still rely on the copy saved in
  * the database.
  */
 export async function sendMail(msg: Mail): Promise<boolean> {
-	const to = LEADS_EMAIL_TO || 'hello@monierate.com';
+	const to = LEADS_EMAIL_TO || 'hello@stablerate.co';
 	try {
 		if (MAILGUN_API_KEY && MAILGUN_DOMAIN) await viaMailgun(msg, to);
 		else if (ZOHO_CPAAS_API_KEY) await viaZoho(msg, to);

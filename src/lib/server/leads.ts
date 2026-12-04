@@ -5,7 +5,7 @@ import { sendMail, leadEmail } from './mail';
 /**
  * Handles advertising and listing requests: validates, rate-limits, checks the
  * optional Cloudflare Turnstile token, saves to Postgres (`leads` table), emails
- * it to LEADS_EMAIL_TO (default hello@monierate.com) and, if LEADS_WEBHOOK_URL is
+ * it to LEADS_EMAIL_TO (default hello@stablerate.co) and, if LEADS_WEBHOOK_URL is
  * set, posts a short message there (Slack-compatible).
  */
 
