@@ -248,7 +248,7 @@ export const coingecko = {
 		genesis_date: null,
 		web_slug: id,
 		links: { homepage: [], twitter_screen_name: 'example', telegram_channel_identifier: 'example', subreddit_url: 'https://www.reddit.com/r/example', repos_url: { github: ['https://github.com/example'] }, chat_url: ['https://discord.gg/example'] },
-		detail_platforms: { ethereum: {}, tron: {}, solana: {}, 'binance-smart-chain': {}, polygon: {} }
+		detail_platforms: { ethereum: { contract_address: '0xsample' }, tron: { contract_address: 'Tsample' }, solana: { contract_address: 'So1sample' }, 'binance-smart-chain': { contract_address: '0xbsample' }, 'polygon-pos': { contract_address: '0xpsample' } }
 	}),
 	ohlc: async (id: string, days: number): Promise<[number, number, number, number, number][]> => {
 		const r = rng('ohlc' + id);
@@ -260,6 +260,22 @@ export const coingecko = {
 			prev = c;
 			return [Date.now() - (n - i) * step, o, Math.max(o, c) + r() * 0.0015, Math.min(o, c) - r() * 0.0015, c];
 		});
+	},
+	tokenPools: async (network: string, address: string) => {
+		const r = rng('pools' + network + address);
+		const dexes = ['Uniswap V3', 'Curve', 'PancakeSwap V3', 'Orca', 'SunSwap V3', 'Aerodrome'];
+		return {
+			data: Array.from({ length: 4 }, (_, i) => ({
+				id: `${network}_${address}_${i}`,
+				attributes: { name: ['USDC / USDT', 'WETH / USDT', 'DAI / USDC / USDT', 'WBTC / USDT'][i], address: `0x${network}${i}`, reserve_in_usd: String(Math.round((r() * 80 + 5) * 1e6)), volume_usd: { h24: String(Math.round(r() * 60 * 1e6)) } },
+				relationships: { dex: { data: { id: `dex-${i}` } }, base_token: { data: { id: `tok-a${i}` } }, quote_token: { data: { id: `tok-b${i}` } } }
+			})),
+			included: [
+				...Array.from({ length: 4 }, (_, i) => ({ id: `dex-${i}`, type: 'dex', attributes: { name: dexes[(i + network.length) % dexes.length] } })),
+				...Array.from({ length: 4 }, (_, i) => ({ id: `tok-a${i}`, type: 'token', attributes: { coingecko_coin_id: 'sample' } })),
+				...Array.from({ length: 4 }, (_, i) => ({ id: `tok-b${i}`, type: 'token', attributes: { coingecko_coin_id: i === 3 ? null : 'sample' } }))
+			]
+		};
 	},
 	fearGreedNow: async () => ({ value: 24, sentiment: 'extreme_fear' as CG.Sentiment }),
 	fearGreedHistory: async (days: number): Promise<[number, number, CG.Sentiment][]> => {

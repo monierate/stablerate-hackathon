@@ -51,5 +51,6 @@ export const TTL = {
 	coinDetail: 24 * 3600, // CoinGecko coin detail (chains, links)
 	pegHistory: 6 * 3600,
 	news: 1800, // CoinGecko coin news
-	fearGreed: 1800
+	fearGreed: 1800,
+	pools: 1800 // DEX pools (CoinGecko onchain)
 } as const;

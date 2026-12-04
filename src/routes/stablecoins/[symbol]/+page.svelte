@@ -227,6 +227,43 @@
 		{/if}
 	</div>
 
+	{#if d.dexPools.length}
+		<!-- Top DEX pools by liquidity (CoinGecko onchain data) -->
+		<section class="card overflow-hidden" aria-labelledby="dx-h">
+			<div class="px-4 py-4.5 md:px-6">
+				<h2 id="dx-h" class="text-lg">Buy {f.display} on a DEX</h2>
+				<p class="mt-1 text-[13px] text-muted">The {d.dexPools.length} pools with the most liquidity across {[...new Set(d.dexPools.map((p) => p.network))].join(', ')}. From GeckoTerminal (CoinGecko).</p>
+			</div>
+			<ul class="md:hidden">
+				{#each d.dexPools as p, i (p.url)}
+					<li class="border-t border-line-soft"><a href={p.url} target="_blank" rel="noopener nofollow" class="num flex items-center gap-3 px-4 py-3">
+						<span class="label w-3.5 text-[10px]! text-muted">{i + 1}</span>
+						<span class="min-w-0 flex-1"><span class="block truncate text-sm">{p.dex}</span><span class="block truncate text-[11px] text-muted">{p.pair} · {p.network}</span></span>
+						<span class="text-right"><span class="block text-sm">{compact(p.liquidity)}</span><span class="text-[11px] text-muted">liquidity</span></span>
+					</a></li>
+				{/each}
+			</ul>
+			<div class="hidden overflow-x-auto md:block">
+				<table class="num w-full text-sm">
+					<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="w-10 px-4 py-2.5 text-left font-normal md:px-6">#</th><th scope="col" class="px-3 py-2.5 text-left font-normal">DEX</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Pool</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Chain</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Liquidity</th><th scope="col" class="px-3 py-2.5 text-right font-normal">24h volume</th><th scope="col" class="px-4 py-2.5 font-normal md:px-6"><span class="sr-only">Link</span></th></tr></thead>
+					<tbody>
+						{#each d.dexPools as p, i (p.url)}
+							<tr class="border-t border-line-soft hover:bg-surface-2">
+								<td class="px-4 py-3 text-muted md:px-6">{i + 1}</td>
+								<td class="px-3 py-3">{p.dex}</td>
+								<td class="px-3 py-3 text-muted">{p.pair}</td>
+								<td class="px-3 py-3 text-muted">{p.network}</td>
+								<td class="px-3 py-3 text-right">{compact(p.liquidity)}</td>
+								<td class="px-3 py-3 text-right">{compact(p.volume24h)}</td>
+								<td class="px-4 py-3 text-right md:px-6"><a href={p.url} target="_blank" rel="noopener nofollow" class="inline-flex items-center gap-1 text-[13px] text-accent-fg underline">View pool <Icon name="ext" size={11} /></a></td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		</section>
+	{/if}
+
 	{#if d.markets.length}
 		<section class="card overflow-hidden" aria-labelledby="wh-h">
 			<div class="flex flex-col gap-3 px-4 pt-4.5 md:px-6">

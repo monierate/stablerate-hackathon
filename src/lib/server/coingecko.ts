@@ -135,3 +135,17 @@ export const ohlc = (id: string, days: number) => {
 	const interval = d === '1' && pro ? 'hourly' : (d === '30' || d === '90') && pro ? 'daily' : undefined;
 	return get<[number, number, number, number, number][]>(`/coins/${id}/ohlc`, { vs_currency: 'usd', days: d, interval });
 };
+
+/** A DEX pool from CoinGecko's onchain (GeckoTerminal) data. */
+export interface CgPool {
+	id: string;
+	attributes: { name: string; address: string; reserve_in_usd: string | null; volume_usd?: { h24?: string | null } };
+	relationships?: { dex?: { data?: { id: string } }; base_token?: { data?: { id: string } }; quote_token?: { data?: { id: string } } };
+}
+
+/** Top pools for a token on one network (GeckoTerminal network id), with DEX names. */
+export const tokenPools = (network: string, address: string) =>
+	get<{ data: CgPool[]; included?: { id: string; type: string; attributes: { name?: string; coingecko_coin_id?: string | null } }[] }>(
+		`/onchain/networks/${network}/tokens/${address}/pools`,
+		{ include: 'dex,base_token,quote_token' }
+	);
