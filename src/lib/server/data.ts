@@ -120,16 +120,22 @@ export async function reference(local: string): Promise<Reference> {
 	return { rate: mid?.rates?.[local] ?? null, label: 'Mid-market rate', short: 'mid-market' };
 }
 
+/** Monierate sends 0 when an exchange has no quote on that side; treat it as missing. */
+const quote = (v: number | null | undefined) => (v != null && v > 0 ? v : null);
+
 function toRow(p: realMr.PairProvider): ProviderRow {
+	const buy = quote(p.rate_buy);
+	const sell = quote(p.rate_sell);
 	return {
 		code: p.provider_id,
 		name: p.name ?? p.provider_id.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
 		icon: iconUrl(p.icon),
 		kind: exchangeExtras(p.provider_id).kind,
-		buy: p.rate_buy,
-		sell: p.rate_sell,
-		mid: p.rate_mid,
-		spread: p.spread ?? (p.rate_buy && p.rate_sell ? p.rate_buy - p.rate_sell : null),
+		buy,
+		sell,
+		mid: quote(p.rate_mid),
+		// Only meaningful when both sides are quoted.
+		spread: buy !== null && sell !== null ? (p.spread ?? buy - sell) : null,
 		updated: p.timestamp,
 		inIndex: p.index_contributor
 	};
