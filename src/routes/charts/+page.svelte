@@ -44,8 +44,12 @@
 		if (v) view = v;
 		else location.href = q({ coin: c, range: r }); // fall back to a normal load
 	}
-	// After the page settles: the other ranges for this coin, then the other coins.
-	$effect(() => chartsData.preload([...page.ranges.filter((r) => r !== page.range).map((r) => key(page.coin, r)), ...coins.filter((c) => c !== page.coin).map((c) => key(c, page.range))]));
+	// After the page settles (and after each switch): the other ranges for the coin
+	// on screen, then the other coins at the range on screen.
+	$effect(() => {
+		const { coin: c, range: r } = view;
+		return chartsData.preload([...page.ranges.filter((x) => x !== r).map((x) => key(c, x)), ...coins.filter((x) => x !== c).map((x) => key(x, r))]);
+	});
 
 	const data = $derived({ ...page, ...view });
 	const b = $derived(data.board);
