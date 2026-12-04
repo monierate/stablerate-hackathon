@@ -4,10 +4,15 @@
 	import Footer from '#lib/components/Footer.svelte';
 	import StickyAd from '#lib/components/StickyAd.svelte';
 	import AdPreviewBar from '#lib/components/AdPreviewBar.svelte';
+	import { navigating } from '$app/state';
 
 	let { data, children } = $props();
 </script>
 
+{#if navigating.to}
+	<!-- Shown while another page (or currency) is loading -->
+	<div class="loadbar pointer-events-none fixed inset-x-0 top-0 z-50 h-0.75 overflow-hidden" role="progressbar" aria-label="Loading"><span class="block h-full w-2/5 rounded-full bg-accent"></span></div>
+{/if}
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 btn">Skip to content</a>
 {#if data.sample}
 	<div class="border-b border-line-mid bg-accent-soft">

@@ -107,8 +107,6 @@
 						<h2 class="label flex items-center gap-2 text-[10px]! md:text-[11px]!"><span class="h-1.5 w-1.5 rounded-[1px] bg-accent"></span>{c.title}</h2>
 						{#if c.sort}
 							<button type="button" class="py-2 text-xs text-accent-fg hover:underline md:py-0" onclick={() => seeAll(c.sort!)}>See all</button>
-						{:else}
-							<a href="/exchanges" class="py-2 text-xs text-accent-fg hover:underline md:py-0">See all</a>
 						{/if}
 					</div>
 					{#each c.rows as { r, value, chg } (r.coin + r.code)}

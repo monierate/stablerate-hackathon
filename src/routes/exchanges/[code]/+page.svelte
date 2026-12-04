@@ -117,7 +117,7 @@
 	<meta name="description" content="{p.name}'s live stablecoin buy and sell prices, history and how it compares with other exchanges." />
 </svelte:head>
 
-<Breadcrumbs items={[['Home', '/'], ['Exchanges', '/exchanges'], [p.name]]} />
+<Breadcrumbs items={[['Home', '/'], [p.name]]} />
 
 <!-- Header -->
 <div class="wrap flex flex-wrap items-end justify-between gap-6 pt-4 pb-6">
