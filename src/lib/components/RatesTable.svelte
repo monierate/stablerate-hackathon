@@ -123,7 +123,7 @@
 		<div class="flex items-center gap-2">
 			<label class="field h-9! w-56">
 				<span class="text-muted"><Icon name="search" size={14} /></span>
-				<input type="search" bind:value={query} placeholder="Filter exchanges" aria-label="Filter exchanges" class="text-[13px]!" />
+				<input type="search" bind:value={query} placeholder="Search platforms" aria-label="Search platforms" class="text-[13px]!" />
 			</label>
 		</div>
 	</div>
@@ -133,13 +133,13 @@
 		<div role="group" aria-label="Stablecoin" class="noscroll flex min-w-0 flex-1 gap-2 overflow-x-auto">
 			{@render coinChips('h-11!')}
 		</div>
-		<button type="button" aria-label="Search exchanges" aria-expanded={panel} aria-controls="{id}-panel" class="btn h-11! w-11! shrink-0 px-0! {panel ? 'btn-on' : ''}" onclick={() => (panel = !panel)}>
+		<button type="button" aria-label="Search platforms" aria-expanded={panel} aria-controls="{id}-panel" class="btn h-11! w-11! shrink-0 px-0! {panel ? 'btn-on' : ''}" onclick={() => (panel = !panel)}>
 			<Icon name="search" size={16} />
 		</button>
 	</div>
 	{#if panel}
 		<div id="{id}-panel" class="card mt-3 flex flex-col gap-3 p-3 md:hidden">
-			<label class="field"><span class="text-muted"><Icon name="search" size={14} /></span><input type="search" bind:value={query} placeholder="Filter exchanges" aria-label="Filter exchanges" /></label>
+			<label class="field"><span class="text-muted"><Icon name="search" size={14} /></span><input type="search" bind:value={query} placeholder="Search platforms" aria-label="Search platforms" /></label>
 		</div>
 	{/if}
 
