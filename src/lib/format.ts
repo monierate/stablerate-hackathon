@@ -71,21 +71,31 @@ export function ago(iso: string | number | null | undefined, now = Date.now()) {
 	return `${dd} day${dd === 1 ? '' : 's'} ago`;
 }
 
+/** Reads "YYYY-MM-DD", "YYYY-MM-DDTHH:MM" (both UTC) or a full ISO timestamp. */
+const parseIso = (iso: string) => new Date(iso.length === 10 ? iso + 'T00:00:00Z' : iso.length === 16 ? iso + ':00Z' : iso);
+
 export function shortDate(iso: string) {
-	return new Date(iso + (iso.length === 10 ? 'T00:00:00Z' : '')).toLocaleDateString('en-US', {
+	return parseIso(iso).toLocaleDateString('en-US', {
 		month: 'short',
 		day: 'numeric',
 		timeZone: 'UTC'
 	});
 }
 
+/** "14:00" (UTC), for intraday chart labels. */
+export function shortTime(iso: string) {
+	return parseIso(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+}
+
+/** "Dec 3, 2026", or "Dec 3, 2026, 14:00 UTC" when the value has a time. */
 export function longDate(iso: string) {
-	return new Date(iso + (iso.length === 10 ? 'T00:00:00Z' : '')).toLocaleDateString('en-US', {
+	const date = parseIso(iso).toLocaleDateString('en-US', {
 		month: 'short',
 		day: 'numeric',
 		year: 'numeric',
 		timeZone: 'UTC'
 	});
+	return iso.length === 16 ? `${date}, ${shortTime(iso)} UTC` : date;
 }
 
 export function initials(name: string) {

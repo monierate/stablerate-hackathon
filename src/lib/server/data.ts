@@ -477,9 +477,12 @@ export async function stablecoinDirectory(local: string): Promise<CoinRow[]> {
 	}
 }
 
-/** Groups [time ms, value] points into candles of `days` days (UTC), oldest first. */
-function toCandles(points: [number, number][], days: number) {
-	const size = days * 86400000;
+/** A point's label: the UTC date, or date and time (YYYY-MM-DDTHH:MM) for intraday data. */
+const stamp = (t: number, intraday: boolean) => new Date(t).toISOString().slice(0, intraday ? 16 : 10);
+
+/** Groups [time ms, value] points into candles of `hours` hours (UTC), oldest first. */
+function toCandles(points: [number, number][], hours: number) {
+	const size = hours * 3600000;
 	const groups = new Map<number, number[]>();
 	for (const [t, v] of points) {
 		if (!(v > 0)) continue;
@@ -488,7 +491,7 @@ function toCandles(points: [number, number][], days: number) {
 	}
 	return [...groups.entries()]
 		.sort((a, b) => a[0] - b[0])
-		.map(([key, vs]) => ({ date: new Date(key * size).toISOString().slice(0, 10), o: vs[0], h: Math.max(...vs), l: Math.min(...vs), c: vs[vs.length - 1] }));
+		.map(([key, vs]) => ({ date: stamp(key * size, hours < 24), o: vs[0], h: Math.max(...vs), l: Math.min(...vs), c: vs[vs.length - 1] }));
 }
 
 /** The coin's social accounts from CoinGecko, as links. */
@@ -559,7 +562,8 @@ export async function stablecoinDetail(symbol: string, local: string, days: numb
 	const chains = Object.keys(detail?.detail_platforms ?? {})
 		.filter(Boolean)
 		.map((c) => c.replace(/-/g, ' ').replace(/\b\w/g, (x) => x.toUpperCase()));
-	const peg = (chart?.prices ?? []).map(([t, p]) => ({ date: new Date(t).toISOString().slice(0, 10), price: p }));
+	const intraday = days <= 7;
+	const peg = (chart?.prices ?? []).map(([t, p]) => ({ date: stamp(t, intraday), price: p }));
 	const quotedHere = (cov.localsByCoin[f.symbol] ?? []).includes(local);
 	return {
 		facts: f,
@@ -578,12 +582,17 @@ export async function stablecoinDetail(symbol: string, local: string, days: numb
 		news: news.filter((n) => n.title && n.url).slice(0, 6).map((n) => ({ title: n.title, url: n.url, image: n.image || null, source: n.source_name, date: n.posted_at })),
 		altBest: quotedHere ? [] : await bestVia(f.symbol),
 		pegHistory: peg,
-		// Timestamps are candle close times; a daily candle closing at 00:00 belongs to the day before.
-		candles: (ohlc ?? []).map(([t, o, h, l, c]) => ({ date: new Date(t - 1).toISOString().slice(0, 10), o, h, l, c })),
+		// Timestamps are candle close times: label each candle with its start
+		// (a daily candle closing at 00:00 belongs to the day before).
+		candles: (ohlc ?? []).map(([t, o, h, l, c], i, all) => {
+			const step = all.length > 1 ? (i ? t - all[i - 1][0] : all[1][0] - t) : 86400000;
+			return { date: stamp(t - step, intraday), o, h, l, c };
+		}),
 		// Market cap has no OHLC endpoint: daily candles from hourly values up to
 		// 90 days, 4-day candles from daily values beyond.
-		capCandles: hourly?.market_caps?.length ? toCandles(hourly.market_caps, 1) : toCandles(chart?.market_caps ?? [], 4),
-		marketCaps: (chart?.market_caps ?? []).filter(([, v]) => v > 0).map(([t, v]) => ({ date: new Date(t).toISOString().slice(0, 10), value: v })),
+		// 24H: hourly candles from 5-minute values; 7D: 4-hourly from hourly.
+		capCandles: hourly?.market_caps?.length ? toCandles(hourly.market_caps, days <= 1 ? 1 : days <= 7 ? 4 : 24) : toCandles(chart?.market_caps ?? [], 96),
+		marketCaps: (chart?.market_caps ?? []).filter(([, v]) => v > 0).map(([t, v]) => ({ date: stamp(t, intraday), value: v })),
 		markets: (cov.localsByCoin[f.symbol] ?? []).length ? await acrossMarkets(f.symbol) : [],
 		board: quotedHere ? await board(f.symbol, local) : null,
 		...(await marketBests(f.symbol)),
