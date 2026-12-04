@@ -107,7 +107,7 @@
 	<p class="text-sm leading-[1.6] text-muted">{describe}</p>
 	<div class="rounded-lg border border-line-mid text-[13px]">
 		{#each about as [k, v], i (k)}<div class="flex justify-between gap-3 p-3 {i ? 'border-t border-line-soft' : ''}"><span class="shrink-0 text-muted">{k}</span><span class="text-right">{v}</span></div>{/each}
-		{#if f.transparency}<div class="flex justify-between gap-3 border-t border-line-soft p-3"><span class="text-muted">Attestations</span><a href={f.transparency} target="_blank" rel="noopener nofollow" class="text-accent-fg underline">View reports <Icon name="ext" size={11} /></a></div>{/if}
+		{#if f.transparency}<div class="flex justify-between gap-3 border-t border-line-soft p-3"><span class="text-muted">Attestations</span><a href={f.transparency} target="_blank" rel="noopener nofollow" class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-accent-fg underline">View reports <Icon name="ext" size={11} /></a></div>{/if}
 	</div>
 	{#if d.chains.length}
 		<div><p class="label mb-2.5 text-[9px]! text-muted">Available on</p><div class="flex flex-wrap gap-1.5">{#each d.chains.slice(0, 12) as c (c)}<span class="tag">{c}</span>{/each}{#if d.chains.length > 12}<span class="tag">+{d.chains.length - 12}</span>{/if}</div></div>
