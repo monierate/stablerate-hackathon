@@ -1,7 +1,8 @@
-import { board } from '#lib/server/data.ts';
 import { popularConversions } from '#lib/server/popular.ts';
+import { conversion, convertOptions } from '#lib/server/convert.ts';
 
 export async function load({ parent }) {
 	const { coin, local, coverage } = await parent();
-	return { board: await board(coin, local), popular: popularConversions(coverage) };
+	const options = await convertOptions(coverage);
+	return { options, conv: await conversion(coin, local, options, coverage), popular: popularConversions(coverage) };
 }

@@ -1,4 +1,4 @@
-import { currencyMeta } from './currencies';
+import { currencyLabel, currencyMeta, isFiat } from './currencies';
 
 const nf = new Map<string, Intl.NumberFormat>();
 function fmt(min: number, max: number) {
@@ -104,4 +104,14 @@ export function longDate(iso: string) {
 export function initials(name: string) {
 	const w = name.replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/);
 	return ((w[0]?.[0] ?? '?') + (w[1]?.[0] ?? '')).toUpperCase();
+}
+
+/** Decimals that keep a converted amount readable: 2 from 1 up, more below (0.00069, 0.0000000045). */
+export const amountDecimals = (n: number) => (Math.abs(n) >= 1 || n === 0 ? 2 : Math.min(12, Math.ceil(-Math.log10(Math.abs(n))) + 3));
+
+/** An amount in any converter currency: ₦1,450.12 for money, 0.00069 USDT for coins. */
+export function amountIn(n: number | null | undefined, code: string, d?: number) {
+	if (n === null || n === undefined || !isFinite(n)) return '—';
+	const places = d ?? amountDecimals(n);
+	return isFiat(code) ? money(n, code, places) : `${num(n, places)} ${currencyLabel(code)}`;
 }
