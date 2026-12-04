@@ -5,7 +5,7 @@
 	 * with an open/high/low/close legend and a dotted line at the latest close.
 	 * One y-axis only (design.md → Charts). Axis labels are HTML.
 	 */
-	import { longDate, shortDate } from '#lib/format.ts';
+	import { longDate, shortDate, shortTime } from '#lib/format.ts';
 
 	type Series = { label: string; color: string; values: (number | null)[]; dashed?: boolean };
 	type Candle = { o: number; h: number; l: number; c: number };
@@ -102,6 +102,8 @@
 	const bodyW = $derived(n > 1 ? Math.max(1, Math.min(14, (width / (n - 1)) * 0.6)) : 8);
 
 	const yTicks = $derived([0, 1, 2, 3, 4].map((k) => range.hi - (k * (range.hi - range.lo)) / 4));
+	// Intraday data spanning under two days is labelled with times, not dates.
+	const timeLabels = $derived(n > 1 && dates[0].length === 16 && Date.parse(dates[n - 1] + ':00Z') - Date.parse(dates[0] + ':00Z') < 2 * 86400000);
 	const xTicks = $derived(n < 2 ? dates : [0, 1, 2, 3, 4].map((k) => dates[Math.round((k * (n - 1)) / 4)]));
 
 	function move(e: PointerEvent) {
@@ -193,7 +195,7 @@
 				{/if}
 			</div>
 			<div bind:offsetHeight={axisH} class="flex justify-between pt-2 font-mono text-[9px] tracking-[0.16em] text-muted uppercase" aria-hidden="true">
-				{#each xTicks as t, i (i)}<span>{shortDate(t)}</span>{/each}
+				{#each xTicks as t, i (i)}<span>{timeLabels ? shortTime(t) : shortDate(t)}</span>{/each}
 			</div>
 		</div>
 	</div>

@@ -252,8 +252,8 @@ export const coingecko = {
 	}),
 	ohlc: async (id: string, days: number): Promise<[number, number, number, number, number][]> => {
 		const r = rng('ohlc' + id);
-		const n = days <= 90 ? days : Math.ceil(days / 4);
-		const step = days <= 90 ? 86400000 : 4 * 86400000;
+		const step = days <= 1 ? 3600000 : days <= 7 ? 4 * 3600000 : days <= 90 ? 86400000 : 4 * 86400000;
+		const n = Math.ceil((days * 86400000) / step);
 		let prev = 1;
 		return Array.from({ length: n }, (_, i) => {
 			const o = prev, c = 1 + (r() - 0.5) * 0.004;
@@ -281,16 +281,19 @@ export const coingecko = {
 		})),
 	marketChartHourly: async (id: string, days: number) => {
 		const r = rng('mch' + id);
-		const n = Math.min(90, days) * 24;
+		const step = days <= 1 ? 300000 : 3600000;
+		const n = Math.round((Math.min(90, days) * 86400000) / step);
 		const now = Date.now();
 		let v = 1.5e11;
-		const market_caps: [number, number][] = Array.from({ length: n }, (_, i) => [now - (n - i) * 3600000, (v *= 1 + (r() - 0.48) * 0.002)]);
+		const market_caps: [number, number][] = Array.from({ length: n }, (_, i) => [now - (n - i) * step, (v *= 1 + (r() - 0.48) * 0.0005)]);
 		return { prices: market_caps.map(([t]) => [t, 1] as [number, number]), market_caps };
 	},
 	marketChart: async (id: string, days: number) => {
 		const r = rng('mc' + id);
 		const now = Date.now();
-		const prices: [number, number][] = Array.from({ length: days + 1 }, (_, i) => [now - (days - i) * 86400000, 1 + (r() - 0.5) * 0.003 - (i === Math.floor(days * 0.6) ? 0.004 : 0)]);
-		return { prices, market_caps: prices.map(([t], i) => [t, 1.5e11 * (1 + i / (days * 20) + (r() - 0.5) * 0.004)] as [number, number]) };
+		const step = days <= 1 ? 300000 : days <= 7 ? 3600000 : 86400000;
+		const n = Math.round((days * 86400000) / step);
+		const prices: [number, number][] = Array.from({ length: n + 1 }, (_, i) => [now - (n - i) * step, 1 + (r() - 0.5) * 0.003 - (i === Math.floor(n * 0.6) ? 0.004 : 0)]);
+		return { prices, market_caps: prices.map(([t], i) => [t, 1.5e11 * (1 + i / (n * 20) + (r() - 0.5) * 0.004)] as [number, number]) };
 	}
 };

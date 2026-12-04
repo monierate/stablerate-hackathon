@@ -3,7 +3,7 @@ import { COINGECKO_PLAN } from '$app/env/private';
 import { stablecoinDetail } from '#lib/server/data.ts';
 
 // CoinGecko's free Demo plan serves one year of history; paid plans go back further.
-const RANGES = { '30D': 30, '90D': 90, '1Y': 365, ALL: 0 } as const;
+const RANGES = { '24H': 1, '7D': 7, '30D': 30, '90D': 90, '1Y': 365, ALL: 0 } as const;
 
 export async function load({ params, url, parent }) {
 	const { local } = await parent();

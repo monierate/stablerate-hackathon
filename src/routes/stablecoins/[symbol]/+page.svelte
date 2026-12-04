@@ -31,12 +31,17 @@
 	const style = $derived(styles[view]);
 	const candleDates = $derived(d.candles.map((c) => c.date));
 	const useCandles = $derived(style === 'Bar' && d.candles.length > 1);
-	// Days per candle (1 up to 90 days, 4 beyond), from the spacing of the candles.
-	const candleStep = $derived(useCandles ? Math.max(1, Math.round((Date.parse(candleDates[candleDates.length - 1]) - Date.parse(candleDates[0])) / (candleDates.length - 1) / 86400000)) : 1);
+	// "hour", "4 hours", "day" or "4 days": the time each candle covers, from their spacing.
+	const ms = (iso: string) => Date.parse(iso.length === 16 ? iso + ':00Z' : iso);
+	const perCandle = (list: string[]) => {
+		const hours = list.length > 1 ? Math.max(1, Math.round((ms(list[list.length - 1]) - ms(list[0])) / (list.length - 1) / 3600000)) : 24;
+		if (hours < 24) return hours === 1 ? 'hour' : `${hours} hours`;
+		const days = Math.round(hours / 24);
+		return days === 1 ? 'day' : `${days} days`;
+	};
 	const capDates = $derived(d.marketCaps.map((m) => m.date));
 	const capCandleDates = $derived(d.capCandles.map((c) => c.date));
 	const capCandles = $derived(style === 'Bar' && d.capCandles.length > 1);
-	const stepOf = (dates: string[]) => (dates.length > 1 ? Math.max(1, Math.round((Date.parse(dates[dates.length - 1]) - Date.parse(dates[0])) / (dates.length - 1) / 86400000)) : 1);
 
 	// Peg history and health.
 	const dates = $derived(d.pegHistory.map((p) => p.date));
@@ -45,9 +50,12 @@
 	const low = $derived(d.pegHistory.length ? d.pegHistory.reduce((a, b) => (b.price < a.price ? b : a)) : null);
 	const offDays = $derived(d.pegValue ? d.pegHistory.filter((p) => Math.abs(p.price / d.pegValue! - 1) > 0.005).length : 0);
 	const rangeDays = $derived(d.pegHistory.length);
+	// 24H and 7D use intraday points, so their wording is about a period, not a count of days.
+	const intraday = $derived(data.range === '24H' || data.range === '7D');
+	const span = $derived(data.range === '24H' ? 'the last 24 hours' : data.range === '7D' ? 'the last 7 days' : `the last ${rangeDays} days`);
 	const onPeg = $derived(d.deviation !== null && Math.abs(d.deviation) <= 0.5);
 	const recovery = $derived.by(() => {
-		if (!low || !d.pegValue) return null;
+		if (!low || !d.pegValue || intraday) return null;
 		const i = d.pegHistory.indexOf(low);
 		const back = d.pegHistory.slice(i).findIndex((p) => Math.abs(p.price / d.pegValue! - 1) <= 0.001);
 		return back > 0 ? back : null;
@@ -78,7 +86,7 @@
 	const best = $derived(d.board ? [...d.board.providers].filter((r) => r.buy).sort((a, b) => a.buy! - b.buy!).slice(0, 5) : []);
 
 	const faq = $derived([
-		{ q: `Is ${f.display} always worth ${f.peg === 'USD' ? '$1' : 'its peg'}?`, a: d.pegValue ? `${f.display} aims to trade at ${usd(d.pegValue, pegDec(d.pegValue))}${offDays === 0 && rangeDays ? ` and has stayed within 0.5% of that over the last ${rangeDays} days` : `, and moved more than 0.5% away from it on ${offDays} of the last ${rangeDays} days`}. Its price can still move, especially during market stress.` : `${f.display} does not have a fixed US dollar target.` },
+		{ q: `Is ${f.display} always worth ${f.peg === 'USD' ? '$1' : 'its peg'}?`, a: d.pegValue ? `${f.display} aims to trade at ${usd(d.pegValue, pegDec(d.pegValue))}${offDays === 0 && rangeDays ? ` and has stayed within 0.5% of that over ${span}` : intraday ? `, and moved more than 0.5% away from it at times in ${span}` : `, and moved more than 0.5% away from it on ${offDays} of ${span}`}. Its price can still move, especially during market stress.` : `${f.display} does not have a fixed US dollar target.` },
 		{ q: `Where is the cheapest place to buy ${f.display} in ${meta.country}?`, a: d.board?.bestBuy ? `Right now ${d.board.bestBuy.name} has the lowest buy price, at ${money(d.board.bestBuy.buy, data.local)}. ${d.board.providers.length} exchanges quote ${f.display} for ${meta.name}.` : `Monierate doesn't track any exchange quoting ${f.display} for ${meta.name} yet.` },
 		{ q: `Which blockchain should I use to send ${f.display}?`, a: d.chains.length ? `${f.display} is available on ${d.chains.slice(0, 6).join(', ')}${d.chains.length > 6 ? ' and more' : ''}. Use the network your exchange and the receiver both support; fees and speed differ by network.` : `Use the network your exchange and the receiver both support.` },
 		{ q: `What backs ${f.display}?`, a: f.reserves ? `${f.issuer ?? 'The issuer'} reports ${f.reserves.charAt(0).toLowerCase() + f.reserves.slice(1)}. Read the issuer's own reports for the latest figures.` : `Read the issuer's own disclosures for what backs ${f.display}.` },
@@ -143,7 +151,7 @@
 	</header>
 
 	<section class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" aria-label="Key figures">
-		{#each [['Price', d.price !== null ? usd(d.price, dec(d.price)) : '—', d.pegValue && d.deviation !== null ? `${pct(d.deviation)} from ${usd(d.pegValue, pegDec(d.pegValue))}` : 'CoinGecko', ''], ['Peg health', d.pegValue ? (onPeg ? 'On peg' : 'Off peg') : '—', d.pegValue ? (offDays === 0 ? `Within ±0.5% for ${rangeDays} days` : `Off by 0.5%+ on ${offDays} of ${rangeDays} days`) : 'No fixed USD target', d.pegValue ? (onPeg && offDays === 0 ? 'text-up' : 'text-down') : ''], ['Market cap', compact(d.marketCap), 'CoinGecko', ''], ['Circulating supply', compact(d.supply, ''), 'Across all chains', ''], ['Local markets', `${d.markets.length} ${d.markets.length === 1 ? 'country' : 'countries'}`, 'Quoted for local currency', ''], ['Exchanges', String(d.exchangesWorldwide || '—'), `Quoting ${f.display} worldwide`, '']] as [label, value, sub, tone] (label)}
+		{#each [['Price', d.price !== null ? usd(d.price, dec(d.price)) : '—', d.pegValue && d.deviation !== null ? `${pct(d.deviation)} from ${usd(d.pegValue, pegDec(d.pegValue))}` : 'CoinGecko', ''], ['Peg health', d.pegValue ? (onPeg ? 'On peg' : 'Off peg') : '—', d.pegValue ? (offDays === 0 ? (intraday ? `Within ±0.5% over ${span}` : `Within ±0.5% for ${rangeDays} days`) : intraday ? `Off by 0.5%+ at times in ${span}` : `Off by 0.5%+ on ${offDays} of ${rangeDays} days`) : 'No fixed USD target', d.pegValue ? (onPeg && offDays === 0 ? 'text-up' : 'text-down') : ''], ['Market cap', compact(d.marketCap), 'CoinGecko', ''], ['Circulating supply', compact(d.supply, ''), 'Across all chains', ''], ['Local markets', `${d.markets.length} ${d.markets.length === 1 ? 'country' : 'countries'}`, 'Quoted for local currency', ''], ['Exchanges', String(d.exchangesWorldwide || '—'), `Quoting ${f.display} worldwide`, '']] as [label, value, sub, tone] (label)}
 			<div class="card p-4">
 				<p class="label text-[9px]! text-muted">{label}</p>
 				<p class="num mt-2.5 text-xl tracking-[-0.02em] md:text-2xl">{value}</p>
@@ -156,12 +164,12 @@
 		<div class="flex min-w-0 flex-col gap-6">
 			<section class="card flex flex-1 flex-col p-4 md:p-6" aria-labelledby="pg-h">
 				<div class="mb-4 flex flex-col gap-3">
-					<div><h2 id="pg-h" class="text-[17px] md:text-xl">{view === 'Price' ? 'Peg history' : 'Market cap'}</h2><p class="mt-1 text-[13px] text-muted">{#if view === 'Market cap'}{f.display} market cap in US dollars, from CoinGecko{capCandles ? `, one candle per ${stepOf(capCandleDates) > 1 ? `${stepOf(capCandleDates)} days` : 'day'}` : ''}. Hover for {capCandles ? 'each candle' : 'daily values'}.{:else}{f.display} price in US dollars{useCandles ? ', one candle per ' + (candleStep > 1 ? `${candleStep} days` : 'day') : ''}.{#if band}{' '}The shaded band is ±0.5% around {usd(d.pegValue, pegDec(d.pegValue))}.{/if} Hover for daily values.{/if}</p></div>
-					<div class="flex flex-wrap items-center gap-2"><Chips options={['Price', 'Market cap'] as const} value={view} label="Chart" onpick={(v) => (view = v)} small cls="px-2! md:h-8! md:px-2.5!" /><span class="hidden h-5 w-px bg-line-strong sm:block" aria-hidden="true"></span><div role="group" aria-label="Chart type" class="flex gap-1.5">{#each [['Line', 'chart-line', 'Line chart'], ['Bar', 'chart-candle', 'Candlestick chart']] as [k, icon, name] (k)}<button type="button" aria-pressed={style === k} aria-label={name} title={name} class="btn btn-sm w-11! px-0! md:h-8! md:w-9!" onclick={() => (styles[view] = k as 'Line' | 'Bar')}><Icon name={icon} size={16} /></button>{/each}</div><span class="hidden h-5 w-px bg-line-strong sm:block" aria-hidden="true"></span><Chips options={['30D', '90D', '1Y', 'ALL']} value={data.range} label="Range" href={(r) => `?range=${r}`} small cls="px-2! md:h-8! md:px-2.5!" /></div>
+					<div><h2 id="pg-h" class="text-[17px] md:text-xl">{view === 'Price' ? 'Peg history' : 'Market cap'}</h2><p class="mt-1 text-[13px] text-muted">{#if view === 'Market cap'}{f.display} market cap in US dollars, from CoinGecko{capCandles ? `, one candle per ${perCandle(capCandleDates)}` : ''}. Hover for {capCandles ? 'each candle' : intraday ? 'values' : 'daily values'}.{:else}{f.display} price in US dollars{useCandles ? `, one candle per ${perCandle(candleDates)}` : ''}.{#if band}{' '}The shaded band is ±0.5% around {usd(d.pegValue, pegDec(d.pegValue))}.{/if} Hover for {useCandles ? 'each candle' : intraday ? 'values' : 'daily values'}.{/if}</p></div>
+					<div class="flex flex-wrap items-center gap-2"><Chips options={['Price', 'Market cap'] as const} value={view} label="Chart" onpick={(v) => (view = v)} small cls="px-2! md:h-8! md:px-2.5!" /><span class="hidden h-5 w-px bg-line-strong sm:block" aria-hidden="true"></span><div role="group" aria-label="Chart type" class="flex gap-1.5">{#each [['Line', 'chart-line', 'Line chart'], ['Bar', 'chart-candle', 'Candlestick chart']] as [k, icon, name] (k)}<button type="button" aria-pressed={style === k} aria-label={name} title={name} class="btn btn-sm w-11! px-0! md:h-8! md:w-9!" onclick={() => (styles[view] = k as 'Line' | 'Bar')}><Icon name={icon} size={16} /></button>{/each}</div><span class="hidden h-5 w-px bg-line-strong sm:block" aria-hidden="true"></span><Chips options={['24H', '7D', '30D', '90D', '1Y', 'ALL']} value={data.range} label="Range" href={(r) => `?range=${r}`} small cls="px-2! md:h-8! md:px-2.5!" /></div>
 				</div>
 				<div class="relative min-h-95 flex-1">{#if view === 'Market cap'}{#if capCandles}<RateChart dates={capCandleDates} fit candles={d.capCandles} format={(n) => compact(n)} label="{f.display} market cap in US dollars, candlesticks" series={[]} />{:else}<RateChart dates={capDates} fit area format={(n) => compact(n)} label="{f.display} market cap in US dollars" series={[{ label: 'Market cap', color: 'var(--chart-buy)', values: d.marketCaps.map((m) => m.value) }]} />{/if}{:else if useCandles}<RateChart dates={candleDates} fit candles={d.candles} band={d.pegValue ? { label: '±0.5% of peg', lo: candleDates.map(() => d.pegValue! * 0.995), hi: candleDates.map(() => d.pegValue! * 1.005) } : undefined} format={(n) => usd(n, dec(n))} label="{f.display} price in US dollars, candlesticks" series={d.pegValue ? [{ label: 'Peg', color: 'var(--chart-ref)', values: candleDates.map(() => d.pegValue), dashed: true }] : []} />{:else}<RateChart {dates} fit {band} format={(n) => usd(n, dec(n))} label="{f.display} price in US dollars" series={[{ label: 'Price', color: 'var(--chart-buy)', values: prices }, ...(d.pegValue ? [{ label: 'Peg', color: 'var(--chart-ref)', values: dates.map(() => d.pegValue), dashed: true }] : [])]} />{/if}</div>
 				{#if view === 'Price' && low && d.pegValue}
-					<p class="mt-3.5 flex items-center gap-2 text-xs text-muted"><span class="h-1.5 w-1.5 shrink-0 rounded-full bg-(--chart-sell)"></span>Lowest in {rangeDays} days: {usd(low.price, dec(low.price))} on {longDate(low.date)} ({pct((low.price / d.pegValue - 1) * 100)}){#if recovery}, back on peg within {recovery} day{recovery === 1 ? '' : 's'}{/if}.</p>
+					<p class="mt-3.5 flex items-center gap-2 text-xs text-muted"><span class="h-1.5 w-1.5 shrink-0 rounded-full bg-(--chart-sell)"></span>Lowest in {intraday ? span : `${rangeDays} days`}: {usd(low.price, dec(low.price))} on {longDate(low.date)} ({pct((low.price / d.pegValue - 1) * 100)}){#if recovery}, back on peg within {recovery} day{recovery === 1 ? '' : 's'}{/if}.</p>
 				{/if}
 			</section>
 

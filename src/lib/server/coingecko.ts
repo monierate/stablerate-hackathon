@@ -98,7 +98,8 @@ export const marketChart = (id: string, days: number) =>
 	get<{ prices: [number, number][]; market_caps: [number, number][] }>(`/coins/${id}/market_chart`, {
 		vs_currency: 'usd',
 		days,
-		interval: 'daily'
+		// Up to 7 days CoinGecko's automatic granularity is finer (5-minute for 1 day, hourly beyond).
+		interval: days > 7 ? 'daily' : undefined
 	});
 
 /** Hourly prices and market caps (up to 90 days), for building market-cap candles. */
@@ -106,7 +107,8 @@ export const marketChartHourly = (id: string, days: number) =>
 	get<{ prices: [number, number][]; market_caps: [number, number][] }>(`/coins/${id}/market_chart`, {
 		vs_currency: 'usd',
 		days: Math.min(90, days),
-		interval: base().header === 'x-cg-pro-api-key' ? 'hourly' : undefined
+		// One day: CoinGecko's 5-minute points; longer: hourly.
+		interval: days > 1 && base().header === 'x-cg-pro-api-key' ? 'hourly' : undefined
 	});
 
 /** Latest news about one coin. Only paid plans have this endpoint; Demo keys get an empty list. */
@@ -124,11 +126,12 @@ export const fearGreedHistory = (days: 30 | 90) =>
 	get<{ fear_and_greed: [number, number, Sentiment][] }>('/global/fear_and_greed_chart', { days: String(days) }).then((d) => d.fear_and_greed ?? []);
 
 /**
- * USD candles as [close time ms, open, high, low, close]. Up to 90 days: daily
- * candles (paid plans); longer ranges: CoinGecko's 4-day candles.
+ * USD candles as [close time ms, open, high, low, close]: hourly for 1 day and
+ * 4-hourly for 7 days; daily up to 90 days (paid plans); 4-day candles beyond.
  */
 export const ohlc = (id: string, days: number) => {
-	const d = days <= 30 ? '30' : days <= 90 ? '90' : days <= 365 ? '365' : 'max';
-	const daily = (d === '30' || d === '90') && base().header === 'x-cg-pro-api-key';
-	return get<[number, number, number, number, number][]>(`/coins/${id}/ohlc`, { vs_currency: 'usd', days: d, interval: daily ? 'daily' : undefined });
+	const d = days <= 1 ? '1' : days <= 7 ? '7' : days <= 30 ? '30' : days <= 90 ? '90' : days <= 365 ? '365' : 'max';
+	const pro = base().header === 'x-cg-pro-api-key';
+	const interval = d === '1' && pro ? 'hourly' : (d === '30' || d === '90') && pro ? 'daily' : undefined;
+	return get<[number, number, number, number, number][]>(`/coins/${id}/ohlc`, { vs_currency: 'usd', days: d, interval });
 };
