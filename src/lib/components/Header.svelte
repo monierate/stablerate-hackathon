@@ -51,25 +51,11 @@
 </div>
 {/if}
 
-<!-- Ticker (desktop) -->
-<div class="hidden border-b border-line-mid md:block">
-	<div class="wrap overflow-hidden py-3 text-[13px] whitespace-nowrap" aria-label="Live prices">
-		<div class="ticker flex w-max" style="--dur:{ticks.length * 9}s">
-			{#each [false, true] as copy (copy)}
-				<div class="flex shrink-0 items-center gap-6 pr-6" aria-hidden={copy || undefined}>
-					{#each ticks as t (t.coin + t.local)}{@render tick(t, false, copy)}{/each}
-					{#if home && exchanges}<span class="label shrink-0 text-[11px]! text-muted">Exchanges <span class="num text-fg">{exchanges}</span></span>{/if}
-					{#if home}<span class="label shrink-0 text-[11px]! text-muted">Markets <span class="num text-fg">{locals.length}</span></span>{/if}
-				</div>
-			{/each}
-		</div>
-	</div>
-</div>
-
 <header class="border-b border-line-mid">
-	<div class="wrap flex items-center gap-6 py-3 md:py-4 xl:gap-8">
-		<a href="/" aria-label="Stablerate home" class="flex shrink-0"><span class="flex md:hidden"><Logo size={27} text={19} /></span><span class="hidden md:flex"><Logo size={35} /></span></a>
-		<nav aria-label="Main" class="hidden flex-1 gap-5 lg:flex xl:gap-7">
+	<!-- lg+: three columns so the menu sits in the true centre of the bar -->
+	<div class="wrap flex items-center gap-6 py-3 md:py-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
+		<a href="/" aria-label="Stablerate home" class="flex shrink-0 justify-self-start"><span class="flex md:hidden"><Logo size={27} text={19} /></span><span class="hidden md:flex"><Logo size={35} /></span></a>
+		<nav aria-label="Main" class="hidden gap-5 lg:flex xl:gap-7">
 			{#each nav as n (n.href)}
 				<a href={n.href} aria-current={active(n.href) ? 'page' : undefined} class="label inline-flex items-center gap-1.5 whitespace-nowrap {active(n.href) ? 'text-cta' : 'hover:text-accent-fg'}">
 					{#if active(n.href)}<span class="h-1.25 w-1.25 rounded-full bg-cta"></span>{/if}{n.label}
@@ -77,12 +63,12 @@
 			{/each}
 			<SponsoredLink variant="header" />
 		</nav>
-		<div class="ml-auto flex items-center gap-2 md:gap-3">
-			<form action="/search" class="hidden md:block lg:hidden xl:block" role="search">
-				<label class="field h-10! w-56">
+		<div class="ml-auto flex items-center gap-2 justify-self-end md:gap-3">
+			<form action="/search" class="hidden md:max-lg:block min-[1480px]:block" role="search">
+				<label class="field h-10! w-48">
 					<span class="text-muted"><Icon name="search" size={14} /></span>
 					<span class="sr-only">Search</span>
-					<input type="search" name="q" placeholder="Search exchange or coin" class="text-[13px]!" />
+					<input type="search" name="q" placeholder="Search exchange" class="text-[13px]!" />
 				</label>
 			</form>
 			<CountryPicker {locals} value={local} />
@@ -103,6 +89,22 @@
 		</div>
 	{/if}
 </header>
+
+<!-- Ticker (desktop) -->
+<div class="hidden border-b border-line-mid md:block">
+	<div class="wrap overflow-hidden py-3 text-[13px] whitespace-nowrap" aria-label="Live prices">
+		<div class="ticker flex w-max" style="--dur:{ticks.length * 9}s">
+			{#each [false, true] as copy (copy)}
+				<div class="flex shrink-0 items-center gap-6 pr-6" aria-hidden={copy || undefined}>
+					{#each ticks as t (t.coin + t.local)}{@render tick(t, false, copy)}{/each}
+					{#if home && exchanges}<span class="label shrink-0 text-[11px]! text-muted">Exchanges <span class="num text-fg">{exchanges}</span></span>{/if}
+					{#if home}<span class="label shrink-0 text-[11px]! text-muted">Markets <span class="num text-fg">{locals.length}</span></span>{/if}
+				</div>
+			{/each}
+		</div>
+	</div>
+</div>
+
 
 <!-- Search and ticker (mobile, homepage board only) -->
 {#if home}
