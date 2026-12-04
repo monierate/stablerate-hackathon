@@ -18,7 +18,8 @@ export function decimalsFor(n: number) {
 
 export function num(n: number | null | undefined, d?: number) {
 	if (n === null || n === undefined || !isFinite(n)) return '—';
-	const dd = d ?? decimalsFor(n);
+	// Exactly zero (e.g. a spread when buy equals sell) reads 0.00, not 0.000000.
+	const dd = d ?? (n === 0 ? 2 : decimalsFor(n));
 	return fmt(dd, dd).format(n);
 }
 

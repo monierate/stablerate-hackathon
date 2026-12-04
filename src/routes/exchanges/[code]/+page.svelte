@@ -6,6 +6,7 @@
 	import ProviderIcon from '#lib/components/ProviderIcon.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import SocialIcon, { type SocialKind } from '#lib/components/SocialIcon.svelte';
+	import PairIcon from '#lib/components/PairIcon.svelte';
 	import { displayCoin } from '#lib/coins.ts';
 	import { currencyMeta } from '#lib/currencies.ts';
 	import { money, signed, ago, shortDate, longDate, num, pct, change } from '#lib/format.ts';
@@ -83,7 +84,7 @@
 
 	// Extra profile fields Monierate keeps for some exchanges (empty ones are skipped).
 	type MrProfile = {
-		legal_name?: string; headquarters?: string; operating_status?: string; platforms?: string[]; payment_methods?: string[];
+		legal_name?: string; rc_number?: string; headquarters?: string; operating_status?: string; platforms?: string[]; payment_methods?: string[];
 		kyc_required?: boolean | null; countries?: string[]; settlement_time?: string; fees_note?: string; min_ticket_size?: string;
 		pros?: string[]; cons?: string[]; featured_publications?: { url: string; title: string; description?: string | null }[];
 	};
@@ -94,6 +95,7 @@
 		[
 			['Type', extras.kind],
 			['Legal name', mp.legal_name],
+			['Registration (RC)', mp.rc_number],
 			['Headquarters', mp.headquarters],
 			['Status', mp.operating_status ? words(mp.operating_status) : null],
 			['Platforms', list(mp.platforms) ?? extras.platforms],
@@ -348,15 +350,18 @@
 
 			<div class="flex min-w-0 flex-col gap-6">
 				<div class="card overflow-hidden">
-					<h3 class="px-4 py-4.5 text-lg md:px-5">Stablecoin pairs on {p.name}</h3>
+					<h3 class="px-4 py-4.5 text-lg md:px-5">Pairs on {p.name}</h3>
 					<table class="num w-full text-[13px]">
 						<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-5">Pair</th><th scope="col" class="px-2 py-2.5 text-right font-normal">Buy</th><th scope="col" class="px-2 py-2.5 text-right font-normal">Sell</th><th scope="col" class="hidden px-4 py-2.5 text-right font-normal md:table-cell md:px-5">Updated</th></tr></thead>
 						<tbody>
 							{#each data.pairs as x (x.coin + x.local)}
-								<tr class="border-t border-line-soft hover:bg-surface-2"><td class="px-4 py-3.5 md:px-5"><a href="?coin={x.coin}&cur={x.local}" class="hover:text-accent-fg">{displayCoin(x.coin)}/{x.local}</a></td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_buy, x.local)}</td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_sell, x.local)}</td><td class="hidden px-4 py-3.5 text-right text-muted md:table-cell md:px-5">{ago(x.rate.timestamp, now)}</td></tr>
+								<tr class="border-t border-line-soft hover:bg-surface-2"><td class="px-4 py-3.5 md:px-5"><a href="?coin={x.coin}&cur={x.local}" class="inline-flex items-center gap-2.5 hover:text-accent-fg"><PairIcon coin={x.coin} coinSrc={data.images[x.coin] ?? null} quote={x.local} />{displayCoin(x.coin)}/{x.local}</a></td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_buy, x.local)}</td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_sell, x.local)}</td><td class="hidden px-4 py-3.5 text-right text-muted md:table-cell md:px-5">{ago(x.rate.timestamp, now)}</td></tr>
 							{/each}
 							{#each data.crossPairs as x (x.coin + x.quote)}
-								<tr class="border-t border-line-soft hover:bg-surface-2"><td class="px-4 py-3.5 md:px-5"><a href="/stablecoins/{x.quote.toLowerCase()}" class="hover:text-accent-fg">{displayCoin(x.coin)}/{displayCoin(x.quote)}</a></td><td class="px-2 py-3.5 text-right">{x.rate.rate_buy ? `${num(x.rate.rate_buy, 2)} ${displayCoin(x.quote)}` : '—'}</td><td class="px-2 py-3.5 text-right">{x.rate.rate_sell ? `${num(x.rate.rate_sell, 2)} ${displayCoin(x.quote)}` : '—'}</td><td class="hidden px-4 py-3.5 text-right text-muted md:table-cell md:px-5">{ago(x.rate.timestamp, now)}</td></tr>
+								<tr class="border-t border-line-soft hover:bg-surface-2"><td class="px-4 py-3.5 md:px-5"><a href="/stablecoins/{x.quote.toLowerCase()}" class="inline-flex items-center gap-2.5 hover:text-accent-fg"><PairIcon coin={x.coin} coinSrc={data.images[x.coin] ?? null} quote={x.quote} quoteSrc={data.images[x.quote] ?? null} />{displayCoin(x.coin)}/{displayCoin(x.quote)}</a></td><td class="px-2 py-3.5 text-right">{x.rate.rate_buy ? `${num(x.rate.rate_buy, 2)} ${displayCoin(x.quote)}` : '—'}</td><td class="px-2 py-3.5 text-right">{x.rate.rate_sell ? `${num(x.rate.rate_sell, 2)} ${displayCoin(x.quote)}` : '—'}</td><td class="hidden px-4 py-3.5 text-right text-muted md:table-cell md:px-5">{ago(x.rate.timestamp, now)}</td></tr>
+							{/each}
+							{#each data.btcPairs as x (x.coin + x.quote)}
+								<tr class="border-t border-line-soft hover:bg-surface-2"><td class="px-4 py-3.5 md:px-5"><a href="/?coin={x.coin}&cur={x.quote}" class="inline-flex items-center gap-2.5 hover:text-accent-fg"><PairIcon coin={x.coin} coinSrc={data.images[x.coin] ?? null} quote={x.quote} />{x.coin}/{x.quote}</a></td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_buy, x.quote)}</td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_sell, x.quote)}</td><td class="hidden px-4 py-3.5 text-right text-muted md:table-cell md:px-5">{ago(x.rate.timestamp, now)}</td></tr>
 							{/each}
 						</tbody>
 					</table>

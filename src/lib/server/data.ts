@@ -391,12 +391,32 @@ export async function exchange(code: string) {
 			if (!base || !to || to === base || coinFacts(to)?.peg === 'USD') return [];
 			return [{ coin: base, quote: to, rate: clean(r) }];
 		});
-		return { profile: d.provider, rates, crossRates, extras: exchangeExtras(code), icon: iconUrl(d.provider.icon) };
+		// BTC → local currency (BTC/NGN), listed like the homepage's BTC table.
+		const btcRates = d.latest_rates.flatMap((r) => {
+			const t = r.pair.toUpperCase();
+			const base = OTHER_COINS.find((c) => t.startsWith(c) && /^[A-Z]{3}$/.test(t.slice(c.length)));
+			return base ? [{ coin: base, quote: t.slice(base.length), rate: clean(r) }] : [];
+		});
+		return { profile: d.provider, rates, crossRates, btcRates, extras: exchangeExtras(code), icon: iconUrl(d.provider.icon) };
 	} catch (e) {
 		const status = (e as { status?: number }).status;
 		if (status === 404) return null;
 		throw e;
 	}
+}
+
+// CoinGecko's Bitcoin logo (BTC isn't in the stablecoin list the other logos come from).
+const BTC_IMAGE = 'https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png';
+
+/** Logo URLs by symbol for our profiled stablecoins (from CoinGecko) and BTC. */
+export async function coinImages(): Promise<Record<string, string>> {
+	const markets = await cgMarkets();
+	const out: Record<string, string> = { BTC: BTC_IMAGE };
+	for (const f of COINS) {
+		const m = matchMarket(markets, f);
+		if (m?.image) out[f.symbol] = m.image;
+	}
+	return out;
 }
 
 export function splitTicker(ticker: string) {
