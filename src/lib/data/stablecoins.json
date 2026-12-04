@@ -1,5 +1,162 @@
 {
-	"$comment": "Maintained by the Stablerate team. Facts come from CoinGecko and are checked against each issuer's own website. Set verified to true once checked. issuerRegion drives the 'Issuer based in' filter: Africa, Europe, Asia, Middle East, Latin America, North America, No single HQ, or null if unknown. coingeckoId may be null: the coin is then matched by symbol in CoinGecko's stablecoins category.",
+	"$comment": "Maintained by the Stablerate team. Facts come from CoinGecko and are checked against each issuer's own website. Set verified to true once checked. issuerRegion drives the 'Issuer based in' filter: Africa, Europe, Asia, Middle East, Latin America, North America, No single HQ, or null if unknown. coingeckoId may be null: the coin is then matched by symbol in CoinGecko's stablecoins category. 'excluded' lists CoinGecko ids that CoinGecko files under stablecoins but that are not stablecoins; they are removed everywhere on the site.",
+	"excluded": [
+		{
+			"coingeckoId": "bfusd",
+			"symbol": "BFUSD",
+			"reason": "Binance says it is not a stablecoin: an exchange-only, reward-bearing balance that can't be withdrawn on-chain."
+		},
+		{
+			"coingeckoId": "rai",
+			"symbol": "RAI",
+			"reason": "Not a stablecoin: a floating 'reflex index' that is designed not to hold a peg."
+		},
+		{
+			"coingeckoId": "curve-fi-frax-usdc",
+			"symbol": "CRVFRAX",
+			"reason": "Not a stablecoin: a Curve FRAX/USDC liquidity-pool share."
+		},
+		{
+			"coingeckoId": "re-protocol-reusd",
+			"symbol": "REUSD",
+			"reason": "Not a stablecoin: a yield-bearing token whose value grows above $1."
+		},
+		{
+			"coingeckoId": "reservoir-srusd",
+			"symbol": "SRUSD",
+			"reason": "Not a stablecoin: the savings (yield-bearing) version of Reservoir rUSD."
+		},
+		{
+			"coingeckoId": "moola-celo-dollars",
+			"symbol": "MCUSD",
+			"reason": "Not a stablecoin: an interest-bearing deposit token."
+		},
+		{
+			"coingeckoId": "ynusd-max",
+			"symbol": "YNUSDX",
+			"reason": "Not a stablecoin: a yield vault share."
+		},
+		{
+			"coingeckoId": "terrausd",
+			"symbol": "USTC",
+			"reason": "Collapsed in 2022; no longer holds its peg."
+		},
+		{
+			"coingeckoId": "magic-internet-money",
+			"symbol": "MIM",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "magic-internet-money-arbitrum",
+			"symbol": "MIM",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "magic-internet-money-optimism",
+			"symbol": "MIM",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "resolv-usr",
+			"symbol": "USR",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "usdx-money-usdx",
+			"symbol": "USDX",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "cod3x-usd",
+			"symbol": "CDXUSD",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "precious-metals-usd",
+			"symbol": "PMUSD",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "yu",
+			"symbol": "YU",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "just-stablecoin",
+			"symbol": "USDJ",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "main-street-usd",
+			"symbol": "MSUSD",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "fathom-dollar",
+			"symbol": "FXD",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "usdtez",
+			"symbol": "USDTZ",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "metronome-synth-usd",
+			"symbol": "MSUSD",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "usda-3",
+			"symbol": "USDA",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "usd-somnia",
+			"symbol": "USDSO",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "apxusd",
+			"symbol": "APXUSD",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "binance-usd",
+			"symbol": "BUSD",
+			"reason": "Discontinued: Paxos stopped issuing BUSD in 2023."
+		},
+		{
+			"coingeckoId": "binance-peg-busd",
+			"symbol": "BUSD",
+			"reason": "Discontinued: bridged copy of BUSD, which Paxos stopped issuing in 2023."
+		},
+		{
+			"coingeckoId": "tether-eurt",
+			"symbol": "EURT",
+			"reason": "Discontinued by Tether."
+		},
+		{
+			"coingeckoId": "fei-usd",
+			"symbol": "FEI",
+			"reason": "Shut down in 2022."
+		},
+		{
+			"coingeckoId": "stablr-euro",
+			"symbol": "EURR",
+			"reason": "Trades far below its euro peg."
+		},
+		{
+			"coingeckoId": "klaytn-dai",
+			"symbol": "KDAI",
+			"reason": "Bridged copy of DAI on Klaytn; has lost its peg."
+		},
+		{
+			"coingeckoId": "chain-key-usdt",
+			"symbol": "CKUSDT",
+			"reason": "Wrapped copy of USDT on the Internet Computer."
+		}
+	],
 	"coins": [
 		{
 			"symbol": "USDT",
@@ -138,18 +295,155 @@
 			"verified": false
 		},
 		{
-			"symbol": "FRAX",
+			"symbol": "FRXUSD",
+			"display": "frxUSD",
 			"name": "Frax USD",
-			"coingeckoId": null,
+			"coingeckoId": "frax-usd",
 			"issuer": "Frax Finance",
 			"issuerHq": "No single HQ",
 			"issuerRegion": "No single HQ",
 			"peg": "USD",
-			"type": "Hybrid",
-			"launched": 2020,
-			"reserves": "A mix of crypto collateral and real-world assets",
+			"type": "Fiat-backed",
+			"launched": 2025,
+			"reserves": "Tokenised US Treasury funds and cash equivalents",
 			"website": "https://frax.com",
 			"transparency": "https://frax.com/transparency",
+			"verified": false
+		},
+		{
+			"symbol": "USDG",
+			"name": "Global Dollar",
+			"coingeckoId": "global-dollar",
+			"issuer": "Paxos Digital Singapore",
+			"issuerHq": "Singapore",
+			"issuerRegion": "Asia",
+			"peg": "USD",
+			"type": "Fiat-backed",
+			"launched": 2024,
+			"reserves": "Cash, cash equivalents and short-term US Treasuries",
+			"website": "https://globaldollar.com",
+			"transparency": "https://www.paxos.com/transparency/usdg",
+			"verified": false
+		},
+		{
+			"symbol": "USDF",
+			"display": "USDf",
+			"name": "Falcon USD",
+			"coingeckoId": "falcon-finance",
+			"issuer": "Falcon Finance",
+			"issuerHq": "United Arab Emirates",
+			"issuerRegion": "Middle East",
+			"peg": "USD",
+			"type": "Synthetic",
+			"launched": 2025,
+			"reserves": "Stablecoins and crypto assets (such as BTC and ETH), overcollateralised and hedged",
+			"website": "https://falcon.finance",
+			"transparency": "https://app.falcon.finance/transparency",
+			"verified": false
+		},
+		{
+			"symbol": "U",
+			"name": "United Stables",
+			"coingeckoId": "united-stables",
+			"issuer": "United Stables",
+			"issuerHq": "British Virgin Islands",
+			"issuerRegion": "Latin America",
+			"peg": "USD",
+			"type": "Fiat-backed",
+			"launched": 2026,
+			"reserves": "Cash, US Treasury bills and other dollar stablecoins",
+			"website": "https://u.tech",
+			"transparency": "https://u.tech/transparency/audit-report/",
+			"verified": false
+		},
+		{
+			"symbol": "OUSD",
+			"name": "Open USD",
+			"coingeckoId": "open-usd",
+			"issuer": "Bridge (for Open Standard)",
+			"issuerHq": "United States",
+			"issuerRegion": "North America",
+			"peg": "USD",
+			"type": "Fiat-backed",
+			"launched": 2026,
+			"reserves": "Cash and short-term US Treasuries held with BlackRock, Lead Bank and BNY",
+			"website": "https://joinopenstandard.com",
+			"transparency": "https://reserves.bridge.xyz/ousd",
+			"verified": false
+		},
+		{
+			"symbol": "USDD",
+			"name": "Decentralized USD",
+			"coingeckoId": "usdd",
+			"issuer": "USDD DAO (TRON ecosystem)",
+			"issuerHq": "No single HQ",
+			"issuerRegion": "No single HQ",
+			"peg": "USD",
+			"type": "Crypto-backed",
+			"launched": 2022,
+			"reserves": "Overcollateralised by TRX, staked TRX and USDT",
+			"website": "https://usdd.io",
+			"transparency": "https://usdd.io/data",
+			"verified": false
+		},
+		{
+			"symbol": "USDGO",
+			"name": "USDGO",
+			"coingeckoId": "usdgo",
+			"issuer": "Anchorage Digital Bank (for OSL Group)",
+			"issuerHq": "United States",
+			"issuerRegion": "North America",
+			"peg": "USD",
+			"type": "Fiat-backed",
+			"launched": 2026,
+			"reserves": "Money market funds, BlackRock's BUIDL fund and cash",
+			"website": "https://www.usdgo.com",
+			"transparency": "https://www.anchorage.com/platform/usdgo-reserve-attestations",
+			"verified": false
+		},
+		{
+			"symbol": "GHO",
+			"name": "GHO",
+			"coingeckoId": "gho",
+			"issuer": "Aave DAO",
+			"issuerHq": "No single HQ",
+			"issuerRegion": "No single HQ",
+			"peg": "USD",
+			"type": "Crypto-backed",
+			"launched": 2023,
+			"reserves": "Overcollateralised crypto loans on Aave",
+			"website": "https://aave.com/gho",
+			"transparency": null,
+			"verified": false
+		},
+		{
+			"symbol": "USD0",
+			"name": "Usual USD",
+			"coingeckoId": "usual-usd",
+			"issuer": "Usual",
+			"issuerHq": "France",
+			"issuerRegion": "Europe",
+			"peg": "USD",
+			"type": "Fiat-backed",
+			"launched": 2024,
+			"reserves": "Tokenised short-term US Treasury bills",
+			"website": "https://usual.money",
+			"transparency": "https://docs.usual.money/usual-products/usd0-stablecoin/usd0/rwa-collateral",
+			"verified": false
+		},
+		{
+			"symbol": "TUSD",
+			"name": "TrueUSD",
+			"coingeckoId": "true-usd",
+			"issuer": "Techteryx",
+			"issuerHq": null,
+			"issuerRegion": null,
+			"peg": "USD",
+			"type": "Fiat-backed",
+			"launched": 2018,
+			"reserves": "US dollar cash and cash equivalents",
+			"website": "https://tusd.io",
+			"transparency": "https://tusd.io/transparency",
 			"verified": false
 		},
 		{
