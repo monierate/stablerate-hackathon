@@ -1,5 +1,12 @@
 {
-	"$comment": "Maintained by the Stablerate team. Facts come from CoinGecko and are checked against each issuer's own website. Set verified to true once checked. issuerRegion drives the 'Issuer based in' filter: Africa, Europe, Asia, Middle East, Latin America, North America, No single HQ, or null if unknown. coingeckoId may be null: the coin is then matched by symbol in CoinGecko's stablecoins category.",
+	"$comment": "Maintained by the Stablerate team. Facts come from CoinGecko and are checked against each issuer's own website. Set verified to true once checked. issuerRegion drives the 'Issuer based in' filter: Africa, Europe, Asia, Middle East, Latin America, North America, No single HQ, or null if unknown. coingeckoId may be null: the coin is then matched by symbol in CoinGecko's stablecoins category. 'excluded' lists CoinGecko ids that CoinGecko files under stablecoins but that are not stablecoins; they are removed everywhere on the site.",
+	"excluded": [
+		{
+			"coingeckoId": "bfusd",
+			"symbol": "BFUSD",
+			"reason": "Binance says it is not a stablecoin: an exchange-only, reward-bearing balance that can't be withdrawn on-chain."
+		}
+	],
 	"coins": [
 		{
 			"symbol": "USDT",

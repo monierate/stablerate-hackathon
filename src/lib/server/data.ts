@@ -421,8 +421,13 @@ export function fearGreed(): Promise<FearGreed | null> {
 
 // ---------- stablecoin market data (CoinGecko) ----------
 
+/** CoinGecko ids filed under stablecoins that aren't stablecoins (see stablecoins.json → excluded). */
+const EXCLUDED = new Set((coinFile.excluded ?? []).map((e) => e.coingeckoId));
+
 function cgMarkets() {
-	return cached(k('cg:stable'), TTL.market, () => cg().stablecoinMarkets()).catch(() => [] as realCg.CgMarket[]);
+	return cached(k('cg:stable'), TTL.market, () => cg().stablecoinMarkets())
+		.then((list) => list.filter((m) => !EXCLUDED.has(m.id)))
+		.catch(() => [] as realCg.CgMarket[]);
 }
 
 function matchMarket(markets: realCg.CgMarket[], f: CoinFacts) {
