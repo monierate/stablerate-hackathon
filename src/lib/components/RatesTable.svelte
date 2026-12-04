@@ -22,8 +22,9 @@
 		coin,
 		coins,
 		sort = $bindable('buy'),
-		id = 'rates'
-	}: { rows: HomeRow[]; local: string; coin: string; coins: string[]; sort?: Sort; id?: string } = $props();
+		id = 'rates',
+		onpick
+	}: { rows: HomeRow[]; local: string; coin: string; coins: string[]; sort?: Sort; id?: string; onpick?: (coin: string) => void } = $props();
 
 	// Clicking a column header cycles: high to low, low to high, back to default.
 	type Col = 'buy' | 'sell' | 'spread' | 'updated';
@@ -97,7 +98,7 @@
 	{#if coins.length > 1}
 		{#each coins as c (c)}
 			{@const on = c === coin}
-			<a href={coinHref(c)} data-sveltekit-reset="false" aria-current={on ? 'true' : undefined} class="btn btn-sm shrink-0 font-mono md:text-[11px]! {cls} {on ? 'btn-on' : ''}">{displayCoin(c)}</a>
+			<a href={coinHref(c)} data-sveltekit-reset="false" data-sveltekit-preload-data={onpick ? 'off' : undefined} aria-current={on ? 'true' : undefined} onclick={(e) => { if (onpick && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); onpick(c); } }} class="btn btn-sm shrink-0 font-mono md:text-[11px]! {cls} {on ? 'btn-on' : ''}">{displayCoin(c)}</a>
 		{/each}
 	{:else}
 		<span class="btn btn-sm btn-on font-mono md:text-[11px]! {cls}">{displayCoin(coin)}</span>

@@ -55,7 +55,8 @@
 	function open(f: string, t: string) {
 		// A conversion is always one stablecoin and one local currency.
 		if (isCoin(f) === isCoin(t)) t = isCoin(f) ? local : coin;
-		goto(`/converter/${slugFor(amount, f, t)}`);
+		// Same page with another pair: no new history entry, and the view stays put.
+		goto(`/converter/${slugFor(amount, f, t)}`, { replace: true, reset: false });
 	}
 
 	const result = $derived(avg ? (dir === 'sell' ? amount * avg : amount / avg) : null);

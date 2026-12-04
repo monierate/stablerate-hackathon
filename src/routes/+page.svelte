@@ -9,21 +9,47 @@
 	import { displayCoin } from '#lib/coins.ts';
 	import { money, change, longDate } from '#lib/format.ts';
 	import type { HomeRow } from '#lib/types.ts';
+	import { loader, savePref, setQuery } from '#lib/inplace.ts';
 
 	let { data } = $props();
-	const b = $derived(data.board);
+
+	// The coin buttons switch the table in place: each coin's rates come from
+	// /data/home (the others preloaded), and the address updates without a new
+	// history entry. A new currency or link resets this to what the server sent.
+	type View = { coin: string; board: typeof data.board; rows: typeof data.rows };
+	let view = $derived<View>({ coin: data.coin, board: data.board, rows: data.rows });
+	const homeData = $derived.by(() => {
+		const l = loader<View>((c) => `/data/home?coin=${c}&cur=${data.local}`);
+		l.seed(data.coin, { coin: data.coin, board: data.board, rows: data.rows });
+		return l;
+	});
+	let loadingCoin = $state<string | null>(null);
+	async function pickCoin(c: string) {
+		if (c === view.coin) return;
+		setQuery({ coin: c });
+		// BTC is only offered in this table, so it isn't saved as the visitor's coin.
+		if (stables.includes(c)) savePref('coin', c);
+		loadingCoin = c;
+		const v = await homeData.get(c);
+		if (loadingCoin !== c) return; // another coin was picked meanwhile
+		loadingCoin = null;
+		if (v) view = v;
+		else location.href = `/?coin=${c}&cur=${data.local}`; // fall back to a normal load
+	}
+	$effect(() => homeData.preload(coins.filter((c) => c !== data.coin)));
+	const b = $derived(view.board);
 	const meta = $derived(currencyMeta(data.local));
-	const coin = $derived(displayCoin(data.coin));
+	const coin = $derived(displayCoin(view.coin));
 	const stables = $derived(data.coverage.coinsByLocal[data.local] ?? [data.coin]);
 	// Stablecoins first, then BTC where it's quoted in this currency.
 	const coins = $derived([...stables, ...(data.coverage.otherCoinsByLocal?.[data.local] ?? [])]);
-	const isStable = $derived(stables.includes(data.coin));
+	const isStable = $derived(stables.includes(view.coin));
 	const coinWord = $derived(coin);
 	const localWord = $derived.by(() => {
 		const w = meta.name.split(' ').pop() ?? meta.name;
 		return w[0].toUpperCase() + w.slice(1);
 	});
-	const count = $derived(new Set(data.rows.map((r) => r.code)).size);
+	const count = $derived(new Set(view.rows.map((r) => r.code)).size);
 
 	// Highlights: on by default, the visitor's choice is remembered on this device.
 	let showHighlights = $state(true);
@@ -39,7 +65,7 @@
 	const top = (list: HomeRow[], key: (r: HomeRow) => number | null, dir: 1 | -1) =>
 		list.filter((r) => key(r) !== null && key(r)! > 0).sort((a, b) => dir * (key(a)! - key(b)!)).slice(0, 4);
 	const cards = $derived.by((): Card[] => {
-		const rows = data.rows;
+		const rows = view.rows;
 		return [
 			{ title: 'Best buying rate', sort: 'buy', rows: top(rows, (r) => r.buy, 1).map((r) => ({ r, value: r.buy, chg: r.buyChange })), empty: 'No buy quotes right now.' },
 			{ title: 'Best selling rate', sort: 'sell', rows: top(rows, (r) => r.sell, -1).map((r) => ({ r, value: r.sell, chg: r.sellChange })), empty: 'No sell quotes right now.' },
@@ -135,7 +161,9 @@
 	{/if}
 
 	<div class="mt-8 md:mt-12">
-		<RatesTable rows={data.rows} local={data.local} coin={data.coin} {coins} bind:sort />
+		<div class="transition-opacity {loadingCoin ? 'opacity-40' : ''}" aria-busy={!!loadingCoin}>
+			<RatesTable rows={view.rows} local={data.local} coin={view.coin} {coins} onpick={pickCoin} bind:sort />
+		</div>
 	</div>
 
 	<!-- FAQ -->
