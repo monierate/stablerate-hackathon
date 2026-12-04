@@ -140,7 +140,8 @@ export const monierate = {
 			qs
 				.map((q) => {
 					const pr = providersFor((b + q).toLowerCase()).find((x) => x.provider_id === code);
-					const r: MR.ProviderRate | null = pr ? { pair: (b + q).toLowerCase(), rate_type: 'parallel', rate_buy: pr.rate_buy, rate_sell: pr.rate_sell, rate_mid: pr.rate_mid, spread: pr.spread, timestamp: pr.timestamp } : null;
+					// USDC/NGN with no sell quote (Monierate sends 0), to show the "—" case.
+					const r: MR.ProviderRate | null = pr ? { pair: (b + q).toLowerCase(), rate_type: 'parallel', rate_buy: pr.rate_buy, rate_sell: b === 'USDC' && q === 'NGN' ? 0 : pr.rate_sell, rate_mid: pr.rate_mid, spread: pr.spread, timestamp: pr.timestamp } : null;
 					return r;
 				})
 				.filter((x): x is MR.ProviderRate => !!x)
@@ -213,9 +214,14 @@ function profile(code: string, name: string, icon: string): MR.ProviderProfile {
 		icon,
 		link: null,
 		links: [],
-		media_handles: [],
+		media_handles: [{ media: 'x', handle: 'example' }, { media: 'instagram', handle: 'example' }, { media: 'linkedin', handle: 'example' }],
 		is_active: true,
-		is_trading: true
+		is_trading: true,
+		legal_name: `${name} Ltd (sample)`,
+		operating_status: 'active',
+		platforms: ['web', 'telegram'],
+		payment_methods: ['bank_transfer', 'crypto'],
+		featured_publications: [{ url: 'https://example.com/article', title: `Sample article about ${name} - Example News`, description: null }]
 	};
 }
 

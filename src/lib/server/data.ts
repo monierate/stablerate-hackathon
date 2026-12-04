@@ -374,11 +374,24 @@ export function exchangeProfiles() {
 export async function exchange(code: string) {
 	try {
 		const d = await cached(k(`mr:provider:${code}`), TTL.rates, () => mr().provider(code));
-		const rates = d.latest_rates.filter((r) => {
-			const base = stableBase(r.pair);
-			return !!base && !STABLE.has(r.pair.toUpperCase().slice(base.length));
+		// Monierate sends 0 when a side isn't quoted: treat it as missing.
+		const clean = (r: realMr.ProviderRate) => ({ ...r, rate_buy: quote(r.rate_buy), rate_sell: quote(r.rate_sell) });
+		// Stablecoin → local currency (USDT/NGN): the pairs the page can select.
+		const rates = d.latest_rates
+			.filter((r) => {
+				const base = stableBase(r.pair);
+				return !!base && !STABLE.has(r.pair.toUpperCase().slice(base.length));
+			})
+			.map(clean);
+		// Stablecoin → non-dollar stablecoin (USDC/cNGN): listed, not selectable.
+		const crossRates = d.latest_rates.flatMap((r) => {
+			const t = r.pair.toUpperCase();
+			const base = STABLE_LONGEST.find((s) => t.startsWith(s) && STABLE.has(t.slice(s.length)));
+			const to = base ? t.slice(base.length) : null;
+			if (!base || !to || to === base || coinFacts(to)?.peg === 'USD') return [];
+			return [{ coin: base, quote: to, rate: clean(r) }];
 		});
-		return { profile: d.provider, rates, extras: exchangeExtras(code), icon: iconUrl(d.provider.icon) };
+		return { profile: d.provider, rates, crossRates, extras: exchangeExtras(code), icon: iconUrl(d.provider.icon) };
 	} catch (e) {
 		const status = (e as { status?: number }).status;
 		if (status === 404) return null;

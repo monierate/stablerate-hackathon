@@ -5,6 +5,7 @@
 	import RateChart from '#lib/components/RateChart.svelte';
 	import ProviderIcon from '#lib/components/ProviderIcon.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import SocialIcon, { type SocialKind } from '#lib/components/SocialIcon.svelte';
 	import { displayCoin } from '#lib/coins.ts';
 	import { currencyMeta } from '#lib/currencies.ts';
 	import { money, signed, ago, shortDate, longDate, num, pct, change } from '#lib/format.ts';
@@ -77,17 +78,58 @@
 		return [1, 5, 10, 20, 50, 100, 500, 1000].map((k) => k * unit);
 	});
 
-	const coins = $derived([...new Set(data.pairs.map((x) => displayCoin(x.coin)))]);
+	const coins = $derived([...new Set([...data.pairs, ...data.crossPairs].map((x) => displayCoin(x.coin)))]);
 	const extras = $derived(data.ex.extras as { kind: string; paymentMethods: string[]; faq: { q: string; a: string }[]; platforms?: string; kyc?: string });
+
+	// Extra profile fields Monierate keeps for some exchanges (empty ones are skipped).
+	type MrProfile = {
+		legal_name?: string; headquarters?: string; operating_status?: string; platforms?: string[]; payment_methods?: string[];
+		kyc_required?: boolean | null; countries?: string[]; settlement_time?: string; fees_note?: string; min_ticket_size?: string;
+		pros?: string[]; cons?: string[]; featured_publications?: { url: string; title: string; description?: string | null }[];
+	};
+	const mp = $derived(p as typeof p & MrProfile);
+	const words = (v: string) => v.replace(/[_-]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+	const list = (v?: string[]) => (v?.length ? v.map(words).join(', ') : null);
 	const facts = $derived(
 		[
 			['Type', extras.kind],
-			['Platforms', extras.platforms],
-			['KYC required', extras.kyc],
+			['Legal name', mp.legal_name],
+			['Headquarters', mp.headquarters],
+			['Status', mp.operating_status ? words(mp.operating_status) : null],
+			['Platforms', list(mp.platforms) ?? extras.platforms],
+			['KYC required', mp.kyc_required === true ? 'Yes' : mp.kyc_required === false ? 'No' : extras.kyc],
+			['Countries', list(mp.countries)],
+			['Settlement', mp.settlement_time],
+			['Minimum', mp.min_ticket_size],
+			['Fees', mp.fees_note],
 			['Stablecoins', coins.join(', ')]
 		].filter(([, v]) => v) as [string, string][]
 	);
-	const handles = $derived(p.media_handles ?? []);
+	const payMethods = $derived([...new Set([...(mp.payment_methods ?? []).map(words), ...extras.paymentMethods])]);
+	const press = $derived((mp.featured_publications ?? []).filter((x) => x.url && x.title).slice(0, 4));
+
+	// Social accounts as brand icons with @handles; a handle that's already a link is used as is.
+	const SOCIAL: Record<string, { kind: SocialKind; url: (h: string) => string }> = {
+		x: { kind: 'x', url: (h) => `https://x.com/${h}` },
+		twitter: { kind: 'x', url: (h) => `https://x.com/${h}` },
+		instagram: { kind: 'instagram', url: (h) => `https://www.instagram.com/${h}` },
+		linkedin: { kind: 'linkedin', url: (h) => `https://www.linkedin.com/company/${h}` },
+		telegram: { kind: 'telegram', url: (h) => `https://t.me/${h}` },
+		facebook: { kind: 'facebook', url: (h) => `https://www.facebook.com/${h}` },
+		tiktok: { kind: 'tiktok', url: (h) => `https://www.tiktok.com/@${h}` },
+		youtube: { kind: 'youtube', url: (h) => `https://www.youtube.com/@${h}` },
+		whatsapp: { kind: 'whatsapp', url: (h) => `https://wa.me/${h}` },
+		discord: { kind: 'discord', url: (h) => `https://discord.gg/${h}` }
+	};
+	const handles = $derived(
+		(p.media_handles ?? []).flatMap((m) => {
+			const s = SOCIAL[m.media.toLowerCase()];
+			const h = m.handle.trim().replace(/^@/, '');
+			if (!s || !h) return [];
+			const link = /^https?:\/\//.test(h);
+			return [{ kind: s.kind, url: link ? h : s.url(h), label: link ? h.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : `@${h}` }];
+		})
+	);
 	const apps = $derived((p.links ?? []).filter((l) => /play\.google|apps\.apple/.test(l.url)));
 	const storeName = (u: string) => (u.includes('play.google') ? 'Google Play' : 'App Store');
 	const quickBlurb = $derived(p.about ?? p.bio ?? null);
@@ -288,8 +330,14 @@
 					{#each facts as [k, v], i (k)}<div class="flex justify-between gap-4 p-3 {i ? 'border-t border-line-soft' : ''}"><span class="text-muted">{k}</span><span class="text-right">{v}</span></div>{/each}
 				</div>
 				{#if handles.length}
-					<div class="flex flex-col gap-1 text-sm">
-						{#each handles as m (m.media + m.handle)}<span class="py-1.5 text-accent-fg">{m.media}: {m.handle}</span>{/each}
+					<div class="flex flex-col text-sm">
+						{#each handles as m (m.url)}<a href={m.url} target="_blank" rel="noopener nofollow" class="inline-flex items-center gap-2.5 py-1.5 text-accent-fg hover:underline"><span class="text-fg"><SocialIcon kind={m.kind} size={16} /></span>{m.label}</a>{/each}
+					</div>
+				{/if}
+				{#if mp.pros?.length || mp.cons?.length}
+					<div class="grid gap-3 text-[13px] sm:grid-cols-2">
+						{#if mp.pros?.length}<div><p class="label mb-1.5 text-[9px]! text-muted">Pros</p><ul class="flex flex-col gap-1">{#each mp.pros as x (x)}<li>+ {x}</li>{/each}</ul></div>{/if}
+						{#if mp.cons?.length}<div><p class="label mb-1.5 text-[9px]! text-muted">Cons</p><ul class="flex flex-col gap-1">{#each mp.cons as x (x)}<li>− {x}</li>{/each}</ul></div>{/if}
 					</div>
 				{/if}
 				{#if apps.length}
@@ -307,15 +355,23 @@
 							{#each data.pairs as x (x.coin + x.local)}
 								<tr class="border-t border-line-soft hover:bg-surface-2"><td class="px-4 py-3.5 md:px-5"><a href="?coin={x.coin}&cur={x.local}" class="hover:text-accent-fg">{displayCoin(x.coin)}/{x.local}</a></td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_buy, x.local)}</td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_sell, x.local)}</td><td class="hidden px-4 py-3.5 text-right text-muted md:table-cell md:px-5">{ago(x.rate.timestamp, now)}</td></tr>
 							{/each}
+							{#each data.crossPairs as x (x.coin + x.quote)}
+								<tr class="border-t border-line-soft hover:bg-surface-2"><td class="px-4 py-3.5 md:px-5"><a href="/stablecoins/{x.quote.toLowerCase()}" class="hover:text-accent-fg">{displayCoin(x.coin)}/{displayCoin(x.quote)}</a></td><td class="px-2 py-3.5 text-right">{x.rate.rate_buy ? `${num(x.rate.rate_buy, 2)} ${displayCoin(x.quote)}` : '—'}</td><td class="px-2 py-3.5 text-right">{x.rate.rate_sell ? `${num(x.rate.rate_sell, 2)} ${displayCoin(x.quote)}` : '—'}</td><td class="hidden px-4 py-3.5 text-right text-muted md:table-cell md:px-5">{ago(x.rate.timestamp, now)}</td></tr>
+							{/each}
 						</tbody>
 					</table>
 				</div>
-				{#if extras.paymentMethods.length}
-					<div class="card p-5"><h3 class="mb-3.5 text-lg">Payment methods</h3><div class="flex flex-wrap gap-2">{#each extras.paymentMethods as m (m)}<span class="btn h-8! cursor-default font-sans text-xs! normal-case! tracking-normal!">{m}</span>{/each}</div></div>
+				{#if payMethods.length}
+					<div class="card p-5"><h3 class="mb-3.5 text-lg">Payment methods</h3><div class="flex flex-wrap gap-2">{#each payMethods as m (m)}<span class="btn h-8! cursor-default font-sans text-xs! normal-case! tracking-normal!">{m}</span>{/each}</div></div>
 				{/if}
-				{#if data.news.length}
+				{#if data.news.length || press.length}
 					<div class="card overflow-hidden">
 						<h3 class="px-4 pt-4.5 pb-2 text-lg md:px-5">{p.name} in the news</h3>
+						{#each press as n (n.url)}
+							<a href={n.url} target="_blank" rel="noopener nofollow" class="flex items-start gap-3.5 border-t border-line-soft px-4 py-3.5 hover:bg-surface-2 md:px-5">
+								<span class="flex min-w-0 flex-col gap-1"><span class="text-sm leading-[1.4]">{n.title.replace(/\s+[-–|]\s+[^-–|]+$/, '')}</span><span class="inline-flex items-center gap-1 text-xs text-muted">{new URL(n.url).hostname.replace(/^www\./, '')} <Icon name="ext" size={10} /></span></span>
+							</a>
+						{/each}
 						{#each data.news as n (n.slug)}
 							<a href="/blog/{n.slug}" class="flex items-start gap-3.5 border-t border-line-soft px-4 py-3.5 hover:bg-surface-2 md:px-5">
 								<span class="dots h-14 w-14 shrink-0 rounded-lg" aria-hidden="true"></span>
