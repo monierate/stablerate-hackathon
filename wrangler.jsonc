@@ -10,6 +10,15 @@
 	// Keep variables set in the dashboard when deploying from GitHub (secrets are
 	// always kept). API keys should still be added as type Secret.
 	"keep_vars": true,
+	// Settings that aren't secret. The Turnstile site key is public (it is sent to
+	// every visitor's browser). Secrets (MONIERATE_API_KEY, COINGECKO_API_KEY,
+	// ZOHO_CPAAS_API_KEY, TURNSTILE_SECRET_KEY…) are set in the dashboard under
+	// Settings → Runtime variables and secrets, never here.
+	"vars": {
+		"COINGECKO_PLAN": "pro",
+		"TURNSTILE_SITE_KEY": "0x4AAAAAAGfxtfykMwup7fep",
+		"ZOHO_CPAAS_HOST": "cpaas.zoho.com"
+	},
 	// Neon Postgres, reached through Hyperdrive (Storage & databases → Postgres & MySQL).
 	// `localConnectionString` is only used by `npm run preview`; if no database is
 	// running there the site falls back to an in-memory cache. To use another one,
@@ -22,6 +31,6 @@
 		}
 	]
 	// Secrets (API keys) are not kept here: add them in the dashboard under
-	// Workers & Pages → stablerate → Settings → Variables and secrets,
-	// or with `npx wrangler secret put NAME`. The list is in .env.example.
+	// Workers & Pages → stablerate → Settings → Runtime variables and secrets
+	// (not the Builds section), or with `npx wrangler secret put NAME`.
 }
