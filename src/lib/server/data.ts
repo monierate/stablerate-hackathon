@@ -385,6 +385,33 @@ export function splitTicker(ticker: string) {
 	return { coin: base, local: t.slice(base.length) };
 }
 
+// ---------- crypto Fear & Greed (CoinGecko) ----------
+
+export interface FearGreed {
+	value: number;
+	sentiment: realCg.Sentiment;
+	/** The index 1, 7 and 30 days ago (null when CoinGecko has no value). */
+	yesterday: number | null;
+	week: number | null;
+	month: number | null;
+}
+
+/** Today's Fear & Greed Index with a little history, or null if CoinGecko has none. */
+export function fearGreed(): Promise<FearGreed | null> {
+	return cached(k('cg:fng'), TTL.fearGreed, async () => {
+		const [now, hist] = await Promise.all([cg().fearGreedNow(), cg().fearGreedHistory(30).catch(() => [])]);
+		if (!now) return null;
+		// Daily points, oldest first; the last completed day is "yesterday".
+		const at = (daysAgo: number) => {
+			const t = Date.now() - daysAgo * 86400000;
+			let best: [number, number, realCg.Sentiment] | null = null;
+			for (const p of hist) if (p[0] <= t && (!best || p[0] > best[0])) best = p;
+			return best ? best[1] : null;
+		};
+		return { value: now.value, sentiment: now.sentiment, yesterday: at(1), week: at(7), month: at(30) };
+	}).catch(() => null);
+}
+
 // ---------- stablecoin market data (CoinGecko) ----------
 
 function cgMarkets() {

@@ -250,6 +250,14 @@ export const coingecko = {
 		links: { homepage: [], twitter_screen_name: 'example', telegram_channel_identifier: 'example', subreddit_url: 'https://www.reddit.com/r/example', repos_url: { github: ['https://github.com/example'] }, chat_url: ['https://discord.gg/example'] },
 		detail_platforms: { ethereum: {}, tron: {}, solana: {}, 'binance-smart-chain': {}, polygon: {} }
 	}),
+	fearGreedNow: async () => ({ value: 24, sentiment: 'extreme_fear' as CG.Sentiment }),
+	fearGreedHistory: async (days: number): Promise<[number, number, CG.Sentiment][]> => {
+		const r = rng('fg');
+		return Array.from({ length: days }, (_, i) => {
+			const v = Math.round(20 + r() * 50);
+			return [Date.now() - (days - i) * 86400000, v, v <= 30 ? 'extreme_fear' : v <= 45 ? 'fear' : v <= 55 ? 'neutral' : v <= 70 ? 'greed' : 'extreme_greed'];
+		});
+	},
 	news: async (id: string): Promise<CG.CgNews[]> =>
 		Array.from({ length: 6 }, (_, i) => ({
 			title: `Sample headline ${i + 1} about ${id}: the live site shows CoinGecko's news for this coin here`,
