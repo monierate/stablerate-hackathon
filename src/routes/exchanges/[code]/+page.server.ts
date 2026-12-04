@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { board, coinImages, exchange, providerHistory, referenceHistory, splitTicker } from '#lib/server/data.ts';
+import { board, coinImages, exchange, invertHistory, providerHistory, referenceHistory, splitTicker } from '#lib/server/data.ts';
 import { viewAdd } from '#lib/server/db.ts';
 import { later } from '#lib/server/scope.ts';
 import { posts, post } from '#lib/server/blog.ts';
@@ -39,7 +39,8 @@ export async function load({ params, url, parent, request }) {
 	const days = Math.max(90, RANGES[range]);
 	const [b, history, official] = await Promise.all([
 		board(chosen.coin, chosen.local),
-		providerHistory(ex.profile.code, ticker, days),
+		// A flipped pair (USDT/EUR from EURUSDT) has its history under the original pair.
+		chosen.rate.invertedFrom ? providerHistory(ex.profile.code, chosen.rate.invertedFrom, days).then(invertHistory) : providerHistory(ex.profile.code, ticker, days),
 		referenceHistory(chosen.local, days)
 	]);
 	return { ex, pairs, crossPairs: ex.crossRates, btcPairs: ex.btcRates, images, chosen, range, board: b, history, official, news };

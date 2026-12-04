@@ -110,6 +110,8 @@ export interface ProviderRate {
 	rate_mid: number | null;
 	spread: number | null;
 	timestamp: string;
+	/** Set by us when the pair was flipped from Monierate's quote (EURUSDT → USDT/EUR). */
+	invertedFrom?: string;
 }
 
 export interface ProviderSnapshot {
