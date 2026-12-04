@@ -246,9 +246,20 @@ export const coingecko = {
 		symbol: id,
 		name: id,
 		genesis_date: null,
-		links: { homepage: [] },
+		web_slug: id,
+		links: { homepage: [], twitter_screen_name: 'example', telegram_channel_identifier: 'example', subreddit_url: 'https://www.reddit.com/r/example', repos_url: { github: ['https://github.com/example'] }, chat_url: ['https://discord.gg/example'] },
 		detail_platforms: { ethereum: {}, tron: {}, solana: {}, 'binance-smart-chain': {}, polygon: {} }
 	}),
+	news: async (id: string): Promise<CG.CgNews[]> =>
+		Array.from({ length: 6 }, (_, i) => ({
+			title: `Sample headline ${i + 1} about ${id}: the live site shows CoinGecko's news for this coin here`,
+			url: 'https://www.coingecko.com/en/news',
+			image: '',
+			author: 'Sample',
+			posted_at: new Date(Date.now() - (i * 7 + 2) * 3600000).toISOString(),
+			type: 'news',
+			source_name: ['CoinDesk', 'The Block', 'Decrypt'][i % 3]
+		})),
 	marketChart: async (id: string, days: number) => {
 		const r = rng('mc' + id);
 		const now = Date.now();

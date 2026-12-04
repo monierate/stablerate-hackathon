@@ -7,8 +7,9 @@
 	import ProviderIcon from '#lib/components/ProviderIcon.svelte';
 	import Empty from '#lib/components/Empty.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import SocialIcon from '#lib/components/SocialIcon.svelte';
 	import { currencyMeta } from '#lib/currencies.ts';
-	import { compact, money, pct, usd, longDate, num } from '#lib/format.ts';
+	import { compact, money, pct, usd, longDate, num, ago } from '#lib/format.ts';
 
 	let { data } = $props();
 	const d = $derived(data.d);
@@ -64,6 +65,7 @@
 		{ q: `Why is ${f.display} more expensive in ${meta.name.split(' ').pop()} than the ${d.board?.reference.short ?? 'official'} rate?`, a: `The ${d.board?.reference.label.replace(/^O/, 'o').replace(/^M/, 'm') ?? 'official rate'} is a reference for the dollar. ${f.display} prices reflect what traders actually pay, which rises when dollars are hard to get locally.` }
 	]);
 	let open = $state(0);
+	const SOCIAL = { x: 'X', telegram: 'Telegram', discord: 'Discord', reddit: 'Reddit', github: 'GitHub', facebook: 'Facebook' } as const;
 </script>
 
 <svelte:head>
@@ -82,7 +84,15 @@
 	{#if d.chains.length}
 		<div><p class="label mb-2.5 text-[9px]! text-muted">Available on</p><div class="flex flex-wrap gap-1.5">{#each d.chains.slice(0, 12) as c (c)}<span class="tag">{c}</span>{/each}{#if d.chains.length > 12}<span class="tag">+{d.chains.length - 12}</span>{/if}</div></div>
 	{/if}
-	{#if d.homepage}<a href={d.homepage} target="_blank" rel="noopener nofollow" class="btn font-sans text-xs! normal-case! tracking-normal!">Official website <Icon name="ext" size={12} /></a>{/if}
+	{#if d.socials.length}
+		<div><p class="label mb-2.5 text-[9px]! text-muted">Follow {f.display}</p><div class="flex flex-wrap gap-1.5">{#each d.socials as s (s.url)}<a href={s.url} target="_blank" rel="noopener nofollow" class="btn btn-sm w-9! px-0! text-muted hover:text-fg" aria-label="{f.display} on {SOCIAL[s.kind]}" title={SOCIAL[s.kind]}><SocialIcon kind={s.kind} size={15} /></a>{/each}</div></div>
+	{/if}
+	{#if d.homepage || d.coingeckoUrl}
+		<div class="grid gap-2 {d.homepage && d.coingeckoUrl ? 'grid-cols-2' : ''}">
+			{#if d.homepage}<a href={d.homepage} target="_blank" rel="noopener nofollow" class="btn font-sans text-xs! normal-case! tracking-normal!">Official website <Icon name="ext" size={12} /></a>{/if}
+			{#if d.coingeckoUrl}<a href={d.coingeckoUrl} target="_blank" rel="noopener nofollow" class="btn font-sans text-xs! normal-case! tracking-normal!">CoinGecko <Icon name="ext" size={12} /></a>{/if}
+		</div>
+	{/if}
 </section>
 {/snippet}
 
@@ -135,22 +145,55 @@
 				{/if}
 			</section>
 
-			<section class="card overflow-hidden" aria-labelledby="tx-h">
-				<div class="flex items-center justify-between px-4 py-4.5 md:px-5">
-					<h2 id="tx-h" class="text-lg">Best place to buy {f.display} in {meta.country}</h2>
-					{#if d.board}<a href="/?coin={f.symbol}&cur={data.local}" class="text-[13px] text-accent-fg underline">All {d.board.providers.length}</a>{/if}
-				</div>
-				{#each best as r, i (r.code)}
-					<a href="/exchanges/{r.code}?coin={f.symbol}&cur={data.local}" class="num flex items-center gap-3 border-t border-line-soft px-4 py-3 hover:bg-surface-2 md:px-5">
-						<span class="label w-3.5 text-[10px]! text-muted">{i + 1}</span><ProviderIcon src={r.icon} name={r.name} size={28} /><span class="flex-1 text-sm">{r.name}</span><span class="text-sm">{money(r.buy, data.local)}</span>
-					</a>
-				{:else}
-					<div class="border-t border-line-soft"><Empty>Monierate doesn't track any exchange quoting {f.display} for {meta.name} yet.</Empty></div>
-				{/each}
-			</section>
 		</div>
 
 		<div class="hidden lg:block">{@render aboutCard('ab-h')}</div>
+	</div>
+
+	<!-- Best place to buy and the comparison side by side on desktop -->
+	<div class="grid items-start gap-6 lg:grid-cols-2">
+		<section class="card overflow-hidden" aria-labelledby="tx-h">
+			<div class="flex items-center justify-between px-4 py-4.5 md:px-5">
+				<h2 id="tx-h" class="text-lg">{#if !best.length && d.altBest}Best place to buy {f.display} with {d.altBest.via}{:else}Best place to buy {f.display} in {meta.country}{/if}</h2>
+				{#if d.board}<a href="/?coin={f.symbol}&cur={data.local}" class="text-[13px] text-accent-fg underline">All {d.board.providers.length}</a>{/if}
+			</div>
+			{#each best as r, i (r.code)}
+				<a href="/exchanges/{r.code}?coin={f.symbol}&cur={data.local}" class="num flex items-center gap-3 border-t border-line-soft px-4 py-3 hover:bg-surface-2 md:px-5">
+					<span class="label w-3.5 text-[10px]! text-muted">{i + 1}</span><ProviderIcon src={r.icon} name={r.name} size={28} /><span class="flex-1 text-sm">{r.name}</span><span class="text-sm">{money(r.buy, data.local)}</span>
+				</a>
+			{:else}
+				{#if d.altBest}
+					{#each d.altBest.rows as r, i (r.code)}
+						<a href="/exchanges/{r.code}" class="num flex items-center gap-3 border-t border-line-soft px-4 py-3 hover:bg-surface-2 md:px-5">
+							<span class="label w-3.5 text-[10px]! text-muted">{i + 1}</span><ProviderIcon src={r.icon} name={r.name} size={28} /><span class="flex-1 text-sm">{r.name}</span><span class="text-right text-sm">{num(r.amount, 2)} {f.display}<span class="block text-[11px] text-muted">per 1 {d.altBest.via}</span></span>
+						</a>
+					{/each}
+				{:else}
+					<div class="border-t border-line-soft"><Empty>Monierate doesn't track any exchange quoting {f.display} yet.</Empty></div>
+				{/if}
+			{/each}
+		</section>
+		{#if d.peers.length > 1}
+			<section class="card overflow-hidden" aria-labelledby="cm-h">
+				<div class="px-4 py-4.5 md:px-6"><h2 id="cm-h" class="text-lg">{f.display} vs other dollar stablecoins</h2><p class="mt-1 text-[13px] text-muted">Spread and exchange count are for {meta.country}.</p></div>
+				<div class="overflow-x-auto">
+					<table class="num w-full text-sm md:min-w-130">
+						<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Coin</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Price</th><th scope="col" class="px-3 py-2.5 text-right font-normal">From peg</th><th scope="col" class="px-3 py-2.5 text-right font-normal">{data.local} spread</th><th scope="col" class="hidden px-4 py-2.5 text-right font-normal md:table-cell md:px-6">Exchanges</th></tr></thead>
+						<tbody>
+							{#each d.peers as c (c.symbol)}
+								<tr class="border-t border-line-soft {c.symbol === f.symbol ? 'bg-accent-soft' : 'hover:bg-surface-2'}">
+									<td class="px-4 py-3 md:px-6"><a href="/stablecoins/{c.symbol.toLowerCase()}" class="hover:text-accent-fg"><span class="label text-[11px]!">{c.display}</span></a>{#if c.type}<span class="ml-2 hidden text-[11px] text-muted md:inline">{c.type}</span>{/if}</td>
+									<td class="px-3 py-3 text-right">{c.price !== null ? usd(c.price, 4) : '—'}</td>
+									<td class="px-3 py-3 text-right text-muted">{pct(c.deviation)}</td>
+									<td class="px-3 py-3 text-right">{money(c.spread, data.local)}</td>
+									<td class="hidden px-4 py-3 text-right md:table-cell md:px-6">{c.exchanges ?? '—'}</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+			</section>
+		{/if}
 	</div>
 
 	{#if d.markets.length}
@@ -196,25 +239,25 @@
 
 	<div class="lg:hidden">{@render aboutCard('ab-h-m')}</div>
 
-	{#if d.peers.length > 1}
-		<section class="card overflow-hidden" aria-labelledby="cm-h">
-			<div class="px-4 py-4.5 md:px-6"><h2 id="cm-h" class="text-lg">{f.display} vs other dollar stablecoins</h2><p class="mt-1 text-[13px] text-muted">Spread and exchange count are for {meta.country}.</p></div>
-			<div class="overflow-x-auto">
-				<table class="num w-full text-sm md:min-w-130">
-					<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Coin</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Price</th><th scope="col" class="px-3 py-2.5 text-right font-normal">From peg</th><th scope="col" class="px-3 py-2.5 text-right font-normal">{data.local} spread</th><th scope="col" class="hidden px-4 py-2.5 text-right font-normal md:table-cell md:px-6">Exchanges</th></tr></thead>
-					<tbody>
-						{#each d.peers as c (c.symbol)}
-							<tr class="border-t border-line-soft {c.symbol === f.symbol ? 'bg-accent-soft' : 'hover:bg-surface-2'}">
-								<td class="px-4 py-3 md:px-6"><a href="/stablecoins/{c.symbol.toLowerCase()}" class="hover:text-accent-fg"><span class="label text-[11px]!">{c.display}</span></a>{#if c.type}<span class="ml-2 hidden text-[11px] text-muted md:inline">{c.type}</span>{/if}</td>
-								<td class="px-3 py-3 text-right">{c.price !== null ? usd(c.price, 4) : '—'}</td>
-								<td class="px-3 py-3 text-right text-muted">{pct(c.deviation)}</td>
-								<td class="px-3 py-3 text-right">{money(c.spread, data.local)}</td>
-								<td class="hidden px-4 py-3 text-right md:table-cell md:px-6">{c.exchanges ?? '—'}</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
+
+	{#if d.news.length}
+		<section aria-labelledby="nw-h" class="flex flex-col gap-4">
+			<div class="flex items-end justify-between gap-3">
+				<h2 id="nw-h" class="text-xl tracking-[-0.01em] md:text-2xl">Latest <span class="text-accent">{f.display}</span> news</h2>
+				{#if d.coingeckoUrl}<a href="{d.coingeckoUrl}#news" target="_blank" rel="noopener nofollow" class="text-[13px] text-accent-fg underline">More on CoinGecko</a>{/if}
 			</div>
+			<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+				{#each d.news as n (n.url + n.title)}
+					<a href={n.url} target="_blank" rel="noopener nofollow" class="card group flex gap-3.5 p-3.5 hover:bg-surface-2">
+						{#if n.image}<img src={n.image} alt="" loading="lazy" class="h-18 w-24 shrink-0 rounded-lg object-cover" />{/if}
+						<span class="flex min-w-0 flex-col gap-1.5">
+							<span class="line-clamp-3 text-sm leading-snug group-hover:text-accent-fg">{n.title}</span>
+							<span class="text-[11px] text-muted">{n.source} · {ago(n.date)}</span>
+						</span>
+					</a>
+				{/each}
+			</div>
+			<p class="text-[11px] text-muted">News from CoinGecko. Links open the publisher's site.</p>
 		</section>
 	{/if}
 
