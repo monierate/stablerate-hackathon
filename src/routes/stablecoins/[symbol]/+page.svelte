@@ -19,8 +19,6 @@
 	const dec = (n: number | null) => (!n || n >= 10 ? 2 : n >= 0.1 ? 4 : Math.min(8, 2 + Math.ceil(-Math.log10(Math.abs(n)))));
 	// A $1 peg reads $1.00; a tiny one (cNGN) gets the decimals it needs.
 	const pegDec = (n: number | null) => (n && n < 0.1 ? dec(n) : 2);
-	// The peg chart grows to fill its card when the About card beside it is taller.
-	let chartBox = $state(0);
 
 	// Name with its last word in the accent colour ("Tether USD").
 	const nameHead = $derived(f.name.split(' ').slice(0, -1).join(' '));
@@ -28,11 +26,17 @@
 
 	// Chart: price as candlesticks (with the peg band), or market cap.
 	let view = $state<'Price' | 'Market cap'>('Price');
+	// Line or bar chart, remembered per view: price opens as candlesticks, market cap as a line.
+	let styles = $state<Record<'Price' | 'Market cap', 'Line' | 'Bar'>>({ Price: 'Bar', 'Market cap': 'Line' });
+	const style = $derived(styles[view]);
 	const candleDates = $derived(d.candles.map((c) => c.date));
-	const useCandles = $derived(d.candles.length > 1);
+	const useCandles = $derived(style === 'Bar' && d.candles.length > 1);
 	// Days per candle (1 up to 90 days, 4 beyond), from the spacing of the candles.
 	const candleStep = $derived(useCandles ? Math.max(1, Math.round((Date.parse(candleDates[candleDates.length - 1]) - Date.parse(candleDates[0])) / (candleDates.length - 1) / 86400000)) : 1);
 	const capDates = $derived(d.marketCaps.map((m) => m.date));
+	const capCandleDates = $derived(d.capCandles.map((c) => c.date));
+	const capCandles = $derived(style === 'Bar' && d.capCandles.length > 1);
+	const stepOf = (dates: string[]) => (dates.length > 1 ? Math.max(1, Math.round((Date.parse(dates[dates.length - 1]) - Date.parse(dates[0])) / (dates.length - 1) / 86400000)) : 1);
 
 	// Peg history and health.
 	const dates = $derived(d.pegHistory.map((p) => p.date));
@@ -152,10 +156,10 @@
 		<div class="flex min-w-0 flex-col gap-6">
 			<section class="card flex flex-1 flex-col p-4 md:p-6" aria-labelledby="pg-h">
 				<div class="mb-4 flex flex-col gap-3">
-					<div><h2 id="pg-h" class="text-[17px] md:text-xl">{view === 'Price' ? 'Peg history' : 'Market cap'}</h2><p class="mt-1 text-[13px] text-muted">{#if view === 'Market cap'}{f.display} market cap in US dollars, from CoinGecko. Hover for daily values.{:else}{f.display} price in US dollars{useCandles ? ', one candle per ' + (candleStep > 1 ? `${candleStep} days` : 'day') : ''}.{#if band}{' '}The shaded band is ±0.5% around {usd(d.pegValue, pegDec(d.pegValue))}.{/if} Hover for daily values.{/if}</p></div>
-					<div class="flex flex-wrap items-center gap-2"><Chips options={['Price', 'Market cap'] as const} value={view} label="Chart" onpick={(v) => (view = v)} small cls="px-2! md:h-8! md:px-2.5!" /><span class="hidden h-5 w-px bg-line-strong sm:block" aria-hidden="true"></span><Chips options={['30D', '90D', '1Y', 'ALL']} value={data.range} label="Range" href={(r) => `?range=${r}`} small cls="px-2! md:h-8! md:px-2.5!" /></div>
+					<div><h2 id="pg-h" class="text-[17px] md:text-xl">{view === 'Price' ? 'Peg history' : 'Market cap'}</h2><p class="mt-1 text-[13px] text-muted">{#if view === 'Market cap'}{f.display} market cap in US dollars, from CoinGecko{capCandles ? `, one candle per ${stepOf(capCandleDates) > 1 ? `${stepOf(capCandleDates)} days` : 'day'}` : ''}. Hover for {capCandles ? 'each candle' : 'daily values'}.{:else}{f.display} price in US dollars{useCandles ? ', one candle per ' + (candleStep > 1 ? `${candleStep} days` : 'day') : ''}.{#if band}{' '}The shaded band is ±0.5% around {usd(d.pegValue, pegDec(d.pegValue))}.{/if} Hover for daily values.{/if}</p></div>
+					<div class="flex flex-wrap items-center gap-2"><Chips options={['Price', 'Market cap'] as const} value={view} label="Chart" onpick={(v) => (view = v)} small cls="px-2! md:h-8! md:px-2.5!" /><span class="hidden h-5 w-px bg-line-strong sm:block" aria-hidden="true"></span><div role="group" aria-label="Chart type" class="flex gap-1.5">{#each [['Line', 'chart-line', 'Line chart'], ['Bar', 'chart-candle', 'Candlestick chart']] as [k, icon, name] (k)}<button type="button" aria-pressed={style === k} aria-label={name} title={name} class="btn btn-sm w-11! px-0! md:h-8! md:w-9!" onclick={() => (styles[view] = k as 'Line' | 'Bar')}><Icon name={icon} size={16} /></button>{/each}</div><span class="hidden h-5 w-px bg-line-strong sm:block" aria-hidden="true"></span><Chips options={['30D', '90D', '1Y', 'ALL']} value={data.range} label="Range" href={(r) => `?range=${r}`} small cls="px-2! md:h-8! md:px-2.5!" /></div>
 				</div>
-				<div class="min-h-0 flex-1" bind:clientHeight={chartBox}>{#if view === 'Market cap'}<RateChart dates={capDates} height={Math.max(300, chartBox - 34)} area format={(n) => compact(n)} label="{f.display} market cap in US dollars" series={[{ label: 'Market cap', color: 'var(--chart-buy)', values: d.marketCaps.map((m) => m.value) }]} />{:else if useCandles}<RateChart dates={candleDates} height={Math.max(300, chartBox - 34)} candles={d.candles} band={d.pegValue ? { label: '±0.5% of peg', lo: candleDates.map(() => d.pegValue! * 0.995), hi: candleDates.map(() => d.pegValue! * 1.005) } : undefined} format={(n) => usd(n, dec(n))} label="{f.display} price in US dollars, candlesticks" series={d.pegValue ? [{ label: 'Peg', color: 'var(--chart-ref)', values: candleDates.map(() => d.pegValue), dashed: true }] : []} />{:else}<RateChart {dates} height={Math.max(300, chartBox - 34)} {band} format={(n) => usd(n, dec(n))} label="{f.display} price in US dollars" series={[{ label: 'Price', color: 'var(--chart-buy)', values: prices }, ...(d.pegValue ? [{ label: 'Peg', color: 'var(--chart-ref)', values: dates.map(() => d.pegValue), dashed: true }] : [])]} />{/if}</div>
+				<div class="relative min-h-95 flex-1">{#if view === 'Market cap'}{#if capCandles}<RateChart dates={capCandleDates} fit candles={d.capCandles} format={(n) => compact(n)} label="{f.display} market cap in US dollars, candlesticks" series={[]} />{:else}<RateChart dates={capDates} fit area format={(n) => compact(n)} label="{f.display} market cap in US dollars" series={[{ label: 'Market cap', color: 'var(--chart-buy)', values: d.marketCaps.map((m) => m.value) }]} />{/if}{:else if useCandles}<RateChart dates={candleDates} fit candles={d.candles} band={d.pegValue ? { label: '±0.5% of peg', lo: candleDates.map(() => d.pegValue! * 0.995), hi: candleDates.map(() => d.pegValue! * 1.005) } : undefined} format={(n) => usd(n, dec(n))} label="{f.display} price in US dollars, candlesticks" series={d.pegValue ? [{ label: 'Peg', color: 'var(--chart-ref)', values: candleDates.map(() => d.pegValue), dashed: true }] : []} />{:else}<RateChart {dates} fit {band} format={(n) => usd(n, dec(n))} label="{f.display} price in US dollars" series={[{ label: 'Price', color: 'var(--chart-buy)', values: prices }, ...(d.pegValue ? [{ label: 'Peg', color: 'var(--chart-ref)', values: dates.map(() => d.pegValue), dashed: true }] : [])]} />{/if}</div>
 				{#if view === 'Price' && low && d.pegValue}
 					<p class="mt-3.5 flex items-center gap-2 text-xs text-muted"><span class="h-1.5 w-1.5 shrink-0 rounded-full bg-(--chart-sell)"></span>Lowest in {rangeDays} days: {usd(low.price, dec(low.price))} on {longDate(low.date)} ({pct((low.price / d.pegValue - 1) * 100)}){#if recovery}, back on peg within {recovery} day{recovery === 1 ? '' : 's'}{/if}.</p>
 				{/if}

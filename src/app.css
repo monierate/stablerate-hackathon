@@ -4,6 +4,8 @@
 :root,
 [data-theme='dark'] {
 	color-scheme: dark;
+	--candle-up: #26a69a; /* candlesticks: closed higher / lower */
+	--candle-down: #ef5350;
 	--bg: #000000;
 	--surface: #0d0d0f;
 	--surface-2: #121317;
@@ -31,6 +33,8 @@
 
 [data-theme='light'] {
 	color-scheme: light;
+	--candle-up: #089981;
+	--candle-down: #f23645;
 	--bg: #ffffff;
 	--surface: #f5f8fc;
 	--surface-2: #eef3fa;
