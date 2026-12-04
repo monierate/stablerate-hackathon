@@ -29,7 +29,6 @@
 		id = 'rates'
 	}: { rows: HomeRow[]; local: string; coin: string; coins: string[]; sort?: Sort; id?: string } = $props();
 
-	let kind = $state('All');
 	// Clicking a column header cycles: high to low, low to high, back to default.
 	type Col = 'buy' | 'sell' | 'spread' | 'updated';
 	let col = $state<{ key: Col; dir: 'hl' | 'lh' } | null>(null);
@@ -47,10 +46,9 @@
 	let slid = $state(false); // table scrolled sideways: the exchange column gets an edge
 	let panel = $state(false); // mobile filters
 
-	const kinds = $derived(['All', ...new Set(rows.map((r) => r.kind))]);
 	const filtered = $derived.by(() => {
 		const q = query.trim().toLowerCase();
-		const list = rows.filter((r) => (kind === 'All' || r.kind === kind) && (!q || r.name.toLowerCase().includes(q)));
+		const list = rows.filter((r) => !q || r.name.toLowerCase().includes(q));
 		const by: Record<Sort, (a: HomeRow, b: HomeRow) => number> = {
 			buy: (a, b) => (a.buy ?? Infinity) - (b.buy ?? Infinity),
 			sell: (a, b) => (b.sell ?? -Infinity) - (a.sell ?? -Infinity),
@@ -72,7 +70,7 @@
 	const shown = $derived(filtered.slice(0, count));
 	$effect(() => {
 		// Back to the first batch whenever the filters change.
-		kind; query; sort; col; rows;
+		query; sort; col; rows;
 		count = BATCH;
 	});
 	// Load the next batch once the end of the list is near or above the bottom of
@@ -121,23 +119,11 @@
 	</button>
 {/snippet}
 
-{#snippet typeSelect(cls: string)}
-	<label class="btn btn-sm relative shrink-0 gap-2 font-mono md:text-[11px]! {cls}">
-		<span aria-hidden="true">Type: {kind}</span>
-		<span class="text-muted" aria-hidden="true"><Icon name="chev" size={10} /></span>
-		<select bind:value={kind} aria-label="Exchange type" class="absolute inset-0 cursor-pointer opacity-0">
-			{#each kinds as k (k)}<option value={k}>{k}</option>{/each}
-		</select>
-	</label>
-{/snippet}
-
 <section {id} aria-label="Rates table" class="scroll-mt-6">
 	<!-- Filter bar (desktop) -->
 	<div class="hidden flex-wrap items-center justify-between gap-4 pb-4 md:flex">
 		<div role="group" aria-label="Stablecoin" class="flex flex-wrap items-center gap-2">
 			{@render coinChips('')}
-			<span class="mx-2 h-6 w-px bg-line-strong" aria-hidden="true"></span>
-			{@render typeSelect('')}
 		</div>
 		<div class="flex items-center gap-2">
 			<label class="field h-9! w-56">
@@ -175,7 +161,6 @@
 		<div id="{id}-panel" class="card mt-3 flex flex-col gap-3 p-3 md:hidden">
 			<label class="field"><span class="text-muted"><Icon name="search" size={14} /></span><input type="search" bind:value={query} placeholder="Filter exchanges" aria-label="Filter exchanges" /></label>
 			<div class="flex flex-wrap gap-2">
-				{@render typeSelect('h-11!')}
 				<label class="btn btn-sm relative h-11! gap-2 font-mono">
 					<span aria-hidden="true">{SORTS.find((s) => s.id === sort)?.label}</span><span class="text-muted" aria-hidden="true"><Icon name="chev" size={10} /></span>
 					<select bind:value={sort} onchange={() => (col = null)} aria-label="Sort" class="absolute inset-0 cursor-pointer opacity-0">
