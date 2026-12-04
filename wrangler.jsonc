@@ -19,6 +19,16 @@
 		"TURNSTILE_SITE_KEY": "0x4AAAAAAGfxtfykMwup7fep",
 		"ZOHO_CPAAS_HOST": "cpaas.zoho.com"
 	},
+	// Preview builds of other branches (dev) run `wrangler preview`, which needs
+	// its own settings. Same plain settings as production; preview secrets are set
+	// in the dashboard under Settings → Runtime variables and secrets → Previews.
+	"previews": {
+		"vars": {
+			"COINGECKO_PLAN": "pro",
+			"TURNSTILE_SITE_KEY": "0x4AAAAAAGfxtfykMwup7fep",
+			"ZOHO_CPAAS_HOST": "cpaas.zoho.com"
+		}
+	},
 	// Neon Postgres, reached through Hyperdrive (Storage & databases → Postgres & MySQL).
 	// `localConnectionString` is only used by `npm run preview`; if no database is
 	// running there the site falls back to an in-memory cache. To use another one,

@@ -506,6 +506,67 @@ function toCandles(points: [number, number][], hours: number) {
 		.map(([key, vs]) => ({ date: stamp(key * size, hours < 24), o: vs[0], h: Math.max(...vs), l: Math.min(...vs), c: vs[vs.length - 1] }));
 }
 
+// CoinGecko platform ids → GeckoTerminal network ids and names, in the order
+// we look for liquidity (the chains where stablecoins trade most).
+const DEX_NETWORKS: [platform: string, network: string, name: string][] = [
+	['ethereum', 'eth', 'Ethereum'],
+	['tron', 'tron', 'Tron'],
+	['binance-smart-chain', 'bsc', 'BNB Chain'],
+	['solana', 'solana', 'Solana'],
+	['base', 'base', 'Base'],
+	['arbitrum-one', 'arbitrum', 'Arbitrum'],
+	['polygon-pos', 'polygon_pos', 'Polygon'],
+	['avalanche', 'avax', 'Avalanche'],
+	['optimistic-ethereum', 'optimism', 'Optimism']
+];
+
+export interface DexPool {
+	dex: string;
+	network: string;
+	pair: string;
+	liquidity: number;
+	volume24h: number | null;
+	url: string;
+}
+
+/**
+ * The 5 DEX pools with the most liquidity for a coin, across its main chains
+ * (up to 5), counting only pools whose tokens are both listed on CoinGecko and
+ * that traded at least $50k in the last 24 hours.
+ */
+async function dexPools(detail: realCg.CgCoin | null): Promise<DexPool[]> {
+	const platforms = detail?.detail_platforms ?? {};
+	const chains = DEX_NETWORKS.filter(([p]) => platforms[p]?.contract_address).slice(0, 5);
+	const lists = await Promise.all(
+		chains.map(async ([p, network, name]) => {
+			const address = platforms[p].contract_address!;
+			const res = await cached(k(`cg:pools:${network}:${address}`), TTL.pools, () => cg().tokenPools(network, address)).catch(() => null);
+			if (!res) return [];
+			const dexName = new Map((res.included ?? []).filter((i) => i.type === 'dex').map((i) => [i.id, i.attributes.name ?? i.id]));
+			// Tokens listed on CoinGecko. Pools pairing with an unlisted token are
+			// often fake or have inflated liquidity figures, so they're skipped.
+			const listed = new Set((res.included ?? []).filter((i) => i.type === 'token' && i.attributes.coingecko_coin_id).map((i) => i.id));
+			const real = (pool: realCg.CgPool) =>
+				listed.has(pool.relationships?.base_token?.data?.id ?? '') &&
+				listed.has(pool.relationships?.quote_token?.data?.id ?? '') &&
+				Number(pool.attributes.volume_usd?.h24 ?? 0) >= 50_000;
+			return res.data.filter(real).map((pool) => ({
+				dex: dexName.get(pool.relationships?.dex?.data?.id ?? '') ?? pool.relationships?.dex?.data?.id ?? 'DEX',
+				network: name,
+				pair: pool.attributes.name,
+				liquidity: Number(pool.attributes.reserve_in_usd) || 0,
+				volume24h: pool.attributes.volume_usd?.h24 != null ? Number(pool.attributes.volume_usd.h24) : null,
+				url: `https://www.geckoterminal.com/${network}/pools/${pool.attributes.address}`
+			}));
+		})
+	);
+	return lists
+		.flat()
+		.filter((p) => p.liquidity > 0)
+		.sort((a, b) => b.liquidity - a.liquidity)
+		.slice(0, 5);
+}
+
 /** The coin's social accounts from CoinGecko, as links. */
 function socialLinks(detail: realCg.CgCoin | null): { kind: 'x' | 'telegram' | 'discord' | 'reddit' | 'github' | 'facebook'; url: string }[] {
 	const l = detail?.links;
@@ -593,6 +654,7 @@ export async function stablecoinDetail(symbol: string, local: string, days: numb
 		coingeckoUrl: id ? `https://www.coingecko.com/en/coins/${detail?.web_slug || id}` : null,
 		news: news.filter((n) => n.title && n.url).slice(0, 6).map((n) => ({ title: n.title, url: n.url, image: n.image || null, source: n.source_name, date: n.posted_at })),
 		altBest: quotedHere ? [] : await bestVia(f.symbol),
+		dexPools: await dexPools(detail),
 		pegHistory: peg,
 		// Timestamps are candle close times: label each candle with its start
 		// (a daily candle closing at 00:00 belongs to the day before).
