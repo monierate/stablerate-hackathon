@@ -5,6 +5,156 @@
 			"coingeckoId": "bfusd",
 			"symbol": "BFUSD",
 			"reason": "Binance says it is not a stablecoin: an exchange-only, reward-bearing balance that can't be withdrawn on-chain."
+		},
+		{
+			"coingeckoId": "rai",
+			"symbol": "RAI",
+			"reason": "Not a stablecoin: a floating 'reflex index' that is designed not to hold a peg."
+		},
+		{
+			"coingeckoId": "curve-fi-frax-usdc",
+			"symbol": "CRVFRAX",
+			"reason": "Not a stablecoin: a Curve FRAX/USDC liquidity-pool share."
+		},
+		{
+			"coingeckoId": "re-protocol-reusd",
+			"symbol": "REUSD",
+			"reason": "Not a stablecoin: a yield-bearing token whose value grows above $1."
+		},
+		{
+			"coingeckoId": "reservoir-srusd",
+			"symbol": "SRUSD",
+			"reason": "Not a stablecoin: the savings (yield-bearing) version of Reservoir rUSD."
+		},
+		{
+			"coingeckoId": "moola-celo-dollars",
+			"symbol": "MCUSD",
+			"reason": "Not a stablecoin: an interest-bearing deposit token."
+		},
+		{
+			"coingeckoId": "ynusd-max",
+			"symbol": "YNUSDX",
+			"reason": "Not a stablecoin: a yield vault share."
+		},
+		{
+			"coingeckoId": "terrausd",
+			"symbol": "USTC",
+			"reason": "Collapsed in 2022; no longer holds its peg."
+		},
+		{
+			"coingeckoId": "magic-internet-money",
+			"symbol": "MIM",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "magic-internet-money-arbitrum",
+			"symbol": "MIM",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "magic-internet-money-optimism",
+			"symbol": "MIM",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "resolv-usr",
+			"symbol": "USR",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "usdx-money-usdx",
+			"symbol": "USDX",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "cod3x-usd",
+			"symbol": "CDXUSD",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "precious-metals-usd",
+			"symbol": "PMUSD",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "yu",
+			"symbol": "YU",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "just-stablecoin",
+			"symbol": "USDJ",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "main-street-usd",
+			"symbol": "MSUSD",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "fathom-dollar",
+			"symbol": "FXD",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "usdtez",
+			"symbol": "USDTZ",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "metronome-synth-usd",
+			"symbol": "MSUSD",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "usda-3",
+			"symbol": "USDA",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "usd-somnia",
+			"symbol": "USDSO",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "apxusd",
+			"symbol": "APXUSD",
+			"reason": "Lost its dollar peg."
+		},
+		{
+			"coingeckoId": "binance-usd",
+			"symbol": "BUSD",
+			"reason": "Discontinued: Paxos stopped issuing BUSD in 2023."
+		},
+		{
+			"coingeckoId": "binance-peg-busd",
+			"symbol": "BUSD",
+			"reason": "Discontinued: bridged copy of BUSD, which Paxos stopped issuing in 2023."
+		},
+		{
+			"coingeckoId": "tether-eurt",
+			"symbol": "EURT",
+			"reason": "Discontinued by Tether."
+		},
+		{
+			"coingeckoId": "fei-usd",
+			"symbol": "FEI",
+			"reason": "Shut down in 2022."
+		},
+		{
+			"coingeckoId": "stablr-euro",
+			"symbol": "EURR",
+			"reason": "Trades far below its euro peg."
+		},
+		{
+			"coingeckoId": "klaytn-dai",
+			"symbol": "KDAI",
+			"reason": "Bridged copy of DAI on Klaytn; has lost its peg."
+		},
+		{
+			"coingeckoId": "chain-key-usdt",
+			"symbol": "CKUSDT",
+			"reason": "Wrapped copy of USDT on the Internet Computer."
 		}
 	],
 	"coins": [
