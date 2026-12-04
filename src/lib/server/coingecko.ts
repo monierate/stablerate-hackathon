@@ -22,7 +22,7 @@ async function get<T>(path: string, params: Record<string, string | number | und
 	const url = new URL(b.url + path);
 	for (const [k, v] of Object.entries(params)) if (v !== undefined) url.searchParams.set(k, String(v));
 	const headers: Record<string, string> = { accept: 'application/json' };
-	if (COINGECKO_API_KEY) headers[b.header] = COINGECKO_API_KEY;
+	if (COINGECKO_API_KEY) headers[b.header] = COINGECKO_API_KEY.trim();
 	const res = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
 	if (!res.ok) throw new Error(`coingecko ${path} ${res.status}`);
 	return res.json() as Promise<T>;

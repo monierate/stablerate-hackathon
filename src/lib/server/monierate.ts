@@ -24,7 +24,7 @@ async function get<T>(path: string, params: Record<string, string | number | und
 	const headers: Record<string, string> = { accept: 'application/json' };
 	if (auth) {
 		if (!MONIERATE_API_KEY) throw new MonierateError('missing_api_key', 401, 'MONIERATE_API_KEY is not set');
-		headers.api_key = MONIERATE_API_KEY;
+		headers.api_key = MONIERATE_API_KEY.trim();
 	}
 	const res = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
 	const body = await res.json().catch(() => null);
