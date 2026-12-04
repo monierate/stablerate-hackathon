@@ -30,6 +30,27 @@ Pages only call `src/lib/server/data.ts`, which caches every upstream response (
 
 Cache lifetimes are in `TTL` in `src/lib/server/cache.ts`. Monierate bills per request (history per day returned), so change them with care.
 
+## Reviewing stablecoins
+
+The directory lists our profiles in `src/lib/data/stablecoins.json` plus everything in CoinGecko's "stablecoins" category, which also contains coins that aren't stablecoins or no longer work. When reviewing (adding a profile, or checking that listed coins are still active and holding their peg), check each coin against these sources:
+
+| Source | Use it for |
+|---|---|
+| [DeFiLlama Stablecoins](https://defillama.com/stablecoins) | Supply, peg, and tokens that have ended |
+| [Pharos Stablecoin Registry](https://pharos.watch) | Project status, risk classification, and failed stablecoins (its "cemetery") |
+| [CoinGecko](https://www.coingecko.com/en/categories/stablecoins) | Market prices and trading activity |
+| [CoinMarketCap](https://coinmarketcap.com/view/stablecoin/) | Market capitalization and exchange listings |
+| [Sharpe Terminal](https://www.sharpe.ai/stablecoins) | Peg deviation |
+
+A coin is taken off the site by adding its CoinGecko id, symbol and reason to `excluded` in `stablecoins.json` (it then disappears from the directory, comparisons and its own page). Exclude coins that:
+
+- aren't stablecoins (exchange-only balances, yield-bearing or savings tokens, liquidity-pool shares, floating "stable assets");
+- have collapsed or lost their peg with no recovery;
+- were discontinued or shut down by the issuer;
+- are bridged or wrapped copies of another stablecoin.
+
+Profiles get an attestation link to the issuer's own reserve or attestation page, opened and checked by hand.
+
 ## Ads
 
 Booked ads go in `src/lib/data/ads.json` (slot, brand, text, link, optional banner images in `static/ads/`, start and end dates). Slots: `sticky-header`, `sponsored-link`, `banner-home-top`, `banner-home-bottom`, `banner-converter-top`, `banner-converter-bottom`. Add `?ad=<slot>` to a page URL to preview a slot with a sample ad; the Advertise page links to each preview.
