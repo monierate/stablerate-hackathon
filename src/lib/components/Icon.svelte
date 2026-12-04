@@ -14,8 +14,7 @@
 		check: '<path d="m5 12 5 5 9-10"/>',
 		info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
 		'chart-line': '<path d="M3 17l5-6 4 3 4-6 5 5"/><path d="M3 21h18"/>',
-		'chart-candle': '<path d="M7 3v18M17 3v18"/><rect x="5" y="7" width="4" height="8" rx="0.5"/><rect x="15" y="10" width="4" height="6" rx="0.5"/>',
-		'chart-bar': '<path d="M3 21h18"/><path d="M6 17v-5M10 17V8M14 17v-7M18 17V5"/>'
+		'chart-candle': '<path d="M7 3v18M17 3v18"/><rect x="5" y="7" width="4" height="8" rx="0.5"/><rect x="15" y="10" width="4" height="6" rx="0.5"/>'
 	};
 </script>
 

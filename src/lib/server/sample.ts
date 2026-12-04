@@ -279,6 +279,14 @@ export const coingecko = {
 			type: 'news',
 			source_name: ['CoinDesk', 'The Block', 'Decrypt'][i % 3]
 		})),
+	marketChartHourly: async (id: string, days: number) => {
+		const r = rng('mch' + id);
+		const n = Math.min(90, days) * 24;
+		const now = Date.now();
+		let v = 1.5e11;
+		const market_caps: [number, number][] = Array.from({ length: n }, (_, i) => [now - (n - i) * 3600000, (v *= 1 + (r() - 0.48) * 0.002)]);
+		return { prices: market_caps.map(([t]) => [t, 1] as [number, number]), market_caps };
+	},
 	marketChart: async (id: string, days: number) => {
 		const r = rng('mc' + id);
 		const now = Date.now();

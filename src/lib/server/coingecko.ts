@@ -101,6 +101,14 @@ export const marketChart = (id: string, days: number) =>
 		interval: 'daily'
 	});
 
+/** Hourly prices and market caps (up to 90 days), for building market-cap candles. */
+export const marketChartHourly = (id: string, days: number) =>
+	get<{ prices: [number, number][]; market_caps: [number, number][] }>(`/coins/${id}/market_chart`, {
+		vs_currency: 'usd',
+		days: Math.min(90, days),
+		interval: base().header === 'x-cg-pro-api-key' ? 'hourly' : undefined
+	});
+
 /** Latest news about one coin. Only paid plans have this endpoint; Demo keys get an empty list. */
 export const news = (id: string, perPage = 6) =>
 	base().header === 'x-cg-pro-api-key' ? get<CgNews[]>('/news', { coin_id: id, type: 'news', per_page: perPage }) : Promise.resolve([] as CgNews[]);

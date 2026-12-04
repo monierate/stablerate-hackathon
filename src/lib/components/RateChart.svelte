@@ -1,8 +1,8 @@
 <script lang="ts">
 	/**
 	 * Line chart with optional shaded band, dashed reference series and a hover
-	 * crosshair, or candlesticks (`candles`, one per date) drawn under the series,
-	 * or columns (`bars`: the first solid series drawn as one bar per date).
+	 * crosshair, or candlesticks (`candles`, one per date) drawn under the series
+	 * with an open/high/low/close legend and a dotted line at the latest close.
 	 * One y-axis only (design.md → Charts). Axis labels are HTML.
 	 */
 	import { longDate, shortDate } from '#lib/format.ts';
@@ -18,7 +18,7 @@
 		label,
 		area = false,
 		candles,
-		bars = false
+		fit = false
 	}: {
 		dates: string[];
 		series: Series[];
@@ -28,8 +28,16 @@
 		label: string;
 		area?: boolean;
 		candles?: Candle[];
-		bars?: boolean;
+		/** Fill the parent, which must be positioned and given a height (`height` is ignored). */
+		fit?: boolean;
 	} = $props();
+
+	// In `fit` mode the chart sits absolutely inside its parent, so its own size
+	// never feeds back into the space it measures.
+	let avail = $state(0);
+	let legendH = $state(0);
+	let axisH = $state(0);
+	const plotH = $derived(fit && avail ? Math.max(120, avail - legendH - axisH - 4) : height);
 
 	let width = $state(600);
 	let hover = $state<number | null>(null);
@@ -49,7 +57,7 @@
 		return { lo, hi };
 	});
 	const x = (i: number) => (n <= 1 ? width / 2 : (i / (n - 1)) * width);
-	const y = (v: number) => height - ((v - range.lo) / (range.hi - range.lo)) * height;
+	const y = (v: number) => plotH - ((v - range.lo) / (range.hi - range.lo)) * plotH;
 
 	function path(vals: (number | null)[]) {
 		let d = '';
@@ -78,6 +86,18 @@
 		return `M${x(idx[0])} ${base}` + idx.map((i) => `L${x(i).toFixed(1)} ${y(vals[i]!).toFixed(1)}`).join('') + `L${x(idx[idx.length - 1])} ${base}Z`;
 	}
 
+	// Candle legend (top left): the hovered candle, or the latest one; change is
+	// against the previous candle's close.
+	const shown = $derived(candles?.length ? Math.min(hover ?? candles.length - 1, candles.length - 1) : -1);
+	const legend = $derived.by(() => {
+		if (!candles || shown < 0) return null;
+		const c = candles[shown];
+		const prev = shown > 0 ? candles[shown - 1].c : c.o;
+		const diff = c.c - prev;
+		return { c, diff, pct: prev ? (diff / prev) * 100 : 0, up: diff >= 0 };
+	});
+	const last = $derived(candles?.length ? candles[candles.length - 1] : null);
+
 	// Candle body width: most of the gap between days, within sensible bounds.
 	const bodyW = $derived(n > 1 ? Math.max(1, Math.min(14, (width / (n - 1)) * 0.6)) : 8);
 
@@ -96,18 +116,27 @@
 	}
 </script>
 
+<div class={fit ? 'absolute inset-0' : ''} bind:clientHeight={avail}>
 {#if n < 2}
-	<p class="flex items-center justify-center text-sm text-muted" style="height: {height}px">Not enough history yet for this pair.</p>
+	<p class="flex items-center justify-center text-sm text-muted" style="height: {plotH}px">Not enough history yet for this pair.</p>
 {:else}
+	{#if legend}
+		{@const tone = legend.up ? 'text-(--candle-up)' : 'text-(--candle-down)'}
+		<p bind:offsetHeight={legendH} class="num -mt-1 mb-2 flex min-h-9 flex-wrap content-start items-baseline gap-x-3 gap-y-0.5 text-xs sm:min-h-5" aria-live="polite">
+			{#each [['O', legend.c.o], ['H', legend.c.h], ['L', legend.c.l], ['C', legend.c.c]] as [k, v] (k)}<span><span class="text-muted">{k}</span> <span class={tone}>{format(v as number)}</span></span>{/each}
+			<span class={tone}>{legend.diff >= 0 ? '+' : '−'}{format(Math.abs(legend.diff))} ({legend.diff >= 0 ? '+' : '−'}{Math.abs(legend.pct).toFixed(2)}%)</span>
+			{#if hover !== null}<span class="text-muted">{longDate(dates[hover])}</span>{/if}
+		</p>
+	{/if}
 	<div class="flex gap-2">
-		<div class="num flex w-14 shrink-0 flex-col justify-between text-right font-mono text-[9px] tracking-[0.16em] text-muted md:w-16" style="height: {height}px" aria-hidden="true">
+		<div class="num flex w-14 shrink-0 flex-col justify-between text-right font-mono text-[9px] tracking-[0.16em] text-muted md:w-16" style="height: {plotH}px" aria-hidden="true">
 			{#each yTicks as t, i (i)}<span>{format(t)}</span>{/each}
 		</div>
 		<div class="min-w-0 flex-1">
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 			<div
 				class="relative touch-pan-y outline-none"
-				style="height: {height}px"
+				style="height: {plotH}px"
 				bind:clientWidth={width}
 				onpointermove={move}
 				onpointerleave={() => (hover = null)}
@@ -116,37 +145,28 @@
 				role="img"
 				aria-label={label}
 			>
-				<svg {width} {height} class="block overflow-visible">
+				<svg {width} height={plotH} class="block overflow-visible">
 					{#each [0, 1, 2, 3, 4] as k (k)}
-						<path d="M0 {(k * height) / 4}H{width}" stroke="var(--chart-grid)" />
+						<path d="M0 {(k * plotH) / 4}H{width}" stroke="var(--chart-grid)" />
 					{/each}
 					{#if band}<path d={bandPath(band.lo, band.hi)} fill="var(--chart-band)" />{/if}
 					{#if candles}
 						{#each candles as c, i (i)}
 							{@const up = c.c >= c.o}
 							{@const top = y(Math.max(c.o, c.c))}
-							<g stroke={up ? 'var(--up)' : 'var(--down)'} fill={up ? 'var(--up)' : 'var(--down)'}>
+							<g stroke={up ? 'var(--candle-up)' : 'var(--candle-down)'} fill={up ? 'var(--candle-up)' : 'var(--candle-down)'}>
 								<path d="M{x(i).toFixed(1)} {y(c.h).toFixed(1)}V{y(c.l).toFixed(1)}" stroke-width="1" />
 								<rect x={x(i) - bodyW / 2} y={top} width={bodyW} height={Math.max(1, y(Math.min(c.o, c.c)) - top)} stroke="none" />
 							</g>
 						{/each}
+						{#if last}<path d="M0 {y(last.c).toFixed(1)}H{width}" stroke={last.c >= last.o ? 'var(--candle-up)' : 'var(--candle-down)'} stroke-width="1" stroke-dasharray="1 3" />{/if}
 					{/if}
-					{#if bars}
-						{@const s = series.find((x) => !x.dashed)}
-						{#if s}
-							{#each s.values as v, i (i)}
-								{#if v !== null && isFinite(v)}
-									<rect x={x(i) - bodyW / 2} y={y(v)} width={bodyW} height={Math.max(1, height - y(v))} fill={s.color} fill-opacity={hover === i ? 1 : 0.75} rx="1" />
-								{/if}
-							{/each}
-						{/if}
-					{/if}
-					{#each series.filter((s) => !bars || s.dashed) as s (s.label)}
+					{#each series as s (s.label)}
 						{#if area && !s.dashed}<path d={areaPath(s.values)} fill={s.color} fill-opacity="0.12" />{/if}
 						<path d={path(s.values)} fill="none" stroke={s.color} stroke-width={s.dashed ? 1.5 : 2} stroke-dasharray={s.dashed ? '4 4' : undefined} stroke-linejoin="round" />
 					{/each}
 					{#if hover !== null}
-						<path d="M{x(hover)} 0V{height}" stroke="var(--muted)" stroke-opacity="0.6" />
+						<path d="M{x(hover)} 0V{plotH}" stroke="var(--muted)" stroke-opacity="0.6" />
 						{#each series as s (s.label)}
 							{#if s.values[hover] !== null && s.values[hover] !== undefined}
 								<circle cx={x(hover)} cy={y(s.values[hover]!)} r="4" fill={s.color} stroke="var(--surface)" stroke-width="2" />
@@ -154,18 +174,12 @@
 						{/each}
 					{/if}
 				</svg>
-				{#if hover !== null}
+				{#if hover !== null && !candles}
 					<div
 						class="card pointer-events-none absolute top-2 z-10 min-w-40 rounded-lg! px-3 py-2.5 text-xs"
 						style={x(hover) > width * 0.6 ? `right: ${width - x(hover) + 10}px` : `left: ${x(hover) + 10}px`}
 					>
 						<p class="label mb-1.5 text-[9px]! text-muted">{longDate(dates[hover])}</p>
-						{#if candles?.[hover]}
-							{@const c = candles[hover]}
-							{#each [['Open', c.o], ['High', c.h], ['Low', c.l], ['Close', c.c]] as [k, v] (k)}
-								<p class="flex justify-between gap-4 py-0.5"><span>{k}</span><span class="num">{format(v as number)}</span></p>
-							{/each}
-						{/if}
 						{#each series as s (s.label)}
 							<p class="flex justify-between gap-4 py-0.5">
 								<span class="inline-flex items-center gap-1.5"><span class="h-0.5 w-2.5" style="background: {s.color}"></span>{s.label}</span>
@@ -178,9 +192,10 @@
 					</div>
 				{/if}
 			</div>
-			<div class="flex justify-between pt-2 font-mono text-[9px] tracking-[0.16em] text-muted uppercase" aria-hidden="true">
+			<div bind:offsetHeight={axisH} class="flex justify-between pt-2 font-mono text-[9px] tracking-[0.16em] text-muted uppercase" aria-hidden="true">
 				{#each xTicks as t, i (i)}<span>{shortDate(t)}</span>{/each}
 			</div>
 		</div>
 	</div>
 {/if}
+</div>
