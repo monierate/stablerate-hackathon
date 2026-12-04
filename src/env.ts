@@ -14,5 +14,7 @@ export const variables = defineEnvVars({
 	MAIL_FROM: { schema: (input) => input },
 	MAILGUN_API_KEY: { schema: (input) => input },
 	MAILGUN_DOMAIN: { schema: (input) => input },
-	MAILGUN_REGION: { schema: (input) => input }
+	MAILGUN_REGION: { schema: (input) => input },
+	ZOHO_CPAAS_API_KEY: { schema: (input) => input },
+	ZOHO_CPAAS_HOST: { schema: (input) => input }
 });
