@@ -25,10 +25,9 @@
 		local,
 		coin,
 		coins,
-		all,
 		sort = $bindable('buy'),
 		id = 'rates'
-	}: { rows: HomeRow[]; local: string; coin: string; coins: string[]; all: boolean; sort?: Sort; id?: string } = $props();
+	}: { rows: HomeRow[]; local: string; coin: string; coins: string[]; sort?: Sort; id?: string } = $props();
 
 	let kind = $state('All');
 	// Clicking a column header cycles: high to low, low to high, back to default.
@@ -103,9 +102,9 @@
 
 {#snippet coinChips(cls: string)}
 	{#if coins.length > 1}
-		{#each ['all', ...coins] as c (c)}
-			{@const on = c === 'all' ? all : !all && c === coin}
-			<a href={coinHref(c)} data-sveltekit-reset="false" aria-current={on ? 'true' : undefined} class="btn btn-sm shrink-0 font-mono md:text-[11px]! {cls} {on ? 'btn-on' : ''}">{c === 'all' ? 'All' : displayCoin(c)}</a>
+		{#each coins as c (c)}
+			{@const on = c === coin}
+			<a href={coinHref(c)} data-sveltekit-reset="false" aria-current={on ? 'true' : undefined} class="btn btn-sm shrink-0 font-mono md:text-[11px]! {cls} {on ? 'btn-on' : ''}">{displayCoin(c)}</a>
 		{/each}
 	{:else}
 		<span class="btn btn-sm btn-on font-mono md:text-[11px]! {cls}">{displayCoin(coin)}</span>

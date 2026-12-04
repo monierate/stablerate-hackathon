@@ -14,7 +14,7 @@
 	const meta = $derived(currencyMeta(data.local));
 	const coin = $derived(displayCoin(data.coin));
 	const coins = $derived(data.coverage.coinsByLocal[data.local] ?? [data.coin]);
-	const coinWord = $derived(data.all ? 'stablecoin' : coin);
+	const coinWord = $derived(coin);
 	const localWord = $derived.by(() => {
 		const w = meta.name.split(' ').pop() ?? meta.name;
 		return w[0].toUpperCase() + w.slice(1);
@@ -110,7 +110,7 @@
 					{#each c.rows as { r, value, chg } (r.coin + r.code)}
 						<a href="/exchanges/{r.code}?coin={r.coin}&cur={data.local}" class="num flex items-center gap-2.5 border-t border-line-soft py-2.5 text-[13px] hover:text-accent-fg">
 							<ProviderIcon src={r.icon} name={r.name} size={22} />
-							<span class="min-w-0 flex-1 truncate">{r.name}{#if data.all}<span class="ml-1.5 text-[10px] text-accent-fg">{displayCoin(r.coin)}</span>{/if}</span>
+							<span class="min-w-0 flex-1 truncate">{r.name}</span>
 							<span>{money(value, data.local)}</span>
 							<span class="min-w-13 text-right text-[11px] {tone(chg)}">{chg === null ? '—' : change(chg)}</span>
 						</a>
@@ -123,7 +123,7 @@
 	{/if}
 
 	<div class="mt-8 md:mt-12">
-		<RatesTable rows={data.rows} local={data.local} coin={data.coin} {coins} all={data.all} bind:sort />
+		<RatesTable rows={data.rows} local={data.local} coin={data.coin} {coins} bind:sort />
 	</div>
 
 	<!-- FAQ -->
