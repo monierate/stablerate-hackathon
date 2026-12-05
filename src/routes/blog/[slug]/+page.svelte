@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { marketPath } from '#lib/markets.ts';
 	import Seo from '#lib/components/Seo.svelte';
 	import { ORGANIZATION, canonical } from '#lib/seo.ts';
 	// Article, as on the Article / Article-mobile boards.
@@ -126,7 +125,7 @@
 			<div class="prose-sr">{@html parts[1]}</div>
 			<p class="mt-6 flex flex-col gap-1 text-[15px]">
 				<a href="/?coin={data.coin}&cur={data.local}" class="underline">See today's {coin}/{data.local} rates</a>
-				<a href={marketPath(data.coin, data.local)} class="underline">Open the {coin}/{data.local} market</a>
+				<a href="/charts?coin={data.coin}&market={data.local}" class="underline">Open the {coin}/{data.local} chart</a>
 			</p>
 		</article>
 		<div class="hidden lg:block"></div>

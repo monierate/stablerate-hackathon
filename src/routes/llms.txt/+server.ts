@@ -1,6 +1,5 @@
 import { coverage, stablecoinDirectory } from '#lib/server/data.ts';
 import { canonical } from '#lib/seo.ts';
-import { marketPath } from '#lib/markets.ts';
 import { currencyMeta, DEFAULT_COIN, DEFAULT_CURRENCY } from '#lib/currencies.ts';
 import { displayCoin } from '#lib/coins.ts';
 import { posts } from '#lib/server/blog.ts';
@@ -13,13 +12,13 @@ export async function GET() {
 	const cov = await coverage();
 	const coins = await stablecoinDirectory(DEFAULT_CURRENCY).catch(() => []);
 	const home = (coin: string, local: string) => canonical('/', { cur: local === DEFAULT_CURRENCY && coin === DEFAULT_COIN ? null : local, coin: coin === DEFAULT_COIN ? null : coin });
-	const market = (coin: string, local: string) => canonical(marketPath(coin, local));
+	const charts = (coin: string, local: string) => canonical('/charts', { market: local === DEFAULT_CURRENCY ? null : local, coin: coin === DEFAULT_COIN ? null : coin });
 
 	const markets = cov.locals
 		.flatMap((local) =>
 			(cov.coinsByLocal[local] ?? []).map((coin) => {
 				const m = currencyMeta(local);
-				return `- [${displayCoin(coin)} to ${m.name} (${local}) live rate, ${m.country}](${home(coin, local)}): buy and sell prices on every exchange and P2P market, updated every 2 minutes. [${displayCoin(coin)}/${local} market](${market(coin, local)})`;
+				return `- [${displayCoin(coin)} to ${m.name} (${local}) live rate, ${m.country}](${home(coin, local)}): buy and sell prices on every exchange and P2P market, updated every 2 minutes. [${displayCoin(coin)}/${local} chart](${charts(coin, local)})`;
 			})
 		)
 		.join('\n');
@@ -43,7 +42,7 @@ Developers can get the same real-time stablecoin price data by API: [Stablerate 
 ## Tools
 
 - [Stablecoin converter](${canonical('/converter')}): convert between stablecoins, 50+ local currencies and BTC at the real-time rate, with what each exchange would actually pay. Pages like ${canonical('/converter/1000-usdt-to-ngn')}.
-- [Stablecoin markets and research](${canonical('/markets')}): price history, premium over the official or mid-market rate, spreads, volatility and exchange comparison for each market.
+- [Stablecoin charts and research](${canonical('/charts')}): price history, premium over the official or mid-market rate, spreads, volatility and exchange comparison for each market.
 - [Crypto Fear & Greed Index](${canonical('/fear-and-greed')}): Stablerate's own daily 0–100 score of crypto market mood, from Bitcoin volatility, market momentum and volume, stablecoin dominance (CoinGecko) and local USDT premiums and spreads (Monierate), with its history and what each mood has meant for stablecoins. Updated once a day on the site; the method is published on the page.
 - [Every stablecoin](${canonical('/stablecoins')}): live price, peg health, issuer, market cap and where to buy each stablecoin.
 

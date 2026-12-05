@@ -9,7 +9,7 @@
 	const tabs = [
 		{ href: '/', label: 'Rates', icon: 'list-details' },
 		{ href: '/converter', label: 'Convert', icon: 'arrows-exchange' },
-		{ href: '/markets', label: 'Markets', icon: 'chart-line' },
+		{ href: '/charts', label: 'Charts', icon: 'chart-line' },
 		{ href: '/stablecoins', label: 'Stables', icon: 'coin' }
 	];
 	const more = [
@@ -21,8 +21,8 @@
 
 	const path = $derived(page.url.pathname);
 	const under = (href: string) => path === href || path.startsWith(href + '/');
-	// Same rule as the header: Fear & Greed sits under Markets.
-	const active = (href: string) => (href === '/' ? path === '/' : under(href) || (href === '/markets' && under('/fear-and-greed')));
+	// Same rule as the header: Fear & Greed sits under Charts.
+	const active = (href: string) => (href === '/' ? path === '/' : under(href) || (href === '/charts' && under('/fear-and-greed')));
 	const inMore = $derived(more.some((m) => under(m.href)));
 
 	let open = $state(false);

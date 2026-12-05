@@ -15,11 +15,6 @@ export function setQuery(params: Record<string, string | null>) {
 	replaceState(url, page.state);
 }
 
-/** Replaces the whole address (path and query) without a history entry. */
-export function setUrl(href: string) {
-	replaceState(new URL(href, page.url.href), page.state);
-}
-
 /** Saves a preference cookie the server reads (same as a ?coin= / ?cur= link would). */
 export function savePref(name: 'coin' | 'cur', value: string) {
 	document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=31536000; samesite=lax`;

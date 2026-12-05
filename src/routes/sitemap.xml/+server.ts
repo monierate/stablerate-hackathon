@@ -2,18 +2,17 @@ import { board, coverage, stablecoinDirectory } from '#lib/server/data.ts';
 import { posts } from '#lib/server/blog.ts';
 import { slugFor } from '#lib/convert.ts';
 import { canonical } from '#lib/seo.ts';
-import { marketPath } from '#lib/markets.ts';
 import { DEFAULT_COIN, DEFAULT_CURRENCY } from '#lib/currencies.ts';
 
 // sitemap.xml for search engines (submit https://stablerate.co/sitemap.xml in
 // Google Search Console). Lists every page worth finding: the main pages, each
 // stablecoin, each exchange quoting a stablecoin pair (banks and FX-only
 // providers have no page worth finding), each blog post, and the converter page for every
-// pair exchanges quote (both ways, for 1 unit), plus the homepage (?cur= with ?coin=)
-// and the market page (/markets/COIN-MARKET) for every market and coin. Each address is
+// pair exchanges quote (both ways, for 1 unit), plus the homepage and charts
+// for every market and coin (?cur= / ?market= with ?coin=). Each address is
 // written exactly as that page's canonical link (#lib/seo.ts), so the two agree.
 // Other query strings (?range=) are views of the same pages and left out.
-const STATIC = ['/', '/converter', '/markets', '/fear-and-greed', '/stablecoins', '/blog', '/api', '/advertise', '/list-your-platform'];
+const STATIC = ['/', '/converter', '/charts', '/fear-and-greed', '/stablecoins', '/blog', '/api', '/advertise', '/list-your-platform'];
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -35,12 +34,12 @@ export async function GET() {
 	for (const c of coins) add(`/stablecoins/${encodeURIComponent(c.symbol.toLowerCase())}`);
 	for (const code of exchanges) add(`/exchanges/${encodeURIComponent(code)}`);
 	for (const p of posts()) add(`/blog/${encodeURIComponent(p.slug)}`, p.date);
-	// Every market and coin: the homepage's rate table and the market page.
+	// Every market and coin: the homepage's rate table and the charts.
 	for (const local of cov.locals) {
 		for (const coin of [...(cov.coinsByLocal[local] ?? []), ...(cov.otherCoinsByLocal?.[local] ?? [])]) {
 			const home = local === DEFAULT_CURRENCY && coin === DEFAULT_COIN;
 			addUrl(canonical('/', { cur: home ? null : local, coin: coin === DEFAULT_COIN ? null : coin }));
-			if ((cov.coinsByLocal[local] ?? []).includes(coin)) addUrl(canonical(marketPath(coin, local)));
+			if ((cov.coinsByLocal[local] ?? []).includes(coin)) addUrl(canonical('/charts', { market: local === DEFAULT_CURRENCY ? null : local, coin: coin === DEFAULT_COIN ? null : coin }));
 		}
 	}
 	for (const [coin, locals] of Object.entries(cov.localsByCoin)) {
