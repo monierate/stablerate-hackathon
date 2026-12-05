@@ -1,6 +1,6 @@
 <script lang="ts">
 	// "Share this list" (the Watermark & share boards): draws an image of the top
-	// five rows with the Stablerate logo, the date and time and our link, shows it
+	// 15 rows (SHARE_ROWS) with the Stablerate logo, the date and time and our link, shows it
 	// as the preview, and offers Save image · Share (the device's share sheet) ·
 	// Copy link. A pop-up on desktop, a sheet from the bottom on mobile.
 	import type { HomeRow } from '#lib/types.ts';
@@ -8,6 +8,9 @@
 	import { LOGO_PATHS, LOGO_VIEWBOX } from '#lib/logo.ts';
 	import { SITE } from '#lib/seo.ts';
 	import Icon from './Icon.svelte';
+
+	// How many platforms the shared image lists.
+	const SHARE_ROWS = 15;
 
 	let {
 		open = $bindable(false),
@@ -62,7 +65,7 @@
 			const SANS = 'Inter, ui-sans-serif, system-ui, sans-serif';
 			const MONO = "'JetBrains Mono', ui-monospace, monospace";
 			await Promise.all([document.fonts.load(`400 26px Inter`), document.fonts.load(`500 18px Inter`), document.fonts.load(`400 9px 'JetBrains Mono'`)]).catch(() => {});
-			const top = rows.slice(0, 5);
+			const top = rows.slice(0, SHARE_ROWS);
 			const icons = await Promise.all(top.map((r) => (r.icon ? loadImage(r.icon) : Promise.resolve(null))));
 
 			const W = 600, PAD = 28, ROW = 48, S = 2;
@@ -269,13 +272,13 @@
 		<div class="flex items-center justify-between gap-3">
 			<div>
 				<h2 id="share-h" class="text-[17px] tracking-[-0.01em] md:text-xl">Share this list</h2>
-				<p class="mt-1 text-[13px] text-muted">An image of the top five, with our logo and link.</p>
+				<p class="mt-1 text-[13px] text-muted">An image of the top {SHARE_ROWS}, with our logo and link.</p>
 			</div>
 			<button type="button" class="btn w-11! shrink-0 px-0!" aria-label="Close" onclick={() => dialog?.close()}><Icon name="close" size={16} /></button>
 		</div>
-		<div class="mt-4">
+		<div class="mt-4 max-h-[48svh] overflow-y-auto rounded-xl md:max-h-[60svh]">
 			{#if src}
-				<img {src} alt="Stablerate logo, the top five {coinWord} to {localWord} rates, the date and time, and {host}" class="block w-full rounded-xl border border-line" />
+				<img {src} alt="Stablerate logo, the top {SHARE_ROWS} {coinWord} to {localWord} rates, the date and time, and {host}" class="block w-full rounded-xl border border-line" />
 			{:else if failed}
 				<p class="rounded-xl border border-line px-4 py-10 text-center text-sm text-muted">The image couldn't be made in this browser. You can still copy the link.</p>
 			{:else}
