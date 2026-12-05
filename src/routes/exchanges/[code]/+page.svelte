@@ -215,7 +215,7 @@
 	</div>
 	<div class="flex gap-2">
 		{#if data.pairs.length > 1 && c}
-			<Dropdown variant="button" align="right" label="Pair" value="{c.coin}/{c.local}" groups={[{ items: data.pairs.map((x) => ({ value: `${x.coin}/${x.local}`, label: `${displayCoin(x.coin)}/${x.local}`, sub: currencyMeta(x.local).country, icon: x.local })) }]} onpick={(v) => { const [cc, ll] = v.split('/'); choosePair(cc, ll); }} />
+			<Dropdown variant="button" align="right" label="Pair" value="{c.coin}/{c.local}" groups={[{ items: data.pairs.map((x) => ({ value: `${x.coin}/${x.local}`, label: `${displayCoin(x.coin)}/${x.local}`, icon: x.local })) }]} onpick={(v) => { const [cc, ll] = v.split('/'); choosePair(cc, ll); }} />
 		{/if}
 		{#if site}<a href={site} target="_blank" rel="noopener" class="btn btn-cta">Visit {p.name} <Icon name="ext" size={12} /></a>{/if}
 	</div>
