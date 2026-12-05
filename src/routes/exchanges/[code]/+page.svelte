@@ -70,10 +70,6 @@
 	const site = $derived(p.link ?? p.links?.[0]?.url ?? null);
 	const now = Date.now();
 
-	// Ranks among every exchange quoting this pair.
-	const quoting = $derived(b?.providers.length ?? 0);
-	const buyRank = $derived(b && buy ? [...b.providers].filter((r) => r.buy).sort((x, y) => x.buy! - y.buy!).findIndex((r) => r.code === p.code) + 1 : null);
-	const sellRank = $derived(b && sell ? [...b.providers].filter((r) => r.sell).sort((x, y) => y.sell! - x.sell!).findIndex((r) => r.code === p.code) + 1 : null);
 
 	// History (daily, oldest first) and the slices the page needs.
 	const RANGE_DAYS: Record<string, number> = { '7D': 7, '30D': 30, '90D': 90, '1Y': 365 };
@@ -185,7 +181,6 @@
 					{ q: `How often does ${p.name} update its ${coin}/${local} rate?`, a: `Monierate collects ${p.name}'s quotes throughout the day, and Stablerate refreshes them every 2 minutes. The time of the latest quote is shown in the pairs table.` },
 					{ q: `How much is 100 ${coin} on ${p.name}?`, a: `Selling 100 ${coin} on ${p.name} gets you about ${money(sell ? sell * 100 : null, local)}; buying 100 ${coin} costs about ${money(buy ? buy * 100 : null, local)}. Fees are not included.` },
 					{ q: `Which stablecoins does ${p.name} support?`, a: `Stablerate sees ${p.name} quoting ${coins.join(', ')} against local currencies. Check ${p.name} directly for networks and limits.` },
-					{ q: `Is ${p.name} the best place to buy ${coin} in ${meta.country}?`, a: buyRank ? `Right now ${p.name} ranks #${buyRank} of ${quoting} exchanges for buying ${coin} and #${sellRank ?? '—'} for selling. Compare every exchange on today's rates before you trade.` : `Compare every exchange on today's rates before you trade.` },
 					...extras.faq
 				]
 			: extras.faq
