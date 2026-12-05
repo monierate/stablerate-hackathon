@@ -461,33 +461,6 @@ export function splitTicker(ticker: string) {
 	return { coin: base, local: t.slice(base.length) };
 }
 
-// ---------- crypto Fear & Greed (CoinGecko) ----------
-
-export interface FearGreed {
-	value: number;
-	sentiment: realCg.Sentiment;
-	/** The index 1, 7 and 30 days ago (null when CoinGecko has no value). */
-	yesterday: number | null;
-	week: number | null;
-	month: number | null;
-}
-
-/** Today's Fear & Greed Index with a little history, or null if CoinGecko has none. */
-export function fearGreed(): Promise<FearGreed | null> {
-	return cached(k('cg:fng'), TTL.fearGreed, async () => {
-		const [now, hist] = await Promise.all([cg().fearGreedNow(), cg().fearGreedHistory(30).catch(() => [])]);
-		if (!now) return null;
-		// Daily points, oldest first; the last completed day is "yesterday".
-		const at = (daysAgo: number) => {
-			const t = Date.now() - daysAgo * 86400000;
-			let best: [number, number, realCg.Sentiment] | null = null;
-			for (const p of hist) if (p[0] <= t && (!best || p[0] > best[0])) best = p;
-			return best ? best[1] : null;
-		};
-		return { value: now.value, sentiment: now.sentiment, yesterday: at(1), week: at(7), month: at(30) };
-	}).catch(() => null);
-}
-
 // ---------- stablecoin market data (CoinGecko) ----------
 
 /** CoinGecko ids filed under stablecoins that aren't stablecoins (see stablecoins.json → excluded). */
@@ -970,4 +943,25 @@ async function spreadHistory(ticker: string) {
 /** The index with everything the /fear-and-greed page shows (recalculated every 3 hours). */
 export function fearGreedIndex() {
 	return cached(k(`fg:index:${METHOD_VERSION}`), 3 * 3600, async () => computeIndex(await fearGreedRaw()));
+}
+
+/** Today's index and a little history for the homepage card. Never makes the homepage wait for a recalculation: a stale copy is shown while a fresh one is worked out in the background. */
+export async function fearGreedSummary(): Promise<{ value: number; yesterday: number | null; week: number | null; month: number | null } | null> {
+	const key = k(`fg:summary:${METHOD_VERSION}`);
+	const refresh = async () => {
+		const fg = await fearGreedIndex();
+		const L = fg.index.length - 1;
+		if (L < 0) return null;
+		const at = (i: number) => (i >= 0 && fg.index[i] !== null ? Math.round(fg.index[i]!) : null);
+		const v = { value: Math.round(fg.index[L]!), yesterday: at(L - 1), week: at(L - 7), month: at(L - 30) };
+		await cacheSet(key, v);
+		return v;
+	};
+	const hit = await cacheGet<Awaited<ReturnType<typeof refresh>>>(key).catch(() => null);
+	if (hit) {
+		if (Date.now() - hit.at > 3 * 3600 * 1000) later(refresh().catch((e) => console.error('[data] fearGreedSummary', (e as Error).message)));
+		return hit.value;
+	}
+	// First time: wait a little, but never hold the homepage up for long.
+	return Promise.race([refresh(), new Promise<null>((r) => setTimeout(() => r(null), 8000))]).catch(() => null);
 }

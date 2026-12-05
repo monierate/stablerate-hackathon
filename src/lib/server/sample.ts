@@ -283,14 +283,6 @@ export const coingecko = {
 			]
 		};
 	},
-	fearGreedNow: async () => ({ value: 24, sentiment: 'extreme_fear' as CG.Sentiment }),
-	fearGreedHistory: async (days: number): Promise<[number, number, CG.Sentiment][]> => {
-		const r = rng('fg');
-		return Array.from({ length: days }, (_, i) => {
-			const v = Math.round(20 + r() * 50);
-			return [Date.now() - (days - i) * 86400000, v, v <= 30 ? 'extreme_fear' : v <= 45 ? 'fear' : v <= 55 ? 'neutral' : v <= 70 ? 'greed' : 'extreme_greed'];
-		});
-	},
 	news: async (id: string): Promise<CG.CgNews[]> =>
 		Array.from({ length: 6 }, (_, i) => ({
 			title: `Sample headline ${i + 1} about ${id}: the live site shows CoinGecko's news for this coin here`,
