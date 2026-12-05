@@ -41,7 +41,8 @@ export const COINS: CoinFacts[] = coinFile.coins.map((c) => ({
 	reserves: c.reserves,
 	website: c.website,
 	transparency: c.transparency,
-	verified: c.verified
+	verified: c.verified,
+	quotedAsLocal: (c as { quotedAsLocal?: CoinFacts['quotedAsLocal'] }).quotedAsLocal
 }));
 const STABLE = new Set(COINS.map((c) => c.symbol));
 // Longest first, so USDT wins over U and USDGO over USDG.
