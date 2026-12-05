@@ -2,14 +2,11 @@
 // in data.ts. Every formula here is written out in docs/fear-greed-index.md:
 // change the document first, then this file.
 import { INPUTS, METHOD_VERSION, combine, scoreSeries, type InputKey } from '#lib/feargreed.ts';
+import { spreadPct } from '#lib/spread.ts';
 import type { FearGreedRaw } from './data';
 
 /** Days of the index the page can show ("All"). */
 const SHOW_DAYS = 730;
-/** Monierate's spread analysis is a % of the market rate from this date; before it, amounts in local currency. */
-const SPREAD_PCT_FROM = '2026-06-15';
-/** Spreads above this (%) are junk days. */
-const SPREAD_MAX_PCT = 5;
 
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const round = (v: number | null, d: number) => (v === null || !isFinite(v) ? null : Math.round(v * 10 ** d) / 10 ** d);
@@ -66,7 +63,7 @@ export function computeIndex(raw: FearGreedRaw) {
 			const w = windowOf(premium, i, 30, 20);
 			return p !== null && w ? p - mean(w) : null;
 		});
-		const spread = m.spread.map((v, i) => (v !== null && v > 0 && v <= SPREAD_MAX_PCT && raw.dates[i] >= SPREAD_PCT_FROM ? v : null));
+		const spread = m.spread.map((v, i) => spreadPct(raw.dates[i], v));
 		const premiumScore = scoreSeries(premiumRaw, false);
 		const spreadScore = scoreSeries(spread, false);
 		const scoreAt = (i: number): Record<InputKey, number | null> => ({ volatility: global.volatility[i], momentum: global.momentum[i], volume: global.volume[i], dominance: global.dominance[i], premium: premiumScore[i], spread: spreadScore[i] });
