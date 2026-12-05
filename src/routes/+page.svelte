@@ -3,6 +3,7 @@
 	import { onMount, tick } from 'svelte';
 	import RatesTable, { type Sort } from '#lib/components/RatesTable.svelte';
 	import IndexGauge from '#lib/components/IndexGauge.svelte';
+	import Watermark from '#lib/components/Watermark.svelte';
 	import ProviderIcon from '#lib/components/ProviderIcon.svelte';
 	import AdBanner from '#lib/components/AdBanner.svelte';
 	import { currencyMeta } from '#lib/currencies.ts';
@@ -137,6 +138,7 @@
 							<button type="button" class="py-2 text-xs text-accent-fg hover:underline md:py-0" onclick={() => seeAll(c.sort!)}>See all</button>
 						{/if}
 					</div>
+					<div class="relative">
 					{#each c.rows as { r, value, chg } (r.coin + r.code)}
 						<a href="/exchanges/{r.code}?coin={r.coin}&cur={data.local}" class="num flex items-center gap-2.5 border-t border-line-soft py-2.5 text-[13px] hover:text-accent-fg">
 							<ProviderIcon src={r.icon} name={r.name} size={22} />
@@ -147,6 +149,10 @@
 					{:else}
 						<p class="border-t border-line-soft py-4 text-[13px] text-muted">{c.empty}</p>
 					{/each}
+					{#if c.rows.length}
+						<div class="pointer-events-none absolute inset-0 flex items-center justify-center"><Watermark size={26} /></div>
+					{/if}
+					</div>
 				</article>
 			{/each}
 			{#if data.fng}
