@@ -2,13 +2,13 @@
 
 The reference for how Stablerate's Crypto Fear & Greed Index is calculated. Change the index only by editing this file first, then the code, then the methodology text on the page. Record every change in the [changelog](#changelog).
 
-**Status:** methodology v1.1 (2026-12-05), live at `/fear-and-greed`. Board: canvas page "Fear & Greed" (`Sentiment*.dc.html`). Code: [src/lib/feargreed.ts](../src/lib/feargreed.ts) (inputs, weights, scoring), [src/lib/server/feargreed.ts](../src/lib/server/feargreed.ts) (the calculation), `fearGreedRaw()` and `fearGreedIndex()` in [src/lib/server/data.ts](../src/lib/server/data.ts) (gathering the data).
+**Status:** methodology v1.2 (2026-12-05), live at `/fear-and-greed`. Board: canvas page "Fear & Greed" (`Sentiment*.dc.html`). Code: [src/lib/feargreed.ts](../src/lib/feargreed.ts) (inputs, weights, scoring), [src/lib/server/feargreed.ts](../src/lib/server/feargreed.ts) (the calculation), `fearGreedRaw()` and `fearGreedIndex()` in [src/lib/server/data.ts](../src/lib/server/data.ts) (gathering the data).
 
 **Weights review (option C) is due 2027-06-05.** See [Scheduled review](#scheduled-review-option-c-due-2027-06-05).
 
 ## What the index is
 
-A daily score from **0 (extreme fear) to 100 (extreme greed)** for the mood of the crypto market, published by Stablerate.
+A daily score from **0 (extreme fear) to 100 (extreme greed)** for the mood of the crypto market, published by Stablerate **for each local market** (v1.2). Inputs 1–4 describe the global crypto market and are the same for every market; inputs 5 and 6 come from that market's own USDT rates. So Nigeria's and Kenya's scores share the global mood but differ where their local dollar markets are under different stress. The page and the homepage show the visitor's market by default.
 
 - **Stablerate is the index provider.** We calculate the score from CoinGecko and Monierate data. We do not republish anyone else's index (alternative.me, CoinGecko, CNN).
 - **Why our own index:** three of its inputs come from stablecoin and local-market data that only Stablerate shows. That makes it original data, which is easier to rank in search and to get cited by AI tools.
@@ -24,20 +24,20 @@ Six inputs, each one number per day, calculated at **00:00 UTC** from the previo
 | 2 | Momentum | Total crypto market cap ÷ its own 30-day average − 1 | CoinGecko global market cap | Greed |
 | 3 | Trading volume | Share of the last 14 days' trading volume that happened on days the market rose: volume on up days ÷ total volume | CoinGecko volume and price | Greed |
 | 4 | Stablecoin dominance | Change over the last 14 days in stablecoins' share of total crypto market cap (percentage points). "Stablecoin market cap" is the sum of the 10 largest stablecoins in CoinGecko's category (they hold almost all of it). | CoinGecko | Fear |
-| 5 | Local USDT premium | For each market: (USDT daily close ÷ reference rate − 1) minus that market's own 30-day average of the same | Monierate | Fear |
-| 6 | Local spreads | For each market: Monierate's daily average spread ÷ the USDT daily close | Monierate | Fear |
+| 5 | Local USDT premium | The market's (USDT daily close ÷ reference rate − 1) minus its own 30-day average of the same | Monierate | Fear |
+| 6 | Local spreads | The market's daily average spread from Monierate's spread analysis, in % of the market rate | Monierate | Fear |
 
 Why the formulas look like this:
 
 - **Dominance uses the 14-day change, not the level.** Stablecoins' share of the market drifts upward over the years, so a level would slowly read as permanent fear.
 - **The premium is compared with each market's own average.** Some markets (Argentina, Egypt) always carry a premium. Without this, those markets would count as permanent fear, and markets that are always calm would never count at all.
-- **Inputs 5 and 6 are scored per market, then averaged** (v1.1). Each market's value gets its own percentile against its own last 90 days, and the input's score is the average of the markets' scores. This keeps markets in different units and at different levels comparable, and markets count equally. A market only counts on a day it has the data. Which markets exist is read from Monierate coverage (`/rates/markets.json`, every market that quotes USDT), never hard-coded.
+- **Inputs 5 and 6 belong to one market** (v1.2; v1.1 averaged them across markets). Each is scored against that market's own last 90 days. A market without enough history for an input simply scores on the inputs it has (see the missing-input rule), so every market that quotes USDT has a score. Which markets exist is read from Monierate coverage (`/rates/markets.json`), never hard-coded.
 
 ### What the data allows (checked against docs.monierate.com on 2026-12-05)
 
 - **Monierate's daily history** used here starts on 2025-10-28 (the same start the Charts page uses). Inputs 5 and 6 have no values before that, so older days are scored on the other four inputs (see the missing-input rule).
 - **Reference rates for input 5.** Monierate publishes no history of official rates (its `official` market returns `unsupported_market`), and its old historical-rates endpoint is deprecated. For naira we use the CBN official rate (`/providers/cbn/history`). For every other market we save Monierate's mid-market rate once a day ourselves (series `mid:<CURRENCY>` in `candles`) from launch. Each market joins input 5 once it has 30 + 90 days of saved rates.
-- **Spreads for input 6.** Monierate keeps no history of buy and sell quotes; our own intraday snapshots are pruned after 3 days. So input 6 uses Monierate's spread analysis (`/index/spread-analysis`, daily, up to 365 days): the average gap between exchanges' prices and the market rate. The Charts page treats it as an amount in local currency, and we divide it by the day's USDT close. The docs don't state its unit; because each market is scored against its own history, a different unit wouldn't change the score. We save every day we fetch (series `spr:<pair>` in `candles`), so the history grows past Monierate's 365 days.
+- **Spreads for input 6.** Monierate keeps no history of buy and sell quotes; our own intraday snapshots are pruned after 3 days. So input 6 uses Monierate's spread analysis (`/index/spread-analysis`, daily, up to 365 days): the average gap between exchanges' prices and the market rate. Its unit changed in mid-2026: until then values were amounts in local currency (around 10–12 for naira, with junk days such as 1,353), since then they are percentages (around 0.15–0.5% for naira). We use only values from **2026-06-15** on and treat them as % of the market rate, dropping anything above 5% as junk (`SPREAD_PCT_FROM` and `SPREAD_MAX_PCT` in `src/lib/server/feargreed.ts`). We save every day we fetch (series `spr:<pair>` in `candles`), so the history grows past Monierate's 365 days.
 - **CoinGecko** daily points are stamped 00:00 UTC and are the close of the day before; we file them under that day. Total market cap and volume come from `/global/market_cap_chart`. If that call fails, Bitcoin's own market cap and volume stand in for the day's calculation.
 
 ## Scoring each input (0–100)
@@ -154,4 +154,5 @@ Six months after this methodology was agreed, use the saved daily data (backfill
 | Version | Date | Change |
 |---|---|---|
 | v1 | 2026-12-05 | First methodology: six inputs, percentile scoring over 90 days, option B weights (20/20/20/15/15/10). Option C review scheduled for 2027-06-05. |
+| v1.2 | 2026-12-05 | One index per market: inputs 1–4 shared, inputs 5–6 from that market (v1.1 averaged them across markets, and its page listed only markets with an official-rate history, so only Nigeria). Spreads read as % of the market rate, from 2026-06-15 on, values above 5% dropped (Monierate's unit changed mid-2026). |
 | v1.1 | 2026-12-05 | Built. Matched to the data that exists: volatility uses Bitcoin only; stablecoin market cap = 10 largest stablecoins; inputs 5 and 6 scored per market, then averaged; input 5 uses the CBN rate for naira and our own daily saved mid-market rate elsewhere; input 6 uses Monierate's spread analysis (no buy/sell history exists). Weights unchanged. |

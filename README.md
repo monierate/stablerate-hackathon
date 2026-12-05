@@ -57,7 +57,7 @@ Profiles get an attestation link to the issuer's own reserve or attestation page
 
 ## Fear & Greed Index
 
-Stablerate calculates its own Crypto Fear & Greed Index from six inputs: three crypto market inputs from CoinGecko, and three stablecoin and local-market inputs from CoinGecko and Monierate. The inputs, scoring, weights (method v1.1: 20/20/20/15/15/10), edge cases and the weights review due on **2027-06-05** are in [docs/fear-greed-index.md](docs/fear-greed-index.md). Change that document before changing the index.
+Stablerate calculates its own Crypto Fear & Greed Index from six inputs: three crypto market inputs from CoinGecko, and three stablecoin and local-market inputs from CoinGecko and Monierate. The inputs, scoring, weights (method v1.2: 20/20/20/15/15/10, one score per market), edge cases and the weights review due on **2027-06-05** are in [docs/fear-greed-index.md](docs/fear-greed-index.md). Change that document before changing the index.
 
 ## Ads
 

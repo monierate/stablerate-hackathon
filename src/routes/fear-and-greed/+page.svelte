@@ -14,7 +14,7 @@
 	import Sparkline from '#lib/components/Sparkline.svelte';
 	import { BANDS, INPUTS, MOOD_COLOR, moodOf, toneOf, type Mood } from '#lib/feargreed.ts';
 	import { currencyMeta } from '#lib/currencies.ts';
-	import { compact, longDate, money, num, pct } from '#lib/format.ts';
+	import { compact, longDate, num, pct } from '#lib/format.ts';
 	import { setQuery } from '#lib/inplace.ts';
 
 	let { data } = $props();
@@ -38,14 +38,23 @@
 		run();
 	};
 
+	// ---------- the chosen market (each has its own score: method v1.2) ----------
+	const mk = $derived(fg?.markets.find((m) => m.local === market) ?? null);
+	const meta = $derived(market ? currencyMeta(market) : null);
+
 	// ---------- today and the current mood spell ----------
+	const idx = $derived(mk?.index ?? []);
 	const n = $derived(fg?.dates.length ?? 0);
-	const L = $derived(n - 1);
-	const idx = $derived(fg?.index ?? []);
-	const score = $derived(n ? Math.round(idx[L] ?? 0) : null);
+	/** The last day with a score (a day with too many inputs missing has none). */
+	const L = $derived.by(() => {
+		let i = idx.length - 1;
+		while (i >= 0 && idx[i] === null) i--;
+		return i;
+	});
+	const score = $derived(L >= 0 ? Math.round(idx[L]!) : null);
 	const mood = $derived(score === null ? null : moodOf(score));
 	/** The index is published at 00:00 UTC from the day before's data. */
-	const published = $derived(n ? new Date(Date.parse(fg!.dates[L] + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10) : null);
+	const published = $derived(L >= 0 ? new Date(Date.parse(fg!.dates[L] + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10) : null);
 	const streak = $derived.by(() => {
 		if (!mood) return 0;
 		let k = 0;
@@ -75,10 +84,8 @@
 		return rows;
 	});
 
-	// ---------- the local market ----------
-	const mk = $derived(fg?.markets.find((m) => m.local === market) ?? null);
-	const meta = $derived(market ? currencyMeta(market) : null);
-	const lastOf = (xs: (number | null)[], i = xs.length - 1) => {
+	// ---------- the local market's figures ----------
+	const lastOf = (xs: (number | null)[], i = L) => {
 		for (let j = i; j >= 0; j--) if (xs[j] !== null) return xs[j];
 		return null;
 	};
@@ -95,8 +102,8 @@
 	const kpis = $derived([
 		{ label: 'Stablecoin dominance', src: 'CoinGecko', value: domNow === null ? '—' : num(domNow, 2) + '%', sub: pts(domNow, domBefore) ? `${pts(domNow, domBefore)} ${since}` : 'Share of the crypto market' },
 		{ label: 'Stablecoin supply', src: 'CoinGecko', value: compact(capNow), sub: capNow !== null && cap30 !== null ? `${capNow >= cap30 ? '▲' : '▼'} ${compact(Math.abs(capNow - cap30))} in 30 days` : 'Largest stablecoins' },
-		{ label: `USDT/${market ?? '—'} premium`, src: 'Monierate', value: pct(premNow), sub: pts(premNow, premBefore) ? `${pts(premNow, premBefore)} ${since}` : `Over the ${mk?.refLabel ?? 'official'} rate` },
-		{ label: `USDT/${market ?? '—'} spread`, src: 'Monierate', value: market ? money(sprNow, market) : '—', sub: sprNow !== null && sprBefore !== null && market ? `${sprNow >= sprBefore ? '▲' : '▼'} ${money(Math.abs(sprNow - sprBefore), market)} ${since}` : 'Average across exchanges' }
+		{ label: `USDT/${market ?? '—'} premium`, src: 'Monierate', value: pct(premNow), sub: pts(premNow, premBefore) ? `${pts(premNow, premBefore)} ${since}` : premNow === null ? 'No rate history yet' : `Over the ${mk?.refLabel ?? 'official'} rate` },
+		{ label: `USDT/${market ?? '—'} spread`, src: 'Monierate', value: sprNow === null ? '—' : num(sprNow, 2) + '%', sub: pts(sprNow, sprBefore) ? `${pts(sprNow, sprBefore)} ${since}` : sprNow === null ? 'Not enough history yet' : 'Gap from the market rate' }
 	]);
 	const notes = $derived.by(() => {
 		const out: string[] = [];
@@ -121,9 +128,9 @@
 	const panes = $derived(
 		fg
 			? [
-					{ title: 'Stablerate Fear & Greed Index', sub: '0 is extreme fear, 100 is extreme greed.', values: cut(fg.index), format: (v: number) => String(Math.round(v)), text: (v: number) => `${Math.round(v)} · ${moodOf(v)}`, tipLabel: 'Fear & Greed', height: 200, color: 'var(--fg)', zones: true },
+					{ title: `Stablerate Fear & Greed Index · ${meta?.country ?? ''}`, sub: '0 is extreme fear, 100 is extreme greed.', values: cut(idx), format: (v: number) => String(Math.round(v)), text: (v: number) => `${Math.round(v)} · ${moodOf(v)}`, tipLabel: 'Fear & Greed', height: 200, color: 'var(--fg)', zones: true },
 					{ title: 'Stablecoin dominance', sub: 'Stablecoins’ share of the whole crypto market cap. Rises when traders sell into dollars.', values: cut(fg.dominance), format: (v: number) => num(v, 1) + '%', text: (v: number) => num(v, 2) + '%', tipLabel: 'Stablecoin dominance', height: 140, color: 'var(--chart-buy)', area: true },
-					...(mk
+					...(mk && mk.premium.some((v) => v !== null)
 						? [{ title: `USDT/${market} premium over the ${mk.refLabel} rate`, sub: `How much more USDT costs in ${meta?.country} than the ${mk.refLabel} dollar rate.`, values: cut(mk.premium), format: (v: number) => pct(v, 1), text: (v: number) => pct(v), tipLabel: `USDT/${market} premium`, height: 140, color: 'var(--chart-buy)', area: true }]
 						: [])
 				]
@@ -147,8 +154,9 @@
 	// ---------- local premium during this mood ----------
 	const markets = $derived(
 		(fg?.markets ?? [])
+			.filter((m) => m.premium.some((v) => v !== null))
 			.map((m) => {
-				const now = lastOf(m.premium), before = lastOf(m.premium, beforeI);
+				const now = lastOf(m.premium, m.premium.length - 1), before = lastOf(m.premium, beforeI);
 				const spark = m.premium.slice(beforeI).filter((v): v is number => v !== null);
 				return { local: m.local, country: currencyMeta(m.local).country, now, before, diff: now !== null && before !== null ? now - before : null, spark };
 			})
@@ -251,7 +259,7 @@
 							<span class="text-muted">Dominance</span><span class="text-right">{m.dom === null ? '—' : num(m.dom, 1) + '%'}</span>
 							<span class="text-muted">Supply, next 30 days</span><span class="text-right">{m.supply === null ? '—' : (m.supply >= 0 ? '+' : '−') + compact(Math.abs(m.supply))}</span>
 							<span class="text-muted">USDT/{market} premium</span><span class="text-right">{pct(m.prem, 1)}</span>
-							<span class="text-muted">USDT/{market} spread</span><span class="text-right">{market ? money(m.spread, market) : '—'}</span>
+							<span class="text-muted">USDT/{market} spread</span><span class="text-right">{m.spread === null ? '—' : num(m.spread, 2) + '%'}</span>
 						</div>
 					</li>
 				{/each}
@@ -268,7 +276,7 @@
 								<td class="px-3 py-3 text-right">{m.dom === null ? '—' : num(m.dom, 1) + '%'}</td>
 								<td class="px-3 py-3 text-right">{m.supply === null ? '—' : (m.supply >= 0 ? '+' : '−') + compact(Math.abs(m.supply))}</td>
 								<td class="px-3 py-3 text-right">{pct(m.prem, 1)}</td>
-								<td class="px-6 py-3 text-right">{market ? money(m.spread, market) : '—'}</td>
+								<td class="px-6 py-3 text-right">{m.spread === null ? '—' : num(m.spread, 2) + '%'}</td>
 							</tr>
 						{/each}
 					</tbody>
@@ -327,7 +335,7 @@
 		</section>
 		<section class="card p-4 md:p-6" aria-labelledby="hc-h">
 			<h2 id="hc-h" class="text-[17px] md:text-lg">How we calculate it</h2>
-			<p class="mt-1 text-[13px] leading-normal text-muted">Six inputs, each scored 0 to 100 against its own last 90 days, then weighted and added up. Crypto market inputs count for 60%, stablecoin and local inputs for 40%.</p>
+			<p class="mt-1 text-[13px] leading-normal text-muted">Six inputs, each scored 0 to 100 against its own last 90 days, then weighted and added up. Crypto market inputs count for 60%, stablecoin and local inputs for 40%. The first four are the same for every market; premium and spreads come from the market you pick. Where a market doesn’t have enough history for one of them yet, its score uses the other inputs.</p>
 			<div class="mt-2 md:mt-3">
 				{#each INPUTS as x (x.key)}
 					<div class="border-t border-line-soft py-3 md:grid md:grid-cols-[minmax(0,1fr)_88px_48px] md:items-center md:gap-3">

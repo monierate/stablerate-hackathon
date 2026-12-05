@@ -172,7 +172,8 @@ export const monierate = {
 	},
 	spreadAnalysis: async (pair: string, days: number): Promise<MR.SpreadAnalysis> => {
 		const [, q] = split(pair);
-		const lvl = (MID[q] ?? 1) * 0.007;
+		// Monierate reports spreads as % of the market rate (since mid-2026).
+		const lvl = 0.35 * (1 + (PREMIUM[q] ?? 0.01) * 5);
 		const r = rng('s' + pair);
 		const trend = Array.from({ length: days }, (_, i) => {
 			const d = new Date(Date.now() - (days - i) * 86400000).toISOString().slice(0, 10);

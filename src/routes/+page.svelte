@@ -153,7 +153,7 @@
 				<article class="card flex flex-col px-4 pt-4 pb-3 md:px-5 md:pt-5">
 					<div class="mb-3 flex items-center justify-between">
 						<h2 class="label flex items-center gap-2 text-[10px]! md:text-[11px]!"><span class="h-1.5 w-1.5 rounded-[1px] bg-accent"></span>Fear &amp; Greed</h2>
-						<a href="/fear-and-greed" class="py-2 text-xs text-accent-fg hover:underline md:py-0">See all</a>
+						<a href="/fear-and-greed{data.fng.market !== data.local ? `?market=${data.fng.market}` : ''}" class="py-2 text-xs text-accent-fg hover:underline md:py-0">See all</a>
 					</div>
 					<div class="flex flex-1 items-center"><IndexGauge value={data.fng.value} size="sm" /></div>
 					<dl class="num mt-3 grid grid-cols-3 border-t border-line-soft pt-2.5 text-center text-[11px]">
