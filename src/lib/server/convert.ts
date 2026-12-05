@@ -95,9 +95,13 @@ export async function conversion(from: string, to: string, o: ConvertOptions, co
 	// (EUR → NGN, USD → NGN, NGN → GHS); its euro is an African street rate, so
 	// USD → EUR or EUR → JPY use the mid-market rate.
 	const street = sides(from).some((f) => sides(to).some((t) => pairs[f]?.includes(t) || pairs[t]?.includes(f)));
-	if (street && parallel[from] && parallel[to]) return { from, to, rate: parallel[to] / parallel[from], source: 'parallel', updatedAt, exchanges: null };
-	if (!mid[from] || !mid[to]) return { from, to, rate: null, source: null, updatedAt, exchanges: null };
-	return { from, to, rate: mid[to] / mid[from], source: 'mid', updatedAt, exchanges: null };
+	// Each side's street rate where it has one (the dollar coins and the euro
+	// don't), its mid-market rate otherwise.
+	const useStreet = street && (from !== 'USD' && !!parallel[from] || to !== 'USD' && !!parallel[to]);
+	const f = (useStreet ? parallel[from] : undefined) ?? mid[from];
+	const t = (useStreet ? parallel[to] : undefined) ?? mid[to];
+	if (!f || !t) return { from, to, rate: null, source: null, updatedAt, exchanges: null };
+	return { from, to, rate: t / f, source: useStreet ? 'parallel' : 'mid', updatedAt, exchanges: null };
 }
 
 /** The other conversions people look for, starting from a pair's own currencies. */
