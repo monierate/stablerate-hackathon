@@ -2,7 +2,7 @@
 	// Homepage, laid out as the approved homepage design (canvas: Main / Mobile).
 	import { onMount, tick } from 'svelte';
 	import RatesTable, { type Sort } from '#lib/components/RatesTable.svelte';
-	import FearGreed from '#lib/components/FearGreed.svelte';
+	import IndexGauge from '#lib/components/IndexGauge.svelte';
 	import ProviderIcon from '#lib/components/ProviderIcon.svelte';
 	import AdBanner from '#lib/components/AdBanner.svelte';
 	import { currencyMeta } from '#lib/currencies.ts';
@@ -153,9 +153,9 @@
 				<article class="card flex flex-col px-4 pt-4 pb-3 md:px-5 md:pt-5">
 					<div class="mb-3 flex items-center justify-between">
 						<h2 class="label flex items-center gap-2 text-[10px]! md:text-[11px]!"><span class="h-1.5 w-1.5 rounded-[1px] bg-accent"></span>Fear &amp; Greed</h2>
-						<span class="text-[11px] text-muted">Crypto market</span>
+						<a href="/fear-and-greed" class="py-2 text-xs text-accent-fg hover:underline md:py-0">See all</a>
 					</div>
-					<div class="flex flex-1 items-center"><FearGreed value={data.fng.value} sentiment={data.fng.sentiment} /></div>
+					<div class="flex flex-1 items-center"><IndexGauge value={data.fng.value} size="sm" /></div>
 					<dl class="num mt-3 grid grid-cols-3 border-t border-line-soft pt-2.5 text-center text-[11px]">
 						{#each [['Yesterday', data.fng.yesterday], ['Last week', data.fng.week], ['Last month', data.fng.month]] as [label, v] (label)}
 							<div><dt class="text-muted">{label}</dt><dd class="mt-0.5 text-[13px]">{v ?? '—'}</dd></div>

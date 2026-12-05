@@ -22,7 +22,8 @@
 		{ href: '/api', label: 'API' }
 	];
 	const home = $derived(page.url.pathname === '/');
-	const active = (href: string) => (href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href));
+	// The Fear & Greed page sits under Charts (its breadcrumb says so), so Charts stays lit there.
+	const active = (href: string) => (href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href) || (href === '/charts' && page.url.pathname.startsWith('/fear-and-greed')));
 	let open = $state(false);
 	$effect(() => {
 		page.url.pathname;

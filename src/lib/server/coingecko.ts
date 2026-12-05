@@ -93,9 +93,9 @@ export const coin = (id: string) =>
 		developer_data: 'false'
 	});
 
-/** Daily USD prices for the last `days` days. */
+/** Daily USD prices (and market caps and volumes) for the last `days` days. */
 export const marketChart = (id: string, days: number) =>
-	get<{ prices: [number, number][]; market_caps: [number, number][] }>(`/coins/${id}/market_chart`, {
+	get<{ prices: [number, number][]; market_caps: [number, number][]; total_volumes?: [number, number][] }>(`/coins/${id}/market_chart`, {
 		vs_currency: 'usd',
 		days,
 		// Up to 7 days CoinGecko's automatic granularity is finer (5-minute for 1 day, hourly beyond).
@@ -115,15 +115,11 @@ export const marketChartHourly = (id: string, days: number) =>
 export const news = (id: string, perPage = 6) =>
 	base().header === 'x-cg-pro-api-key' ? get<CgNews[]>('/news', { coin_id: id, type: 'news', per_page: perPage }) : Promise.resolve([] as CgNews[]);
 
-export type Sentiment = 'extreme_fear' | 'fear' | 'neutral' | 'greed' | 'extreme_greed';
-
-/** Today's crypto Fear & Greed Index (0–100), from the global market data. */
-export const fearGreedNow = () =>
-	get<{ data: { fear_and_greed_index?: { value: number; sentiment: Sentiment } } }>('/global').then((d) => d.data.fear_and_greed_index ?? null);
-
-/** Daily Fear & Greed values as [timestamp ms, value, sentiment] (paid plans). */
-export const fearGreedHistory = (days: 30 | 90) =>
-	get<{ fear_and_greed: [number, number, Sentiment][] }>('/global/fear_and_greed_chart', { days: String(days) }).then((d) => d.fear_and_greed ?? []);
+/** Daily total crypto market cap and 24h volume as [timestamp ms, USD] (paid plans). */
+export const globalMarketCapChart = (days: number) =>
+	get<{ market_cap_chart: { market_cap: [number, number][]; volume: [number, number][] } }>('/global/market_cap_chart', { days: String(days) }).then(
+		(d) => d.market_cap_chart
+	);
 
 /**
  * USD candles as [close time ms, open, high, low, close]: hourly for 1 day and

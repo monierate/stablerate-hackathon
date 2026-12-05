@@ -43,6 +43,7 @@ Developers can get the same real-time stablecoin price data by API: [Stablerate 
 
 - [Stablecoin converter](${canonical('/converter')}): convert between stablecoins, 50+ local currencies and BTC at the real-time rate, with what each exchange would actually pay. Pages like ${canonical('/converter/1000-usdt-to-ngn')}.
 - [Stablecoin charts and research](${canonical('/charts')}): price history, premium over the official or mid-market rate, spreads, volatility and exchange comparison for each market.
+- [Crypto Fear & Greed Index](${canonical('/fear-and-greed')}): Stablerate's own daily 0–100 score of crypto market mood, from Bitcoin volatility, market momentum and volume, stablecoin dominance (CoinGecko) and local USDT premiums and spreads (Monierate), with its history and what each mood has meant for stablecoins. Updated once a day on the site; the method is published on the page.
 - [Every stablecoin](${canonical('/stablecoins')}): live price, peg health, issuer, market cap and where to buy each stablecoin.
 
 ## Stablecoins

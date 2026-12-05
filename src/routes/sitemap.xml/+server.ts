@@ -12,7 +12,7 @@ import { DEFAULT_COIN, DEFAULT_CURRENCY } from '#lib/currencies.ts';
 // for every market and coin (?cur= / ?market= with ?coin=). Each address is
 // written exactly as that page's canonical link (#lib/seo.ts), so the two agree.
 // Other query strings (?range=) are views of the same pages and left out.
-const STATIC = ['/', '/converter', '/charts', '/stablecoins', '/blog', '/api', '/advertise', '/list-your-platform'];
+const STATIC = ['/', '/converter', '/charts', '/fear-and-greed', '/stablecoins', '/blog', '/api', '/advertise', '/list-your-platform'];
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 

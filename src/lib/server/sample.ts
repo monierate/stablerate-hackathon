@@ -283,14 +283,6 @@ export const coingecko = {
 			]
 		};
 	},
-	fearGreedNow: async () => ({ value: 24, sentiment: 'extreme_fear' as CG.Sentiment }),
-	fearGreedHistory: async (days: number): Promise<[number, number, CG.Sentiment][]> => {
-		const r = rng('fg');
-		return Array.from({ length: days }, (_, i) => {
-			const v = Math.round(20 + r() * 50);
-			return [Date.now() - (days - i) * 86400000, v, v <= 30 ? 'extreme_fear' : v <= 45 ? 'fear' : v <= 55 ? 'neutral' : v <= 70 ? 'greed' : 'extreme_greed'];
-		});
-	},
 	news: async (id: string): Promise<CG.CgNews[]> =>
 		Array.from({ length: 6 }, (_, i) => ({
 			title: `Sample headline ${i + 1} about ${id}: the live site shows CoinGecko's news for this coin here`,
@@ -310,7 +302,19 @@ export const coingecko = {
 		const market_caps: [number, number][] = Array.from({ length: n }, (_, i) => [now - (n - i) * step, (v *= 1 + (r() - 0.48) * 0.0005)]);
 		return { prices: market_caps.map(([t]) => [t, 1] as [number, number]), market_caps };
 	},
+	globalMarketCapChart: async (days: number) => {
+		const { caps, vols, times } = sampleMarket(days);
+		return { market_cap: times.map((t, i) => [t, caps[i]] as [number, number]), volume: times.map((t, i) => [t, vols[i]] as [number, number]) };
+	},
 	marketChart: async (id: string, days: number) => {
+		if (id === 'bitcoin') {
+			const { caps, vols, times } = sampleMarket(days);
+			return {
+				prices: times.map((t, i) => [t, caps[i] / 3.4e10] as [number, number]),
+				market_caps: times.map((t, i) => [t, caps[i] * 0.58] as [number, number]),
+				total_volumes: times.map((t, i) => [t, vols[i] * 0.4] as [number, number])
+			};
+		}
 		const r = rng('mc' + id);
 		const now = Date.now();
 		const step = days <= 1 ? 300000 : days <= 7 ? 3600000 : 86400000;
@@ -319,3 +323,22 @@ export const coingecko = {
 		return { prices, market_caps: prices.map(([t], i) => [t, 1.5e11 * (1 + i / (n * 20) + (r() - 0.5) * 0.004)] as [number, number]) };
 	}
 };
+
+/** A made-up total crypto market (daily, oldest first) that swings between calm rallies and sharp sell-offs. */
+function sampleMarket(days: number) {
+	const r = rng('market');
+	const n = days + 1;
+	const now = Date.now();
+	const times: number[] = [], caps: number[] = [], vols: number[] = [];
+	let cap = 3.1e12;
+	for (let i = 0; i < n; i++) {
+		const phase = Math.sin(i / 47) + 0.6 * Math.sin(i / 13 + 1);
+		const vol = 0.012 + 0.025 * Math.max(0, -phase); // sell-offs are choppier
+		const ret = 0.0012 * phase + (r() - 0.5) * 2 * vol;
+		cap *= 1 + ret;
+		times.push(now - (n - 1 - i) * 86400000);
+		caps.push(cap);
+		vols.push(cap * (0.03 + 0.04 * Math.abs(ret) / 0.02 + r() * 0.01));
+	}
+	return { times, caps, vols };
+}
