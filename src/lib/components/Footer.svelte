@@ -5,10 +5,11 @@
 	import { page } from '$app/state';
 	import SponsoredLink from './SponsoredLink.svelte';
 
-	const product: [string, string][] = [['/', "Today's rates"], ['/converter', 'Converter'], ['/charts', 'Charts'], ['/stablecoins', 'Stablecoins']];
+	// The Fear & Greed board adds its own link after Charts; the other pages' boards don't have it (yet).
+	const product: [string, string][] = $derived([['/', "Today's rates"], ['/converter', 'Converter'], ['/charts', 'Charts'], ...(page.url.pathname.startsWith('/fear-and-greed') ? [['/fear-and-greed', 'Fear & Greed'] as [string, string]] : []), ['/stablecoins', 'Stablecoins']]);
 	const company: [string, string][] = [['/blog', 'Blog'], ['/api', 'API'], ['/advertise', 'Advertise'], ['/list-your-platform', 'List your platform'], ['https://pro.monierate.com', 'Monierate Pro']];
 	// Mobile grid order, as on the mobile boards (left column, right column).
-	const mobile = Array.from({ length: Math.max(product.length, company.length) }, (_, i) => [product[i], company[i]]).flat().filter((l): l is [string, string] => !!l);
+	const mobile = $derived(Array.from({ length: Math.max(product.length, company.length) }, (_, i) => [product[i], company[i]]).flat().filter((l): l is [string, string] => !!l));
 	const home = $derived(page.url.pathname === '/');
 	const ext = (href: string) => (href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {});
 </script>

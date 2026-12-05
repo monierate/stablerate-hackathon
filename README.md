@@ -55,6 +55,10 @@ A coin is taken off the site by adding its CoinGecko id, symbol and reason to `e
 
 Profiles get an attestation link to the issuer's own reserve or attestation page, opened and checked by hand.
 
+## Fear & Greed Index
+
+Stablerate calculates its own Crypto Fear & Greed Index from six inputs: three crypto market inputs from CoinGecko, and three stablecoin and local-market inputs from CoinGecko and Monierate. The inputs, scoring, weights (method v1.1: 20/20/20/15/15/10), edge cases and the weights review due on **2027-06-05** are in [docs/fear-greed-index.md](docs/fear-greed-index.md). Change that document before changing the index.
+
 ## Ads
 
 Booked ads go in `src/lib/data/ads.json` (slot, brand, text, link, optional banner images in `static/ads/`, start and end dates). Slots: `sticky-header`, `sponsored-link`, `banner-home-top`, `banner-home-bottom`, `banner-converter-top`, `banner-converter-bottom`. Add `?ad=<slot>` to a page URL to preview a slot with a sample ad; the Advertise page links to each preview.

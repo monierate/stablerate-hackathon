@@ -15,6 +15,8 @@ import { iconUrl } from './monierate';
 import { later } from './scope';
 import coinFile from '#lib/data/stablecoins.json';
 import exchangeFile from '#lib/data/exchanges.json';
+import { computeIndex } from './feargreed';
+import { METHOD_VERSION } from '#lib/feargreed.ts';
 import type { Board, CoinFacts, CoinRow, Coverage, HomeRow, MarketRow, Point, ProviderRow, Reference } from '#lib/types.ts';
 import { CURRENCIES, currencyMeta } from '#lib/currencies.ts';
 
@@ -850,4 +852,122 @@ export async function tickerStrip() {
 			if (s) out.push({ coin, local, avg: s.price?.average ?? null, change: s.price_change_percent_24hr ?? null });
 		}
 	return out;
+}
+
+// ---------- Stablerate Fear & Greed Index (docs/fear-greed-index.md) ----------
+
+/** Days of daily data gathered for the index: two years shown, plus room for the 30- and 90-day windows. */
+const FG_DAYS = 900;
+/** Monierate's daily history starts here (see charts.ts). */
+const MR_START = '2025-10-28';
+/** How many of the largest stablecoins make up "stablecoin market cap" (they hold almost all of it). */
+const FG_STABLES = 10;
+
+/** CoinGecko's daily points are stamped 00:00 UTC, the close of the day before. */
+function byDay(points: [number, number][] | undefined) {
+	const out = new Map<string, number>();
+	for (const [t, v] of points ?? []) if (v != null && isFinite(v)) out.set(new Date(t - 1).toISOString().slice(0, 10), v);
+	return out;
+}
+
+/** The raw daily series the index is calculated from, one value per completed UTC day (oldest first). */
+export function fearGreedRaw(): Promise<FearGreedRaw> {
+	return cached(k('fg:raw:v1'), 6 * 3600, async () => {
+		const dates: string[] = [];
+		for (let i = FG_DAYS; i >= 1; i--) dates.push(daysAgo(i));
+		const along = (m: Map<string, number>) => dates.map((d) => m.get(d) ?? null);
+
+		const [btc, global, stableCaps, markets] = await Promise.all([
+			cg().marketChart('bitcoin', FG_DAYS),
+			cg().globalMarketCapChart(FG_DAYS).catch((e) => {
+				console.error('[data] global market cap chart', (e as Error).message);
+				return null;
+			}),
+			stablecoinCapHistory(),
+			fearGreedMarkets()
+		]);
+		// Without CoinGecko's global chart, Bitcoin's own market cap and volume stand in.
+		const mcap = byDay(global?.market_cap ?? btc.market_caps);
+		const volume = byDay(global?.volume ?? btc.total_volumes);
+		return {
+			dates,
+			btc: along(byDay(btc.prices)),
+			mcap: along(mcap),
+			volume: along(volume),
+			stableCap: along(stableCaps),
+			markets: markets.map((m) => ({ ...m, close: along(m.close), ref: along(m.ref), spread: along(m.spread) }))
+		};
+	});
+}
+
+export interface FearGreedRaw {
+	dates: string[];
+	btc: (number | null)[];
+	mcap: (number | null)[];
+	volume: (number | null)[];
+	stableCap: (number | null)[];
+	markets: { local: string; refLabel: 'official' | 'mid-market'; close: (number | null)[]; ref: (number | null)[]; spread: (number | null)[] }[];
+}
+
+/** Sum of the largest stablecoins' daily market caps (CoinGecko), by date. */
+async function stablecoinCapHistory() {
+	const top = (await cgMarkets()).filter((m) => m.market_cap).slice(0, FG_STABLES);
+	const charts = await Promise.all(top.map((m) => cg().marketChart(m.id, FG_DAYS).catch(() => null)));
+	const sum = new Map<string, number>();
+	for (const c of charts) for (const [d, v] of byDay(c?.market_caps)) sum.set(d, (sum.get(d) ?? 0) + v);
+	return sum;
+}
+
+/**
+ * Each market's USDT daily close, reference rate and spread, by date. The
+ * reference is the CBN official rate for naira; for other markets Monierate has
+ * no history, so we save today's mid-market rate every day and use what we have.
+ * Spreads are saved too, as Monierate's spread analysis only reaches back a year.
+ */
+async function fearGreedMarkets() {
+	const cov = await coverage();
+	const locals = cov.localsByCoin['USDT'] ?? [];
+	const mrDays = Math.ceil((Date.now() - Date.parse(MR_START + 'T00:00:00Z')) / 86400000);
+	const mid = await midRates().catch(() => null);
+	return Promise.all(
+		locals.map(async (local) => {
+			const ticker = tickerOf('USDT', local);
+			const toMap = (pts: { date: string; close: number }[]) => new Map(pts.map((p) => [p.date, p.close]));
+			const close = toMap(await pairHistory('USDT', local, mrDays));
+			let ref: Map<string, number>;
+			let refLabel: 'official' | 'mid-market' = 'mid-market';
+			if (local === 'NGN') {
+				ref = toMap(await referenceHistory('NGN', mrDays));
+				refLabel = 'official';
+			} else {
+				const rate = mid?.rates?.[local];
+				if (rate) await candlesPut(k(`mid:${local}`), [{ date: today(), open: rate, high: rate, low: rate, close: rate }]).catch(() => {});
+				ref = toMap(await candlesGet(k(`mid:${local}`), MR_START, today()).catch(() => []));
+			}
+			const spread = await spreadHistory(ticker);
+			return { local, refLabel, close, ref, spread };
+		})
+	);
+}
+
+/** Daily average spread for a pair: the last year from Monierate, kept permanently in `candles`. */
+async function spreadHistory(ticker: string) {
+	const series = k(`spr:${ticker}`);
+	try {
+		await cached(k(`mr:spreadday:${ticker}`), 12 * 3600, async () => {
+			const r = await mr().spreadAnalysis(ticker, 365, 'day');
+			const rows = r.trend.map((t) => ({ date: t.period.slice(0, 10), open: t.avg_spread, high: t.max_spread, low: t.min_spread, close: t.avg_spread }));
+			await candlesPut(series, rows);
+			return rows.length;
+		});
+	} catch (e) {
+		console.error('[data] spreadHistory', ticker, (e as Error).message);
+	}
+	const rows = await candlesGet(series, MR_START, today()).catch(() => []);
+	return new Map(rows.map((r) => [r.date, r.close]));
+}
+
+/** The index with everything the /fear-and-greed page shows (recalculated every 3 hours). */
+export function fearGreedIndex() {
+	return cached(k(`fg:index:${METHOD_VERSION}`), 3 * 3600, async () => computeIndex(await fearGreedRaw()));
 }
