@@ -1,4 +1,7 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
+	import { ORGANIZATION, canonical } from '#lib/seo.ts';
+	import { DEFAULT_COIN, DEFAULT_CURRENCY } from '#lib/currencies.ts';
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import Chips from '#lib/components/Chips.svelte';
 	import Dropdown from '#lib/components/Dropdown.svelte';
@@ -111,10 +114,13 @@
 
 </script>
 
-<svelte:head>
-	<title>{coin}/{data.local} charts and market research · Stablerate</title>
-	<meta name="description" content="{coin} to {meta.name} price history, premium over the {b.reference.short} rate, spreads, volatility and how exchanges compare." />
-</svelte:head>
+<Seo
+	title="{coin}/{data.local} chart: price history, premium and spreads · Stablerate"
+	description={`${coin} to ${meta.name} chart: ${b.stats.avg ? `${money(b.stats.avg, data.local)} today, ` : ''}daily price history, premium over the ${b.reference.short} rate, spreads, volatility and how ${b.providers.length} exchanges in ${meta.country} compare.`}
+	canonical={canonical('/charts', { market: data.local === DEFAULT_CURRENCY ? null : data.local, coin: data.coin === DEFAULT_COIN ? null : data.coin })}
+	image="/og-images/charts.jpg"
+	jsonld={[{ '@context': 'https://schema.org', '@type': 'Dataset', name: `${coin}/${data.local} market rate history`, description: `Daily ${coin} to ${meta.name} market rate (open, high, low, close) across exchanges in ${meta.country}, with the ${b.reference.label.replace(/^O/, 'o').replace(/^M/, 'm')}, average spread and volatility. Source: Monierate.`, url: canonical('/charts', { market: data.local, coin: data.coin }), creator: ORGANIZATION, isAccessibleForFree: true, variableMeasured: [`${coin}/${data.local} market rate`, 'Premium over reference rate', 'Average spread'], ...(data.history.length ? { temporalCoverage: `${data.history[0].date}/${data.history[data.history.length - 1].date}` } : {}) }]}
+/>
 
 <Breadcrumbs items={[['Home', '/'], ['Charts', '/charts'], [`${coin}/${data.local}`]]} />
 <main class="wrap flex flex-col gap-6 pt-4 md:pt-8">

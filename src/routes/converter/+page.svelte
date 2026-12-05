@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
+	import { canonical } from '#lib/seo.ts';
 	// Converter, as on the Converter / Converter-mobile boards.
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import AdBanner from '#lib/components/AdBanner.svelte';
@@ -59,10 +61,7 @@
 	const best = $derived(ex ? payouts(ex.board.providers, amount, ex.dir).slice(0, 3) : []);
 </script>
 
-<svelte:head>
-	<title>Stablecoin converter · Stablerate</title>
-	<meta name="description" content="Convert USDT, USDC and other stablecoins to your local currency at the live market rate, then see what each exchange would actually pay you." />
-</svelte:head>
+<Seo title="Stablecoin converter: USDT, USDC to any currency · Stablerate" description="Convert USDT, USDC and other stablecoins to naira, cedi, shilling, rand and 50+ currencies at the live market rate, then see what each exchange would actually pay you." canonical={canonical('/converter')} image="/og-images/converter.jpg" />
 
 <Breadcrumbs items={[['Home', '/'], ['Converter']]} />
 <div class="wrap pt-2"><AdBanner slot="banner-converter-top" /></div>

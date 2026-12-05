@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
+	import { canonical } from '#lib/seo.ts';
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import Chips from '#lib/components/Chips.svelte';
 	import Kpi from '#lib/components/Kpi.svelte';
@@ -52,10 +54,12 @@
 	]);
 </script>
 
-<svelte:head>
-	<title>Every stablecoin in the world · Stablerate</title>
-	<meta name="description" content="What each stablecoin is pegged to, who issues it, how close it is to its peg, and whether you can trade it for {meta.name}." />
-</svelte:head>
+<Seo
+	title="Stablecoin prices today: every stablecoin, peg and market cap · Stablerate"
+	description="Live prices for {data.coins.length} stablecoins: peg, issuer, market cap, how close each is to its peg, and where to trade it for {meta.name}."
+	canonical={canonical('/stablecoins')}
+	{faq}
+/>
 
 <Breadcrumbs items={[['Home', '/'], ['Stablecoins']]} />
 <main class="wrap flex flex-col gap-6 pt-2 md:gap-8 md:pt-4">

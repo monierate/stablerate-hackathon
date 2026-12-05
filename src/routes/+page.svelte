@@ -10,6 +10,9 @@
 	import { money, change, longDate } from '#lib/format.ts';
 	import type { HomeRow } from '#lib/types.ts';
 	import { loader, savePref, setQuery } from '#lib/inplace.ts';
+	import Seo from '#lib/components/Seo.svelte';
+	import { ORGANIZATION, SITE, canonical } from '#lib/seo.ts';
+	import { DEFAULT_COIN, DEFAULT_CURRENCY } from '#lib/currencies.ts';
 
 	let { data } = $props();
 
@@ -92,10 +95,14 @@
 	]);
 </script>
 
-<svelte:head>
-	<title>{coinWord} to {data.local} rates today · Stablerate</title>
-	<meta name="description" content="Compare today's {coinWord} to {meta.name} buy and sell prices across {count} exchanges and P2P markets." />
-</svelte:head>
+<Seo
+	title="{coinWord} to {localWord} rate today: compare {count} exchanges · Stablerate"
+	description={b.stats.avg ? `1 ${coinWord} = ${money(b.stats.avg, data.local)} on average across ${count} exchanges in ${meta.country}. Compare buy and sell prices, spreads and the best place to buy, updated every 2 minutes.` : `Compare today's ${coinWord} to ${meta.name} buy and sell prices across exchanges and P2P markets in ${meta.country}.`}
+	canonical={canonical('/', { cur: data.local === DEFAULT_CURRENCY && view.coin === DEFAULT_COIN ? null : data.local, coin: view.coin === DEFAULT_COIN ? null : view.coin })}
+	image="/og-images/home.jpg"
+	{faq}
+	jsonld={[ORGANIZATION, { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Stablerate', url: SITE }]}
+/>
 
 <div class="wrap pt-4 md:pt-6"><AdBanner slot="banner-home-top" house /></div>
 

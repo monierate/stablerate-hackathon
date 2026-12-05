@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
+	import { canonical } from '#lib/seo.ts';
 	// Stablecoin page, as on the Stablecoin / Stablecoin-mobile boards.
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import Chips from '#lib/components/Chips.svelte';
@@ -150,10 +152,14 @@
 	const SOCIAL = { x: 'X', telegram: 'Telegram', discord: 'Discord', reddit: 'Reddit', github: 'GitHub', facebook: 'Facebook' } as const;
 </script>
 
-<svelte:head>
-	<title>{f.name} ({f.display}) price, peg and where to buy · Stablerate</title>
-	<meta name="description" content="{f.name}: live price, peg history, issuer details and where to buy {f.display} in {meta.country} and other markets." />
-</svelte:head>
+<Seo
+	title="{f.name} ({f.display}) price today, peg and where to buy · Stablerate"
+	description={`${f.name} (${f.display}) price today: ${d.price !== null ? usd(d.price, dec(d.price)) : 'live'}${d.pegValue && d.deviation !== null ? ` (${pct(d.deviation)} from its peg)` : ''}${d.marketCap ? `, market cap ${compact(d.marketCap)}` : ''}. Peg history, issuer, attestations and where to buy ${f.display} in ${meta.country}.`}
+	canonical={canonical(`/stablecoins/${f.symbol.toLowerCase()}`)}
+	image={d.image ?? undefined}
+	{faq}
+	jsonld={[{ '@context': 'https://schema.org', '@type': 'FinancialProduct', name: f.name, alternateName: f.display, url: canonical(`/stablecoins/${f.symbol.toLowerCase()}`), description: describe, ...(f.issuer ? { provider: { '@type': 'Organization', name: f.issuer, ...(d.homepage ? { url: d.homepage } : {}) } } : {}), ...(d.image ? { image: d.image } : {}) }]}
+/>
 
 {#snippet aboutCard(hid: string)}
 <section class="card flex h-full flex-col gap-4 p-5" aria-labelledby={hid}>

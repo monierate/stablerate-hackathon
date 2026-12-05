@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
+	import { canonical } from '#lib/seo.ts';
 	import { enhance } from '$app/forms';
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import FormField from '#lib/components/FormField.svelte';
@@ -25,10 +27,7 @@
 	const planOptions: [string, string][] = [['', 'Not sure yet'], ...LISTING_PLANS.map((p) => [p.id, `${p.id} · ${p.price} one-time`] as [string, string]), ['custom', 'Custom package']];
 </script>
 
-<svelte:head>
-	<title>List your platform · Stablerate</title>
-	<meta name="description" content="List your exchange, fintech or P2P platform's rates on Stablerate and Monierate. One-time plans from $200." />
-</svelte:head>
+<Seo title="List your exchange's stablecoin rates · Stablerate" description="List your exchange, fintech or P2P platform's rates on Stablerate and Monierate, in front of people comparing stablecoin prices. One-time plans from $200." canonical={canonical('/list-your-platform')} />
 
 <Breadcrumbs items={[['Home', '/'], ['List your platform']]} />
 <main class="wrap flex flex-col gap-12 pt-4 md:gap-20 md:pt-10">

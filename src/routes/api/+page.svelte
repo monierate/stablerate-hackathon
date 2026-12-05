@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
+	import { canonical } from '#lib/seo.ts';
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import Faq from '#lib/components/Faq.svelte';
 	import Icon from '#lib/components/Icon.svelte';
@@ -54,10 +56,7 @@
 	];
 </script>
 
-<svelte:head>
-	<title>API · the data behind Stablerate</title>
-	<meta name="description" content="Stablerate runs on Monierate (currency and stablecoin rates) and CoinGecko (on-chain and digital asset data). Get your own API keys." />
-</svelte:head>
+<Seo title="Stablecoin rates API: the data behind Stablerate · Stablerate" description="Stablerate runs on Monierate (stablecoin and currency rates from exchanges in every market) and CoinGecko (on-chain and market data). Get your own API keys." canonical={canonical('/api')} {faq} />
 
 <Breadcrumbs items={[['Home', '/'], ['API']]} />
 <main class="wrap flex flex-col gap-8 pt-2 md:gap-12 md:pt-4">

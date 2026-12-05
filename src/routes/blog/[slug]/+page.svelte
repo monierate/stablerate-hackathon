@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
+	import { ORGANIZATION, canonical } from '#lib/seo.ts';
 	// Article, as on the Article / Article-mobile boards.
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import { longDate, money } from '#lib/format.ts';
@@ -43,13 +45,15 @@
 	const current = $derived(active || p.toc[0]?.id);
 </script>
 
-<svelte:head>
-	<title>{p.title} · Stablerate</title>
-	<meta name="description" content={p.description} />
-	<meta property="og:title" content={p.title} />
-	<meta property="og:description" content={p.description} />
-	{#if p.cover}<meta property="og:image" content={p.cover} />{/if}
-</svelte:head>
+<Seo
+	title="{p.title} · Stablerate"
+	description={p.description}
+	canonical={canonical(`/blog/${p.slug}`)}
+	image={p.cover ?? undefined}
+	type="article"
+	published={p.date}
+	jsonld={[{ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.description, datePublished: p.date, author: { '@type': 'Person', name: p.author }, publisher: ORGANIZATION, mainEntityOfPage: canonical(`/blog/${p.slug}`), ...(p.cover ? { image: p.cover } : {}) }]}
+/>
 
 {#snippet shareButtons(cls: string)}
 <div class="flex gap-2 {cls}">

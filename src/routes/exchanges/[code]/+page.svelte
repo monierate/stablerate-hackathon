@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
+	import { canonical } from '#lib/seo.ts';
 	// Exchange page, as on the Exchange / Exchange-mobile boards.
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import RateChart from '#lib/components/RateChart.svelte';
@@ -189,10 +191,13 @@
 
 </script>
 
-<svelte:head>
-	<title>{p.name} {coin} rates{c ? ` in ${meta.country}` : ''} · Stablerate</title>
-	<meta name="description" content="{p.name}'s live stablecoin buy and sell prices, history and how it compares with other exchanges." />
-</svelte:head>
+<Seo
+	title="{p.name} {c ? `${coin}/${local} rate today` : 'stablecoin rates'}: buy and sell prices · Stablerate"
+	description={c && (buy || sell) ? `${p.name} ${coin} to ${meta.name} rate today: buy at ${money(buy, local)}, sell at ${money(sell, local)}. Compare with ${b?.providers.length ?? 'other'} exchanges in ${meta.country}, see rate history, fees, KYC and supported pairs.` : `${p.name}'s live stablecoin buy and sell prices, history and how it compares with other exchanges.`}
+	canonical={canonical(`/exchanges/${p.code}`)}
+	{faq}
+	jsonld={[{ '@context': 'https://schema.org', '@type': 'Organization', name: p.name, ...(site ? { url: site } : {}), ...(data.ex.icon ? { logo: data.ex.icon } : {}) }]}
+/>
 
 <Breadcrumbs items={[['Home', '/'], [p.name]]} />
 

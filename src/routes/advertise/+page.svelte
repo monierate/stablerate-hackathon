@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
+	import { canonical } from '#lib/seo.ts';
 	import { enhance } from '$app/forms';
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import FormField from '#lib/components/FormField.svelte';
@@ -45,10 +47,7 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Advertise · Stablerate</title>
-	<meta name="description" content="Sponsored posts, videos, banners and sponsored links on Stablerate. See prices and request a booking." />
-</svelte:head>
+<Seo title="Advertise to stablecoin traders · Stablerate" description="Reach people comparing stablecoin rates across Africa and beyond: sponsored posts, videos, banners and sponsored links on Stablerate. See prices and request a booking." canonical={canonical('/advertise')} />
 
 <Breadcrumbs items={[['Home', '/'], ['Advertise']]} />
 <main class="wrap flex flex-col gap-10 pt-2 md:gap-16 md:pt-4">
