@@ -59,6 +59,8 @@ Profiles get an attestation link to the issuer's own reserve or attestation page
 
 Stablerate calculates its own Crypto Fear & Greed Index from six inputs: three crypto market inputs from CoinGecko, and three stablecoin and local-market inputs from CoinGecko and Monierate. The inputs, scoring, weights (method v1.2: 20/20/20/15/15/10, one score per market), edge cases and the weights review due on **2027-06-05** are in [docs/fear-greed-index.md](docs/fear-greed-index.md). Change that document before changing the index.
 
+**Planned, not built:** a per-market USDT Supply & Demand Index, designed on the canvas (page "Supply & Demand") and written up in [docs/supply-demand-index.md](docs/supply-demand-index.md), including the data we'd need from Monierate first.
+
 ## Ads
 
 Booked ads go in `src/lib/data/ads.json` (slot, brand, text, link, optional banner images in `static/ads/`, start and end dates). Slots: `sticky-header`, `sponsored-link`, `banner-home-top`, `banner-home-bottom`, `banner-converter-top`, `banner-converter-bottom`. Add `?ad=<slot>` to a page URL to preview a slot with a sample ad; the Advertise page links to each preview.
