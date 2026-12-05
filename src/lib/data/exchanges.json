@@ -1,21 +1,949 @@
 {
-	"$comment": "Maintained by the Stablerate team. Monierate's provider profile (name, bio, about, links, social handles) is used first; these fields add what Monierate doesn't provide. Keyed by Monierate provider code. kind is one of: Exchange, P2P, Fintech, Remittance, Bank, Official. Empty arrays are hidden on the page. Optional: platforms (e.g. \"Web, iOS, Android\") and kyc (\"Yes\"/\"No\") show in the profile facts when set.",
+	"$comment": "Maintained by the Stablerate team. Monierate's provider profile (name, bio, about, links, social handles) is used first; these fields add what Monierate doesn't provide. Keyed by Monierate provider code. kind is one of: Exchange, P2P, Fintech, Remittance, Bank, Official. Empty arrays are hidden on the page. faq: five informational questions (what it is, who runs it, how it works, what it supports, licensing), taken only from the platform's own website, never rates; with none, the page shows Monierate's description as \"What is X?\". Optional: platforms (e.g. \"Web, iOS, Android\") and kyc (\"Yes\"/\"No\") show in the profile facts when set.",
 	"exchanges": {
-		"binance_p2p": { "kind": "P2P", "paymentMethods": [], "faq": [] },
-		"binance": { "kind": "Exchange", "paymentMethods": [], "faq": [] },
-		"bybit": { "kind": "Exchange", "paymentMethods": [], "faq": [] },
-		"quidax": { "kind": "Exchange", "paymentMethods": [], "faq": [] },
-		"luno": { "kind": "Exchange", "paymentMethods": [], "faq": [] },
-		"busha": { "kind": "Exchange", "paymentMethods": [], "faq": [] },
-		"coinex": { "kind": "Exchange", "paymentMethods": [], "faq": [] },
-		"gate": { "kind": "Exchange", "paymentMethods": [], "faq": [] },
-		"remitano": { "kind": "P2P", "paymentMethods": [], "faq": [] },
-		"noones": { "kind": "P2P", "paymentMethods": [], "faq": [] },
-		"bitnob": { "kind": "Fintech", "paymentMethods": [], "faq": [] },
-		"breet": { "kind": "Fintech", "paymentMethods": [], "faq": [] },
-		"blockradar": { "kind": "Fintech", "paymentMethods": [], "faq": [] },
-		"mavapay": { "kind": "Fintech", "paymentMethods": [], "faq": [] },
-		"grey": { "kind": "Fintech", "paymentMethods": [], "faq": [] },
-		"cbn": { "kind": "Official", "paymentMethods": [], "faq": [] }
+		"accrue": {
+			"kind": "Remittance",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Accrue?",
+					"a": "Accrue is a money transfer app for sending money across Africa and to the US. It also offers virtual USD cards and USD and EUR accounts."
+				},
+				{
+					"q": "Who runs Accrue and where is it based?",
+					"a": "Accrue is run by Accrue Wealth Inc. Its website says the service is made in Accra and Lagos."
+				},
+				{
+					"q": "How does Accrue work?",
+					"a": "A user sends money through the app to a recipient in another country, and Accrue's agents complete the payout. Agents are bound by Accrue's escrow policy, and Accrue holds and disburses their funds."
+				},
+				{
+					"q": "Which countries does Accrue support?",
+					"a": "Accrue sends money to African countries including Nigeria, Ghana, Kenya and South Africa, and offers USD (ACH) and EUR (SEPA) accounts."
+				},
+				{
+					"q": "Is Accrue licensed or regulated?",
+					"a": "Accrue's website shows FINTRAC and FSCA registrations and links to a page listing all of its licences."
+				}
+			]
+		},
+		"altcointrader": {
+			"kind": "Exchange",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is AltCoinTrader?",
+					"a": "AltCoinTrader is a South African platform for buying, selling and saving crypto assets."
+				},
+				{
+					"q": "Who runs AltCoinTrader and where is it based?",
+					"a": "AltCoin Trader (Pty) Ltd, a private company registered in South Africa (registration number 2015/418624/07), runs the platform from its offices in South Africa."
+				},
+				{
+					"q": "How does AltCoinTrader work?",
+					"a": "Users trade on order-book markets such as BTC/xZAR and USDT/xZAR, placing buy or sell orders at a price they set, or use Easy Buy/Sell. Deposits must come from a bank account in the user's own name."
+				},
+				{
+					"q": "Which countries and stablecoins does AltCoinTrader support?",
+					"a": "AltCoinTrader serves South Africa, with stablecoin markets including USDT/xZAR and USDC/xZAR. Its terms exclude residents of UN-sanctioned countries and US taxpayers."
+				},
+				{
+					"q": "Is AltCoinTrader licensed or regulated?",
+					"a": "AltCoin Trader (Pty) Ltd is a licensed Crypto Asset Service Provider and an authorised Financial Services Provider in South Africa (FSP 53614)."
+				}
+			]
+		},
+		"binance": {
+			"kind": "Exchange",
+			"paymentMethods": [],
+			"faq": []
+		},
+		"binance_p2p": {
+			"kind": "P2P",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Binance P2P?",
+					"a": "Binance P2P is the peer-to-peer marketplace on Binance, where users buy and sell USDT and other crypto directly with each other using local payment methods."
+				},
+				{
+					"q": "Who runs Binance and where is it based?",
+					"a": "Binance P2P is part of Binance, which is led by Co-CEOs Yi He and Richard Teng."
+				},
+				{
+					"q": "How does Binance P2P work?",
+					"a": "A user chooses Buy or Sell and an asset, then picks an advertiser's offer and a payment method. The crypto is released once the seller confirms the payment."
+				},
+				{
+					"q": "Which stablecoins does Binance P2P support?",
+					"a": "Binance P2P lists USDT, USDC and FDUSD alongside BTC, BNB and ETH."
+				},
+				{
+					"q": "Is Binance licensed or regulated?",
+					"a": "Binance lists its licences by jurisdiction. Its ADGM entities, including Nest Trading Limited, are regulated by the Financial Services Regulatory Authority of Abu Dhabi Global Market."
+				}
+			]
+		},
+		"bitget_p2p": {
+			"kind": "P2P",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Bitget P2P?",
+					"a": "Bitget P2P is the peer-to-peer section of Bitget, where users buy and sell USDT with each other through bank transfers, e-wallets and other payment methods."
+				},
+				{
+					"q": "Who runs Bitget?",
+					"a": "Bitget's Terms of Use say the platform is operated by BTG Technology Holdings Limited."
+				},
+				{
+					"q": "How does Bitget P2P work?",
+					"a": "A buyer places an order, pays the seller with the chosen payment method and marks it as paid. Bitget holds the seller's crypto and releases it to the buyer once the seller confirms payment."
+				},
+				{
+					"q": "Which countries does Bitget P2P support?",
+					"a": "Bitget P2P trades USDT. Its terms list prohibited countries where the service can't be used, including the United States, Canada, France, Germany, Japan, Singapore and the UAE."
+				},
+				{
+					"q": "Is Bitget P2P safe to use?",
+					"a": "Bitget holds the seller's crypto in escrow during each P2P trade and releases it only after the seller confirms payment. Bitget publishes its regulatory licences on its website."
+				}
+			]
+		},
+		"bitnob": {
+			"kind": "Fintech",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Bitnob?",
+					"a": "Bitnob is a platform for businesses to move, grow and manage money, with a focus on moving money from the United States to anywhere."
+				},
+				{
+					"q": "What products does Bitnob offer?",
+					"a": "Bitnob offers global payouts, a multi-currency wallet and card issuing, with APIs for developers."
+				},
+				{
+					"q": "How does Bitnob work?",
+					"a": "Businesses use Bitnob's wallets and payouts to send and receive money across borders, saving beneficiaries and approved wallet addresses for transfers."
+				},
+				{
+					"q": "Which currencies and stablecoins does Bitnob support?",
+					"a": "Bitnob shows NGN, USDT, USDC and BTC wallets. The stablecoins it names are USDT and USDC."
+				},
+				{
+					"q": "Is Bitnob licensed or regulated?",
+					"a": "Bitnob says it works with licensed partners, and shows ISO 9001, ISO 27001, SOC 2 Type II and NDPR certifications."
+				}
+			]
+		},
+		"bitstamp": {
+			"kind": "Exchange",
+			"paymentMethods": [],
+			"faq": []
+		},
+		"blockradar": {
+			"kind": "Fintech",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Blockradar?",
+					"a": "Blockradar provides wallet infrastructure that lets fintechs run stablecoin transactions for their customers."
+				},
+				{
+					"q": "What does Blockradar offer?",
+					"a": "Blockradar offers APIs for non-custodial wallets, auto-sweeping, gasless transactions, checkout, and swaps and bridges across blockchains."
+				},
+				{
+					"q": "How does Blockradar work?",
+					"a": "Fintechs integrate Blockradar's APIs to power wallets and transactions for their own users. Common uses are stablecoin on- and off-ramps, cross-border B2B payments and remittances."
+				},
+				{
+					"q": "Which stablecoins does Blockradar support?",
+					"a": "Blockradar supports stablecoins including USDT, USDC, cNGN, BUSD, IDRX, EURC and DAI across several blockchains."
+				},
+				{
+					"q": "Does Blockradar screen wallets for compliance?",
+					"a": "Yes. Blockradar screens wallets against OFAC and AML lists and flags transactions with blacklisted wallets."
+				}
+			]
+		},
+		"blockroll": {
+			"kind": "Fintech",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Blockroll?",
+					"a": "Blockroll is a fintech app for remote workers, freelancers and digital nomads, with multi-currency wallets, payments, bill payments and a card."
+				},
+				{
+					"q": "Who runs Blockroll and where is it based?",
+					"a": "Blockroll, Inc. was incorporated in Delaware, USA, in April 2023."
+				},
+				{
+					"q": "How does Blockroll work?",
+					"a": "Users hold NGN, USD and USDT in a multi-currency wallet and send and receive payments through the app."
+				},
+				{
+					"q": "Which countries and stablecoins does Blockroll support?",
+					"a": "Blockroll is built for Nigerian freelancers and gig workers. Its wallets hold NGN, USD and USDT."
+				},
+				{
+					"q": "Is Blockroll licensed or regulated?",
+					"a": "Blockroll says it is not a bank and works with licensed financial institutions to provide its banking services."
+				}
+			]
+		},
+		"boundlesspay": {
+			"kind": "Fintech",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is BoundlessPay?",
+					"a": "BoundlessPay is a financial app with a crypto wallet, global transfers, savings, cards and bill payments, built for cross-border collections and payments."
+				},
+				{
+					"q": "Who runs BoundlessPay?",
+					"a": "BoundlessPay is operated by Boundless Nexus Ltd. (RC 1879093)."
+				},
+				{
+					"q": "How does BoundlessPay work?",
+					"a": "Users download the app, create an account and verify their identity, then fund it by bank transfer, card or crypto and send money where they choose, tracking it in the app."
+				},
+				{
+					"q": "Which countries and stablecoins does BoundlessPay support?",
+					"a": "BoundlessPay sends money to countries including Nigeria, Ghana, Kenya, South Africa, the UK, the US and Canada. Its wallet supports USDT and USDC among other crypto assets."
+				},
+				{
+					"q": "Is BoundlessPay licensed or regulated?",
+					"a": "BoundlessPay says it is a financial technology company, not a bank, and that accounts, cards, custody and on/off-ramp services come through licensed partners. It is PCI DSS certified and compliant with the Nigeria Data Protection Commission."
+				}
+			]
+		},
+		"breet": {
+			"kind": "Fintech",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Breet?",
+					"a": "Breet is a crypto platform for buying, selling, swapping and spending crypto, with crypto cards, bill payments, business invoicing and an API."
+				},
+				{
+					"q": "Who runs Breet and where is it based?",
+					"a": "Breet is a Canadian corporation (2023367614) operating as Wonesupport Inc. In Nigeria it is operated by InBreetic Technologies Limited (RC 6934159)."
+				},
+				{
+					"q": "How does Breet work?",
+					"a": "Users sign up on the Breet dashboard, then buy crypto and stablecoins with naira or cedis, sell crypto for cash, or swap one crypto for another."
+				},
+				{
+					"q": "Which countries does Breet support?",
+					"a": "Breet serves users across Africa, with naira and cedis as its local currencies."
+				},
+				{
+					"q": "Is Breet licensed or regulated?",
+					"a": "Breet is registered with FINTRAC in Canada as a Money Services Business (N300000354). InBreetic Technologies Limited has applied to the Nigerian SEC's Accelerated Regulatory Incubation Program, and wallets, cards and banking services run through licensed partners."
+				}
+			]
+		},
+		"busha": {
+			"kind": "Exchange",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Busha?",
+					"a": "Busha is a money app for trading digital assets, saving, paying bills and spending globally. It was founded in 2019."
+				},
+				{
+					"q": "Who runs Busha and where is it based?",
+					"a": "Busha Digital Limited is incorporated in Nigeria (registration number 1495049), with related companies in Kenya and Ghana."
+				},
+				{
+					"q": "How does Busha work?",
+					"a": "Users buy, sell and swap crypto in the app, send and receive crypto or USD, and spend their USD and USDT balances with a virtual USD card."
+				},
+				{
+					"q": "Which countries and stablecoins does Busha support?",
+					"a": "Busha operates in Nigeria, Kenya and Ghana, and supports USDT among its stablecoins."
+				},
+				{
+					"q": "Is Busha licensed or regulated?",
+					"a": "Busha Digital Limited is licensed by Nigeria's Securities and Exchange Commission as a Digital Asset Exchange."
+				}
+			]
+		},
+		"bybit": {
+			"kind": "Exchange",
+			"paymentMethods": [],
+			"faq": []
+		},
+		"cbn": {
+			"kind": "Official",
+			"paymentMethods": [],
+			"faq": []
+		},
+		"cedarmoney": {
+			"kind": "Fintech",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Cedar Money?",
+					"a": "Cedar Money is a cross-border payments platform for businesses that uses stablecoins and traditional payment rails."
+				},
+				{
+					"q": "Who runs Cedar Money and where is it based?",
+					"a": "Cedar is run by MBD Finance Technology Ltd. (DBA Cedar), founded in 2022, with offices in Alexandria (Virginia), New York, Vancouver, Lagos and Tel Aviv."
+				},
+				{
+					"q": "How does Cedar Money work?",
+					"a": "A business pays in its local currency (naira, cedi or franc) or in stablecoins, and the supplier receives the currency on the invoice. Businesses sign up at app.cedar.money and complete onboarding and KYC checks."
+				},
+				{
+					"q": "Which countries does Cedar Money support?",
+					"a": "Cedar supports currencies including USD, EUR, GBP, NGN, KES, ZAR, GHS, XOF and CNY, covering countries such as Nigeria, Kenya, South Africa, Ghana, Togo, the US, the UK and China."
+				},
+				{
+					"q": "Is Cedar Money licensed or regulated?",
+					"a": "Cedar is registered as a Money Services Business with FinCEN in the US and FINTRAC in Canada, and with the Bank of Canada as a Payment Service Provider. Its financial services run through regulated partners."
+				}
+			]
+		},
+		"coinbase": {
+			"kind": "Exchange",
+			"paymentMethods": [],
+			"faq": []
+		},
+		"coinex": {
+			"kind": "Exchange",
+			"paymentMethods": [],
+			"faq": []
+		},
+		"defosit": {
+			"kind": "Fintech",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Defosit?",
+					"a": "Defosit lets users sell BTC, USDT, USDC, ETH, SOL and other coins and get naira paid into their own bank account."
+				},
+				{
+					"q": "How does Defosit work?",
+					"a": "A user picks a coin and network, gets a personal deposit address and sends the coin to it. Once the network confirms, Defosit converts it at the rate shown and pays the naira into the user's bank account."
+				},
+				{
+					"q": "Which banks can Defosit pay out to?",
+					"a": "Defosit pays out to Nigerian banks, including OPay, Moniepoint, PalmPay, Kuda and GTBank. The account must be in the user's own name."
+				},
+				{
+					"q": "Which stablecoins and networks does Defosit support?",
+					"a": "Defosit accepts USDT and USDC. USDT can be sent on TRON, BNB Smart Chain, Solana, Polygon and Ethereum."
+				},
+				{
+					"q": "What fee does Defosit charge?",
+					"a": "Defosit's website states a 1% fee, with a minimum of ₦100."
+				}
+			]
+		},
+		"divest": {
+			"kind": "Fintech",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Divest?",
+					"a": "Divest is an app that opens GBP, USD, EUR and naira accounts in the user's name, for people whose money moves across borders."
+				},
+				{
+					"q": "Who runs Divest and where is it based?",
+					"a": "Divest Solutions Limited operates Divest through entities in the UK, Nigeria, the US and Europe. Divest started in Lagos in 2023."
+				},
+				{
+					"q": "How does Divest work?",
+					"a": "A user downloads the app, verifies their identity and funds an account in naira, dollars, pounds or euros. Balances can be converted and paid out to local bank accounts or mobile money."
+				},
+				{
+					"q": "Which countries does Divest support?",
+					"a": "Divest operates in Nigeria, Ghana, Kenya and South Africa. Supported digital currencies are listed in the app."
+				},
+				{
+					"q": "Is Divest licensed or regulated?",
+					"a": "Divest is an authorised financial services provider in South Africa (FSP 53959) and is registered with FINTRAC in Canada. It is not a bank; customer funds are held with licensed banking and payment partners."
+				}
+			]
+		},
+		"doux": {
+			"kind": "Fintech",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Doux?",
+					"a": "Doux is an app for sending, receiving and spending money across borders in several currencies."
+				},
+				{
+					"q": "What can you do with Doux?",
+					"a": "Doux users can send and receive money, hold multi-currency accounts, convert between currencies and digital assets, and spend with virtual and physical cards."
+				},
+				{
+					"q": "How does Doux work?",
+					"a": "Users download the Doux app for iOS or Android and manage their accounts from it."
+				},
+				{
+					"q": "Does Doux serve businesses?",
+					"a": "Yes. Doux has a separate Doux for Business offering."
+				},
+				{
+					"q": "Does Doux publish an AML policy?",
+					"a": "Yes. Doux publishes an AML policy alongside its Privacy Policy and Terms of Use."
+				}
+			]
+		},
+		"fastforex": {
+			"kind": "Fintech",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is fastFOREX?",
+					"a": "fastFOREX is an API that provides currency exchange rates, FX bid/ask and market data, cryptocurrency prices, and precious and base metals prices."
+				},
+				{
+					"q": "Who runs fastFOREX and where is it based?",
+					"a": "fastFOREX is a service of Wham Software Limited, a company registered in England (number 13074731), based in London."
+				},
+				{
+					"q": "How does fastFOREX work?",
+					"a": "Developers sign up with an email address for a free trial API key and request data through a JSON API or WebSocket stream. There is no minimum contract and subscriptions can be cancelled at any time."
+				},
+				{
+					"q": "What data does fastFOREX cover?",
+					"a": "fastFOREX covers fiat currencies, cryptocurrencies including USDT, and gold, silver and base metals."
+				},
+				{
+					"q": "Is fastFOREX an exchange?",
+					"a": "No. fastFOREX is a market-data service: it publishes rates but does not buy or sell currency."
+				}
+			]
+		},
+		"fivewest": {
+			"kind": "Fintech",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is FiveWest?",
+					"a": "FiveWest is settlement infrastructure for businesses, with local payment collections, South African payouts, an OTC desk and an earn product. It is not a trading platform for individuals."
+				},
+				{
+					"q": "Who runs FiveWest and where is it based?",
+					"a": "FiveWest Global (Pty) Ltd is based at 32 Somerset Road, De Waterkant, South Africa. Omer Iqbal is co-founder and CEO."
+				},
+				{
+					"q": "How does FiveWest work?",
+					"a": "A business creates an account, and FiveWest's desk sets up onboarding around the business's structure, volumes and jurisdiction."
+				},
+				{
+					"q": "Which countries and stablecoins does FiveWest support?",
+					"a": "FiveWest focuses on ZAR cross-border payments, with coverage across African corridors and Southeast Asian currencies. Its earn product supports USDT and USDC."
+				},
+				{
+					"q": "Is FiveWest licensed or regulated?",
+					"a": "FiveWest holds an authorised FSP licence (No. 51619), a SARB mandate for international payments, PASA System Operator and Third-Party Payment Provider status, FIC accountable institution standing and an ODP licence."
+				}
+			]
+		},
+		"gate": {
+			"kind": "Exchange",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Gate?",
+					"a": "Gate is a cryptocurrency exchange founded in 2013. It offers spot and futures trading, earn products and P2P trading, along with stock and gold trading."
+				},
+				{
+					"q": "Who runs Gate and where is it based?",
+					"a": "Gate was founded by Dr. Han, its CEO. The Gate brand is used by separate entities in different countries that operate independently."
+				},
+				{
+					"q": "How does Gate work?",
+					"a": "Users buy crypto with Visa, Mastercard, SEPA or through P2P trades, and trade on Gate's spot and futures markets."
+				},
+				{
+					"q": "What does Gate trade besides crypto?",
+					"a": "Gate offers trading in U.S., Hong Kong, Korean and Japanese stocks and in gold. Its derivatives settle in USDT or BTC."
+				},
+				{
+					"q": "Is Gate licensed or regulated?",
+					"a": "Gate's entities hold licences or registrations in places including Dubai, Malta, the EU, Australia, Italy and The Bahamas. Gate Technology Ltd is authorised in Malta as a Crypto-Asset Service Provider, and Gate Japan K.K. is registered with Japan's FSA."
+				}
+			]
+		},
+		"grey": {
+			"kind": "Fintech",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Grey?",
+					"a": "Grey is a fintech app for remote workers, freelancers and digital nomads to open foreign bank accounts, exchange currencies, use virtual cards and send money."
+				},
+				{
+					"q": "Who runs Grey?",
+					"a": "Grey was founded in 2020. Idee Obong is its CEO."
+				},
+				{
+					"q": "How does Grey work?",
+					"a": "Users sign up in the Grey app to open a multi-currency account, then receive, send and exchange money and pay with virtual cards."
+				},
+				{
+					"q": "Which countries and stablecoins does Grey support?",
+					"a": "Grey serves countries including Algeria, Brazil, China, Egypt, Ghana, India, Indonesia, Kenya, Mexico, Morocco, the Philippines, South Africa and Tanzania. Grey Business supports receiving, holding and sending USDC."
+				},
+				{
+					"q": "Is Grey licensed or regulated?",
+					"a": "Grey says it is regulated by FINTRAC and FinCEN, and is ISO/IEC 27001:2022 certified."
+				}
+			]
+		},
+		"htx_huobi": {
+			"kind": "Exchange",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is HTX?",
+					"a": "HTX, formerly Huobi, is a digital asset exchange that launched spot trading in 2013. It offers spot and futures trading, P2P trading and earn products."
+				},
+				{
+					"q": "When did HTX start?",
+					"a": "HTX launched in September 2013 and rebranded from Huobi to HTX for its tenth anniversary in 2023."
+				},
+				{
+					"q": "How does HTX work?",
+					"a": "Users trade crypto on HTX's spot and futures markets, buy and sell with local currency on its P2P marketplace, and put assets into HTX Earn products."
+				},
+				{
+					"q": "Does HTX offer P2P trading?",
+					"a": "Yes. HTX started P2P trading and fiat services in 2018, and added P2P Premium, a quality-based P2P marketplace, in 2025."
+				},
+				{
+					"q": "Is HTX licensed or regulated?",
+					"a": "HTX says it received a no-objection certificate from Pakistan's Virtual Assets Regulatory Authority (PVARA) in 2025, making it eligible to apply for a licence there. It publishes proof of reserves."
+				}
+			]
+		},
+		"hyperfx": {
+			"kind": "Exchange",
+			"paymentMethods": [],
+			"faq": []
+		},
+		"jackocoins": {
+			"kind": "Exchange",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Jackocoins?",
+					"a": "Jackocoins is a Nigeria-based cryptocurrency exchange where users store crypto and sell it for naira."
+				},
+				{
+					"q": "Who runs Jackocoins and where is it based?",
+					"a": "Jackocoins develops and operates the app from Nigeria, and its terms are governed by Nigerian law."
+				},
+				{
+					"q": "How does Jackocoins work?",
+					"a": "Users create an account with an email address, verify it, fund their Jackocoins wallet with crypto, and then buy, sell or swap it."
+				},
+				{
+					"q": "Which coins does Jackocoins support?",
+					"a": "Jackocoins supports Bitcoin (BTC), Ethereum (ETH) and Tether (USDT, ERC-20), and pays out in naira."
+				},
+				{
+					"q": "Is Jackocoins licensed or regulated?",
+					"a": "Jackocoins' website doesn't state a licence or regulator. Its terms are governed by the laws of Nigeria."
+				}
+			]
+		},
+		"kraken": {
+			"kind": "Exchange",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Kraken?",
+					"a": "Kraken is a crypto exchange for buying, selling and trading crypto, with products including Kraken Pro, Wallet, Prime, margin and futures trading, and staking."
+				},
+				{
+					"q": "Who runs Kraken?",
+					"a": "Kraken is run by Payward, Inc. and its subsidiaries, including Payward Interactive, Inc. and Payward Financial, Inc. in the US and Payward entities in other countries."
+				},
+				{
+					"q": "How does Kraken work?",
+					"a": "Users create an account to buy and sell crypto. Kraken Pro adds order-book trading with limit orders and other tools."
+				},
+				{
+					"q": "Where is Kraken available?",
+					"a": "Kraken serves clients in places including the US, the UK, the European Economic Area, Canada, Australia and the UAE. Some services are restricted by country."
+				},
+				{
+					"q": "Is Kraken licensed or regulated?",
+					"a": "Kraken lists its licences by country. They include registration of Payward Limited with the UK Financial Conduct Authority, a VARA licence for Payward FZCO in Dubai, and US money transmitter licences in multiple states."
+				}
+			]
+		},
+		"linkio": {
+			"kind": "Fintech",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is LINK?",
+					"a": "LINK is real-time FX infrastructure: one API and dashboard for FX and payments, built for banks, neobanks, payment providers and large businesses. Its products include LINK Business, WAVY stablecoin FX liquidity and NGNC, a naira stablecoin."
+				},
+				{
+					"q": "Who runs LINK and where is it based?",
+					"a": "LINK is run by LINK Technology Ltd and LINK Financial Inc., at 8 The Green, Dover, Delaware. Emmanuel Evarist is co-founder and CEO."
+				},
+				{
+					"q": "How does LINK work?",
+					"a": "Businesses connect through LINK's API or treasury dashboard. LINK Bridge lets their customers pay in stablecoins and receive payouts in local currency."
+				},
+				{
+					"q": "Which countries and stablecoins does LINK support?",
+					"a": "LINK covers Argentina, Australia, Brazil, Canada and markets across Africa, Europe and Asia Pacific. It issues the NGNC naira stablecoin, runs a USDC/NGNC order book, and works on Stellar, Polygon, Solana and Base."
+				},
+				{
+					"q": "Is LINK licensed or regulated?",
+					"a": "LINK Technology Ltd is registered with FINTRAC in Canada as a Money Services Business (N300000211) and with FinCEN in the US. It also works with licensed partners."
+				}
+			]
+		},
+		"luno": {
+			"kind": "Exchange",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Luno?",
+					"a": "Luno is a crypto platform founded in 2013 for buying, storing and learning about crypto, operating across Africa, Asia and Europe. It also has an exchange for active traders."
+				},
+				{
+					"q": "Who runs Luno?",
+					"a": "Luno is an independent operating subsidiary of Digital Currency Group, with separate local companies in each country, such as Luno Money Limited in the UK."
+				},
+				{
+					"q": "How does Luno work?",
+					"a": "Users sign up to buy and sell crypto in the Luno app. Active traders can use the Luno Exchange for order-book trading."
+				},
+				{
+					"q": "Which countries does Luno support?",
+					"a": "Luno is registered in Australia, Indonesia, Malaysia, Nigeria, South Africa, Uganda, the UK and Bermuda."
+				},
+				{
+					"q": "Is Luno licensed or regulated?",
+					"a": "Luno's local companies hold registrations including AUSTRAC registration in Australia, a Bermuda Monetary Authority Class F Digital Asset Business licence, and a South African financial services provider licence (FSP 53314)."
+				}
+			]
+		},
+		"mavapay": {
+			"kind": "Fintech",
+			"paymentMethods": [],
+			"faq": []
+		},
+		"noones": {
+			"kind": "P2P",
+			"paymentMethods": [],
+			"faq": []
+		},
+		"nsave": {
+			"kind": "Fintech",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is nsave?",
+					"a": "nsave is a global USD, EUR and GBP account. Users hold these currencies with account details in their own name, send money to bank accounts or mobile wallets, and convert between balances."
+				},
+				{
+					"q": "Who runs nsave and where is it based?",
+					"a": "nsave is owned and operated by nsave Ltd, a company incorporated in the United Kingdom."
+				},
+				{
+					"q": "How does nsave work?",
+					"a": "Users open an account in the nsave app and receive USD by ACH or wire, GBP by Faster Payments or wire, and EUR by SEPA, then send money home or convert between balances."
+				},
+				{
+					"q": "Which countries does nsave support?",
+					"a": "nsave sends money to countries including Egypt, Pakistan, Bangladesh, Turkey, Nigeria and the UK."
+				},
+				{
+					"q": "Is nsave licensed or regulated?",
+					"a": "nsave's GBP and multi-currency accounts are provided by Keel Money Ltd, an Electronic Money Institution authorised by the UK Financial Conduct Authority. nsave Ltd distributes e-money on Keel's behalf."
+				}
+			]
+		},
+		"okx_p2p": {
+			"kind": "P2P",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is OKX P2P?",
+					"a": "OKX P2P is the peer-to-peer marketplace on the OKX exchange, where users buy and sell USDT directly with each other. P2P Express finds a price from the current offers."
+				},
+				{
+					"q": "What is OKX?",
+					"a": "OKX is a cryptocurrency exchange offering spot, margin, futures and options trading, along with DeFi, lending and mining services."
+				},
+				{
+					"q": "How does OKX P2P work?",
+					"a": "A user picks USDT and their local currency, enters an amount and chooses an ad, then pays the seller within the set time. The USDT is credited once the seller confirms the payment."
+				},
+				{
+					"q": "Which currencies does OKX P2P support?",
+					"a": "OKX P2P trades USDT against local currencies including the naira."
+				},
+				{
+					"q": "Can buyers avoid ads that need extra verification?",
+					"a": "Yes. On P2P Express, buyers can filter out ads that require extra verification."
+				}
+			]
+		},
+		"ovex": {
+			"kind": "Exchange",
+			"paymentMethods": [],
+			"faq": []
+		},
+		"palremit": {
+			"kind": "Remittance",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Palremit?",
+					"a": "Palremit is a money transfer and payments platform for sending money, swapping crypto and spending from a balance or virtual card. It is not a bank."
+				},
+				{
+					"q": "Who runs Palremit and where is it based?",
+					"a": "Palremit Inc. is registered in the United States, with its registered office in Dover, Delaware."
+				},
+				{
+					"q": "How does Palremit work?",
+					"a": "A user deposits USDT or USDC to a personal Palremit address on a supported network. Once confirmed, they can swap to local currency and pay out to a bank account, or to mobile money in Ghana."
+				},
+				{
+					"q": "Which countries and stablecoins does Palremit support?",
+					"a": "Palremit sends from the US, UK, Canada and Europe to bank accounts in Nigeria, Ghana, Kenya and the Philippines, and to mobile money in Ghana. It accepts USDT and USDC on networks including Tron, Solana, Base, Stellar and BNB Chain."
+				},
+				{
+					"q": "Is Palremit licensed or regulated?",
+					"a": "Palremit Inc. is a Money Services Business registered with FinCEN in the United States, and describes itself as a certified virtual asset service provider."
+				}
+			]
+		},
+		"quickchain": {
+			"kind": "Fintech",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Quickchain?",
+					"a": "Quickchain is a Nigerian platform for buying, selling and swapping crypto to and from your own wallet, paying bills and using a virtual USD card."
+				},
+				{
+					"q": "Who runs Quickchain and where is it based?",
+					"a": "Quickchain is run by Crediswap Limited, Lagos, Nigeria."
+				},
+				{
+					"q": "How does Quickchain work?",
+					"a": "A user signs up and verifies with email, phone, BVN and a selfie. To sell, they send crypto from their own wallet to Quickchain and receive naira in their bank account."
+				},
+				{
+					"q": "Which stablecoins does Quickchain support?",
+					"a": "Quickchain supports USDT and USDC on networks including ERC20, TRC20, BEP20, Solana, Base and TON, and pays out in naira."
+				},
+				{
+					"q": "Does Quickchain hold users' crypto?",
+					"a": "No. Quickchain says users keep control of their crypto and it does not take custody of their assets."
+				}
+			]
+		},
+		"quidax": {
+			"kind": "Exchange",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Quidax?",
+					"a": "Quidax is a cryptocurrency exchange and digital asset infrastructure company serving customers in Africa, with trading, swaps, wallets and business APIs."
+				},
+				{
+					"q": "Who runs Quidax?",
+					"a": "Quidax was founded in 2018. Buchi Okoro is its CEO."
+				},
+				{
+					"q": "How does Quidax work?",
+					"a": "A user signs up with an email address, verifies their identity and can then buy, sell, save and manage crypto. Instant Swap converts one asset into another or into cash."
+				},
+				{
+					"q": "Which countries and stablecoins does Quidax support?",
+					"a": "Quidax serves customers in Nigeria, Ghana, Cameroon, Côte d'Ivoire, Kenya and beyond, and supports USDT and USDC."
+				},
+				{
+					"q": "What products does Quidax offer?",
+					"a": "Quidax offers spot and advanced trading, Instant Swap, Earn, wallets and OTC trading, plus stablecoin infrastructure, payments and APIs for businesses."
+				}
+			]
+		},
+		"remitano": {
+			"kind": "P2P",
+			"paymentMethods": [],
+			"faq": []
+		},
+		"ridima": {
+			"kind": "Fintech",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Ridima?",
+					"a": "Ridima is a platform for buying and selling gift cards, paying bills and converting crypto to cash, on Android, iOS and the web."
+				},
+				{
+					"q": "How did Ridima start?",
+					"a": "Ridima began as a one-man business before growing into its current platform."
+				},
+				{
+					"q": "How does Ridima work?",
+					"a": "A user creates an account, selects Sell USDT or Sell Bitcoin, and follows the steps to complete the trade and get paid."
+				},
+				{
+					"q": "Which countries and coins does Ridima support?",
+					"a": "Ridima serves Nigeria and Ghana and buys USDT and Bitcoin."
+				},
+				{
+					"q": "Does Ridima publish an AML policy?",
+					"a": "Yes. Ridima publishes an AML policy, terms and conditions and a privacy policy."
+				}
+			]
+		},
+		"senjaropay": {
+			"kind": "Fintech",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is SenjaroPay?",
+					"a": "SenjaroPay is a payments platform that helps African businesses accept, send and manage money locally and globally."
+				},
+				{
+					"q": "Where does SenjaroPay operate?",
+					"a": "SenjaroPay's terms default to the laws of Tanzania where a merchant agreement names no other jurisdiction."
+				},
+				{
+					"q": "How does SenjaroPay work?",
+					"a": "A business creates an account, completes onboarding and verification, then accepts payments, creates payment links and manages transactions from a dashboard."
+				},
+				{
+					"q": "Which currencies does SenjaroPay support?",
+					"a": "SenjaroPay lists currencies including TZS, KES, CNY, USD, EUR and GBP."
+				},
+				{
+					"q": "How does SenjaroPay protect data?",
+					"a": "SenjaroPay says it follows compliance best practices to protect business and customer data."
+				}
+			]
+		},
+		"spenda": {
+			"kind": "Fintech",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Spenda?",
+					"a": "Spenda is a crypto spending app that lets people across Africa use their crypto in everyday life."
+				},
+				{
+					"q": "Who runs Spenda and where is it based?",
+					"a": "Spenda is run by Spenda Africa Limited, at 22 Glover Road, Ikoyi, Lagos, Nigeria."
+				},
+				{
+					"q": "How does Spenda work?",
+					"a": "Users send supported crypto to their wallet address in the app, where it is converted to naira. They can then pay bills, transfer to Nigerian bank accounts or use a USD virtual card."
+				},
+				{
+					"q": "Which stablecoins does Spenda support?",
+					"a": "Spenda supports stablecoin deposits; the tokens and networks it accepts are shown on its Deposit page."
+				},
+				{
+					"q": "Is Spenda a bank?",
+					"a": "No. Spenda says it is not a deposit-taking bank; its naira accounts are provided with banking partners, and its data protection is overseen by Nigeria's Data Protection Commission."
+				}
+			]
+		},
+		"tapnob": {
+			"kind": "Fintech",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Tapnob?",
+					"a": "Tapnob is a Bitcoin and stablecoin payment platform in Nigeria. Users convert crypto to naira with bank settlement, buy Bitcoin, pay merchants and bills, and buy international eSIMs."
+				},
+				{
+					"q": "Who runs Tapnob and where is it based?",
+					"a": "Tapnob is a product of Reala Innovative Solutions Ltd, a company incorporated in Nigeria. It went live in Abuja on 15 July 2025."
+				},
+				{
+					"q": "How does Tapnob work?",
+					"a": "Users send Bitcoin, USDT or USDC through the app and receive naira in their bank account. Businesses can accept crypto through payment links and invoices and settle in naira, and Tapnob runs OTC services in Nigerian cities."
+				},
+				{
+					"q": "Which coins does Tapnob support?",
+					"a": "Tapnob supports Bitcoin on-chain, the Bitcoin Lightning Network, USDT and USDC. Supported networks vary by product."
+				},
+				{
+					"q": "Does Tapnob require identity verification?",
+					"a": "Yes. Tapnob publishes an AML/KYC policy covering customer verification and transaction limits."
+				}
+			]
+		},
+		"textile": {
+			"kind": "Exchange",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Textile FX?",
+					"a": "Textile FX is a non-custodial on-chain FX service that swaps local-currency stablecoins, such as cNGN, wBRL, ZARP and IDRX, for USD stablecoins in a single transaction."
+				},
+				{
+					"q": "Is Textile FX the same as textile.io?",
+					"a": "No. Textile FX (Textile Credit, textilecredit.com) is a different company from the Textile at textile.io that merged with 3Box Labs."
+				},
+				{
+					"q": "How does Textile FX work?",
+					"a": "You name a size and market makers give a firm quote, then the swap settles immediately on-chain. You can also place a limit order that waits until the market reaches your rate."
+				},
+				{
+					"q": "Which stablecoins does Textile FX support?",
+					"a": "Textile FX swaps local stablecoins for the naira, Brazilian real, Mexican, Argentine and Colombian peso, rand, rupiah, Australian dollar, ringgit, yen, Tanzanian shilling, pound and Swiss franc against USDT, USDC and USDG."
+				},
+				{
+					"q": "Does Textile FX hold your funds?",
+					"a": "No. Textile FX never takes custody of funds or keys: every trade is signed by your own wallet, and rates and fees are shown on-chain before you commit."
+				}
+			]
+		},
+		"valr": {
+			"kind": "Exchange",
+			"paymentMethods": [],
+			"faq": []
+		},
+		"volume": {
+			"kind": "Fintech",
+			"paymentMethods": [],
+			"faq": [
+				{
+					"q": "What is Volume?",
+					"a": "Volume is an API for businesses to accept Bitcoin, Lightning and stablecoin payments and settle them to bank accounts."
+				},
+				{
+					"q": "Who runs Volume?",
+					"a": "Volume (PayWithVolume) is a product of ProcessWith Software Limited (RC 1751027)."
+				},
+				{
+					"q": "How does Volume work?",
+					"a": "A merchant creates an invoice or checkout through the API, and the customer pays in Bitcoin, Lightning, USDT or USDC. The payment is converted and sent to the merchant's bank account in naira."
+				},
+				{
+					"q": "Which coins does Volume accept?",
+					"a": "Volume accepts Bitcoin, Lightning, USDT and USDC, and pays out in naira. Crypto payouts and mobile money are listed as coming soon."
+				},
+				{
+					"q": "Does Volume hold funds?",
+					"a": "Volume says it uses licensed custody."
+				}
+			]
+		}
 	}
 }
