@@ -72,9 +72,9 @@
 
 	<section class="grid grid-cols-2 gap-3 {data.fng ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}" aria-label="Totals">
 		<Kpi label="Stablecoins tracked" value={String(data.coins.length)} sub="Across every chain" />
-		<Kpi label="Total market cap" value={compact(total || null)} sub="All stablecoins listed" />
-		<Kpi label="Pegged to USD" value={usdShare !== null ? pct(usdShare, 1).replace('+', '') : '—'} sub="Share of market cap" />
-		<Kpi label="Quoted in {data.local}" value={String(quoted)} sub="Tradeable for {meta.name} today" />
+		<Kpi label="Total market cap" value={compact(total || null)} sub="All stablecoins combined" />
+		<Kpi label="Pegged to USD" value={usdShare !== null ? pct(usdShare, 1).replace('+', '') : '—'} sub="Share of total supply" />
+		<Kpi label="Quoted in your market" value={String(quoted)} sub="Tradeable for {data.local} today" />
 		{#if data.fng}
 			<a href="/fear-and-greed{data.fng.market !== data.local ? `?market=${data.fng.market}` : ''}" class="card col-span-2 flex flex-col p-4 transition-colors hover:border-line-strong md:p-5 lg:col-span-1">
 				<span class="flex items-center justify-between gap-2"><span class="label truncate text-[9px]! text-muted">Fear &amp; Greed · {data.fng.market}</span><span class="shrink-0 text-[11px] text-accent-fg">See index</span></span>
