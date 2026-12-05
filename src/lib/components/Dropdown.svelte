@@ -208,7 +208,7 @@
 								onkeydown={onKey}
 							>
 								{#if it.icon}<CurrencyIcon code={it.icon} {images} size={22} />{/if}
-								<span class="shrink-0 text-sm {it.sub ? 'w-14' : 'flex-1'} {it.value === value ? 'text-accent-fg' : ''}">{it.label}</span>
+								<span class="shrink-0 text-sm {it.sub ? 'min-w-14' : 'flex-1'} {it.value === value ? 'text-accent-fg' : ''}">{it.label}</span>
 								{#if it.sub}<span class="min-w-0 flex-1 truncate text-[13px] text-muted">{it.sub}</span>{/if}
 								{#if it.value === value}<span class="text-accent-fg" aria-hidden="true"><Icon name="check" size={14} /></span>{/if}
 							</div>
