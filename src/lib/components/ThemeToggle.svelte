@@ -15,6 +15,9 @@
 	}
 </script>
 
+<!-- Both icons are in the page and the theme on <html> picks one, so the right
+     icon shows from the first paint (the server can't know the saved theme). -->
 <button type="button" class="btn w-11! px-0! md:w-10!" onclick={toggle} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
-	<Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+	<span class="contents [[data-theme=light]_&]:hidden"><Icon name="sun" /></span>
+	<span class="hidden [[data-theme=light]_&]:contents"><Icon name="moon" /></span>
 </button>
