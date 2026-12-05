@@ -110,8 +110,20 @@ async function summary(ticker: string) {
 	return all.find((p) => p.code === ticker) ?? null;
 }
 
-/** A pair's per-exchange quotes. `ttl` lets secondary views accept older copies. */
+/**
+ * Platforms Stablerate doesn't show anywhere (Monierate codes): left out of
+ * every quote list, so no rates table, best buy/sell, exchange count, "best
+ * via" list or sitemap includes them, and their exchange page is a 404.
+ * Monierate's own market composite (the average rate) still counts them.
+ */
+export const HIDDEN_PROVIDERS = new Set(['blockradar']);
+const shown = <T extends { provider_id: string }>(list: T[]) => list.filter((p) => !HIDDEN_PROVIDERS.has(p.provider_id));
+
+/** A pair's per-exchange quotes, hidden platforms left out. `ttl` lets secondary views accept older copies. */
 function pairProviders(ticker: string, ttl: number = TTL.rates) {
+	return pairProvidersAll(ticker, ttl).then(shown);
+}
+function pairProvidersAll(ticker: string, ttl: number) {
 	return cached(k(`mr:pp:${ticker}`), ttl, async () => {
 		const list = await mr().pairProviders(ticker);
 		if (!usingSample()) {
@@ -363,7 +375,9 @@ export async function volatility(coin: string, local: string, days = 30) {
 export async function spreadTrend(coin: string, local: string, days: number) {
 	const ticker = tickerOf(coin, local);
 	const d = Math.min(365, Math.max(7, days));
-	return cached(k(`mr:spread:${ticker}:${d}`), TTL.analytics, () => mr().spreadAnalysis(ticker, d, d > 120 ? 'week' : 'day')).catch(() => null);
+	return cached(k(`mr:spread:${ticker}:${d}`), TTL.analytics, () => mr().spreadAnalysis(ticker, d, d > 120 ? 'week' : 'day'))
+		.then((r) => ({ ...r, by_provider: shown(r.by_provider) }))
+		.catch(() => null);
 }
 
 // ---------- exchanges ----------
@@ -377,10 +391,11 @@ export function exchangeProfiles() {
 			if (r.providers.length < 200) break;
 		}
 		return out;
-	});
+	}).then((all) => all.filter((p) => !HIDDEN_PROVIDERS.has(p.code)));
 }
 
 export async function exchange(code: string) {
+	if (HIDDEN_PROVIDERS.has(code)) return null;
 	try {
 		const d = await cached(k(`mr:provider:${code}`), TTL.rates, () => mr().provider(code));
 		// Monierate sends 0 when a side isn't quoted: treat it as missing.
