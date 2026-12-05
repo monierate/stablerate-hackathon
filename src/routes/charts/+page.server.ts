@@ -1,13 +1,16 @@
-import { CHARTS_RANGES, chartsData, chartsRange } from '#lib/server/charts.ts';
+import { redirect } from '@sveltejs/kit';
+import { marketPath } from '#lib/markets.ts';
 
+// The old /charts?coin=…&market=…&range=… addresses moved to /markets/COIN-MARKET.
 export async function load({ parent, url }) {
-	const { coin: siteCoin, local: siteLocal, coverage } = await parent();
-	// The market shown here is this page's own choice (?market=), separate from
-	// the site's currency in the header, which it doesn't change.
-	const m = url.searchParams.get('market')?.toUpperCase();
-	const local = m && coverage.locals.includes(m) ? m : siteLocal;
-	const coins = coverage.coinsByLocal[local] ?? [siteCoin];
-	const c = url.searchParams.get('coin')?.toUpperCase();
-	const coin = c && coins.includes(c) ? c : coins.includes(siteCoin) ? siteCoin : coins[0];
-	return { ranges: CHARTS_RANGES, ...(await chartsData(coin, local, coins, chartsRange(url.searchParams.get('range')))) };
+	const q = url.searchParams;
+	const range = q.get('range');
+	const m = q.get('market')?.toUpperCase();
+	const c = q.get('coin')?.toUpperCase();
+	if (!m && !c) redirect(308, '/markets' + (range ? `?range=${range}` : ''));
+	const { coin, local, coverage } = await parent();
+	const mk = m && coverage.locals.includes(m) ? m : local;
+	const coins = coverage.coinsByLocal[mk] ?? [];
+	const cn = c && coins.includes(c) ? c : coins.includes(coin) ? coin : (coins[0] ?? coin);
+	redirect(301, marketPath(cn, mk, range));
 }

@@ -74,11 +74,11 @@ All live in `src/lib/components/`. Reuse them; don't restyle them inline.
 |---|---|
 | `Logo` | The Stablerate mark (SVG only, filled with `--logo`) plus the wordmark set in Inter 500. |
 | `Header` | Ticker strip, logo, main nav, search, country picker, theme toggle. No log in / sign up buttons. Below `lg` the nav is not in the header: it moves to `BottomNav`. |
-| `BottomNav` | App-style tab bar below `lg` (canvas page "Mobile menu", Option A): Rates · Convert · Charts · Stables · More, Tabler icons at 22px, 11px labels, active tab in `--cta`. More opens a sheet above the bar with Blog, API, List your platform, Advertise and the sponsored menu link; More is lit while the sheet is open or on one of those pages. Escape, the scrim or navigating closes it. A spacer keeps the footer clear of the bar. |
-| `Footer` | Product / Company / Legal columns and the "Data powered by Monierate" line. |
+| `BottomNav` | App-style tab bar below `lg` (canvas page "Mobile menu", Option A): Rates · Convert · Markets · Stables · More, Tabler icons at 22px, 11px labels, active tab in `--cta`. More opens a sheet above the bar with Blog, API, List your platform, Advertise and the sponsored menu link; More is lit while the sheet is open or on one of those pages. Escape, the scrim or navigating closes it. A spacer keeps the footer clear of the bar. |
+| `Footer` | Brand name with "Stablecoin exchange rates for every local currency." under it (no data credit), then Product / Company / Legal columns. |
 | `Button` | Outlined, 40px (44px on touch). Variants: default (`border-line-strong`), `cta` (orange outline), `on` (selected: accent border + `accent-soft` fill). Never filled. |
 | `Dropdown` | The only dropdown on the site: a button that opens a list under it, in the site's style. Search box on long lists, groups, round flags and coin logos, ↑/↓ + Enter, Esc or click outside to close. Looks: `tall` (converter From / To), `field` (forms, submits via a hidden input), `compact` (header currency, charts market), `button` (exchange pair). Never use the browser's native `<select>` menu. |
-| `ProUnlock` | "Stablerate Pro" block under a cut-off table (exchange Daily OHLC, charts Table view): fades the last rows, links to pro.monierate.com. Free tables show 10 rows at most; full history and CSV export are Pro only, never a download on Stablerate. |
+| `ProUnlock` | "Stablerate Pro" block under a cut-off table (exchange Daily OHLC, market page Table view): fades the last rows, links to pro.monierate.com. Free tables show 10 rows at most; full history and CSV export are Pro only, never a download on Stablerate. |
 | `Chips` | Single-select row of `Button`s with `aria-pressed`; scrolls horizontally on mobile. Used for coin, range, peg, type and region filters. Give it both `href` (the shareable link) and `onpick` (the in-place switch); see [Switching views](#switching-views). |
 | `Card` | `bg-surface border border-line rounded-2xl`. |
 | `Kpi` | Label (mono), value (large, tabular), optional sub-line. Laid out in a 2-col (mobile) / 3–6-col (desktop) grid. |
@@ -116,10 +116,11 @@ Coin, currency pair, time range, tab, sort and plan buttons switch what the page
 - **Real links underneath.** Each control keeps an `href` with the full query, so new tabs, shared links and visitors without JavaScript still work. Ctrl/⌘/Shift/middle clicks follow the link; only plain clicks switch in place. Turn off SvelteKit's hover preload on these links (`data-sveltekit-preload-data="off"`).
 - **Show progress.** While a switch waits for data, fade the affected section (`opacity-40`, `aria-busy`); keep the old numbers until the new ones arrive. If the request fails, fall back to a normal page load.
 - **Effects that update the address** must track only the values that make up the address (pair, amount). Remember the last address in a plain variable and call `replaceState` inside `untrack`; an effect that reads `page.url` or `page.state` re-runs on its own `replaceState` and freezes the page.
-- **A picker on one page changes that page only.** The charts market picker uses its own `?market=`; it never changes the site currency (header, cookie). Only the header picker does.
+- **A picker on one page changes that page only.** The market page's picker changes its own address (`/markets/COIN-MARKET`); it never changes the site currency (header, cookie). Only the header picker does.
+- **Market page addresses** are `/markets/COIN-MARKET` in upper case (`/markets/USDT-NGN`), built with `marketPath()` in `src/lib/markets.ts`. The coin is never a query parameter there; only the range is (`?range=7D`, left out for 30D). `/markets` opens the visitor's own pair, and the old `/charts?coin=…&market=…` links redirect permanently.
 - **When the server must reload** (the currency picker, the converter's pickers), use `goto(url, { replace: true, reset: false })` so it still adds no Back step and keeps the scroll position.
 
-Build it with `src/lib/inplace.ts`: `loader()` (fetch once, `seed` with the server's data, `preload` the rest), `setQuery()` (update the address without a history entry) and `savePref()` (remember the visitor's coin or currency). The homepage coin buttons, `/charts`, exchange pages and the stablecoin chart are the reference implementations.
+Build it with `src/lib/inplace.ts`: `loader()` (fetch once, `seed` with the server's data, `preload` the rest), `setQuery()` / `setUrl()` (update the address's query, or the whole address, without a history entry) and `savePref()` (remember the visitor's coin or currency). The homepage coin buttons, `/markets/COIN-MARKET`, exchange pages and the stablecoin chart are the reference implementations.
 
 ## Forms
 

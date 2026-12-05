@@ -5,7 +5,7 @@
 	import { page } from '$app/state';
 	import SponsoredLink from './SponsoredLink.svelte';
 
-	const product: [string, string][] = [['/', "Today's rates"], ['/converter', 'Converter'], ['/charts', 'Charts'], ['/fear-and-greed', 'Fear & Greed'], ['/stablecoins', 'Stablecoins']];
+	const product: [string, string][] = [['/', "Today's rates"], ['/converter', 'Converter'], ['/markets', 'Markets'], ['/fear-and-greed', 'Fear & Greed'], ['/stablecoins', 'Stablecoins']];
 	const company: [string, string][] = [['/blog', 'Blog'], ['/api', 'API'], ['/advertise', 'Advertise'], ['/list-your-platform', 'List your platform'], ['https://pro.monierate.com', 'Monierate Pro']];
 	// Mobile grid order, as on the mobile boards (left column, right column).
 	const mobile = Array.from({ length: Math.max(product.length, company.length) }, (_, i) => [product[i], company[i]]).flat().filter((l): l is [string, string] => !!l);
@@ -18,7 +18,7 @@
 	<div class="wrap hidden flex-wrap justify-between gap-8 pt-16 pb-12 md:flex">
 		<div class="max-w-90">
 			<span class="text-xl font-medium tracking-[-0.03em]">stablerate</span>
-			<p class="mt-3 text-sm leading-[1.6] text-muted">Stablecoin exchange rates for every local currency. Data powered by Monierate.{#if !home}{' '}For information only, not financial advice.{/if}</p>
+			<p class="mt-3 text-sm leading-[1.6] text-muted">Stablecoin exchange rates for every local currency.{#if !home}{' '}For information only, not financial advice.{/if}</p>
 		</div>
 		<div class="flex flex-wrap gap-16 text-sm">
 			<div class="flex flex-col gap-2.5">
@@ -35,7 +35,7 @@
 	<!-- mobile -->
 	<div class="px-4 pt-10 pb-12 md:hidden">
 		<span class="text-lg font-medium tracking-[-0.03em]">stablerate</span>
-		<p class="mt-2.5 mb-6 text-[13px] leading-[1.6] text-muted">Stablecoin exchange rates for every local currency. Data powered by Monierate.</p>
+		<p class="mt-2.5 mb-6 text-[13px] leading-[1.6] text-muted">Stablecoin exchange rates for every local currency.</p>
 		<div class="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
 			{#each mobile as [href, label] (href)}<a {href} {...ext(href)} class="py-2.5">{label}</a>{/each}
 		</div>

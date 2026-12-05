@@ -1,7 +1,6 @@
 <script lang="ts">
 	import Seo from '#lib/components/Seo.svelte';
 	import { ORGANIZATION, canonical } from '#lib/seo.ts';
-	import { DEFAULT_COIN, DEFAULT_CURRENCY } from '#lib/currencies.ts';
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import Chips from '#lib/components/Chips.svelte';
 	import Dropdown from '#lib/components/Dropdown.svelte';
@@ -17,25 +16,27 @@
 	import { displayCoin } from '#lib/coins.ts';
 	import { currencyMeta } from '#lib/currencies.ts';
 	import { money, pct, num, longDate, shortDate, change, usd } from '#lib/format.ts';
-	import { loader, setQuery } from '#lib/inplace.ts';
+	import { loader, setUrl } from '#lib/inplace.ts';
+	import { marketPath } from '#lib/markets.ts';
 	import { spreadPct } from '#lib/spread.ts';
-	import type { ChartsData } from '#lib/server/charts.ts';
+	import type { MarketData } from '#lib/server/markets.ts';
 
 	let { data: page } = $props();
 
 	// The market, coin and range buttons switch the page in place: each
-	// combination comes from /data/charts (the likely next ones preloaded), and
-	// the address updates without a new history entry. The market here is this
-	// page's own (?market=): it doesn't change the site's currency or coin.
-	type View = ChartsData;
+	// combination comes from /data/markets (the likely next ones preloaded), and
+	// the address (/markets/COIN-MARKET?range=) updates without a new history
+	// entry. The market here is this page's own: it doesn't change the site's
+	// currency or coin.
+	type View = MarketData;
 	const fromPage = (): View => ({ coin: page.coin, local: page.local, range: page.range, board: page.board, history: page.history, refHistory: page.refHistory, spread: page.spread, vol: page.vol, markets: page.markets, peg: page.peg, compare: page.compare, coin30: page.coin30 });
 	let view = $derived<View>(fromPage());
 	const key = (l: string, c: string, r: string) => `${l}|${c}|${r}`;
 	const coinsIn = (l: string) => page.coverage.coinsByLocal[l] ?? [];
-	const chartsData = $derived.by(() => {
+	const marketData = $derived.by(() => {
 		const l = loader<View>((k) => {
 			const [cur, c, r] = k.split('|');
-			return `/data/charts?coin=${c}&cur=${cur}&range=${r}`;
+			return `/data/markets?coin=${c}&cur=${cur}&range=${r}`;
 		});
 		l.seed(key(page.local, page.coin, page.range), fromPage());
 		return l;
@@ -46,20 +47,20 @@
 		if (!coinsIn(l).includes(c)) c = coinsIn(l).includes(view.coin) ? view.coin : (coinsIn(l)[0] ?? c);
 		if (c === view.coin && r === view.range && l === view.local) return;
 		const k = key(l, c, r);
-		setQuery({ coin: c, market: l, range: r, cur: null });
+		setUrl(marketPath(c, l, r));
 		loading = k;
-		const v = await chartsData.get(k);
+		const v = await marketData.get(k);
 		if (loading !== k) return; // another button was picked meanwhile
 		loading = null;
 		if (v) view = v;
-		else location.href = '?' + new URLSearchParams({ coin: c, market: l, range: r }).toString(); // fall back to a normal load
+		else location.href = marketPath(c, l, r); // fall back to a normal load
 	}
 	// After the page settles (and after each switch): the other ranges, then the
 	// other coins, then the other markets, around what's on screen.
 	$effect(() => {
 		const { coin: c, range: r, local: l } = view;
 		const others = page.coverage.locals.filter((x) => x !== l).map((x) => key(x, coinsIn(x).includes(c) ? c : (coinsIn(x)[0] ?? c), r));
-		return chartsData.preload([...page.ranges.filter((x) => x !== r).map((x) => key(l, c, x)), ...coinsIn(l).filter((x) => x !== c).map((x) => key(l, x, r)), ...others]);
+		return marketData.preload([...page.ranges.filter((x) => x !== r).map((x) => key(l, c, x)), ...coinsIn(l).filter((x) => x !== c).map((x) => key(l, x, r)), ...others]);
 	});
 
 	const data = $derived({ ...page, ...view });
@@ -67,7 +68,7 @@
 	const coin = $derived(displayCoin(data.coin));
 	const meta = $derived(currencyMeta(data.local));
 	const coins = $derived(coinsIn(view.local).length ? coinsIn(view.local) : [view.coin]);
-	const q = (o: Record<string, string>) => '?' + new URLSearchParams({ coin: data.coin, market: data.local, range: data.range, ...o }).toString();
+	const q = (o: { coin?: string; market?: string; range?: string }) => marketPath(o.coin ?? data.coin, o.market ?? data.local, o.range ?? data.range);
 	/** A plain click switches in place; modified clicks (new tab etc.) follow the link. */
 	const inPlace = (e: MouseEvent, run: () => void) => {
 		if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -127,14 +128,14 @@
 </script>
 
 <Seo
-	title="{coin}/{data.local} chart: price history, premium and spreads · Stablerate"
+	title="{coin}/{data.local} market: price history, premium and spreads · Stablerate"
 	description={`${coin} to ${meta.name} live chart: daily price history, premium over the ${b.reference.short} rate, spreads, volatility and how ${b.providers.length} exchanges in ${meta.country} compare.`}
-	canonical={canonical('/charts', { market: data.local === DEFAULT_CURRENCY ? null : data.local, coin: data.coin === DEFAULT_COIN ? null : data.coin })}
-	image="/og-images/charts.jpg"
-	jsonld={[{ '@context': 'https://schema.org', '@type': 'Dataset', name: `${coin}/${data.local} market rate history`, description: `Daily ${coin} to ${meta.name} market rate (open, high, low, close) across exchanges in ${meta.country}, with the ${b.reference.label.replace(/^O/, 'o').replace(/^M/, 'm')}, average spread and volatility. Source: Monierate.`, url: canonical('/charts', { market: data.local, coin: data.coin }), creator: ORGANIZATION, isAccessibleForFree: true, variableMeasured: [`${coin}/${data.local} market rate`, 'Premium over reference rate', 'Average spread'], ...(data.history.length ? { temporalCoverage: `${data.history[0].date}/${data.history[data.history.length - 1].date}` } : {}) }]}
+	canonical={canonical(marketPath(data.coin, data.local))}
+	image="/og-images/markets.jpg"
+	jsonld={[{ '@context': 'https://schema.org', '@type': 'Dataset', name: `${coin}/${data.local} market rate history`, description: `Daily ${coin} to ${meta.name} market rate (open, high, low, close) across exchanges in ${meta.country}, with the ${b.reference.label.replace(/^O/, 'o').replace(/^M/, 'm')}, average spread and volatility. Source: Monierate.`, url: canonical(marketPath(data.coin, data.local)), creator: ORGANIZATION, isAccessibleForFree: true, variableMeasured: [`${coin}/${data.local} market rate`, 'Premium over reference rate', 'Average spread'], ...(data.history.length ? { temporalCoverage: `${data.history[0].date}/${data.history[data.history.length - 1].date}` } : {}) }]}
 />
 
-<Breadcrumbs items={[['Home', '/'], ['Charts', '/charts'], [`${coin}/${data.local}`]]} />
+<Breadcrumbs items={[['Home', '/'], ['Markets', '/markets'], [`${coin}/${data.local}`]]} />
 <main class="wrap flex flex-col gap-6 pt-4 md:pt-8">
 	<div class="flex flex-wrap items-end justify-between gap-6">
 		<div>
