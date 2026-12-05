@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
+	import { canonical } from '#lib/seo.ts';
 	// Exchange page, as on the Exchange / Exchange-mobile boards.
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import RateChart from '#lib/components/RateChart.svelte';
@@ -189,10 +191,12 @@
 
 </script>
 
-<svelte:head>
-	<title>{p.name} {coin} rates{c ? ` in ${meta.country}` : ''} · Stablerate</title>
-	<meta name="description" content="{p.name}'s live stablecoin buy and sell prices, history and how it compares with other exchanges." />
-</svelte:head>
+<Seo
+	title="{p.name} {c ? `${coin}/${local} rate today` : 'stablecoin rates'}: buy and sell prices · Stablerate"
+	description={c ? `${p.name} ${coin} to ${meta.name} buy and sell prices in real time, updated every 2 minutes: rate history, fees, KYC, supported pairs and how ${p.name} compares with other exchanges in ${meta.country}.` : `${p.name}'s live stablecoin buy and sell prices, history and how it compares with other exchanges.`}
+	canonical={canonical(`/exchanges/${p.code}`)}
+	jsonld={[{ '@context': 'https://schema.org', '@type': 'Organization', name: p.name, ...(site ? { url: site } : {}), ...(data.ex.icon ? { logo: data.ex.icon } : {}) }]}
+/>
 
 <Breadcrumbs items={[['Home', '/'], [p.name]]} />
 
@@ -231,7 +235,7 @@
 		<p class="card p-6 text-sm text-muted">{p.name} has no stablecoin pairs on Stablerate right now.</p>
 	{:else}
 		<section id="analytics" aria-label="Analytics" aria-busy={!!loadingPair} class="flex scroll-mt-6 flex-col gap-6 transition-opacity {loadingPair ? 'opacity-40' : ''}">
-			<div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+			<div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" data-nosnippet>
 				{#each [['Buy rate', money(buy, local), `${local} per ${coin}`], ['Sell rate', money(sell, local), `${local} per ${coin}`], ['Mid rate', money(mid, local), 'average of both'], ['Spread', money(spread, local), spread && mid ? `${num((spread / mid) * 100, 2)}% buy vs sell` : 'buy minus sell'], ['30D high', money(hi30?.high, local), hi30 ? shortDate(hi30.date) : 'no history yet'], ['30D low', money(lo30?.low, local), lo30 ? shortDate(lo30.date) : 'no history yet']] as [label, value, sub] (label)}
 					<div class="card p-4">
 						<p class="label text-[9px]! text-muted">{label}</p>

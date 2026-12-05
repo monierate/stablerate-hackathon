@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
+	import { canonical } from '#lib/seo.ts';
 	// Blog index, as on the Blog / Blog-mobile boards.
 	import type { Post } from '#lib/types.ts';
 	import Icon from '#lib/components/Icon.svelte';
@@ -17,10 +19,7 @@
 	};
 </script>
 
-<svelte:head>
-	<title>The Stablerate journal · Stablerate</title>
-	<meta name="description" content="News, research and guides on stablecoin prices in local markets." />
-</svelte:head>
+<Seo title="Stablecoin news, research and guides · Stablerate" description="News, research and guides on stablecoin prices in local markets: USDT and USDC rates, spreads, P2P markets and on-ramps across Africa and beyond." canonical={canonical('/blog')} />
 
 {#snippet cover(p: Post, cls: string)}
 	{#if p.cover}<img src={p.cover} alt="" loading="lazy" class="w-full object-cover {cls}" />{:else}<div class="dots {cls}" aria-hidden="true"></div>{/if}

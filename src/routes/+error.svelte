@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import Seo from '#lib/components/Seo.svelte';
 </script>
 
-<svelte:head><title>{page.status} · Stablerate</title></svelte:head>
+<Seo title="{page.status === 404 ? 'Page not found' : 'Something went wrong'} · Stablerate" noindex />
 <main class="wrap py-24 text-center">
 	<p class="label text-muted">Error {page.status}</p>
 	<h1 class="mt-4 text-4xl md:text-6xl tracking-[-0.03em]">{page.status === 404 ? 'We couldn’t find that page' : 'Something went wrong'}</h1>

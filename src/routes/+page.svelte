@@ -10,6 +10,9 @@
 	import { money, change, longDate } from '#lib/format.ts';
 	import type { HomeRow } from '#lib/types.ts';
 	import { loader, savePref, setQuery } from '#lib/inplace.ts';
+	import Seo from '#lib/components/Seo.svelte';
+	import { ORGANIZATION, SITE, canonical } from '#lib/seo.ts';
+	import { DEFAULT_COIN, DEFAULT_CURRENCY } from '#lib/currencies.ts';
 
 	let { data } = $props();
 
@@ -92,10 +95,13 @@
 	]);
 </script>
 
-<svelte:head>
-	<title>{coinWord} to {data.local} rates today · Stablerate</title>
-	<meta name="description" content="Compare today's {coinWord} to {meta.name} buy and sell prices across {count} exchanges and P2P markets." />
-</svelte:head>
+<Seo
+	title="{coinWord} to {localWord} rate today: live {coinWord}/{data.local} prices · Stablerate"
+	description="Real-time {coinWord} to {meta.name} rates from exchanges and P2P markets in {meta.country}, updated every 2 minutes. Compare buy and sell prices and find the best place to trade."
+	canonical={canonical('/', { cur: data.local === DEFAULT_CURRENCY && view.coin === DEFAULT_COIN ? null : data.local, coin: view.coin === DEFAULT_COIN ? null : view.coin })}
+	image="/og-images/home.jpg"
+	jsonld={[ORGANIZATION, { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Stablerate', url: SITE }]}
+/>
 
 <div class="wrap pt-4 md:pt-6"><AdBanner slot="banner-home-top" house /></div>
 
@@ -122,7 +128,7 @@
 
 	<!-- Highlight cards -->
 	{#if showHighlights}
-		<section aria-label="Highlights" class="mt-2 grid gap-3 md:mt-10 md:grid-cols-[repeat(auto-fit,minmax(280px,1fr))] md:gap-4">
+		<section aria-label="Highlights" data-nosnippet class="mt-2 grid gap-3 md:mt-10 md:grid-cols-[repeat(auto-fit,minmax(280px,1fr))] md:gap-4">
 			{#each cards as c (c.title)}
 				<article class="card px-4 pt-4 pb-1 md:px-5 md:pt-5 md:pb-2">
 					<div class="mb-1.5 flex items-center justify-between md:mb-2">

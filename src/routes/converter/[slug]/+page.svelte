@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
+	import { canonical } from '#lib/seo.ts';
 	// One conversion (e.g. 1,000 USDT to NGN, or 1 TZS to USDC), as on the
 	// ConverterPair boards. Changing the pair or amount switches in place.
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
@@ -104,10 +106,12 @@
 	const sides = $derived<Side[]>([from, to].map((c) => ({ code: c, kind: isFiat(c) ? 'Currency' : view.facts[c] ? 'Stablecoin' : c === 'BTC' ? 'Crypto' : 'Stablecoin' })));
 </script>
 
-<svelte:head>
-	<title>{inAmount} to {T} · Stablerate</title>
-	<meta name="description" content="Convert {inAmount} to {currencyName(to)} at the live rate{ex ? `, and see what each of ${ex.board.providers.length} exchanges would pay` : ''}." />
-</svelte:head>
+<Seo
+	title="{amt(amount)} {F} to {T}: live {currencyName(to)} rate · Stablerate"
+	description="Convert {amt(amount)} {F} to {currencyName(to)} at the real-time rate, updated every 2 minutes{ex ? ', and see what each exchange would actually pay' : ''}. {currencyName(from)} to {currencyName(to)} converter."
+	canonical={canonical(`/converter/${slugFor(amount, from, to)}`)}
+	image="/og-images/converter.jpg"
+/>
 
 <Breadcrumbs items={[['Home', '/'], ['Converter', '/converter'], [slugFor(amount, from, to)]]} />
 <div class="wrap pt-2"><AdBanner slot="banner-converter-top" /></div>

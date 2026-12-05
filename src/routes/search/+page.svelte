@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import ProviderIcon from '#lib/components/ProviderIcon.svelte';
 	import Empty from '#lib/components/Empty.svelte';
@@ -6,9 +7,10 @@
 	let { data } = $props();
 </script>
 
-<svelte:head><title>{data.q ? `“${data.q}” · ` : ''}Search · Stablerate</title><meta name="robots" content="noindex" /></svelte:head>
+<Seo title="{data.q ? `“${data.q}” · ` : ''}Search · Stablerate" noindex />
 <Breadcrumbs items={[['Home', '/'], ['Search']]} />
 <main class="wrap flex flex-col gap-6 pt-2 md:pt-4">
+	<h1 class="sr-only">Search Stablerate</h1>
 	<form role="search" class="max-w-xl">
 		<label class="field h-14!"><span class="text-muted"><Icon name="search" /></span><span class="sr-only">Search</span><input type="search" name="q" value={data.q} placeholder="Search exchange or coin" class="text-lg!" /></label>
 	</form>

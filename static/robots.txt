@@ -1,5 +1,22 @@
-# Crawl everything except internal data endpoints, health checks and search results.
+# Stablerate: live stablecoin rates across local currencies.
+# Search engines and AI assistants are welcome to crawl and cite every page.
 User-agent: *
+Disallow: /data/
+Disallow: /healthz
+Disallow: /search
+
+# AI crawlers and assistants, named explicitly so they know they're allowed.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
 Disallow: /data/
 Disallow: /healthz
 Disallow: /search

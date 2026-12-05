@@ -70,7 +70,7 @@
 		<button type="button" class="btn h-11! w-11! self-center px-0! md:self-auto" aria-label="Swap currencies" onclick={() => onpair(t, f)}><Icon name="swap" size={16} /></button>
 		<Dropdown variant="tall" label="To" showLabel value={t} {groups} images={options.images} search searchPlaceholder="Search currency or coin" onpick={(c) => onpair(c === f ? t : f, c)} />
 	</div>
-	<div class="mt-7 transition-opacity {loading ? 'opacity-40' : ''}" aria-busy={loading} aria-live="polite">
+	<div data-nosnippet class="mt-7 transition-opacity {loading ? 'opacity-40' : ''}" aria-busy={loading} aria-live="polite">
 		<p class="text-[13px] text-muted">{num(amount, Number.isInteger(amount) ? 0 : undefined)} {currencyLabel(f)} equals</p>
 		<p class="num mt-1.5 text-[40px] leading-[1.05] tracking-[-0.03em] break-words md:text-[56px]">
 			{#if isFiat(t)}{amountIn(result, t)}{:else}{result === null ? '—' : num(result, result >= 1 ? 2 : undefined)}{/if}

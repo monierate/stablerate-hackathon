@@ -115,7 +115,7 @@
 	</button>
 {/snippet}
 
-<section {id} aria-label="Rates table" class="scroll-mt-6">
+<section {id} aria-label="Rates table" class="scroll-mt-6" data-nosnippet>
 	<!-- Filter bar (desktop) -->
 	<div class="hidden flex-wrap items-center justify-between gap-4 pb-4 md:flex">
 		<div role="group" aria-label="Stablecoin" class="flex flex-wrap items-center gap-2">
