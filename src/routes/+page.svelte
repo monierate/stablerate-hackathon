@@ -73,7 +73,8 @@
 		return [
 			{ title: 'Best buying rate', sort: 'buy', rows: top(rows, (r) => r.buy, 1).map((r) => ({ r, value: r.buy, chg: r.buyChange })), empty: 'No buy quotes right now.' },
 			{ title: 'Best selling rate', sort: 'sell', rows: top(rows, (r) => r.sell, -1).map((r) => ({ r, value: r.sell, chg: r.sellChange })), empty: 'No sell quotes right now.' },
-			{ title: 'Lowest spread', sort: 'spread', rows: top(rows, (r) => r.spread, 1).map((r) => ({ r, value: r.spread, chg: r.spreadChange })), empty: 'No spreads to compare right now.' }
+			// P2P platforms (kind 'P2P' in exchanges.json) with the lowest buy price.
+			{ title: 'Best P2P rate', rows: top(rows.filter((r) => r.kind === 'P2P'), (r) => r.buy, 1).map((r) => ({ r, value: r.buy, chg: r.buyChange })), empty: 'No P2P quotes right now.' }
 		];
 	});
 
