@@ -15,6 +15,9 @@
 	import Sparkline from './Sparkline.svelte';
 	import Icon from './Icon.svelte';
 	import Empty from './Empty.svelte';
+	import Watermark from './Watermark.svelte';
+	import ShareDialog from './ShareDialog.svelte';
+	import { SITE } from '#lib/seo.ts';
 
 	let {
 		rows,
@@ -23,8 +26,11 @@
 		coins,
 		sort = $bindable('buy'),
 		id = 'rates',
-		onpick
-	}: { rows: HomeRow[]; local: string; coin: string; coins: string[]; sort?: Sort; id?: string; onpick?: (coin: string) => void } = $props();
+		onpick,
+		coinWord = displayCoin(coin),
+		localWord = local
+	}: { rows: HomeRow[]; local: string; coin: string; coins: string[]; sort?: Sort; id?: string; onpick?: (coin: string) => void; coinWord?: string; localWord?: string } = $props();
+	let sharing = $state(false); // the Share pop-up
 
 	// Clicking a column header cycles: high to low, low to high, back to default.
 	type Col = 'buy' | 'sell' | 'spread' | 'updated';
@@ -92,6 +98,8 @@
 	const tone = (n: number | null) => (n === null ? 'text-muted' : n >= 0 ? 'text-up' : 'text-down');
 	const coinHref = (c: string) => `/?coin=${c}&cur=${local}`;
 	const PRO = 'https://pro.monierate.com';
+	// One faint logo every six rows or so, so any screenshot of the list carries one.
+	const marks = $derived(Math.max(1, Math.round(shown.length / 6)));
 </script>
 
 {#snippet coinChips(cls: string)}
@@ -122,6 +130,7 @@
 			{@render coinChips('')}
 		</div>
 		<div class="flex items-center gap-2">
+			<button type="button" class="btn btn-sm text-[13px]! tracking-normal! normal-case" onclick={() => (sharing = true)}><Icon name="share" size={15} />Share</button>
 			<label class="field h-9! w-56">
 				<span class="text-muted"><Icon name="search" size={14} /></span>
 				<input type="search" bind:value={query} placeholder="Search platforms" aria-label="Search platforms" class="text-[13px]!" />
@@ -134,6 +143,7 @@
 		<div role="group" aria-label="Stablecoin" class="noscroll flex min-w-0 flex-1 gap-2 overflow-x-auto">
 			{@render coinChips('h-11!')}
 		</div>
+		<button type="button" aria-label="Share this list as an image" class="btn h-11! w-11! shrink-0 px-0!" onclick={() => (sharing = true)}><Icon name="share" size={16} /></button>
 		<button type="button" aria-label="Search platforms" aria-expanded={panel} aria-controls="{id}-panel" class="btn h-11! w-11! shrink-0 px-0! {panel ? 'btn-on' : ''}" onclick={() => (panel = !panel)}>
 			<Icon name="search" size={16} />
 		</button>
@@ -148,7 +158,8 @@
 		<div class="card mt-4 md:mt-0"><Empty>{rows.length ? 'No exchange matches these filters.' : 'No exchange is quoting this pair right now.'}</Empty></div>
 	{:else}
 		<!-- Table: on narrow screens the exchange column stays while the rest slides -->
-		<div class="card mt-4 overflow-x-auto md:mt-0" onscroll={(e) => (slid = e.currentTarget.scrollLeft > 0)}>
+		<div class="card relative mt-4 overflow-hidden md:mt-0">
+		<div class="overflow-x-auto" onscroll={(e) => (slid = e.currentTarget.scrollLeft > 0)}>
 			<table class="num w-full min-w-205 border-collapse text-[13px] md:min-w-245 md:text-sm">
 				<thead>
 					<tr class="label text-[9px]! text-muted md:text-[10px]!">
@@ -193,10 +204,18 @@
 				</tbody>
 			</table>
 		</div>
+		<!-- The faint logo stays on the card while the columns slide -->
+		<div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-10 bottom-0 z-2 flex flex-col justify-around md:top-12">
+			{#each { length: marks } as _, k (k)}
+				<div class="flex justify-center"><span class="md:hidden"><Watermark size={26} /></span><span class="hidden md:block"><Watermark size={44} /></span></div>
+			{/each}
+		</div>
+		</div>
 
 		{#if shown.length < filtered.length}
 			<div bind:this={sentinel} class="flex justify-center py-5" aria-hidden="true"><span class="text-xs text-muted">Loading more exchanges…</span></div>
 		{/if}
 		<div class="pb-6 md:pb-8"></div>
 	{/if}
+	<ShareDialog bind:open={sharing} rows={filtered} {local} {coinWord} {localWord} link="{SITE}{coinHref(coin)}" />
 </section>
