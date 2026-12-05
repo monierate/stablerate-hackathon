@@ -1,6 +1,6 @@
 import type { Coverage } from '#lib/types.ts';
 import { coverage, exchangeCount, tickerStrip, usingSample } from '#lib/server/data.ts';
-import { prefs } from '#lib/server/prefs.ts';
+import { askedPair, prefs } from '#lib/server/prefs.ts';
 import { activeAds, isSlot } from '#lib/ads.ts';
 
 export async function load({ url, cookies, setHeaders }) {
@@ -11,9 +11,10 @@ export async function load({ url, cookies, setHeaders }) {
 	const p = prefs(url, cookies, cov);
 	// Remember an explicit choice from a shared link.
 	const opts = { path: '/', maxAge: 31536000, httpOnly: false, sameSite: 'lax' as const };
-	if (url.searchParams.has('cur')) cookies.set('cur', p.local, opts);
+	const asked = askedPair(url);
+	if (asked.local) cookies.set('cur', p.local, opts);
 	// Only a coin that was actually accepted (not e.g. BTC, which falls back) is saved.
-	if (url.searchParams.get('coin')?.toUpperCase() === p.coin) cookies.set('coin', p.coin, opts);
+	if (asked.coin === p.coin) cookies.set('coin', p.coin, opts);
 	// Browser-side cache: pages depend on the visitor's currency cookie, so keep it private.
 	setHeaders({ 'cache-control': 'private, max-age=60, stale-while-revalidate=240' });
 	return {

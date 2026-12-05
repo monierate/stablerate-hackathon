@@ -6,9 +6,25 @@
 	import StickyAd from '#lib/components/StickyAd.svelte';
 	import AdPreviewBar from '#lib/components/AdPreviewBar.svelte';
 	import { navigating } from '$app/state';
+	import { afterNavigate } from '$app/navigation';
+	import { savePref, setQuery } from '#lib/inplace.ts';
 
 	let { data, children } = $props();
+
+	// The coin never goes in the address. A link to another coin's rates carries
+	// it as data-coin and saves it as the visitor's coin on click (the server
+	// reads that cookie), and an old ?coin= link is tidied away once it has loaded.
+	function rememberCoin(e: MouseEvent) {
+		const coin = (e.target as Element | null)?.closest?.('a[data-coin]')?.getAttribute('data-coin');
+		// Only stablecoins are saved (BTC lives in the homepage table alone).
+		if (coin && Object.values(data.coverage.coinsByLocal).some((l) => l.includes(coin))) savePref('coin', coin);
+	}
+	afterNavigate(({ to }) => {
+		if (to?.url.searchParams.has('coin')) setQuery({ coin: null });
+	});
 </script>
+
+<svelte:document onclickcapture={rememberCoin} />
 
 {#if navigating.to}
 	<!-- Shown while another page (or currency) is loading -->

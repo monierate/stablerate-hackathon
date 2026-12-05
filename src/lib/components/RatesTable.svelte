@@ -94,9 +94,9 @@
 	});
 
 	const now = Date.now();
-	const href = (r: HomeRow) => `/exchanges/${r.code}?coin=${r.coin}&cur=${local}`;
+	const href = (r: HomeRow) => `/exchanges/${r.code}?cur=${local}`;
 	const tone = (n: number | null) => (n === null ? 'text-muted' : n >= 0 ? 'text-up' : 'text-down');
-	const coinHref = (c: string) => `/?coin=${c}&cur=${local}`;
+	const coinHref = (c: string) => `/${c}-${local}`;
 	const PRO = 'https://pro.monierate.com';
 	// One faint logo every six rows or so, so any screenshot of the list carries one.
 	const marks = $derived(Math.max(1, Math.round(shown.length / 6)));
@@ -183,7 +183,7 @@
 							</td>
 							<td class="py-3 pr-1 pl-3.5 text-muted md:px-3 md:py-3.5">{i + 1}</td>
 							<td class="sticky left-0 z-1 bg-surface {slid ? 'shadow-[10px_0_10px_-10px_rgb(0_0_0/0.45)]' : ''} px-2 py-3 group-hover:bg-surface-2 md:px-3 md:py-3.5">
-								<a href={href(r)} class="inline-flex items-center gap-2.5 whitespace-nowrap hover:text-accent-fg">
+								<a href={href(r)} data-coin={r.coin} class="inline-flex items-center gap-2.5 whitespace-nowrap hover:text-accent-fg">
 									<ProviderIcon src={r.icon} name={r.name} size={26} />
 									<span class="max-w-30 truncate md:max-w-none">{r.name}</span>
 								</a>

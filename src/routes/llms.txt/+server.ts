@@ -1,7 +1,7 @@
 import { coverage, stablecoinDirectory } from '#lib/server/data.ts';
 import { canonical } from '#lib/seo.ts';
 import { marketPath } from '#lib/markets.ts';
-import { currencyMeta, DEFAULT_COIN, DEFAULT_CURRENCY } from '#lib/currencies.ts';
+import { currencyMeta, DEFAULT_CURRENCY } from '#lib/currencies.ts';
 import { displayCoin } from '#lib/coins.ts';
 import { posts } from '#lib/server/blog.ts';
 
@@ -12,7 +12,7 @@ import { posts } from '#lib/server/blog.ts';
 export async function GET() {
 	const cov = await coverage();
 	const coins = await stablecoinDirectory(DEFAULT_CURRENCY).catch(() => []);
-	const home = (coin: string, local: string) => canonical('/', { cur: local === DEFAULT_CURRENCY && coin === DEFAULT_COIN ? null : local, coin: coin === DEFAULT_COIN ? null : coin });
+	const home = (coin: string, local: string) => canonical(`/${coin}-${local}`);
 	const market = (coin: string, local: string) => canonical(marketPath(coin, local));
 
 	const markets = cov.locals

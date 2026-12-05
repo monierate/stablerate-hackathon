@@ -20,13 +20,14 @@
 		{ href: '/blog', label: 'Blog' },
 		{ href: '/api', label: 'API' }
 	];
-	const home = $derived(page.url.pathname === '/');
+	// The homepage and each coin/currency page (/USDT-NGN) are the same board.
+	const home = $derived(page.url.pathname === '/' || /^\/[A-Za-z0-9]{2,10}-[A-Za-z]{3}$/.test(page.url.pathname));
 	// The Fear & Greed page sits under Markets (its breadcrumb says so), so Markets stays lit there.
-	const active = (href: string) => (href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href) || (href === '/markets' && page.url.pathname.startsWith('/fear-and-greed')));
+	const active = (href: string) => (href === '/' ? home : page.url.pathname.startsWith(href) || (href === '/markets' && page.url.pathname.startsWith('/fear-and-greed')));
 </script>
 
 {#snippet tick(t: Tick, small: boolean, copy = false)}
-	<a href="/?coin={t.coin}&cur={t.local}" tabindex={copy ? -1 : undefined} class="flex shrink-0 items-center {small ? 'gap-1.5' : 'gap-2'}">
+	<a href="/{t.coin}-{t.local}" tabindex={copy ? -1 : undefined} class="flex shrink-0 items-center {small ? 'gap-1.5' : 'gap-2'}">
 		<span class="label {small ? 'text-[10px]!' : 'text-[11px]!'} text-muted">{displayCoin(t.coin)}/{t.local}</span>
 		<span class="num">{money(t.avg, t.local)}</span>
 		{#if t.change !== null}<span class="num {small ? 'text-[11px]' : 'text-xs'} {t.change >= 0 ? 'text-up' : 'text-down'}">{change(t.change)}</span>{/if}

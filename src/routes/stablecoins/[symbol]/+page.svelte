@@ -244,11 +244,11 @@
 		<section class="card overflow-hidden" aria-labelledby="tx-h">
 			<div class="flex items-center justify-between px-4 py-4.5 md:px-5">
 				<h2 id="tx-h" class="text-lg">{#if !best.length && alt}Best place to buy {f.display}{:else}Best place to buy {f.display} in {meta.country}{/if}</h2>
-				{#if d.board}<a href="/?coin={f.symbol}&cur={data.local}" class="text-[13px] text-accent-fg underline">All {d.board.providers.length}</a>{/if}
+				{#if d.board}<a href="/{f.symbol}-{data.local}" class="text-[13px] text-accent-fg underline">All {d.board.providers.length}</a>{/if}
 			</div>
 			<Marked rows={best.length || (alt?.rows.length ?? 0)}>
 			{#each best as r, i (r.code)}
-				<a href="/exchanges/{r.code}?coin={f.symbol}&cur={data.local}" class="num flex items-center gap-3 border-t border-line-soft px-4 py-3 hover:bg-surface-2 md:px-5">
+				<a href="/exchanges/{r.code}?cur={data.local}" data-coin={f.symbol} class="num flex items-center gap-3 border-t border-line-soft px-4 py-3 hover:bg-surface-2 md:px-5">
 					<span class="label w-3.5 text-[10px]! text-muted">{i + 1}</span><ProviderIcon src={r.icon} name={r.name} size={28} /><span class="flex-1 text-sm">{r.name}</span><span class="text-sm">{money(r.buy, data.local)}</span>
 				</a>
 			{:else}
@@ -344,7 +344,7 @@
 				<ul>
 					{#each markets as m (m.local)}
 						{@const bb = d.bests[m.local]}
-						<li class="border-t border-line-soft"><a href="/?coin={f.symbol}&cur={m.local}" class="num flex items-center justify-between gap-3 px-4 py-3">
+						<li class="border-t border-line-soft"><a href="/{f.symbol}-{m.local}" class="num flex items-center justify-between gap-3 px-4 py-3">
 							<span class="min-w-0"><span class="block truncate text-sm">{currencyMeta(m.local).country} <span class="label text-[9px]! text-muted">{m.local}</span></span><span class="text-[11px] text-muted">{bb?.exchanges ?? '—'} exchanges · premium {pct(m.premium)}</span></span>
 							<span class="text-right"><span class="block text-sm">{money(bb?.bestBuy, m.local)}</span><span class="text-[11px] text-muted">sell {money(bb?.bestSell, m.local)}</span></span>
 						</a></li>
@@ -365,7 +365,7 @@
 									<td class="px-3 py-3 text-right">{money(bb?.bestSell, m.local)}</td>
 									<td class="px-3 py-3"><span class="flex items-center gap-2.5"><span class="h-1.5 flex-1 overflow-hidden rounded-full bg-(--chart-grid)"><span class="block h-full rounded-full bg-(--chart-buy)" style="width: {(Math.abs(m.premium ?? 0) / maxPrem) * 100}%"></span></span><span class="w-13 text-right">{pct(m.premium)}</span></span></td>
 									<td class="px-3 py-3 text-right">{bb?.exchanges ?? '—'}</td>
-									<td class="px-4 py-3 text-right md:px-6"><a href="/?coin={f.symbol}&cur={m.local}" class="text-[13px] text-accent-fg underline">Compare</a></td>
+									<td class="px-4 py-3 text-right md:px-6"><a href="/{f.symbol}-{m.local}" class="text-[13px] text-accent-fg underline">Compare</a></td>
 								</tr>
 							{/each}
 						</tbody>

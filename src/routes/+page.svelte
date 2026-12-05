@@ -10,16 +10,16 @@
 	import { displayCoin } from '#lib/coins.ts';
 	import { money, change, longDate } from '#lib/format.ts';
 	import type { HomeRow } from '#lib/types.ts';
-	import { loader, savePref, setQuery } from '#lib/inplace.ts';
+	import { loader, savePref, setUrl } from '#lib/inplace.ts';
+	import { page } from '$app/state';
 	import Seo from '#lib/components/Seo.svelte';
 	import { ORGANIZATION, SITE, canonical } from '#lib/seo.ts';
-	import { DEFAULT_COIN, DEFAULT_CURRENCY } from '#lib/currencies.ts';
 
 	let { data } = $props();
 
 	// The coin buttons switch the table in place: each coin's rates come from
-	// /data/home (the others preloaded), and the address updates without a new
-	// history entry. A new currency or link resets this to what the server sent.
+	// /data/home (the others preloaded), and the address moves to /COIN-LOCAL
+	// without a new history entry. A new currency or link resets this to what the server sent.
 	type View = { coin: string; board: typeof data.board; rows: typeof data.rows };
 	let view = $derived<View>({ coin: data.coin, board: data.board, rows: data.rows });
 	const homeData = $derived.by(() => {
@@ -30,7 +30,7 @@
 	let loadingCoin = $state<string | null>(null);
 	async function pickCoin(c: string) {
 		if (c === view.coin) return;
-		setQuery({ coin: c });
+		setUrl(`/${c}-${data.local}`);
 		// BTC is only offered in this table, so it isn't saved as the visitor's coin.
 		if (stables.includes(c)) savePref('coin', c);
 		loadingCoin = c;
@@ -38,7 +38,7 @@
 		if (loadingCoin !== c) return; // another coin was picked meanwhile
 		loadingCoin = null;
 		if (v) view = v;
-		else location.href = `/?coin=${c}&cur=${data.local}`; // fall back to a normal load
+		else location.href = `/${c}-${data.local}`; // fall back to a normal load
 	}
 	$effect(() => homeData.preload(coins.filter((c) => c !== data.coin)));
 	const b = $derived(view.board);
@@ -100,7 +100,7 @@
 <Seo
 	title="{coinWord} to {localWord} rate today: live {coinWord}/{data.local} prices · Stablerate"
 	description="Real-time {coinWord} to {meta.name} rates from exchanges and P2P markets in {meta.country}, updated every 2 minutes. Compare buy and sell prices and find the best place to trade."
-	canonical={canonical('/', { cur: data.local === DEFAULT_CURRENCY && view.coin === DEFAULT_COIN ? null : data.local, coin: view.coin === DEFAULT_COIN ? null : view.coin })}
+	canonical={canonical(page.url.pathname === '/' ? '/' : `/${view.coin}-${data.local}`)}
 	image="/og-images/home.jpg"
 	jsonld={[ORGANIZATION, { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Stablerate', url: SITE }]}
 />
@@ -141,7 +141,7 @@
 					</div>
 					<div class="relative">
 					{#each c.rows as { r, value, chg } (r.coin + r.code)}
-						<a href="/exchanges/{r.code}?coin={r.coin}&cur={data.local}" class="num flex items-center gap-2.5 border-t border-line-soft py-2.5 text-[13px] hover:text-accent-fg">
+						<a href="/exchanges/{r.code}?cur={data.local}" data-coin={r.coin} class="num flex items-center gap-2.5 border-t border-line-soft py-2.5 text-[13px] hover:text-accent-fg">
 							<ProviderIcon src={r.icon} name={r.name} size={22} />
 							<span class="min-w-0 flex-1 truncate">{r.name}</span>
 							<span>{money(value, data.local)}</span>
