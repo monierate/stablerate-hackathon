@@ -56,7 +56,7 @@
 	];
 </script>
 
-<Seo title="Stablecoin rates API: the data behind Stablerate · Stablerate" description="Stablerate runs on Monierate (stablecoin and currency rates from exchanges in every market) and CoinGecko (on-chain and market data). Get your own API keys." canonical={canonical('/api')} {faq} />
+<Seo title="Stablecoin price API: real-time rates · Stablerate" description="Get the stablecoin price data behind Stablerate by API: real-time USDT, USDC and stablecoin rates against local currencies from Monierate, plus market data from CoinGecko. Start free." canonical={canonical('/api')} {faq} />
 
 <Breadcrumbs items={[['Home', '/'], ['API']]} />
 <main class="wrap flex flex-col gap-8 pt-2 md:gap-12 md:pt-4">

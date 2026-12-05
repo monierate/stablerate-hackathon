@@ -56,7 +56,7 @@
 
 <Seo
 	title="Stablecoin prices today: every stablecoin, peg and market cap · Stablerate"
-	description="Live prices for {data.coins.length} stablecoins: peg, issuer, market cap, how close each is to its peg, and where to trade it for {meta.name}."
+	description="Real-time prices for every stablecoin: peg health, issuer, market cap and where to trade each one for {meta.name}. Updated continuously."
 	canonical={canonical('/stablecoins')}
 	{faq}
 />

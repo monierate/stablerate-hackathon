@@ -107,12 +107,10 @@
 </script>
 
 <Seo
-	title={atMarket !== null ? `${amt(amount)} ${F} to ${T} = ${amountIn(atMarket, to)} today · Stablerate` : `${amt(amount)} ${F} to ${T} · Stablerate`}
-	description={atMarket !== null ? `${inAmount} is ${amountIn(atMarket, to)} at ${rateWord} (1 ${F} = ${amountIn(rate, to)})${whenText ? `, as of ${whenText}` : ''}.${ex ? ` See what each of ${ex.board.providers.length} exchanges would actually pay.` : ` ${currencyName(from)} to ${currencyName(to)}.`}` : `Convert ${inAmount} to ${currencyName(to)} at the live rate.`}
+	title="{amt(amount)} {F} to {T}: live {currencyName(to)} rate · Stablerate"
+	description="Convert {amt(amount)} {F} to {currencyName(to)} at the real-time rate, updated every 2 minutes{ex ? ', and see what each exchange would actually pay' : ''}. {currencyName(from)} to {currencyName(to)} converter."
 	canonical={canonical(`/converter/${slugFor(amount, from, to)}`)}
 	image="/og-images/converter.jpg"
-	{faq}
-	jsonld={rate !== null ? [{ '@context': 'https://schema.org', '@type': 'ExchangeRateSpecification', currency: from, currentExchangeRate: { '@type': 'UnitPriceSpecification', price: rate, priceCurrency: to } }] : []}
 />
 
 <Breadcrumbs items={[['Home', '/'], ['Converter', '/converter'], [slugFor(amount, from, to)]]} />

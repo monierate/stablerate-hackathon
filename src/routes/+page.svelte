@@ -96,11 +96,10 @@
 </script>
 
 <Seo
-	title="{coinWord} to {localWord} rate today: compare {count} exchanges · Stablerate"
-	description={b.stats.avg ? `1 ${coinWord} = ${money(b.stats.avg, data.local)} on average across ${count} exchanges in ${meta.country}. Compare buy and sell prices, spreads and the best place to buy, updated every 2 minutes.` : `Compare today's ${coinWord} to ${meta.name} buy and sell prices across exchanges and P2P markets in ${meta.country}.`}
+	title="{coinWord} to {localWord} rate today: live {coinWord}/{data.local} prices · Stablerate"
+	description="Real-time {coinWord} to {meta.name} rates from exchanges and P2P markets in {meta.country}, updated every 2 minutes. Compare buy and sell prices and find the best place to trade."
 	canonical={canonical('/', { cur: data.local === DEFAULT_CURRENCY && view.coin === DEFAULT_COIN ? null : data.local, coin: view.coin === DEFAULT_COIN ? null : view.coin })}
 	image="/og-images/home.jpg"
-	{faq}
 	jsonld={[ORGANIZATION, { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Stablerate', url: SITE }]}
 />
 
@@ -129,7 +128,7 @@
 
 	<!-- Highlight cards -->
 	{#if showHighlights}
-		<section aria-label="Highlights" class="mt-2 grid gap-3 md:mt-10 md:grid-cols-[repeat(auto-fit,minmax(280px,1fr))] md:gap-4">
+		<section aria-label="Highlights" data-nosnippet class="mt-2 grid gap-3 md:mt-10 md:grid-cols-[repeat(auto-fit,minmax(280px,1fr))] md:gap-4">
 			{#each cards as c (c.title)}
 				<article class="card px-4 pt-4 pb-1 md:px-5 md:pt-5 md:pb-2">
 					<div class="mb-1.5 flex items-center justify-between md:mb-2">

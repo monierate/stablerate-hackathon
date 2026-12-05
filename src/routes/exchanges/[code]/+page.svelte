@@ -193,9 +193,8 @@
 
 <Seo
 	title="{p.name} {c ? `${coin}/${local} rate today` : 'stablecoin rates'}: buy and sell prices · Stablerate"
-	description={c && (buy || sell) ? `${p.name} ${coin} to ${meta.name} rate today: buy at ${money(buy, local)}, sell at ${money(sell, local)}. Compare with ${b?.providers.length ?? 'other'} exchanges in ${meta.country}, see rate history, fees, KYC and supported pairs.` : `${p.name}'s live stablecoin buy and sell prices, history and how it compares with other exchanges.`}
+	description={c ? `${p.name} ${coin} to ${meta.name} buy and sell prices in real time, updated every 2 minutes: rate history, fees, KYC, supported pairs and how ${p.name} compares with other exchanges in ${meta.country}.` : `${p.name}'s live stablecoin buy and sell prices, history and how it compares with other exchanges.`}
 	canonical={canonical(`/exchanges/${p.code}`)}
-	{faq}
 	jsonld={[{ '@context': 'https://schema.org', '@type': 'Organization', name: p.name, ...(site ? { url: site } : {}), ...(data.ex.icon ? { logo: data.ex.icon } : {}) }]}
 />
 
@@ -236,7 +235,7 @@
 		<p class="card p-6 text-sm text-muted">{p.name} has no stablecoin pairs on Stablerate right now.</p>
 	{:else}
 		<section id="analytics" aria-label="Analytics" aria-busy={!!loadingPair} class="flex scroll-mt-6 flex-col gap-6 transition-opacity {loadingPair ? 'opacity-40' : ''}">
-			<div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+			<div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" data-nosnippet>
 				{#each [['Buy rate', money(buy, local), `${local} per ${coin}`], ['Sell rate', money(sell, local), `${local} per ${coin}`], ['Mid rate', money(mid, local), 'average of both'], ['Spread', money(spread, local), spread && mid ? `${num((spread / mid) * 100, 2)}% buy vs sell` : 'buy minus sell'], ['30D high', money(hi30?.high, local), hi30 ? shortDate(hi30.date) : 'no history yet'], ['30D low', money(lo30?.low, local), lo30 ? shortDate(lo30.date) : 'no history yet']] as [label, value, sub] (label)}
 					<div class="card p-4">
 						<p class="label text-[9px]! text-muted">{label}</p>

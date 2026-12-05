@@ -84,7 +84,7 @@
 
 <!-- Ticker (desktop) -->
 <div class="hidden border-b border-line-mid md:block">
-	<div class="wrap overflow-hidden py-3 text-[13px] whitespace-nowrap" aria-label="Live prices">
+	<div class="wrap overflow-hidden py-3 text-[13px] whitespace-nowrap" aria-label="Live prices" data-nosnippet>
 		<div class="ticker flex w-max" style="--dur:{ticks.length * 9}s">
 			{#each [false, true] as copy (copy)}
 				<div class="flex shrink-0 items-center gap-6 pr-6" aria-hidden={copy || undefined}>
@@ -101,7 +101,7 @@
 <!-- Ticker (mobile, homepage board only; the search box was removed on 4 Dec 2026, as on desktop) -->
 {#if home}
 <div class="md:hidden">
-	<div class="overflow-hidden border-b border-line-mid px-4 py-2.5 text-xs whitespace-nowrap" aria-label="Live prices">
+	<div class="overflow-hidden border-b border-line-mid px-4 py-2.5 text-xs whitespace-nowrap" aria-label="Live prices" data-nosnippet>
 		<div class="ticker flex w-max" style="--dur:{ticks.length * 8}s">
 			{#each [false, true] as copy (copy)}
 				<div class="flex shrink-0 gap-5 pr-5" aria-hidden={copy || undefined}>

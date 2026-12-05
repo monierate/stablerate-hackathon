@@ -154,10 +154,9 @@
 
 <Seo
 	title="{f.name} ({f.display}) price today, peg and where to buy · Stablerate"
-	description={`${f.name} (${f.display}) price today: ${d.price !== null ? usd(d.price, dec(d.price)) : 'live'}${d.pegValue && d.deviation !== null ? ` (${pct(d.deviation)} from its peg)` : ''}${d.marketCap ? `, market cap ${compact(d.marketCap)}` : ''}. Peg history, issuer, attestations and where to buy ${f.display} in ${meta.country}.`}
+	description="{f.name} ({f.display}) live price, updated in real time: peg health, market cap, issuer, attestations and where to buy {f.display} in {meta.country} and other markets."
 	canonical={canonical(`/stablecoins/${f.symbol.toLowerCase()}`)}
 	image={d.image ?? undefined}
-	{faq}
 	jsonld={[{ '@context': 'https://schema.org', '@type': 'FinancialProduct', name: f.name, alternateName: f.display, url: canonical(`/stablecoins/${f.symbol.toLowerCase()}`), description: describe, ...(f.issuer ? { provider: { '@type': 'Organization', name: f.issuer, ...(d.homepage ? { url: d.homepage } : {}) } } : {}), ...(d.image ? { image: d.image } : {}) }]}
 />
 
@@ -210,7 +209,7 @@
 		{/if}
 	</header>
 
-	<section class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" aria-label="Key figures">
+	<section class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" aria-label="Key figures" data-nosnippet>
 		{#each [['Price', d.price !== null ? usd(d.price, dec(d.price)) : '—', d.pegValue && d.deviation !== null ? `${pct(d.deviation)} from ${usd(d.pegValue, pegDec(d.pegValue))}` : 'CoinGecko', ''], ['Peg health', d.pegValue ? (onPeg ? 'On peg' : 'Off peg') : '—', d.pegValue ? (offDays === 0 ? (intraday ? `Within ±0.5% over ${span}` : `Within ±0.5% for ${rangeDays} days`) : intraday ? `Off by 0.5%+ at times in ${span}` : `Off by 0.5%+ on ${offDays} of ${rangeDays} days`) : 'No fixed USD target', d.pegValue ? (onPeg && offDays === 0 ? 'text-up' : 'text-down') : ''], ['Market cap', compact(d.marketCap), 'CoinGecko', ''], ['Circulating supply', compact(d.supply, ''), 'Across all chains', ''], ['Local markets', `${d.markets.length} ${d.markets.length === 1 ? 'country' : 'countries'}`, 'Quoted for local currency', ''], ['Exchanges', String(d.exchangesWorldwide || '—'), `Quoting ${f.display} worldwide`, '']] as [label, value, sub, tone] (label)}
 			<div class="card p-4">
 				<p class="label text-[9px]! text-muted">{label}</p>
