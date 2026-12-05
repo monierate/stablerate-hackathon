@@ -945,23 +945,35 @@ export function fearGreedIndex() {
 	return cached(k(`fg:index:${METHOD_VERSION}`), 3 * 3600, async () => computeIndex(await fearGreedRaw()));
 }
 
-/** Today's index and a little history for the homepage card. Never makes the homepage wait for a recalculation: a stale copy is shown while a fresh one is worked out in the background. */
-export async function fearGreedSummary(): Promise<{ value: number; yesterday: number | null; week: number | null; month: number | null } | null> {
+/** Today's index and a little history for the homepage card, in the visitor's market (or Nigeria's where the market has no USDT rates). Never makes the homepage wait for a recalculation: a stale copy is shown while a fresh one is worked out in the background. */
+export async function fearGreedSummary(local: string): Promise<FearGreedSummary | null> {
 	const key = k(`fg:summary:${METHOD_VERSION}`);
 	const refresh = async () => {
 		const fg = await fearGreedIndex();
-		const L = fg.index.length - 1;
-		if (L < 0) return null;
-		const at = (i: number) => (i >= 0 && fg.index[i] !== null ? Math.round(fg.index[i]!) : null);
-		const v = { value: Math.round(fg.index[L]!), yesterday: at(L - 1), week: at(L - 7), month: at(L - 30) };
-		await cacheSet(key, v);
-		return v;
+		const out: Record<string, FearGreedSummary> = {};
+		for (const m of fg.markets) {
+			let L = m.index.length - 1;
+			while (L >= 0 && m.index[L] === null) L--;
+			if (L < 0) continue;
+			const at = (i: number) => (i >= 0 && m.index[i] !== null ? Math.round(m.index[i]!) : null);
+			out[m.local] = { market: m.local, value: Math.round(m.index[L]!), yesterday: at(L - 1), week: at(L - 7), month: at(L - 30) };
+		}
+		await cacheSet(key, out);
+		return out;
 	};
-	const hit = await cacheGet<Awaited<ReturnType<typeof refresh>>>(key).catch(() => null);
+	const pick = (all: Record<string, FearGreedSummary> | null) => (all ? (all[local] ?? all['NGN'] ?? Object.values(all)[0] ?? null) : null);
+	const hit = await cacheGet<Record<string, FearGreedSummary>>(key).catch(() => null);
 	if (hit) {
 		if (Date.now() - hit.at > 3 * 3600 * 1000) later(refresh().catch((e) => console.error('[data] fearGreedSummary', (e as Error).message)));
-		return hit.value;
+		return pick(hit.value);
 	}
 	// First time: wait a little, but never hold the homepage up for long.
-	return Promise.race([refresh(), new Promise<null>((r) => setTimeout(() => r(null), 8000))]).catch(() => null);
+	return Promise.race([refresh().then(pick), new Promise<null>((r) => setTimeout(() => r(null), 8000))]).catch(() => null);
+}
+export interface FearGreedSummary {
+	market: string;
+	value: number;
+	yesterday: number | null;
+	week: number | null;
+	month: number | null;
 }

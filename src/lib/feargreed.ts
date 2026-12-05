@@ -2,7 +2,7 @@
 // (which calculates the index) and the page (which shows the inputs and bands).
 // The methodology is in docs/fear-greed-index.md: change it there first.
 
-export const METHOD_VERSION = 'v1.1';
+export const METHOD_VERSION = 'v1.2';
 
 export type InputKey = 'volatility' | 'momentum' | 'volume' | 'dominance' | 'premium' | 'spread';
 
@@ -12,8 +12,8 @@ export const INPUTS: { key: InputKey; name: string; text: string; source: 'CoinG
 	{ key: 'momentum', name: 'Momentum', text: 'Total crypto market cap against its 30-day average.', source: 'CoinGecko', weight: 0.2, greedWhenHigh: true },
 	{ key: 'volume', name: 'Trading volume', text: 'Share of the last 14 days’ trading volume that came on days the market rose.', source: 'CoinGecko', weight: 0.2, greedWhenHigh: true },
 	{ key: 'dominance', name: 'Stablecoin dominance', text: 'Change in stablecoins’ share of the market. A rising share means money is hiding in dollars.', source: 'CoinGecko', weight: 0.15, greedWhenHigh: false },
-	{ key: 'premium', name: 'Local USDT premium', text: 'USDT premium over the official or mid-market rate in each market we cover, against its own recent level.', source: 'Monierate', weight: 0.15, greedWhenHigh: false },
-	{ key: 'spread', name: 'Local spreads', text: 'How far exchanges’ prices sit from the market rate in each market. Wider gaps mean more stress.', source: 'Monierate', weight: 0.1, greedWhenHigh: false }
+	{ key: 'premium', name: 'Local USDT premium', text: 'USDT premium over the official or mid-market rate in this market, against its own recent level.', source: 'Monierate', weight: 0.15, greedWhenHigh: false },
+	{ key: 'spread', name: 'Local spreads', text: 'How far exchanges’ prices sit from the market rate in this market. Wider gaps mean more stress.', source: 'Monierate', weight: 0.1, greedWhenHigh: false }
 ];
 
 /** Days of history each input's percentile is measured against. */

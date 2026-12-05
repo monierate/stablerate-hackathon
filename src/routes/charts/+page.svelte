@@ -17,6 +17,7 @@
 	import { currencyMeta } from '#lib/currencies.ts';
 	import { money, pct, num, longDate, shortDate, change, usd } from '#lib/format.ts';
 	import { loader, setQuery } from '#lib/inplace.ts';
+	import { spreadPct } from '#lib/spread.ts';
 	import type { ChartsData } from '#lib/server/charts.ts';
 
 	let { data: page } = $props();
@@ -90,8 +91,18 @@
 	const hasRef = $derived(refSeries.some((v) => v !== null));
 	const premium = $derived(dates.map((d, i) => (refByDate.get(d) ? (closes[i] / refByDate.get(d)! - 1) * 100 : null)));
 	const volPct = $derived(data.vol ? (data.vol.std_dev / data.vol.avg_rate) * 100 : null);
-	const spreadDates = $derived((data.spread?.trend ?? []).map((t) => (t.period.includes('W') ? weekStart(t.period) : t.period.slice(0, 10))));
-	const spreadVals = $derived((data.spread?.trend ?? []).map((t) => t.avg_spread));
+	// Monierate's spread is a % of the market rate since mid-2026 (an amount
+	// before), so only the percentage days are drawn (#lib/spread.ts).
+	const spreadDays = $derived(
+		(data.spread?.trend ?? [])
+			.map((t) => {
+				const date = t.period.includes('W') ? weekStart(t.period) : t.period.slice(0, 10);
+				return { date, v: spreadPct(date, t.avg_spread) };
+			})
+			.filter((d): d is { date: string; v: number } => d.v !== null)
+	);
+	const spreadDates = $derived(spreadDays.map((d) => d.date));
+	const spreadVals = $derived(spreadDays.map((d) => d.v));
 	// Average spread as daily bars.
 	const spreadMax = $derived(Math.max(0, ...spreadVals));
 
@@ -189,16 +200,16 @@
 		</section>
 		<section class="card p-4 md:p-6" aria-labelledby="sp-h">
 			<h2 id="sp-h" class="text-lg">Average spread</h2>
-			<p class="mt-1 mb-4 text-xs text-muted">Daily gap between average buy and sell price across all exchanges. Lower is cheaper to trade.</p>
+			<p class="mt-1 mb-4 text-xs text-muted">How far exchanges’ prices sit from the market rate each day, as a percentage of the rate. Lower is cheaper to trade.</p>
 			{#if spreadVals.length > 1}
 				<div class="flex gap-2">
 					<div class="num flex h-50 w-14 shrink-0 flex-col justify-between text-right font-mono text-[9px] text-muted" aria-hidden="true">
-						{#each [1, 0.75, 0.5, 0.25, 0] as k (k)}<span>{money(spreadMax * k, data.local, 0)}</span>{/each}
+						{#each [1, 0.75, 0.5, 0.25, 0] as k (k)}<span>{num(spreadMax * k, 2)}%</span>{/each}
 					</div>
 					<div class="min-w-0 flex-1">
-						<div class="flex h-50 items-end gap-0.5 border-b border-line-soft" role="img" aria-label="Average {coin}/{data.local} spread, daily">
+						<div class="flex h-50 items-end gap-0.5 border-b border-line-soft" role="img" aria-label="Average {coin}/{data.local} spread, as a percentage of the market rate, daily">
 							{#each spreadVals as v, i (i)}
-								<span class="min-w-0 flex-1 rounded-t-[3px] bg-(--chart-buy) hover:opacity-80" style="height: {spreadMax ? (v / spreadMax) * 100 : 0}%" title="{longDate(spreadDates[i])}: {money(v, data.local)}"></span>
+								<span class="min-w-0 flex-1 rounded-t-[3px] bg-(--chart-buy) hover:opacity-80" style="height: {spreadMax ? (v / spreadMax) * 100 : 0}%" title="{longDate(spreadDates[i])}: {num(v, 2)}%"></span>
 							{/each}
 						</div>
 						<div class="flex justify-between pt-2 font-mono text-[9px] text-muted uppercase" aria-hidden="true">

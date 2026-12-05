@@ -34,5 +34,5 @@
 			<p class="mt-1.5 {size === 'lg' ? 'text-sm md:text-[15px]' : 'text-[13px]'} {tone}">{mood}</p>
 		</div>
 	</div>
-	<div class="num -mt-2 flex justify-between font-mono text-[9px] tracking-[0.16em] text-muted uppercase md:-mt-2.5" aria-hidden="true"><span>0 · Fear</span><span>Greed · 100</span></div>
+	<div class="num mt-1 flex justify-between font-mono text-[9px] tracking-[0.16em] text-muted uppercase" aria-hidden="true"><span>0 · Fear</span><span>Greed · 100</span></div>
 </div>
