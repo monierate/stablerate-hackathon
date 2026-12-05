@@ -84,6 +84,12 @@ export interface CoinFacts {
 	website: string | null;
 	transparency: string | null;
 	verified: boolean;
+	/**
+	 * For a stablecoin that is 1:1 with a local currency (cNGN = NGN): exchanges
+	 * that support it and price it the same as that currency, so their USDT/NGN
+	 * and USDC/NGN quotes are also their USDT/cNGN and USDC/cNGN quotes.
+	 */
+	quotedAsLocal?: { local: string; providers: string[] };
 }
 
 export interface CoinRow extends CoinFacts {

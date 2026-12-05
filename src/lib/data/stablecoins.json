@@ -505,7 +505,13 @@
 			"reserves": "Naira held 1:1 at licensed Nigerian custodian banks",
 			"website": "https://cngn.co",
 			"transparency": "https://cngn.co/transparency#attestation-report",
-			"verified": false
+			"verified": false,
+			"quotedAsLocal": {
+				"local": "NGN",
+				"providers": [
+					"blockradar"
+				]
+			}
 		},
 		{
 			"symbol": "ZARP",
