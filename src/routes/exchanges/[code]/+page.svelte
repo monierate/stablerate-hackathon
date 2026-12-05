@@ -10,7 +10,7 @@
 	import ProUnlock from '#lib/components/ProUnlock.svelte';
 	import { displayCoin } from '#lib/coins.ts';
 	import { currencyMeta } from '#lib/currencies.ts';
-	import { money, signed, ago, shortDate, longDate, num, pct, change } from '#lib/format.ts';
+	import { money, ago, shortDate, longDate, num, pct, change } from '#lib/format.ts';
 	import { loader, setQuery } from '#lib/inplace.ts';
 	import type { PairView } from '#lib/server/exchange-pair.ts';
 
@@ -74,7 +74,6 @@
 	const quoting = $derived(b?.providers.length ?? 0);
 	const buyRank = $derived(b && buy ? [...b.providers].filter((r) => r.buy).sort((x, y) => x.buy! - y.buy!).findIndex((r) => r.code === p.code) + 1 : null);
 	const sellRank = $derived(b && sell ? [...b.providers].filter((r) => r.sell).sort((x, y) => y.sell! - x.sell!).findIndex((r) => r.code === p.code) + 1 : null);
-	const vsMarket = $derived(buy && b?.stats.buy ? buy - b.stats.buy : null);
 
 	// History (daily, oldest first) and the slices the page needs.
 	const RANGE_DAYS: Record<string, number> = { '7D': 7, '30D': 30, '90D': 90, '1Y': 365 };
@@ -281,11 +280,6 @@
 				</section>
 			</div>
 
-			<div class="grid grid-cols-3 gap-2 md:gap-4">
-				<div class="card p-3 text-center md:p-4.5 md:text-left"><p class="label text-[8px]! text-muted md:text-[9px]!"><span class="md:hidden">Buy rank</span><span class="hidden md:inline">Rank · buying {coin}</span></p><p class="mt-1.5 text-lg md:mt-2 md:text-2xl">{buyRank ? `#${buyRank}` : '—'} <span class="hidden text-sm text-muted md:inline">of {quoting} exchanges</span></p></div>
-				<div class="card p-3 text-center md:p-4.5 md:text-left"><p class="label text-[8px]! text-muted md:text-[9px]!"><span class="md:hidden">Sell rank</span><span class="hidden md:inline">Rank · selling {coin}</span></p><p class="mt-1.5 text-lg md:mt-2 md:text-2xl">{sellRank ? `#${sellRank}` : '—'} <span class="hidden text-sm text-muted md:inline">of {quoting} exchanges</span></p></div>
-				<div class="card p-3 text-center md:p-4.5 md:text-left"><p class="label text-[8px]! text-muted md:text-[9px]!"><span class="md:hidden">Vs avg</span><span class="hidden md:inline">Vs market average</span></p><p class="num mt-1.5 text-lg md:mt-2 md:text-2xl">{signed(vsMarket, local, 2)} <span class="hidden text-sm text-muted md:inline">buy price</span></p></div>
-			</div>
 
 			<section class="card relative overflow-hidden" aria-labelledby="ohlc-h">
 				<div class="flex items-center justify-between gap-3 px-4 py-4.5 md:px-5">
