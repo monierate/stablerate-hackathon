@@ -6,6 +6,7 @@
 	 * every pane's header value and shows the day's values in a tooltip.
 	 */
 	import { longDate, shortDate } from '#lib/format.ts';
+	import Watermark from './Watermark.svelte';
 
 	type Pane = {
 		title: string;
@@ -121,6 +122,7 @@
 						{#if p.area}<path d={area(p.values, s)} fill="color-mix(in srgb, {p.color} 14%, transparent)" />{/if}
 						<path d={path(p.values, s)} fill="none" stroke={p.color} stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
 					</svg>
+					<div class="pointer-events-none absolute inset-0 flex items-center justify-center"><Watermark size={p.height < 140 ? 18 : 26} /></div>
 					{#if p.zones}
 						<span class="pointer-events-none absolute top-1.5 left-2 font-mono text-[8px] tracking-[0.16em] text-up uppercase md:text-[9px]">Extreme greed</span>
 						<span class="pointer-events-none absolute bottom-1.5 left-2 font-mono text-[8px] tracking-[0.16em] text-down uppercase md:text-[9px]">Extreme fear</span>

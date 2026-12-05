@@ -168,7 +168,7 @@
 
 	<div class="mt-8 md:mt-12">
 		<div class="transition-opacity {loadingCoin ? 'opacity-40' : ''}" aria-busy={!!loadingCoin}>
-			<RatesTable rows={view.rows} local={data.local} coin={view.coin} {coins} onpick={pickCoin} bind:sort />
+			<RatesTable rows={view.rows} local={data.local} coin={view.coin} {coins} onpick={pickCoin} bind:sort {coinWord} {localWord} />
 		</div>
 	</div>
 

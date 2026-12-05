@@ -8,6 +8,7 @@
 	import ConverterCard from '#lib/components/ConverterCard.svelte';
 	import ConverterLists from '#lib/components/ConverterLists.svelte';
 	import ProviderIcon from '#lib/components/ProviderIcon.svelte';
+	import Watermark from '#lib/components/Watermark.svelte';
 	import { currencyLabel, currencyMeta, currencyName, isFiat } from '#lib/currencies.ts';
 	import { money, num, ago, amountIn } from '#lib/format.ts';
 	import { payouts, slugFor } from '#lib/convert.ts';
@@ -139,6 +140,7 @@
 					<h2 id="ee-h" class="text-lg">What you get for {inAmount} on each exchange</h2>
 					<p class="mt-1.5 text-[13px] text-muted">{ex.board.providers.length} exchanges quote {currencyLabel(ex.coin)}/{ex.local}, sorted by what you receive.</p>
 				</div>
+				<div class="relative">
 				<table class="num w-full text-sm">
 					<thead>
 						<tr class="label text-[9px]! text-muted">
@@ -165,6 +167,13 @@
 						{/each}
 					</tbody>
 				</table>
+				<!-- One faint logo every six rows or so -->
+				<div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-9 bottom-0 flex flex-col justify-around">
+					{#each { length: Math.max(1, Math.round(shown.length / 6)) } as _, k (k)}
+						<div class="flex justify-center"><span class="md:hidden"><Watermark size={26} /></span><span class="hidden md:block"><Watermark size={44} /></span></div>
+					{/each}
+				</div>
+				</div>
 				{#if each.length > 8 && !showAll}
 					<button type="button" class="block w-full border-t border-line-soft p-3.5 text-center text-[13px] text-accent-fg underline" onclick={() => (showAll = true)}>Show all {each.length} exchanges</button>
 				{/if}

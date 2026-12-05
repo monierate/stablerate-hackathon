@@ -3,6 +3,7 @@
 	// the five mood bands, fear in orange and greed in blue (never red/green),
 	// a knob at the score, the score and its mood. Used on /fear-and-greed and in the homepage Highlights.
 	import { BANDS, MOOD_COLOR, moodOf, toneOf } from '#lib/feargreed.ts';
+	import Watermark from './Watermark.svelte';
 
 	let { value, size = 'lg' }: { value: number; size?: 'lg' | 'sm' } = $props();
 
@@ -35,4 +36,5 @@
 		</div>
 	</div>
 	<div class="num mt-1 flex justify-between font-mono text-[9px] tracking-[0.16em] text-muted uppercase" aria-hidden="true"><span>0 · Fear</span><span>Greed · 100</span></div>
+	<div class="mt-4.5 flex justify-center"><Watermark size={18} /></div>
 </div>

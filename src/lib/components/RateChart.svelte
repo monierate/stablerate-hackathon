@@ -6,6 +6,7 @@
 	 * One y-axis only (design.md → Charts). Axis labels are HTML.
 	 */
 	import { longDate, shortDate, shortTime } from '#lib/format.ts';
+	import Watermark from './Watermark.svelte';
 
 	type Series = { label: string; color: string; values: (number | null)[]; dashed?: boolean };
 	type Candle = { o: number; h: number; l: number; c: number };
@@ -176,6 +177,7 @@
 						{/each}
 					{/if}
 				</svg>
+				<div class="pointer-events-none absolute inset-0 flex items-center justify-center"><Watermark size={26} /></div>
 				{#if hover !== null && !candles}
 					<div
 						class="card pointer-events-none absolute top-2 z-10 min-w-40 rounded-lg! px-3 py-2.5 text-xs"

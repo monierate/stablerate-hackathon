@@ -1,12 +1,12 @@
 <script lang="ts">
-	let { size = 32, wordmark = true, text }: { size?: number; wordmark?: boolean; text?: number } = $props();
+	let { size = 32, wordmark = true, text, gap }: { size?: number; wordmark?: boolean; text?: number; gap?: number } = $props();
+	import { LOGO_PATHS, LOGO_VIEWBOX } from '#lib/logo.ts';
 	const w = $derived(Math.round((size * 326) / 444));
 </script>
 
-<span class="inline-flex items-center gap-2.5">
-	<svg width={w} height={size} viewBox="90 28 326 444" aria-hidden="true" style="fill: var(--logo)">
-		<path d="m333.01,45.55v108.84c0,4.09-2,7.85-5.43,10.24-2.16,1.47-4.78,2.09-7.36,2.09h-94.22c-1.24,0-2.26.98-2.26,2.23l.03,94.71c-.03,3.37-1.34,6.51-3.8,8.87-2.45,2.36-5.86,3.47-9.23,3.47h-108.58c-4.03,0-7.79-1.93-10.18-5.33-1.51-2.16-2.16-4.81-2.16-7.43v-108.16c0-3.4,1.110-6.77,3.47-9.23,2.36-2.45,5.46-3.8,8.87-3.8h94.64c1.28,0,2.29-1.01,2.29-2.26V45.12c0-4.09,2-7.85,5.46-10.21,2.13-1.47,4.75-2.09,7.33-2.09h108.78c4.42,0,8.51,2.26,10.77,6.28,1.11,1.93,1.57,4.22,1.57,6.45Z" />
-		<path d="m410.17,236.34v108.58c0,3.37-1.11,6.77-3.47,9.2-2.36,2.45-5.5,3.8-8.87,3.83l-94.67-.03c-1.24,0-2.26,1.01-2.26,2.26v94.71c0,4.06-2,7.85-5.46,10.21-2.13,1.47-4.74,2.09-7.36,2.09h-108.75c-4.42,0-8.51-2.29-10.8-6.28-1.11-1.96-1.54-4.22-1.54-6.48v-108.81c0-6.81,5.53-12.34,12.34-12.3l94.67-.03c1.24,0,2.23-1.01,2.23-2.23v-94.67c0-6.84,5.56-12.37,12.34-12.34l109.27-.03c3.24,0,6.38,1.31,8.7,3.63,2.29,2.29,3.63,5.46,3.63,8.71Z" />
+<span class="inline-flex items-center {gap === undefined ? 'gap-2.5' : ''}" style={gap === undefined ? undefined : `gap: ${gap}px`}>
+	<svg width={w} height={size} viewBox={LOGO_VIEWBOX.join(' ')} aria-hidden="true" style="fill: var(--logo)">
+		{#each LOGO_PATHS as d (d)}<path {d} />{/each}
 	</svg>
 	{#if wordmark}
 		<span class="font-medium tracking-[-0.03em]" style="font-size: {text ?? Math.round(size * 0.62)}px">stablerate</span>
