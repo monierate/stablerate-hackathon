@@ -16,6 +16,7 @@
 	import { currencyMeta } from '#lib/currencies.ts';
 	import { compact, longDate, num, pct } from '#lib/format.ts';
 	import { setQuery } from '#lib/inplace.ts';
+	import Marked from '#lib/components/Marked.svelte';
 
 	let { data } = $props();
 	const fg = $derived(data.fg);
@@ -251,7 +252,8 @@
 				<h2 id="md-h" class="text-[17px] md:text-lg">What each mood has meant for stablecoins</h2>
 				<p class="mt-1 text-[13px] leading-normal text-muted">Averages from {period}, grouped by that day’s Fear &amp; Greed score. Supply change is over the 30 days that followed. Stablecoin dominance, the local premium and spreads are three of the index’s six inputs, so part of these differences comes from how the score is built.</p>
 			</div>
-			<ul class="md:hidden">
+			<Marked rows={(moods).length} top={0} class="md:hidden">
+			<ul>
 				{#each moods as m (m.mood)}
 					<li class="border-t border-line-soft px-4 py-3">
 						<div class="flex items-center justify-between gap-2"><span class="inline-flex items-center gap-2 text-sm"><span aria-hidden="true" class="h-2.5 w-2.5 rounded-[3px]" style={swatch(m.mood)}></span>{m.mood}{#if m.mood === mood}<span class="tag border-accent! text-accent-fg!">Now</span>{/if}</span><span class="num text-xs text-muted">{m.from}–{m.to} · {m.days} days</span></div>
@@ -264,7 +266,9 @@
 					</li>
 				{/each}
 			</ul>
-			<div class="hidden overflow-x-auto md:block">
+			</Marked>
+			<Marked rows={(moods).length} top={36} class="hidden md:block">
+			<div class="overflow-x-auto">
 				<table class="num w-full min-w-225 text-sm">
 					<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-6 py-2.5 text-left font-normal">Mood</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Score</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Days</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Stablecoin dominance</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Supply, next 30 days</th><th scope="col" class="px-3 py-2.5 text-right font-normal">USDT/{market} premium</th><th scope="col" class="px-6 py-2.5 text-right font-normal">USDT/{market} spread</th></tr></thead>
 					<tbody>
@@ -282,6 +286,7 @@
 					</tbody>
 				</table>
 			</div>
+			</Marked>
 		</section>
 
 		{#if markets.length}
@@ -290,7 +295,8 @@
 					<h2 id="lm-h" class="text-[17px] md:text-lg">Local USDT premium during this {moodWord}</h2>
 					<p class="mt-1 text-[13px] leading-normal text-muted">How much more USDT costs than each country’s official or mid-market dollar rate, now and the day before this {moodWord} began ({beforeDate}).</p>
 				</div>
-				<ul class="md:hidden">
+				<Marked rows={(markets).length} top={0} class="md:hidden">
+				<ul>
 					{#each markets as m (m.local)}
 						<li class="border-t border-line-soft"><a href={q({ market: m.local })} data-sveltekit-preload-data="off" onclick={(e) => inPlace(e, () => pickMarket(m.local))} class="num grid min-h-11 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 px-4 py-3">
 							<span class="text-sm">{m.country} <span class="label ml-1 text-[10px]! text-muted">{m.local}</span></span><span class="text-right text-sm">{pct(m.now)}</span>
@@ -298,7 +304,9 @@
 						</a></li>
 					{/each}
 				</ul>
-				<div class="hidden overflow-x-auto md:block">
+				</Marked>
+				<Marked rows={(markets).length} top={36} class="hidden md:block">
+				<div class="overflow-x-auto">
 					<table class="num w-full min-w-225 text-sm">
 						<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-6 py-2.5 text-left font-normal">Market</th><th scope="col" class="w-60 px-3 py-2.5 text-left font-normal">Premium now</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Before the {moodWord}</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Change</th><th scope="col" class="px-6 py-2.5 text-right font-normal">Since {began}</th></tr></thead>
 						<tbody>
@@ -314,6 +322,7 @@
 						</tbody>
 					</table>
 				</div>
+				</Marked>
 			</section>
 		{/if}
 	{/if}

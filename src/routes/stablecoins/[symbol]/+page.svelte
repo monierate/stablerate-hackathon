@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Seo from '#lib/components/Seo.svelte';
 	import { canonical } from '#lib/seo.ts';
+	import Marked from '#lib/components/Marked.svelte';
 	// Stablecoin page, as on the Stablecoin / Stablecoin-mobile boards.
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import Chips from '#lib/components/Chips.svelte';
@@ -244,6 +245,7 @@
 				<h2 id="tx-h" class="text-lg">{#if !best.length && alt}Best place to buy {f.display}{:else}Best place to buy {f.display} in {meta.country}{/if}</h2>
 				{#if d.board}<a href="/?coin={f.symbol}&cur={data.local}" class="text-[13px] text-accent-fg underline">All {d.board.providers.length}</a>{/if}
 			</div>
+			<Marked rows={best.length || (alt?.rows.length ?? 0)}>
 			{#each best as r, i (r.code)}
 				<a href="/exchanges/{r.code}?coin={f.symbol}&cur={data.local}" class="num flex items-center gap-3 border-t border-line-soft px-4 py-3 hover:bg-surface-2 md:px-5">
 					<span class="label w-3.5 text-[10px]! text-muted">{i + 1}</span><ProviderIcon src={r.icon} name={r.name} size={28} /><span class="flex-1 text-sm">{r.name}</span><span class="text-sm">{money(r.buy, data.local)}</span>
@@ -262,10 +264,12 @@
 					<div class="border-t border-line-soft"><Empty>Monierate doesn't track any exchange quoting {f.display} yet.</Empty></div>
 				{/if}
 			{/each}
+			</Marked>
 		</section>
 		{#if d.peers.length > 1}
 			<section class="card overflow-hidden" aria-labelledby="cm-h">
 				<div class="px-4 py-4.5 md:px-6"><h2 id="cm-h" class="text-lg">{f.display} vs other dollar stablecoins</h2><p class="mt-1 text-[13px] text-muted">Spread and exchange count are for {meta.country}.</p></div>
+				<Marked rows={(d.peers).length} top={36}>
 				<div class="overflow-x-auto">
 					<table class="num w-full text-sm md:min-w-130">
 						<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Coin</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Price</th><th scope="col" class="px-3 py-2.5 text-right font-normal">From peg</th><th scope="col" class="px-3 py-2.5 text-right font-normal">{data.local} spread</th><th scope="col" class="hidden px-4 py-2.5 text-right font-normal md:table-cell md:px-6">Exchanges</th></tr></thead>
@@ -282,6 +286,7 @@
 						</tbody>
 					</table>
 				</div>
+				</Marked>
 			</section>
 		{/if}
 	</div>
@@ -293,7 +298,8 @@
 				<h2 id="dx-h" class="text-lg">Buy {f.display} on a DEX</h2>
 				<p class="mt-1 text-[13px] text-muted">The {d.dexPools.length} pools with the most liquidity across {[...new Set(d.dexPools.map((p) => p.network))].join(', ')}. From GeckoTerminal (CoinGecko).</p>
 			</div>
-			<ul class="md:hidden">
+			<Marked rows={(d.dexPools).length} top={0} class="md:hidden">
+			<ul>
 				{#each d.dexPools as p, i (p.url)}
 					<li class="border-t border-line-soft"><a href={p.url} target="_blank" rel="noopener nofollow" class="num flex items-center gap-3 px-4 py-3">
 						<span class="label w-3.5 text-[10px]! text-muted">{i + 1}</span>
@@ -302,7 +308,9 @@
 					</a></li>
 				{/each}
 			</ul>
-			<div class="hidden overflow-x-auto md:block">
+			</Marked>
+			<Marked rows={(d.dexPools).length} top={36} class="hidden md:block">
+			<div class="overflow-x-auto">
 				<table class="num w-full text-sm">
 					<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="w-10 px-4 py-2.5 text-left font-normal md:px-6">#</th><th scope="col" class="px-3 py-2.5 text-left font-normal">DEX</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Pool</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Chain</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Liquidity</th><th scope="col" class="px-3 py-2.5 text-right font-normal">24h volume</th><th scope="col" class="px-4 py-2.5 font-normal md:px-6"><span class="sr-only">Link</span></th></tr></thead>
 					<tbody>
@@ -320,6 +328,7 @@
 					</tbody>
 				</table>
 			</div>
+			</Marked>
 		</section>
 	{/if}
 
@@ -330,7 +339,8 @@
 				<Chips options={REGIONS} value={region} label="Market region" onpick={(v) => (region = v)} small />
 			</div>
 			{#if markets.length}
-				<ul class="mt-3 md:hidden">
+				<Marked rows={(markets).length} top={0} class="mt-3 md:hidden">
+				<ul>
 					{#each markets as m (m.local)}
 						{@const bb = d.bests[m.local]}
 						<li class="border-t border-line-soft"><a href="/?coin={f.symbol}&cur={m.local}" class="num flex items-center justify-between gap-3 px-4 py-3">
@@ -339,7 +349,9 @@
 						</a></li>
 					{/each}
 				</ul>
-				<div class="mt-3 hidden overflow-x-auto md:block">
+				</Marked>
+				<Marked rows={(markets).length} top={36} class="mt-3 hidden md:block">
+				<div class="overflow-x-auto">
 					<table class="num w-full min-w-240 text-sm">
 						<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Country</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Region</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Best buy</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Best sell</th><th scope="col" class="w-50 px-3 py-2.5 text-left font-normal">Premium vs official</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Exchanges</th><th scope="col" class="px-4 py-2.5 font-normal md:px-6"><span class="sr-only">Action</span></th></tr></thead>
 						<tbody>
@@ -358,6 +370,7 @@
 						</tbody>
 					</table>
 				</div>
+				</Marked>
 			{:else}
 				<Empty>No markets in {region} quote {f.display} yet.</Empty>
 			{/if}
