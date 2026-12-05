@@ -41,25 +41,32 @@ export async function convertOptions(cov?: Coverage): Promise<ConvertOptions> {
 
 export const allCodes = (o: ConvertOptions) => [...o.coins, ...o.locals, ...o.others, ...o.crypto];
 
-/** Units of each currency per US dollar, and whether that's the parallel or mid-market rate. */
+/**
+ * Units of each currency per US dollar, on the mid and the parallel market, and
+ * which pairs Monierate has a parallel (street) market for.
+ */
 async function usdRates() {
-	return cached(k('mr:convert:usd:v1'), TTL.rates, async () => {
-		const [mid, par] = await Promise.all([
+	return cached(k('mr:convert:usd:v2'), TTL.rates, async () => {
+		const [mid, par, markets] = await Promise.all([
 			mr().latest('USD', 'mid').catch(() => null),
-			mr().latest('USD', 'parallel').catch(() => null)
+			mr().latest('USD', 'parallel').catch(() => null),
+			cached(k('mr:markets'), TTL.coverage, () => mr().markets()).catch(() => [] as realMr.MarketCoverage[])
 		]);
-		const rates: Record<string, { rate: number; source: 'parallel' | 'mid' }> = {};
-		for (const [c, v] of Object.entries(mid?.rates ?? {})) if (v > 0) rates[c] = { rate: v, source: 'mid' };
-		for (const [c, v] of Object.entries(par?.rates ?? {})) {
-			// `sources` says, per currency, whether a parallel rate exists or mid was used.
-			const src = par?.sources?.[c] ?? 'parallel';
-			if (v > 0 && src === 'parallel') rates[c] = { rate: v, source: 'parallel' };
-		}
-		rates.USD = { rate: 1, source: rates.USD?.source ?? 'mid' };
+		const pick = (r: realMr.LatestRates | null, only?: 'parallel') =>
+			Object.fromEntries(Object.entries(r?.rates ?? {}).filter(([c, v]) => v > 0 && (!only || (r?.sources?.[c] ?? 'parallel') === only)));
 		const ts = Math.max(mid?.timestamp ?? 0, par?.timestamp ?? 0);
-		return { rates, updatedAt: ts ? new Date(ts < 1e12 ? ts * 1000 : ts).toISOString() : null };
+		return {
+			mid: { ...pick(mid), USD: 1 } as Record<string, number>,
+			parallel: { ...pick(par, 'parallel'), USD: 1 } as Record<string, number>,
+			pairs: markets.find((m) => m.market === 'parallel' && m.available)?.pairs ?? {},
+			updatedAt: ts ? new Date(ts < 1e12 ? ts * 1000 : ts).toISOString() : null
+		};
 	});
 }
+
+// The dollar and dollar stablecoins count as one side when looking for a parallel market.
+const DOLLARS = ['USD', 'USDT', 'USDC'];
+const sides = (c: string) => (DOLLARS.includes(c) ? DOLLARS : [c]);
 
 export interface Conversion {
 	from: string;
@@ -83,10 +90,14 @@ export async function conversion(from: string, to: string, o: ConvertOptions, co
 			return { from, to, rate: sell ? b.stats.avg : 1 / b.stats.avg, source: 'exchanges', updatedAt: b.stats.updatedAt, exchanges: { coin, local, dir: sell ? 'sell' : 'buy', board: b } };
 		}
 	}
-	const { rates, updatedAt } = await usdRates();
-	const f = rates[from], t = rates[to];
-	if (!f || !t) return { from, to, rate: null, source: null, updatedAt, exchanges: null };
-	return { from, to, rate: t.rate / f.rate, source: f.source === 'parallel' || t.source === 'parallel' ? 'parallel' : 'mid', updatedAt, exchanges: null };
+	const { mid, parallel, pairs, updatedAt } = await usdRates();
+	// The street rate only where Monierate has a parallel market for this pair
+	// (EUR → NGN, USD → NGN, NGN → GHS); its euro is an African street rate, so
+	// USD → EUR or EUR → JPY use the mid-market rate.
+	const street = sides(from).some((f) => sides(to).some((t) => pairs[f]?.includes(t) || pairs[t]?.includes(f)));
+	if (street && parallel[from] && parallel[to]) return { from, to, rate: parallel[to] / parallel[from], source: 'parallel', updatedAt, exchanges: null };
+	if (!mid[from] || !mid[to]) return { from, to, rate: null, source: null, updatedAt, exchanges: null };
+	return { from, to, rate: mid[to] / mid[from], source: 'mid', updatedAt, exchanges: null };
 }
 
 /** The other conversions people look for, starting from a pair's own currencies. */
