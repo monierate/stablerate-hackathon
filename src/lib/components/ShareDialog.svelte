@@ -207,7 +207,7 @@
 			logo((W - wmW) / 2, H * 0.46, wmSize, C.fg, C.fg);
 			ctx.restore();
 
-			// Footer: our link and the data credit.
+			// Footer: our link.
 			const fy = rowsTop + ROW * top.length + 18;
 			ctx.fillStyle = C.line;
 			ctx.fillRect(PAD, fy, W - PAD * 2, 1);
@@ -218,9 +218,6 @@
 			ctx.fillText('Live rates at ', PAD, footY);
 			ctx.fillStyle = C.fg;
 			ctx.fillText(host, PAD + ctx.measureText('Live rates at ').width, footY);
-			ctx.fillStyle = C.muted;
-			ctx.textAlign = 'right';
-			ctx.fillText('Data: Monierate', W - PAD, footY);
 
 			const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'));
 			if (!blob) throw new Error('no image');
