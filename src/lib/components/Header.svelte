@@ -15,14 +15,14 @@
 	const nav = [
 		{ href: '/', label: "Today's rates" },
 		{ href: '/converter', label: 'Converter' },
-		{ href: '/charts', label: 'Charts' },
+		{ href: '/markets', label: 'Markets' },
 		{ href: '/stablecoins', label: 'Stablecoins' },
 		{ href: '/blog', label: 'Blog' },
 		{ href: '/api', label: 'API' }
 	];
 	const home = $derived(page.url.pathname === '/');
-	// The Fear & Greed page sits under Charts (its breadcrumb says so), so Charts stays lit there.
-	const active = (href: string) => (href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href) || (href === '/charts' && page.url.pathname.startsWith('/fear-and-greed')));
+	// The Fear & Greed page sits under Markets (its breadcrumb says so), so Markets stays lit there.
+	const active = (href: string) => (href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href) || (href === '/markets' && page.url.pathname.startsWith('/fear-and-greed')));
 </script>
 
 {#snippet tick(t: Tick, small: boolean, copy = false)}

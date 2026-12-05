@@ -164,6 +164,16 @@
 			.filter((m) => m.now !== null)
 			.sort((a, b) => (b.now ?? 0) - (a.now ?? 0))
 	);
+	// The market you picked always has a row, even before it has any premium history,
+	// so the table never shows only other countries.
+	const marketRows = $derived(
+		market && !markets.some((m) => m.local === market)
+			? [{ local: market, country: currencyMeta(market).country, now: null, before: null, diff: null, spark: [] as number[], none: true }, ...markets.map((m) => ({ ...m, none: false }))]
+			: markets.map((m) => ({ ...m, none: false }))
+	);
+	// Whether the picked market has any premium / spread history at all (else the mood table says so).
+	const hasPrem = $derived(!!mk?.premium.some((v) => v !== null));
+	const hasSpread = $derived(!!mk?.spread.some((v) => v !== null));
 	const maxPrem = $derived(Math.max(1, ...markets.map((m) => Math.abs(m.now ?? 0))));
 	const beforeDate = $derived(n ? longDate(fg!.dates[beforeI]).replace(/, \d{4}$/, '') : '');
 
@@ -186,7 +196,7 @@
 	jsonld={[{ '@context': 'https://schema.org', '@type': 'Dataset', name: 'Stablerate Crypto Fear & Greed Index', description: 'A daily 0–100 score of crypto market mood calculated by Stablerate from six inputs: Bitcoin volatility, market momentum and trading volume, stablecoin dominance (CoinGecko), and local USDT premiums and spreads (Monierate). Updated once a day.', url: canonical('/fear-and-greed'), creator: ORGANIZATION, isAccessibleForFree: true, variableMeasured: ['Fear & Greed Index', 'Stablecoin dominance', 'Local USDT premium'], ...(n ? { temporalCoverage: `${fg!.dates[0]}/${fg!.dates[L]}` } : {}) }]}
 />
 
-<Breadcrumbs items={[['Home', '/'], ['Charts', '/charts'], ['Fear & Greed']]} />
+<Breadcrumbs items={[['Home', '/'], ['Markets', '/markets'], ['Fear & Greed']]} />
 <main class="wrap flex flex-col gap-4 pt-2 md:gap-6 md:pt-8">
 	<div class="flex flex-wrap items-end justify-between gap-6">
 		<div>
@@ -260,8 +270,8 @@
 						<div class="num mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[13px]">
 							<span class="text-muted">Dominance</span><span class="text-right">{m.dom === null ? '—' : num(m.dom, 1) + '%'}</span>
 							<span class="text-muted">Supply, next 30 days</span><span class="text-right">{m.supply === null ? '—' : (m.supply >= 0 ? '+' : '−') + compact(Math.abs(m.supply))}</span>
-							<span class="text-muted">USDT/{market} premium</span><span class="text-right">{pct(m.prem, 1)}</span>
-							<span class="text-muted">USDT/{market} spread</span><span class="text-right">{m.spread === null ? '—' : num(m.spread, 2) + '%'}</span>
+							<span class="text-muted">USDT/{market} premium</span><span class="text-right {hasPrem ? '' : 'text-xs text-muted'}">{hasPrem ? pct(m.prem, 1) : 'No history yet'}</span>
+							<span class="text-muted">USDT/{market} spread</span><span class="text-right {hasSpread ? '' : 'text-xs text-muted'}">{hasSpread ? (m.spread === null ? '—' : num(m.spread, 2) + '%') : 'No history yet'}</span>
 						</div>
 					</li>
 				{/each}
@@ -279,8 +289,8 @@
 								<td class="px-3 py-3 text-right">{m.days}</td>
 								<td class="px-3 py-3 text-right">{m.dom === null ? '—' : num(m.dom, 1) + '%'}</td>
 								<td class="px-3 py-3 text-right">{m.supply === null ? '—' : (m.supply >= 0 ? '+' : '−') + compact(Math.abs(m.supply))}</td>
-								<td class="px-3 py-3 text-right">{pct(m.prem, 1)}</td>
-								<td class="px-6 py-3 text-right">{m.spread === null ? '—' : num(m.spread, 2) + '%'}</td>
+								<td class="px-3 py-3 text-right {hasPrem ? '' : 'text-xs text-muted'}">{hasPrem ? pct(m.prem, 1) : 'No history yet'}</td>
+								<td class="px-6 py-3 text-right {hasSpread ? '' : 'text-xs text-muted'}">{hasSpread ? (m.spread === null ? '—' : num(m.spread, 2) + '%') : 'No history yet'}</td>
 							</tr>
 						{/each}
 					</tbody>
@@ -289,34 +299,38 @@
 			</Marked>
 		</section>
 
-		{#if markets.length}
+		{#if marketRows.length}
 			<section class="card overflow-hidden" aria-labelledby="lm-h" data-nosnippet>
 				<div class="px-4 pt-4 pb-2 md:px-6 md:pt-5">
 					<h2 id="lm-h" class="text-[17px] md:text-lg">Local USDT premium during this {moodWord}</h2>
 					<p class="mt-1 text-[13px] leading-normal text-muted">How much more USDT costs than each country’s official or mid-market dollar rate, now and the day before this {moodWord} began ({beforeDate}).</p>
 				</div>
-				<Marked rows={(markets).length} top={0} class="md:hidden">
+				<Marked rows={(marketRows).length} top={0} class="md:hidden">
 				<ul>
-					{#each markets as m (m.local)}
+					{#each marketRows as m (m.local)}
 						<li class="border-t border-line-soft"><a href={q({ market: m.local })} data-sveltekit-preload-data="off" onclick={(e) => inPlace(e, () => pickMarket(m.local))} class="num grid min-h-11 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 px-4 py-3">
-							<span class="text-sm">{m.country} <span class="label ml-1 text-[10px]! text-muted">{m.local}</span></span><span class="text-right text-sm">{pct(m.now)}</span>
-							<span class="text-xs text-muted">Before {pct(m.before)}</span><span class="text-right text-xs {m.diff === null ? 'text-muted' : m.diff >= 0 ? 'text-up' : 'text-down'}">{pts(m.now, m.before) ?? '—'}</span>
+							<span class="text-sm">{m.country} <span class="label ml-1 text-[10px]! text-muted">{m.local}</span></span>{#if m.none}<span class="text-right text-xs text-muted">No rate history yet</span>{:else}<span class="text-right text-sm">{pct(m.now)}</span>
+							<span class="text-xs text-muted">Before {pct(m.before)}</span><span class="text-right text-xs {m.diff === null ? 'text-muted' : m.diff >= 0 ? 'text-up' : 'text-down'}">{pts(m.now, m.before) ?? '—'}</span>{/if}
 						</a></li>
 					{/each}
 				</ul>
 				</Marked>
-				<Marked rows={(markets).length} top={36} class="hidden md:block">
+				<Marked rows={(marketRows).length} top={36} class="hidden md:block">
 				<div class="overflow-x-auto">
 					<table class="num w-full min-w-225 text-sm">
 						<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-6 py-2.5 text-left font-normal">Market</th><th scope="col" class="w-60 px-3 py-2.5 text-left font-normal">Premium now</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Before the {moodWord}</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Change</th><th scope="col" class="px-6 py-2.5 text-right font-normal">Since {began}</th></tr></thead>
 						<tbody>
-							{#each markets as m (m.local)}
+							{#each marketRows as m (m.local)}
 								<tr class="border-t border-line-soft {m.local === market ? 'bg-accent-soft' : 'hover:bg-surface-2'}">
 									<td class="px-6 py-3"><a href={q({ market: m.local })} data-sveltekit-preload-data="off" onclick={(e) => inPlace(e, () => pickMarket(m.local))} class="hover:text-accent-fg">{m.country} <span class="label ml-1.5 text-[10px]! text-muted">{m.local}</span></a></td>
+									{#if m.none}
+										<td colspan="4" class="px-6 py-3 text-right text-xs text-muted">No rate history yet. Premiums appear once we have a few days of {m.local} rates.</td>
+									{:else}
 									<td class="px-3 py-3"><span class="flex items-center gap-2.5"><span class="h-1.5 flex-1 overflow-hidden rounded-full bg-(--chart-grid)"><span class="block h-full rounded-full bg-(--chart-buy)" style="width: {(Math.abs(m.now ?? 0) / maxPrem) * 100}%"></span></span><span class="w-13 text-right">{pct(m.now)}</span></span></td>
 									<td class="px-3 py-3 text-right text-muted">{pct(m.before)}</td>
 									<td class="px-3 py-3 text-right {m.diff === null ? 'text-muted' : m.diff >= 0 ? 'text-up' : 'text-down'}">{pts(m.now, m.before) ?? '—'}</td>
 									<td class="px-6 py-2 text-right">{#if m.spark.length > 1}<Sparkline values={m.spark} width={100} height={28} label="{m.country} premium since {beforeDate}" />{:else}<span class="text-xs text-muted">—</span>{/if}</td>
+									{/if}
 								</tr>
 							{/each}
 						</tbody>
