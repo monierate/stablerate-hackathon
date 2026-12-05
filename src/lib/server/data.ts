@@ -831,7 +831,7 @@ export async function tickerStrip() {
 
 /** Days of daily data gathered for the index: two years shown, plus room for the 30- and 90-day windows. */
 const FG_DAYS = 900;
-/** Monierate's daily history starts here (see charts.ts). */
+/** Monierate's daily history starts here (see markets.ts). */
 const MR_START = '2025-10-28';
 /** How many of the largest stablecoins make up "stablecoin market cap" (they hold almost all of it). */
 const FG_STABLES = 10;

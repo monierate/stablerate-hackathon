@@ -10,7 +10,7 @@
 		{
 			id: 'mr', name: 'Monierate', i: 'M', tag: 'Currency and stablecoin rates',
 			lede: 'Live and historical exchange rates for local currencies and stablecoins, collected from more than 90 banks, fintechs and crypto exchanges.',
-			powers: 'Powers Today’s rates, the converter, exchange pages and charts on Stablerate.',
+			powers: 'Powers Today’s rates, the converter, exchange pages and market pages on Stablerate.',
 			offers: [
 				['Live rates by provider', 'Buy and sell prices from Binance P2P, Luno, Quidax and 90+ other sources.'],
 				['Official, mid-market and parallel rates', 'See the gap between what banks and street markets charge.'],

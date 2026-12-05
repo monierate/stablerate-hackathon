@@ -32,4 +32,4 @@ When dollars are hard to get through banks, people pay more for dollar stablecoi
 
 A stablecoin is **off peg** when its own price in US dollars drifts away from $1.00. This is different from the local premium: USDT can be exactly $1.00 while still costing more naira than the official rate suggests.
 
-Stablerate tracks both: the peg on each coin's page, and the local premium on the rates and charts pages.
+Stablerate tracks both: the peg on each coin's page, and the local premium on the rates and market pages.

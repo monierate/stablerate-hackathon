@@ -191,7 +191,7 @@
 	title="Crypto Fear & Greed Index today: market mood and stablecoins · Stablerate"
 	description="Stablerate’s Crypto Fear & Greed Index, updated daily: today’s market mood, its history, and what fear and greed do to stablecoin supply and local USDT prices."
 	canonical={canonical('/fear-and-greed')}
-	image="/og-images/charts.jpg"
+	image="/og-images/markets.jpg"
 	faq={FAQ}
 	jsonld={[{ '@context': 'https://schema.org', '@type': 'Dataset', name: 'Stablerate Crypto Fear & Greed Index', description: 'A daily 0–100 score of crypto market mood calculated by Stablerate from six inputs: Bitcoin volatility, market momentum and trading volume, stablecoin dominance (CoinGecko), and local USDT premiums and spreads (Monierate). Updated once a day.', url: canonical('/fear-and-greed'), creator: ORGANIZATION, isAccessibleForFree: true, variableMeasured: ['Fear & Greed Index', 'Stablecoin dominance', 'Local USDT premium'], ...(n ? { temporalCoverage: `${fg!.dates[0]}/${fg!.dates[L]}` } : {}) }]}
 />
