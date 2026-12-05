@@ -2,7 +2,7 @@
 	// Stablerate's Fear & Greed gauge (the /fear-and-greed board): a half circle in
 	// the five mood bands, fear in orange and greed in blue (never red/green),
 	// a knob at the score, the score and its mood. Used on /fear-and-greed and in the homepage Highlights;
-	// size 'xs' is the compact one in the /stablecoins highlight tiles (no axis labels or watermark).
+	// size 'xs' is the compact one in the /stablecoins highlight tiles (no axis labels; watermark kept).
 	import { BANDS, MOOD_COLOR, moodOf, toneOf } from '#lib/feargreed.ts';
 	import Watermark from './Watermark.svelte';
 
@@ -37,7 +37,7 @@
 		</div>
 	</div>
 	{#if size !== 'xs'}
-	<div class="num mt-1 flex justify-between font-mono text-[9px] tracking-[0.16em] text-muted uppercase" aria-hidden="true"><span>0 · Fear</span><span>Greed · 100</span></div>
-	<div class="mt-4.5 flex justify-center"><Watermark size={18} /></div>
+		<div class="num mt-1 flex justify-between font-mono text-[9px] tracking-[0.16em] text-muted uppercase" aria-hidden="true"><span>0 · Fear</span><span>Greed · 100</span></div>
 	{/if}
+	<div class="{size === 'xs' ? 'mt-3' : 'mt-4.5'} flex justify-center"><Watermark size={18} /></div>
 </div>
