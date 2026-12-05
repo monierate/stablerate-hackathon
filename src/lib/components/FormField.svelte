@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Dropdown from './Dropdown.svelte';
 	let {
 		name,
 		label,
@@ -30,9 +31,7 @@
 	{#if multiline}
 		<textarea {id} {name} {placeholder} {required} rows="4" aria-invalid={!!error} aria-describedby={error ? `${id}-e` : undefined} class="min-h-28 rounded-lg border bg-bg px-3.5 py-3 text-[15px] outline-none focus:border-accent {error ? 'border-down' : 'border-line-strong'}">{value}</textarea>
 	{:else if options}
-		<select {id} {name} {required} aria-invalid={!!error} class="h-12 rounded-lg border bg-bg px-3 text-[15px] outline-none focus:border-accent {error ? 'border-down' : 'border-line-strong'}">
-			{#each options as [v, l] (v)}<option value={v} selected={v === value}>{l}</option>{/each}
-		</select>
+		<Dropdown {id} {name} {label} {value} invalid={!!error} groups={[{ items: options.map(([v, l]) => ({ value: v, label: l })) }]} />
 	{:else}
 		<input {id} {name} {type} {placeholder} {required} {value} aria-invalid={!!error} aria-describedby={error ? `${id}-e` : undefined} class="h-12 rounded-lg border bg-bg px-3.5 text-[15px] outline-none focus:border-accent {error ? 'border-down' : 'border-line-strong'}" />
 	{/if}

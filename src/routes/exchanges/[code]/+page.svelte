@@ -6,6 +6,8 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import SocialIcon, { type SocialKind } from '#lib/components/SocialIcon.svelte';
 	import PairIcon from '#lib/components/PairIcon.svelte';
+	import Dropdown from '#lib/components/Dropdown.svelte';
+	import ProUnlock from '#lib/components/ProUnlock.svelte';
 	import { displayCoin } from '#lib/coins.ts';
 	import { currencyMeta } from '#lib/currencies.ts';
 	import { money, signed, ago, shortDate, longDate, num, pct, change } from '#lib/format.ts';
@@ -191,10 +193,6 @@
 	);
 	let open = $state(0);
 
-	function pickPair(e: Event) {
-		const [cc, ll] = (e.currentTarget as HTMLSelectElement).value.split('/');
-		choosePair(cc, ll);
-	}
 </script>
 
 <svelte:head>
@@ -223,12 +221,7 @@
 	</div>
 	<div class="flex gap-2">
 		{#if data.pairs.length > 1 && c}
-			<label class="btn relative bg-surface font-sans text-[13px]! normal-case! tracking-normal!">
-				<span aria-hidden="true">{coin}/{local}</span><span class="text-muted" aria-hidden="true"><Icon name="chev" size={12} /></span>
-				<select class="absolute inset-0 cursor-pointer opacity-0" aria-label="Pair" value="{c.coin}/{c.local}" onchange={pickPair}>
-					{#each data.pairs as x (x.coin + x.local)}<option value="{x.coin}/{x.local}">{displayCoin(x.coin)}/{x.local}</option>{/each}
-				</select>
-			</label>
+			<Dropdown variant="button" align="right" label="Pair" value="{c.coin}/{c.local}" groups={[{ items: data.pairs.map((x) => ({ value: `${x.coin}/${x.local}`, label: `${displayCoin(x.coin)}/${x.local}`, sub: currencyMeta(x.local).country, icon: x.local })) }]} onpick={(v) => { const [cc, ll] = v.split('/'); choosePair(cc, ll); }} />
 		{/if}
 		{#if site}<a href={site} target="_blank" rel="noopener" class="btn btn-cta">Visit {p.name} <Icon name="ext" size={12} /></a>{/if}
 	</div>
@@ -310,12 +303,7 @@
 							</tbody>
 						</table>
 					</div>
-					<div class="relative -mt-14 flex flex-col items-center gap-2.5 bg-linear-to-b from-transparent to-surface to-45% px-4 pt-12 pb-7 text-center">
-						<span class="tag border-accent! text-accent-fg!">Stablerate Pro</span>
-						<p class="text-[15px]">Unlock the full year of {p.name} history</p>
-						<p class="max-w-90 text-[13px] leading-normal text-muted">Sign in to see 12 months of daily data and export it as CSV.</p>
-						<div class="flex gap-2"><a href={PRO} target="_blank" rel="noopener" class="btn btn-cta">Sign in to unlock</a><a href={PRO} target="_blank" rel="noopener" class="btn">Get Pro</a></div>
-					</div>
+					<ProUnlock title="Unlock the full year of {p.name} history" />
 				{:else}
 					<p class="border-t border-line-soft px-5 py-6 text-sm text-muted">No daily history for {coin}/{local} on {p.name} yet.</p>
 				{/if}

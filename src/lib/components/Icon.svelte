@@ -12,6 +12,8 @@
 		swap: '<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
 		menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
 		close: '<path d="M6 6l12 12M18 6 6 18"/>',
+		// table is from Tabler Icons (MIT).
+		table: '<path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5z"/><path d="M3 10h18M10 3v18"/>',
 		check: '<path d="m5 12 5 5 9-10"/>',
 		info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
 		'chart-line': '<path d="M4 19l16 0"/><path d="M4 15l4 -6l4 2l4 -5l4 4"/>',

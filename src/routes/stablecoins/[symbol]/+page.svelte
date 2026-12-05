@@ -199,7 +199,7 @@
 		{#if d.board}
 			<div class="flex gap-2">
 				<a href="/converter/1-{f.symbol.toLowerCase()}-to-{data.local.toLowerCase()}" class="btn font-sans text-[13px]! normal-case! tracking-normal!">Convert {f.display}</a>
-				<a href="/charts?coin={f.symbol}&cur={data.local}" class="btn btn-cta">{f.display} charts <Icon name="arrow" size={12} /></a>
+				<a href="/charts?coin={f.symbol}&market={data.local}" class="btn btn-cta">{f.display} charts <Icon name="arrow" size={12} /></a>
 			</div>
 		{/if}
 	</header>

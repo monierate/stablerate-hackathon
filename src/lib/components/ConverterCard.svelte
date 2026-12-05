@@ -3,10 +3,10 @@
 	// then "<amount> <from> equals". Any two currencies Monierate prices: the
 	// exchanges' average where exchanges quote the pair, Monierate's market rate
 	// otherwise. Picking a currency calls `onpair`; the page switches in place.
-	import CurrencySelect from './CurrencySelect.svelte';
+	import Dropdown, { type DropdownGroup } from './Dropdown.svelte';
 	import Icon from './Icon.svelte';
 	import { amountIn, num } from '#lib/format.ts';
-	import { currencyLabel, isFiat } from '#lib/currencies.ts';
+	import { currencyLabel, currencyName, isFiat } from '#lib/currencies.ts';
 	import type { Conversion, ConvertOptions } from '#lib/server/convert.ts';
 
 	let {
@@ -23,13 +23,15 @@
 		onpair: (from: string, to: string) => void;
 	} = $props();
 
-	const groups = $derived(
+	const groups = $derived<DropdownGroup[]>(
 		[
 			{ label: 'Stablecoins', codes: options.coins },
 			{ label: 'Markets we track', codes: options.locals },
 			{ label: 'Other currencies', codes: options.others },
 			{ label: 'Crypto', codes: options.crypto }
-		].filter((g) => g.codes.length)
+		]
+			.filter((g) => g.codes.length)
+			.map((g) => ({ label: g.label, items: g.codes.map((c) => ({ value: c, label: currencyLabel(c), sub: currencyName(c), icon: c })) }))
 	);
 
 	// svelte-ignore state_referenced_locally
@@ -64,9 +66,9 @@
 			<span class="label text-[9px]! text-muted">Amount</span>
 			<span class="field h-13! bg-bg!"><input bind:value={text} inputmode="decimal" aria-label="Amount" class="num text-lg!" /></span>
 		</label>
-		<CurrencySelect label="From" value={f} {groups} images={options.images} onpick={(c) => onpair(c, c === t ? f : t)} />
+		<Dropdown variant="tall" label="From" showLabel value={f} {groups} images={options.images} search searchPlaceholder="Search currency or coin" onpick={(c) => onpair(c, c === t ? f : t)} />
 		<button type="button" class="btn h-11! w-11! self-center px-0! md:self-auto" aria-label="Swap currencies" onclick={() => onpair(t, f)}><Icon name="swap" size={16} /></button>
-		<CurrencySelect label="To" value={t} {groups} images={options.images} onpick={(c) => onpair(c === f ? t : f, c)} />
+		<Dropdown variant="tall" label="To" showLabel value={t} {groups} images={options.images} search searchPlaceholder="Search currency or coin" onpick={(c) => onpair(c === f ? t : f, c)} />
 	</div>
 	<div class="mt-7 transition-opacity {loading ? 'opacity-40' : ''}" aria-busy={loading} aria-live="polite">
 		<p class="text-[13px] text-muted">{num(amount, Number.isInteger(amount) ? 0 : undefined)} {currencyLabel(f)} equals</p>

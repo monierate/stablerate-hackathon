@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Dropdown from './Dropdown.svelte';
 	import type { ProviderRow } from '#lib/types.ts';
 	import { money, signed, ago } from '#lib/format.ts';
 	import ProviderIcon from './ProviderIcon.svelte';
@@ -32,12 +33,7 @@
 <section class="card overflow-hidden" aria-labelledby="pt-h">
 	<div class="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 md:px-6 md:pt-5">
 		<h2 id="pt-h" class="text-lg md:text-xl">{title} <span class="text-sm text-muted">· {shown.length}</span></h2>
-		<label class="field h-9! w-auto! text-xs">
-			<span class="label text-[9px]! text-muted">Sort</span>
-			<select bind:value={sort} class="text-[13px]!">
-				{#each sorts as s (s)}<option value={s}>{s}</option>{/each}
-			</select>
-		</label>
+		<Dropdown variant="compact" align="right" label="Sort" value={sort} groups={[{ items: sorts.map((x) => ({ value: x, label: `Sort: ${x}` })) }]} onpick={(v) => (sort = v as typeof sort)} />
 	</div>
 	{#if kinds.length > 2}
 		<div class="px-4 pt-3 md:px-6"><Chips options={kinds} value={kind} label="Exchange type" onpick={(v) => (kind = v)} small /></div>
