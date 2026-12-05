@@ -12,6 +12,7 @@
 	import { currencyMeta } from '#lib/currencies.ts';
 	import { compact, money, pct, usd } from '#lib/format.ts';
 	import Marked from '#lib/components/Marked.svelte';
+	import IndexGauge from '#lib/components/IndexGauge.svelte';
 
 	let { data } = $props();
 	const meta = $derived(currencyMeta(data.local));
@@ -69,11 +70,17 @@
 		<p class="max-w-md text-sm leading-relaxed text-muted md:text-[15px]">What each one is pegged to, who issues it, how close it is to its peg, and whether you can trade it for your local currency.</p>
 	</div>
 
-	<section class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Totals">
+	<section class="grid grid-cols-2 gap-3 {data.fng ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}" aria-label="Totals">
 		<Kpi label="Stablecoins tracked" value={String(data.coins.length)} sub="Across every chain" />
-		<Kpi label="Total market cap" value={compact(total || null)} sub="All stablecoins listed" />
-		<Kpi label="Pegged to USD" value={usdShare !== null ? pct(usdShare, 1).replace('+', '') : '—'} sub="Share of market cap" />
-		<Kpi label="Quoted in {data.local}" value={String(quoted)} sub="Tradeable for {meta.name} today" />
+		<Kpi label="Total market cap" value={compact(total || null)} sub="All stablecoins combined" />
+		<Kpi label="Pegged to USD" value={usdShare !== null ? pct(usdShare, 1).replace('+', '') : '—'} sub="Share of total supply" />
+		<Kpi label="Quoted in your market" value={String(quoted)} sub="Tradeable for {data.local} today" />
+		{#if data.fng}
+			<a href="/fear-and-greed{data.fng.market !== data.local ? `?market=${data.fng.market}` : ''}" class="card col-span-2 flex flex-col p-4 transition-colors hover:border-line-strong md:p-5 lg:col-span-1">
+				<span class="flex items-center justify-between gap-2"><span class="label truncate text-[9px]! text-muted">Fear &amp; Greed · {data.fng.market}</span><span class="shrink-0 text-[11px] text-accent-fg">See index</span></span>
+				<span class="mt-2 flex flex-1 items-end"><IndexGauge value={data.fng.value} size="xs" /></span>
+			</a>
+		{/if}
 	</section>
 
 	<div class="flex flex-col gap-3 border-y border-line-mid py-4">
