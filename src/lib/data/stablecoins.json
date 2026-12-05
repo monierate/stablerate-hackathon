@@ -542,7 +542,7 @@
 			"name": "Brazilian Digital Token",
 			"coingeckoId": "brz",
 			"issuer": "Transfero",
-			"issuerHq": "Brazil",
+			"issuerHq": "Brazil and Switzerland",
 			"issuerRegion": "Latin America",
 			"peg": "BRL",
 			"type": "Fiat-backed",
