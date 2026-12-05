@@ -413,6 +413,17 @@ export async function exchange(code: string) {
 			if (!base || !to || to === base || coinFacts(to)?.peg === 'USD') return [];
 			return [{ coin: base, quote: to, rate: clean(r) }];
 		});
+		// A local stablecoin this platform prices the same as the local currency
+		// (Blockradar: cNGN at its naira rates): its USDT/NGN quote is its USDT/cNGN quote.
+		for (const f of COINS) {
+			const q = f.quotedAsLocal;
+			if (!q || !q.providers.includes(code)) continue;
+			for (const r of rates) {
+				const { coin, local } = splitTicker(r.pair);
+				if (local !== q.local || crossRates.some((x) => x.coin === coin && x.quote === f.symbol)) continue;
+				crossRates.push({ coin, quote: f.symbol, rate: { ...r, pair: (coin + f.symbol).toLowerCase() } });
+			}
+		}
 		// BTC → local currency (BTC/NGN), listed like the homepage's BTC table.
 		const btcRates = d.latest_rates.flatMap((r) => {
 			const t = r.pair.toUpperCase();
@@ -647,12 +658,18 @@ async function bestVia(symbol: string): Promise<{ via: string; rows: { code: str
 	const markets = await cached(k('mr:markets'), TTL.coverage, () => mr().markets()).catch(() => [] as realMr.MarketCoverage[]);
 	const pairs = markets.find((m) => m.market === 'parallel' && m.available)?.pairs ?? {};
 	const order = (c: string) => (c === 'USDT' ? 0 : c === 'USDC' ? 1 : 2);
-	const vias = Object.keys(pairs)
-		.filter((via) => via !== symbol && pairs[via]?.includes(symbol))
+	// Platforms that support the coin at their local-currency rates (cNGN at NGN rates).
+	const asLocal = coinFacts(symbol)?.quotedAsLocal;
+	const vias = [...new Set([...Object.keys(pairs).filter((via) => via !== symbol && pairs[via]?.includes(symbol)), ...(asLocal ? ['USDT', 'USDC'] : [])])]
 		.sort((a, b) => order(a) - order(b) || a.localeCompare(b));
 	const lists = await Promise.all(
 		vias.map(async (via) => {
-			const list = await pairProviders(tickerOf(via, symbol), 1800).catch(() => []);
+			const [direct, local] = await Promise.all([
+				pairs[via]?.includes(symbol) ? pairProviders(tickerOf(via, symbol), 1800).catch(() => []) : [],
+				asLocal ? pairProviders(tickerOf(via, asLocal.local), 1800).catch(() => []) : []
+			]);
+			const listed = new Set(direct.map((p) => p.provider_id));
+			const list = [...direct, ...local.filter((p) => asLocal!.providers.includes(p.provider_id) && !listed.has(p.provider_id))];
 			// Selling one unit of `via` on the exchange gives you `rate_sell` of the coin: more is better.
 			const rows = list
 				.map(toRow)
