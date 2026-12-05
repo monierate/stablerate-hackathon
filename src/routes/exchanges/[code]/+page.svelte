@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Seo from '#lib/components/Seo.svelte';
-	import { canonical } from '#lib/seo.ts';
+	import { canonical, faqLd } from '#lib/seo.ts';
 	// Exchange page, as on the Exchange / Exchange-mobile boards.
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import RateChart from '#lib/components/RateChart.svelte';
@@ -176,17 +176,8 @@
 	const storeName = (u: string) => (u.includes('play.google') ? 'Google Play' : 'App Store');
 	const quickBlurb = $derived(p.about ?? p.bio ?? null);
 
-	const faq = $derived(
-		c
-			? [
-					{ q: `What is ${p.name}'s ${coin} to ${local} rate today?`, a: `1 ${coin} costs about ${money(buy, local)} to buy and pays about ${money(sell, local)} when you sell on ${p.name}, based on the latest quote Stablerate recorded${me ? ` (${ago(me.updated, now)})` : ''}.` },
-					{ q: `How often does ${p.name} update its ${coin}/${local} rate?`, a: `Monierate collects ${p.name}'s quotes throughout the day, and Stablerate refreshes them every 2 minutes. The time of the latest quote is shown in the pairs table.` },
-					{ q: `How much is 100 ${coin} on ${p.name}?`, a: `Selling 100 ${coin} on ${p.name} gets you about ${money(sell ? sell * 100 : null, local)}; buying 100 ${coin} costs about ${money(buy ? buy * 100 : null, local)}. Fees are not included.` },
-					{ q: `Which stablecoins does ${p.name} support?`, a: `Stablerate sees ${p.name} quoting ${coins.join(', ')} against local currencies. Check ${p.name} directly for networks and limits.` },
-					...extras.faq
-				]
-			: extras.faq
-	);
+	// About the platform itself, from its own website (exchanges.json): never rates.
+	const faq = $derived(extras.faq.length ? extras.faq : quickBlurb ? [{ q: `What is ${p.name}?`, a: quickBlurb }] : []);
 	let open = $state(0);
 
 </script>
@@ -195,7 +186,7 @@
 	title="{p.name} {c ? `${coin}/${local} rate today` : 'stablecoin rates'}: buy and sell prices · Stablerate"
 	description={c ? `${p.name} ${coin} to ${meta.name} buy and sell prices in real time, updated every 2 minutes: rate history, fees, KYC, supported pairs and how ${p.name} compares with other exchanges in ${meta.country}.` : `${p.name}'s live stablecoin buy and sell prices, history and how it compares with other exchanges.`}
 	canonical={canonical(`/exchanges/${p.code}`)}
-	jsonld={[{ '@context': 'https://schema.org', '@type': 'Organization', name: p.name, ...(site ? { url: site } : {}), ...(data.ex.icon ? { logo: data.ex.icon } : {}) }]}
+	jsonld={[{ '@context': 'https://schema.org', '@type': 'Organization', name: p.name, ...(site ? { url: site } : {}), ...(data.ex.icon ? { logo: data.ex.icon } : {}) }, ...(faq.length ? [faqLd(faq)] : [])]}
 />
 
 <Breadcrumbs items={[['Home', '/'], [p.name]]} />
@@ -410,15 +401,17 @@
 			</div>
 		</div>
 
+		{#if faq.length}
 		<section class="card px-4 py-2 md:px-6" aria-labelledby="faq-h">
 			<h2 id="faq-h" class="py-4 text-xl tracking-[-0.01em] md:text-2xl">Frequently asked questions</h2>
 			{#each faq as f, i (f.q)}
 				<div class="border-t border-line-soft">
 					<button type="button" aria-expanded={open === i} class="flex min-h-13 w-full items-center justify-between gap-3 py-3 text-left text-[15px]" onclick={() => (open = open === i ? -1 : i)}>{f.q}<span aria-hidden="true" class="text-lg text-muted">{open === i ? '−' : '+'}</span></button>
-					{#if open === i}<p class="pb-4 text-sm leading-[1.6] text-muted">{f.a}</p>{/if}
+					<p class="pb-4 text-sm leading-[1.6] text-muted" hidden={open !== i}>{f.a}</p>
 				</div>
 			{/each}
 		</section>
+		{/if}
 		<p class="text-xs leading-normal text-muted">Rates are aggregated from the exchange through Monierate and shown for information only. {p.name} may charge network, transfer or merchant fees that are not included. Confirm the final amount on the platform before you trade.</p>
 	</section>
 </main>
