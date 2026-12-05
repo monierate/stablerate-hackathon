@@ -2,13 +2,11 @@
 	import { refreshAll, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { currencyMeta } from '#lib/currencies.ts';
-	import Icon from './Icon.svelte';
+	import Dropdown from './Dropdown.svelte';
 
 	let { locals, value }: { locals: string[]; value: string } = $props();
-	const meta = $derived(currencyMeta(value));
 
-	async function pick(e: Event) {
-		const code = (e.currentTarget as HTMLSelectElement).value;
+	async function pick(code: string) {
 		document.cookie = `cur=${code}; path=/; max-age=31536000; samesite=lax`;
 		const url = new URL(page.url.href);
 		if (url.searchParams.has('cur')) {
@@ -20,14 +18,5 @@
 	}
 </script>
 
-<!-- Shows the short code; the native select underneath opens the full list. -->
-<label class="field relative h-11! cursor-pointer gap-2! px-2.5! md:h-10! {page.url.pathname === '/' ? 'md:px-3!' : 'md:px-3.5!'}">
-	<span aria-hidden="true">{meta.flag}</span>
-	<span class="text-[13px]" aria-hidden="true">{value}</span>
-	<span class="text-muted" aria-hidden="true"><Icon name="chev" size={12} /></span>
-	<select class="absolute inset-0 cursor-pointer opacity-0" aria-label="Local currency: {meta.country}, {value}" {value} onchange={pick}>
-		{#each locals as code (code)}
-			<option value={code}>{currencyMeta(code).flag} {code} · {currencyMeta(code).country}</option>
-		{/each}
-	</select>
-</label>
+<!-- The visitor's currency: the site's dropdown, searchable, with round flags. -->
+<Dropdown variant="compact" align="right" label="Local currency" {value} search={locals.length > 8} searchPlaceholder="Search country or currency" groups={[{ items: locals.map((code) => ({ value: code, label: code, sub: currencyMeta(code).country, icon: code })) }]} onpick={pick} />

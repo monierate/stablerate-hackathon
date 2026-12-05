@@ -1,95 +1,64 @@
 <script lang="ts">
 	// The converter card from the Converter boards: Amount · From · swap · To,
-	// then "<amount> <from> equals" at the market rate. Changing From or To opens
-	// that conversion's page; the amount updates in place.
-	import { goto, replaceState } from '$app/navigation';
-	import { page } from '$app/state';
-	import { slugFor } from '#lib/convert.ts';
-	import { money, num } from '#lib/format.ts';
-	import { coinName, displayCoin } from '#lib/coins.ts';
-	import { currencyMeta, currencyTitle } from '#lib/currencies.ts';
+	// then "<amount> <from> equals". Any two currencies Monierate prices: the
+	// exchanges' average where exchanges quote the pair, Monierate's market rate
+	// otherwise. Picking a currency calls `onpair`; the page switches in place.
+	import Dropdown, { type DropdownGroup } from './Dropdown.svelte';
 	import Icon from './Icon.svelte';
+	import { amountIn, num } from '#lib/format.ts';
+	import { currencyLabel, currencyName, isFiat } from '#lib/currencies.ts';
+	import type { Conversion, ConvertOptions } from '#lib/server/convert.ts';
 
 	let {
 		amount = $bindable(1),
-		coin,
-		local,
-		dir,
-		coins,
-		locals,
-		avg,
-		count,
-		updatedAt,
-		syncUrl = false
+		conv,
+		options,
+		loading = false,
+		onpair
 	}: {
 		amount?: number;
-		coin: string;
-		local: string;
-		dir: 'sell' | 'buy'; // sell: coin → local, buy: local → coin
-		coins: string[]; // every stablecoin Monierate quotes
-		locals: string[];
-		avg: number | null;
-		count: number;
-		updatedAt: string | null;
-		syncUrl?: boolean; // keep /converter/<amount>-<from>-to-<to> in step with the amount
+		conv: Conversion;
+		options: ConvertOptions;
+		loading?: boolean;
+		onpair: (from: string, to: string) => void;
 	} = $props();
 
-	const from = $derived(dir === 'sell' ? coin : local);
-	const to = $derived(dir === 'sell' ? local : coin);
-	const isCoin = (c: string) => coins.includes(c);
-	const label = (c: string) => (isCoin(c) ? displayCoin(c) : c);
-	const name = (c: string) => (isCoin(c) ? coinName(c) : currencyTitle(c));
+	const groups = $derived<DropdownGroup[]>(
+		[
+			{ label: 'Stablecoins', codes: options.coins },
+			{ label: 'Markets we track', codes: options.locals },
+			{ label: 'Other currencies', codes: options.others },
+			{ label: 'Crypto', codes: options.crypto }
+		]
+			.filter((g) => g.codes.length)
+			.map((g) => ({ label: g.label, items: g.codes.map((c) => ({ value: c, label: currencyLabel(c), sub: currencyName(c), icon: c })) }))
+	);
 
 	// svelte-ignore state_referenced_locally
 	let text = $state(amount.toLocaleString('en-US', { maximumFractionDigits: 8 }));
+	let typed = amount; // the last amount that came from the box (not reactive)
 	$effect(() => {
 		const n = Number(text.replace(/,/g, ''));
-		if (isFinite(n) && n > 0) amount = n;
+		if (isFinite(n) && n > 0) amount = typed = n;
 	});
+	// A new amount from outside (a conversion-table link) shows in the box.
 	$effect(() => {
-		if (!syncUrl) return;
-		const slug = slugFor(amount, from, to);
-		if (!page.url.pathname.endsWith('/' + slug)) replaceState(`/converter/${slug}`, {});
+		if (amount !== typed) {
+			typed = amount;
+			text = amount.toLocaleString('en-US', { maximumFractionDigits: 8 });
+		}
 	});
 
-	function open(f: string, t: string) {
-		// A conversion is always one stablecoin and one local currency.
-		if (isCoin(f) === isCoin(t)) t = isCoin(f) ? local : coin;
-		// Same page with another pair: no new history entry, and the view stays put.
-		goto(`/converter/${slugFor(amount, f, t)}`, { replace: true, reset: false });
-	}
-
-	const result = $derived(avg ? (dir === 'sell' ? amount * avg : amount / avg) : null);
-	const time = $derived(updatedAt ? new Date(updatedAt).toISOString().slice(11, 16) : null);
+	const f = $derived(conv.from);
+	const t = $derived(conv.to);
+	const result = $derived(conv.rate !== null ? amount * conv.rate : null);
+	const time = $derived(conv.updatedAt ? new Date(conv.updatedAt).toISOString().slice(11, 16) : null);
+	const ex = $derived(conv.exchanges);
+	const count = $derived(ex?.board.providers.length ?? 0);
+	// Where to compare exchanges for this pair: the pair itself, or the dollar stablecoin in the local currency on either side.
+	const tracked = $derived([f, t].find((c) => options.locals.includes(c)) ?? null);
+	const ratesLink = $derived(ex ? { coin: ex.coin, local: ex.local } : tracked ? { coin: options.coins.includes(f) ? f : options.coins.includes(t) ? t : 'USDT', local: tracked } : null);
 </script>
-
-{#snippet picker(which: 'From' | 'To', value: string)}
-	<label class="flex min-w-0 flex-col gap-1.5">
-		<span class="label text-[9px]! text-muted">{which}</span>
-		<span class="field relative h-13! cursor-pointer justify-between bg-bg!">
-			<span class="flex min-w-0 items-center gap-2.5">
-				<span aria-hidden="true" class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#2b2f33] text-[9px] font-medium text-white">{isCoin(value) ? label(value).slice(0, 2).toUpperCase() : currencyMeta(value).flag}</span>
-				<span class="flex min-w-0 flex-col text-left">
-					<span class="text-sm">{label(value)}</span>
-					<span class="truncate text-[11px] text-muted">{name(value)}</span>
-				</span>
-			</span>
-			<span class="text-muted" aria-hidden="true"><Icon name="chev" size={12} /></span>
-			<select
-				class="absolute inset-0 cursor-pointer opacity-0"
-				aria-label="Convert {which.toLowerCase()}"
-				{value}
-				onchange={(e) => {
-					const v = (e.currentTarget as HTMLSelectElement).value;
-					which === 'From' ? open(v, to) : open(from, v);
-				}}
-			>
-				<optgroup label="Stablecoins">{#each coins as c (c)}<option value={c}>{label(c)} · {name(c)}</option>{/each}</optgroup>
-				<optgroup label="Local currencies">{#each locals as c (c)}<option value={c}>{c} · {name(c)}</option>{/each}</optgroup>
-			</select>
-		</span>
-	</label>
-{/snippet}
 
 <section class="card px-4 py-5 md:p-7" aria-label="Converter">
 	<div class="flex flex-col gap-3 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px_minmax(0,1fr)] md:items-end">
@@ -97,19 +66,29 @@
 			<span class="label text-[9px]! text-muted">Amount</span>
 			<span class="field h-13! bg-bg!"><input bind:value={text} inputmode="decimal" aria-label="Amount" class="num text-lg!" /></span>
 		</label>
-		{@render picker('From', from)}
-		<button type="button" class="btn h-11! w-11! self-center px-0! md:self-auto" aria-label="Swap currencies" onclick={() => open(to, from)}><Icon name="swap" size={16} /></button>
-		{@render picker('To', to)}
+		<Dropdown variant="tall" label="From" showLabel value={f} {groups} images={options.images} search searchPlaceholder="Search currency or coin" onpick={(c) => onpair(c, c === t ? f : t)} />
+		<button type="button" class="btn h-11! w-11! self-center px-0! md:self-auto" aria-label="Swap currencies" onclick={() => onpair(t, f)}><Icon name="swap" size={16} /></button>
+		<Dropdown variant="tall" label="To" showLabel value={t} {groups} images={options.images} search searchPlaceholder="Search currency or coin" onpick={(c) => onpair(c === f ? t : f, c)} />
 	</div>
-	<div class="mt-7">
-		<p class="text-[13px] text-muted">{num(amount, Number.isInteger(amount) ? 0 : undefined)} {label(from)} equals</p>
-		<p class="num mt-1.5 text-[40px] leading-[1.05] tracking-[-0.03em] md:text-[56px]">
-			{#if dir === 'sell'}{money(result, local)}{:else}{num(result, 4)}{/if}
-			<span class="text-xl text-muted">{label(to)}</span>
+	<div class="mt-7 transition-opacity {loading ? 'opacity-40' : ''}" aria-busy={loading} aria-live="polite">
+		<p class="text-[13px] text-muted">{num(amount, Number.isInteger(amount) ? 0 : undefined)} {currencyLabel(f)} equals</p>
+		<p class="num mt-1.5 text-[40px] leading-[1.05] tracking-[-0.03em] break-words md:text-[56px]">
+			{#if isFiat(t)}{amountIn(result, t)}{:else}{result === null ? '—' : num(result, result >= 1 ? 2 : undefined)}{/if}
+			<span class="text-xl text-muted">{currencyLabel(t)}</span>
 		</p>
-		<p class="mt-2.5 text-[13px]">Market rate · average of {count} exchange{count === 1 ? '' : 's'}{#if time}{' '}at {time} UTC{/if}</p>
-		<p class="num label mt-2 text-[10px]! tracking-[0.06em]! text-muted">1 {label(coin)} = {money(avg, local)} · 1 {local} = {avg ? num(1 / avg, 5) : '—'} {label(coin)}</p>
-		<p class="mt-3.5 max-w-160 text-xs leading-[1.6] text-muted">This is the average of what the exchanges we track are quoting right now. You will not get this exact rate: each platform sets its own price and may charge fees.</p>
-		<a href="/?coin={coin}&cur={local}" class="mt-3.5 inline-flex items-center gap-1.5 text-[13px] text-accent-fg underline">See every {label(coin)}/{local} rate <Icon name="arrow" size={12} /></a>
+		{#if conv.rate === null}
+			<p class="mt-2.5 text-[13px]">No rate for {currencyLabel(f)} to {currencyLabel(t)} right now. Try another pair.</p>
+		{:else}
+			<p class="mt-2.5 text-[13px]">
+				{#if conv.source === 'exchanges'}Market rate · average of {count} exchange{count === 1 ? '' : 's'}{:else if conv.source === 'parallel'}Market rate · Monierate parallel market{:else}Mid-market rate · Monierate{/if}{#if time}{' '}at {time} UTC{/if}
+			</p>
+			<p class="num label mt-2 text-[10px]! tracking-[0.06em]! text-muted">1 {currencyLabel(f)} = {amountIn(conv.rate, t)} · 1 {currencyLabel(t)} = {amountIn(1 / conv.rate, f)}</p>
+		{/if}
+		<p class="mt-3.5 max-w-160 text-xs leading-[1.6] text-muted">
+			{#if conv.source === 'exchanges'}This is the average of what the exchanges we track are quoting right now. You will not get this exact rate: each platform sets its own price and may charge fees.{:else}This is Monierate's market rate{conv.source === 'parallel' ? ', using the parallel (street) rate where there is one' : ''}, converted through the US dollar. It's a guide: banks, exchanges and money transfer services set their own prices and fees.{/if}
+		</p>
+		{#if ratesLink}
+			<a href="/?coin={ratesLink.coin}&cur={ratesLink.local}" class="mt-3.5 inline-flex items-center gap-1.5 text-[13px] text-accent-fg underline">See every {currencyLabel(ratesLink.coin)}/{ratesLink.local} rate on exchanges <Icon name="arrow" size={12} /></a>
+		{/if}
 	</div>
 </section>

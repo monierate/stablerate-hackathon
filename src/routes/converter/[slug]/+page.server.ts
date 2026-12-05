@@ -1,25 +1,22 @@
 import { error } from '@sveltejs/kit';
-import { board, coverage, coinFacts } from '#lib/server/data.ts';
+import { coinFacts } from '#lib/server/data.ts';
 import { parseSlug } from '#lib/convert.ts';
 import { popularConversions } from '#lib/server/popular.ts';
+import { allCodes, conversion, convertOptions } from '#lib/server/convert.ts';
 
-export async function load({ params }) {
+export async function load({ params, parent }) {
 	const p = parseSlug(params.slug);
 	if (!p) error(404, 'Not found');
-	const cov = await coverage();
-	// Either coin → local (sell) or local → coin (buy).
-	const sell = !!cov.localsByCoin[p.from]?.includes(p.to);
-	const buy = !!cov.localsByCoin[p.to]?.includes(p.from);
-	if (!sell && !buy) error(404, 'This pair is not quoted');
-	const coin = sell ? p.from : p.to;
-	const local = sell ? p.to : p.from;
+	const { coverage } = await parent();
+	const options = await convertOptions(coverage);
+	// Any two currencies Monierate prices; only an unknown code is a missing page.
+	const codes = allCodes(options);
+	if (p.from === p.to || !codes.includes(p.from) || !codes.includes(p.to)) error(404, 'Unknown currency');
 	return {
 		amount: p.amount,
-		dir: (sell ? 'sell' : 'buy') as 'sell' | 'buy',
-		coin,
-		local,
-		board: await board(coin, local),
-		facts: coinFacts(coin),
-		popular: popularConversions(cov)
+		options,
+		conv: await conversion(p.from, p.to, options, coverage),
+		facts: Object.fromEntries([p.from, p.to].map((c) => [c, coinFacts(c) ?? null])),
+		popular: popularConversions(coverage)
 	};
 }

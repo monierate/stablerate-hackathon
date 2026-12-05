@@ -6,9 +6,11 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import SocialIcon, { type SocialKind } from '#lib/components/SocialIcon.svelte';
 	import PairIcon from '#lib/components/PairIcon.svelte';
+	import Dropdown from '#lib/components/Dropdown.svelte';
+	import ProUnlock from '#lib/components/ProUnlock.svelte';
 	import { displayCoin } from '#lib/coins.ts';
 	import { currencyMeta } from '#lib/currencies.ts';
-	import { money, signed, ago, shortDate, longDate, num, pct, change } from '#lib/format.ts';
+	import { money, ago, shortDate, longDate, num, pct, change } from '#lib/format.ts';
 	import { loader, setQuery } from '#lib/inplace.ts';
 	import type { PairView } from '#lib/server/exchange-pair.ts';
 
@@ -68,11 +70,6 @@
 	const site = $derived(p.link ?? p.links?.[0]?.url ?? null);
 	const now = Date.now();
 
-	// Ranks among every exchange quoting this pair.
-	const quoting = $derived(b?.providers.length ?? 0);
-	const buyRank = $derived(b && buy ? [...b.providers].filter((r) => r.buy).sort((x, y) => x.buy! - y.buy!).findIndex((r) => r.code === p.code) + 1 : null);
-	const sellRank = $derived(b && sell ? [...b.providers].filter((r) => r.sell).sort((x, y) => y.sell! - x.sell!).findIndex((r) => r.code === p.code) + 1 : null);
-	const vsMarket = $derived(buy && b?.stats.buy ? buy - b.stats.buy : null);
 
 	// History (daily, oldest first) and the slices the page needs.
 	const RANGE_DAYS: Record<string, number> = { '7D': 7, '30D': 30, '90D': 90, '1Y': 365 };
@@ -184,17 +181,12 @@
 					{ q: `How often does ${p.name} update its ${coin}/${local} rate?`, a: `Monierate collects ${p.name}'s quotes throughout the day, and Stablerate refreshes them every 2 minutes. The time of the latest quote is shown in the pairs table.` },
 					{ q: `How much is 100 ${coin} on ${p.name}?`, a: `Selling 100 ${coin} on ${p.name} gets you about ${money(sell ? sell * 100 : null, local)}; buying 100 ${coin} costs about ${money(buy ? buy * 100 : null, local)}. Fees are not included.` },
 					{ q: `Which stablecoins does ${p.name} support?`, a: `Stablerate sees ${p.name} quoting ${coins.join(', ')} against local currencies. Check ${p.name} directly for networks and limits.` },
-					{ q: `Is ${p.name} the best place to buy ${coin} in ${meta.country}?`, a: buyRank ? `Right now ${p.name} ranks #${buyRank} of ${quoting} exchanges for buying ${coin} and #${sellRank ?? '—'} for selling. Compare every exchange on today's rates before you trade.` : `Compare every exchange on today's rates before you trade.` },
 					...extras.faq
 				]
 			: extras.faq
 	);
 	let open = $state(0);
 
-	function pickPair(e: Event) {
-		const [cc, ll] = (e.currentTarget as HTMLSelectElement).value.split('/');
-		choosePair(cc, ll);
-	}
 </script>
 
 <svelte:head>
@@ -223,12 +215,7 @@
 	</div>
 	<div class="flex gap-2">
 		{#if data.pairs.length > 1 && c}
-			<label class="btn relative bg-surface font-sans text-[13px]! normal-case! tracking-normal!">
-				<span aria-hidden="true">{coin}/{local}</span><span class="text-muted" aria-hidden="true"><Icon name="chev" size={12} /></span>
-				<select class="absolute inset-0 cursor-pointer opacity-0" aria-label="Pair" value="{c.coin}/{c.local}" onchange={pickPair}>
-					{#each data.pairs as x (x.coin + x.local)}<option value="{x.coin}/{x.local}">{displayCoin(x.coin)}/{x.local}</option>{/each}
-				</select>
-			</label>
+			<Dropdown variant="button" align="right" label="Pair" value="{c.coin}/{c.local}" groups={[{ items: data.pairs.map((x) => ({ value: `${x.coin}/${x.local}`, label: `${displayCoin(x.coin)}/${x.local}`, sub: currencyMeta(x.local).country, icon: x.local })) }]} onpick={(v) => { const [cc, ll] = v.split('/'); choosePair(cc, ll); }} />
 		{/if}
 		{#if site}<a href={site} target="_blank" rel="noopener" class="btn btn-cta">Visit {p.name} <Icon name="ext" size={12} /></a>{/if}
 	</div>
@@ -288,11 +275,6 @@
 				</section>
 			</div>
 
-			<div class="grid grid-cols-3 gap-2 md:gap-4">
-				<div class="card p-3 text-center md:p-4.5 md:text-left"><p class="label text-[8px]! text-muted md:text-[9px]!"><span class="md:hidden">Buy rank</span><span class="hidden md:inline">Rank · buying {coin}</span></p><p class="mt-1.5 text-lg md:mt-2 md:text-2xl">{buyRank ? `#${buyRank}` : '—'} <span class="hidden text-sm text-muted md:inline">of {quoting} exchanges</span></p></div>
-				<div class="card p-3 text-center md:p-4.5 md:text-left"><p class="label text-[8px]! text-muted md:text-[9px]!"><span class="md:hidden">Sell rank</span><span class="hidden md:inline">Rank · selling {coin}</span></p><p class="mt-1.5 text-lg md:mt-2 md:text-2xl">{sellRank ? `#${sellRank}` : '—'} <span class="hidden text-sm text-muted md:inline">of {quoting} exchanges</span></p></div>
-				<div class="card p-3 text-center md:p-4.5 md:text-left"><p class="label text-[8px]! text-muted md:text-[9px]!"><span class="md:hidden">Vs avg</span><span class="hidden md:inline">Vs market average</span></p><p class="num mt-1.5 text-lg md:mt-2 md:text-2xl">{signed(vsMarket, local, 2)} <span class="hidden text-sm text-muted md:inline">buy price</span></p></div>
-			</div>
 
 			<section class="card relative overflow-hidden" aria-labelledby="ohlc-h">
 				<div class="flex items-center justify-between gap-3 px-4 py-4.5 md:px-5">
@@ -310,12 +292,7 @@
 							</tbody>
 						</table>
 					</div>
-					<div class="relative -mt-14 flex flex-col items-center gap-2.5 bg-linear-to-b from-transparent to-surface to-45% px-4 pt-12 pb-7 text-center">
-						<span class="tag border-accent! text-accent-fg!">Stablerate Pro</span>
-						<p class="text-[15px]">Unlock the full year of {p.name} history</p>
-						<p class="max-w-90 text-[13px] leading-normal text-muted">Sign in to see 12 months of daily data and export it as CSV.</p>
-						<div class="flex gap-2"><a href={PRO} target="_blank" rel="noopener" class="btn btn-cta">Sign in to unlock</a><a href={PRO} target="_blank" rel="noopener" class="btn">Get Pro</a></div>
-					</div>
+					<ProUnlock title="Unlock the full year of {p.name} history" />
 				{:else}
 					<p class="border-t border-line-soft px-5 py-6 text-sm text-muted">No daily history for {coin}/{local} on {p.name} yet.</p>
 				{/if}

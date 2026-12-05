@@ -1,7 +1,9 @@
 <script lang="ts">
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import Chips from '#lib/components/Chips.svelte';
-	import CountryPicker from '#lib/components/CountryPicker.svelte';
+	import Dropdown from '#lib/components/Dropdown.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import ProUnlock from '#lib/components/ProUnlock.svelte';
 	import Kpi from '#lib/components/Kpi.svelte';
 	import RateChart from '#lib/components/RateChart.svelte';
 	import Legend from '#lib/components/Legend.svelte';
@@ -11,52 +13,66 @@
 	import { displayCoin } from '#lib/coins.ts';
 	import { currencyMeta } from '#lib/currencies.ts';
 	import { money, pct, num, longDate, shortDate, change, usd } from '#lib/format.ts';
-	import { loader, savePref, setQuery } from '#lib/inplace.ts';
+	import { loader, setQuery } from '#lib/inplace.ts';
 	import type { ChartsData } from '#lib/server/charts.ts';
 
 	let { data: page } = $props();
 
-	// The coin and range buttons switch the page in place: each combination comes
-	// from /data/charts (the others for this coin preloaded), and the address
-	// updates without a new history entry. A new currency resets to the server's.
+	// The market, coin and range buttons switch the page in place: each
+	// combination comes from /data/charts (the likely next ones preloaded), and
+	// the address updates without a new history entry. The market here is this
+	// page's own (?market=): it doesn't change the site's currency or coin.
 	type View = ChartsData;
-	const fromPage = (): View => ({ coin: page.coin, range: page.range, board: page.board, history: page.history, refHistory: page.refHistory, spread: page.spread, vol: page.vol, markets: page.markets, peg: page.peg, compare: page.compare, coin30: page.coin30 });
+	const fromPage = (): View => ({ coin: page.coin, local: page.local, range: page.range, board: page.board, history: page.history, refHistory: page.refHistory, spread: page.spread, vol: page.vol, markets: page.markets, peg: page.peg, compare: page.compare, coin30: page.coin30 });
 	let view = $derived<View>(fromPage());
-	const key = (c: string, r: string) => `${c}|${r}`;
+	const key = (l: string, c: string, r: string) => `${l}|${c}|${r}`;
+	const coinsIn = (l: string) => page.coverage.coinsByLocal[l] ?? [];
 	const chartsData = $derived.by(() => {
 		const l = loader<View>((k) => {
-			const [c, r] = k.split('|');
-			return `/data/charts?coin=${c}&cur=${page.local}&range=${r}`;
+			const [cur, c, r] = k.split('|');
+			return `/data/charts?coin=${c}&cur=${cur}&range=${r}`;
 		});
-		l.seed(key(page.coin, page.range), fromPage());
+		l.seed(key(page.local, page.coin, page.range), fromPage());
 		return l;
 	});
 	let loading = $state<string | null>(null);
-	async function pick(c: string, r: string) {
-		if (c === view.coin && r === view.range) return;
-		const k = key(c, r);
-		setQuery({ coin: c, cur: page.local, range: r });
-		if (c !== view.coin) savePref('coin', c);
+	async function pick(c: string, r: string, l = view.local) {
+		// A market that doesn't quote this coin opens on its first coin.
+		if (!coinsIn(l).includes(c)) c = coinsIn(l).includes(view.coin) ? view.coin : (coinsIn(l)[0] ?? c);
+		if (c === view.coin && r === view.range && l === view.local) return;
+		const k = key(l, c, r);
+		setQuery({ coin: c, market: l, range: r, cur: null });
 		loading = k;
 		const v = await chartsData.get(k);
 		if (loading !== k) return; // another button was picked meanwhile
 		loading = null;
 		if (v) view = v;
-		else location.href = q({ coin: c, range: r }); // fall back to a normal load
+		else location.href = '?' + new URLSearchParams({ coin: c, market: l, range: r }).toString(); // fall back to a normal load
 	}
-	// After the page settles (and after each switch): the other ranges for the coin
-	// on screen, then the other coins at the range on screen.
+	// After the page settles (and after each switch): the other ranges, then the
+	// other coins, then the other markets, around what's on screen.
 	$effect(() => {
-		const { coin: c, range: r } = view;
-		return chartsData.preload([...page.ranges.filter((x) => x !== r).map((x) => key(c, x)), ...coins.filter((x) => x !== c).map((x) => key(x, r))]);
+		const { coin: c, range: r, local: l } = view;
+		const others = page.coverage.locals.filter((x) => x !== l).map((x) => key(x, coinsIn(x).includes(c) ? c : (coinsIn(x)[0] ?? c), r));
+		return chartsData.preload([...page.ranges.filter((x) => x !== r).map((x) => key(l, c, x)), ...coinsIn(l).filter((x) => x !== c).map((x) => key(l, x, r)), ...others]);
 	});
 
 	const data = $derived({ ...page, ...view });
 	const b = $derived(data.board);
 	const coin = $derived(displayCoin(data.coin));
 	const meta = $derived(currencyMeta(data.local));
-	const coins = $derived(page.coverage.coinsByLocal[page.local] ?? [page.coin]);
-	const q = (o: Record<string, string>) => '?' + new URLSearchParams({ coin: data.coin, cur: data.local, range: data.range, ...o }).toString();
+	const coins = $derived(coinsIn(view.local).length ? coinsIn(view.local) : [view.coin]);
+	const q = (o: Record<string, string>) => '?' + new URLSearchParams({ coin: data.coin, market: data.local, range: data.range, ...o }).toString();
+	/** A plain click switches in place; modified clicks (new tab etc.) follow the link. */
+	const inPlace = (e: MouseEvent, run: () => void) => {
+		if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+		e.preventDefault();
+		run();
+		scrollTo({ top: 0, behavior: 'smooth' });
+	};
+	const PRO = 'https://pro.monierate.com';
+	// Table view shows the latest 10 days; the full history is on Monierate Pro.
+	const FREE_ROWS = 10;
 
 	let tableView = $state(false);
 	let allMarkets = $state(false);
@@ -93,16 +109,6 @@
 	const pos = (v: number) => ((v - dumb.lo) / (dumb.hi - dumb.lo)) * 100;
 	const maxPrem = $derived(Math.max(1, ...data.markets.map((m) => Math.abs(m.premium ?? 0))));
 
-	function exportCsv() {
-		const rows = [['date', 'open', 'high', 'low', 'close', hasRef ? 'official' : ''].filter(Boolean).join(',')];
-		for (const h of data.history) rows.push([h.date, h.open, h.high, h.low, h.close, ...(hasRef ? [refByDate.get(h.date) ?? ''] : [])].join(','));
-		const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
-		const a = document.createElement('a');
-		a.href = URL.createObjectURL(blob);
-		a.download = `stablerate-${data.coin.toLowerCase()}-${data.local.toLowerCase()}-${data.range}.csv`;
-		a.click();
-		URL.revokeObjectURL(a.href);
-	}
 </script>
 
 <svelte:head>
@@ -127,9 +133,9 @@
 			<Chips options={data.ranges} value={data.range} label="Time range" href={(r) => q({ range: r })} onpick={(r) => pick(data.coin, r)} small tight />
 		</div>
 		<div class="flex gap-1.5">
-			<CountryPicker locals={data.coverage.locals} value={data.local} />
-			<button type="button" class="btn btn-sm" aria-pressed={tableView} onclick={() => (tableView = !tableView)}>Table view</button>
-			<button type="button" class="btn btn-sm" onclick={exportCsv} disabled={!data.history.length}>Export CSV</button>
+			<Dropdown variant="compact" align="right" label="Market" value={data.local} search={page.coverage.locals.length > 8} searchPlaceholder="Search country or currency" groups={[{ items: page.coverage.locals.map((l) => ({ value: l, label: l, sub: currencyMeta(l).country, icon: l })) }]} onpick={(l) => pick(data.coin, data.range, l)} />
+			<button type="button" class="btn btn-sm gap-1.5!" onclick={() => (tableView = !tableView)}><Icon name={tableView ? 'chart-line' : 'table'} size={14} />{tableView ? 'Chart' : 'Table'}</button>
+			<a href={PRO} target="_blank" rel="noopener" class="btn btn-sm gap-1.5!">Export CSV <span class="tag px-1! py-0! text-[8px]! border-accent! text-accent-fg!">Pro</span></a>
 		</div>
 	</div>
 
@@ -149,16 +155,17 @@
 			<Legend items={[{ label: 'Market rate', color: 'var(--chart-buy)' }, { label: 'Daily high–low', color: '', band: true }, ...(hasRef ? [{ label: b.reference.label, color: 'var(--chart-ref)', dashed: true }] : [])]} />
 		</div>
 		{#if tableView}
-			<div class="max-h-96 overflow-auto">
+			<div class="overflow-x-auto">
 				<table class="num w-full text-sm">
 					<thead class="sticky top-0 bg-surface"><tr class="label text-[9px]! text-muted"><th scope="col" class="py-2 text-left font-normal">Date</th><th scope="col" class="py-2 text-right font-normal">Low</th><th scope="col" class="py-2 text-right font-normal">High</th><th scope="col" class="py-2 text-right font-normal">Close</th>{#if hasRef}<th scope="col" class="py-2 text-right font-normal">Official</th><th scope="col" class="py-2 text-right font-normal">Premium</th>{/if}</tr></thead>
 					<tbody>
-						{#each [...data.history].reverse() as h (h.date)}
+						{#each [...data.history].reverse().slice(0, FREE_ROWS) as h (h.date)}
 							<tr class="border-t border-line-soft"><td class="py-2">{longDate(h.date)}</td><td class="py-2 text-right">{num(h.low)}</td><td class="py-2 text-right">{num(h.high)}</td><td class="py-2 text-right">{num(h.close)}</td>{#if hasRef}<td class="py-2 text-right">{num(refByDate.get(h.date))}</td><td class="py-2 text-right">{refByDate.get(h.date) ? pct((h.close / refByDate.get(h.date)! - 1) * 100) : '—'}</td>{/if}</tr>
 						{/each}
 					</tbody>
 				</table>
 			</div>
+			{#if data.history.length > FREE_ROWS}<ProUnlock title="Unlock the full {coin}/{data.local} history" text="Sign in to see every day of {coin}/{data.local} data and export it as CSV." />{/if}
 		{:else}
 			<RateChart {dates} height={300} format={(n) => money(n, data.local, 0)} label="{coin}/{data.local} market rate, {data.range}" band={{ label: 'High–low', lo: data.history.map((h) => h.low), hi: data.history.map((h) => h.high) }} series={[{ label: 'Market rate', color: 'var(--chart-buy)', values: closes }, ...(hasRef ? [{ label: b.reference.label, color: 'var(--chart-ref)', values: refSeries, dashed: true }] : [])]} />
 		{/if}
@@ -243,7 +250,7 @@
 		<div class="px-4 pt-4 md:px-6 md:pt-5"><h2 id="am-h" class="text-lg">{coin} across markets</h2><p class="mt-1 text-[13px] leading-normal text-muted">The same stablecoin priced in each local currency, against that country's official rate.</p></div>
 		<ul class="mt-3 md:hidden">
 			{#each (allMarkets ? data.markets : data.markets.slice(0, 5)) as m (m.local)}
-				<li class="border-t border-line-soft"><a href="/charts?coin={data.coin}&cur={m.local}&range={data.range}" class="num grid grid-cols-[minmax(0,1fr)_88px_auto] items-center gap-3 px-4 py-3">
+				<li class="border-t border-line-soft"><a href={q({ market: m.local })} onclick={(e) => inPlace(e, () => pick(data.coin, data.range, m.local))} class="num grid grid-cols-[minmax(0,1fr)_88px_auto] items-center gap-3 px-4 py-3">
 					<span class="min-w-0"><span class="block truncate text-sm">{currencyMeta(m.local).country} <span class="label text-[9px]! text-muted">{m.local}</span></span><span class="text-xs text-muted">{money(m.avg, m.local)}</span></span>
 					{#if m.trend.length > 1}<Sparkline values={m.trend} width={88} height={26} label="{currencyMeta(m.local).country}, 14-day trend" />{:else}<span></span>{/if}
 					<span class="text-right"><span class="block text-sm">{pct(m.premium)}</span><span class="text-[11px] {m.change30d === null ? 'text-muted' : m.change30d >= 0 ? 'text-up' : 'text-down'}">{change(m.change30d)}</span></span>
@@ -257,7 +264,7 @@
 				<tbody>
 					{#each data.markets as m (m.local)}
 						<tr class="border-t border-line-soft hover:bg-surface-2">
-							<td class="px-4 py-3 md:px-6"><a href="/charts?coin={data.coin}&cur={m.local}&range={data.range}" class="hover:text-accent-fg">{currencyMeta(m.local).country} <span class="label ml-1.5 text-[10px]! text-muted">{m.local}</span></a></td>
+							<td class="px-4 py-3 md:px-6"><a href={q({ market: m.local })} onclick={(e) => inPlace(e, () => pick(data.coin, data.range, m.local))} class="hover:text-accent-fg">{currencyMeta(m.local).country} <span class="label ml-1.5 text-[10px]! text-muted">{m.local}</span></a></td>
 							<td class="px-3 py-3 text-right">{money(m.avg, m.local)}</td>
 							<td class="px-3 py-3 text-right text-muted">{money(m.reference, m.local)}</td>
 							<td class="px-3 py-3"><span class="flex items-center gap-2.5"><span class="h-1.5 flex-1 overflow-hidden rounded-full bg-(--chart-grid)"><span class="block h-full rounded-full bg-(--chart-buy)" style="width: {(Math.abs(m.premium ?? 0) / maxPrem) * 100}%"></span></span><span class="w-13 text-right">{pct(m.premium)}</span></span></td>

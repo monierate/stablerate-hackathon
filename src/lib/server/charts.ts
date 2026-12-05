@@ -28,6 +28,6 @@ export async function chartsData(coin: string, local: string, coins: string[], r
 			return [c, m?.change30d ?? null] as const;
 		})
 	);
-	return { coin, range, board: b, history, refHistory, spread, vol, markets, peg, compare, coin30: Object.fromEntries(coin30) };
+	return { coin, local, range, board: b, history, refHistory, spread, vol, markets, peg, compare, coin30: Object.fromEntries(coin30) };
 }
 export type ChartsData = Awaited<ReturnType<typeof chartsData>>;
