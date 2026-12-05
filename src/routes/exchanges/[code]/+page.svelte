@@ -4,6 +4,7 @@
 	// Exchange page, as on the Exchange / Exchange-mobile boards.
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import RateChart from '#lib/components/RateChart.svelte';
+	import Marked from '#lib/components/Marked.svelte';
 	import ProviderIcon from '#lib/components/ProviderIcon.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import SocialIcon, { type SocialKind } from '#lib/components/SocialIcon.svelte';
@@ -277,6 +278,7 @@
 					<span class="text-xs text-muted">Last {ohlc.length} of {month.length} days</span>
 				</div>
 				{#if ohlc.length}
+					<Marked rows={ohlc.length} top={40}>
 					<div class="overflow-x-auto">
 						<table class="num w-full text-[13px]">
 							<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-4 py-3 text-left font-normal md:px-5">Date</th><th scope="col" class="hidden px-3 py-3 text-right font-normal md:table-cell">Open</th><th scope="col" class="px-3 py-3 text-right font-normal">High</th><th scope="col" class="px-3 py-3 text-right font-normal">Low</th><th scope="col" class="px-3 py-3 text-right font-normal">Close</th><th scope="col" class="hidden px-4 py-3 text-right font-normal md:table-cell md:px-5">Change</th></tr></thead>
@@ -287,6 +289,7 @@
 							</tbody>
 						</table>
 					</div>
+					</Marked>
 					<ProUnlock title="Unlock the full year of {p.name} history" />
 				{:else}
 					<p class="border-t border-line-soft px-5 py-6 text-sm text-muted">No daily history for {coin}/{local} on {p.name} yet.</p>
@@ -298,14 +301,14 @@
 					<h2 id="ct-h" class="text-lg">{coin} to {local} conversion table</h2>
 					<p class="mt-1.5 text-[13px] text-muted">Common amounts at {p.name}'s current buy rate of {money(buy, local)}.</p>
 					<div class="mt-3 flex flex-wrap gap-8">
-						<div class="min-w-0 flex-[1_1_280px]">
+						<Marked rows={coinSteps.length} top={34} class="min-w-0 flex-[1_1_280px]">
 							<div class="label flex justify-between py-2.5 text-[9px]! text-muted"><span>{coin}</span><span>{local}</span></div>
 							{#each coinSteps as a (a)}<div class="num flex justify-between border-t border-line-soft py-2.5 text-[13px]"><span class="text-muted">{num(a, 0)} {coin}</span><span>{money(buy ? a * buy : null, local)}</span></div>{/each}
-						</div>
-						<div class="min-w-0 flex-[1_1_280px]">
+						</Marked>
+						<Marked rows={localSteps.length} top={34} class="min-w-0 flex-[1_1_280px]">
 							<div class="label flex justify-between py-2.5 text-[9px]! text-muted"><span>{local}</span><span>{coin}</span></div>
 							{#each localSteps as a (a)}<div class="num flex justify-between border-t border-line-soft py-2.5 text-[13px]"><span class="text-muted">{money(a, local, 0)}</span><span>{buy ? num(a / buy, 4) : '—'} {coin}</span></div>{/each}
-						</div>
+						</Marked>
 					</div>
 				</section>
 				<section class="card overflow-hidden p-5" aria-labelledby="st-h">
@@ -313,7 +316,8 @@
 					{#if stats[1].avg !== null}
 						<p class="mt-1.5 text-[13px] leading-normal text-muted">Over the last 30 days the price moved between {money(stats[1].lo, local)} and {money(stats[1].hi, local)}, averaging {money(stats[1].avg, local)} and finishing {stats[1].chg! >= 0 ? 'up' : 'down'} {num(Math.abs(stats[1].chg!), 1)}%.</p>
 					{/if}
-					<div class="mt-3 overflow-x-auto">
+					<Marked rows={stats.length} top={34} class="mt-3">
+					<div class="overflow-x-auto">
 						<table class="num w-full text-[13px]">
 							<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="py-2.5 text-left font-normal">Period</th><th scope="col" class="px-2 py-2.5 text-right font-normal">High</th><th scope="col" class="px-2 py-2.5 text-right font-normal">Low</th><th scope="col" class="px-2 py-2.5 text-right font-normal">Average</th><th scope="col" class="py-2.5 text-right font-normal">Change</th></tr></thead>
 							<tbody>
@@ -323,6 +327,7 @@
 							</tbody>
 						</table>
 					</div>
+					</Marked>
 				</section>
 			</div>
 		</section>
@@ -364,6 +369,7 @@
 			<div class="flex min-w-0 flex-col gap-6">
 				<div class="card overflow-hidden">
 					<h3 class="px-4 py-4.5 text-lg md:px-5">Pairs on {p.name}</h3>
+					<Marked rows={data.pairs.length + data.crossPairs.length + data.btcPairs.length} top={34}>
 					<table class="num w-full text-[13px]">
 						<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-5">Pair</th><th scope="col" class="px-2 py-2.5 text-right font-normal">Buy</th><th scope="col" class="px-2 py-2.5 text-right font-normal">Sell</th><th scope="col" class="hidden px-4 py-2.5 text-right font-normal md:table-cell md:px-5">Updated</th></tr></thead>
 						<tbody>
@@ -378,6 +384,7 @@
 							{/each}
 						</tbody>
 					</table>
+					</Marked>
 				</div>
 				{#if payMethods.length}
 					<div class="card p-5"><h3 class="mb-3.5 text-lg">Payment methods</h3><div class="flex flex-wrap gap-2">{#each payMethods as m (m)}<span class="btn h-8! cursor-default font-sans text-xs! normal-case! tracking-normal!">{m}</span>{/each}</div></div>

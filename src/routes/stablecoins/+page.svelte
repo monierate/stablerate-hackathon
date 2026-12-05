@@ -11,6 +11,7 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import { currencyMeta } from '#lib/currencies.ts';
 	import { compact, money, pct, usd } from '#lib/format.ts';
+	import Marked from '#lib/components/Marked.svelte';
 
 	let { data } = $props();
 	const meta = $derived(currencyMeta(data.local));
@@ -103,7 +104,8 @@
 		{#if !rows.length}
 			<Empty>{region !== 'All regions' ? `No stablecoin issuers based in ${region} match these filters yet.` : 'No stablecoins match these filters.'}</Empty>
 		{:else}
-			<div class="mt-3 hidden overflow-x-auto md:block">
+			<Marked rows={(rows).length} top={36} class="mt-3 hidden md:block">
+			<div class="overflow-x-auto">
 				<table class="num w-full min-w-275 text-sm">
 					<thead>
 						<tr class="label text-[9px]! text-muted">
@@ -130,7 +132,9 @@
 					</tbody>
 				</table>
 			</div>
-			<ul class="mt-3 md:hidden">
+			</Marked>
+			<Marked rows={(rows).length} top={0} class="mt-3 md:hidden">
+			<ul>
 				{#each rows as c (c.symbol)}
 					<li class="border-t border-line-soft">
 						<a href="/stablecoins/{c.symbol.toLowerCase()}" class="grid grid-cols-[30px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
@@ -144,6 +148,7 @@
 					</li>
 				{/each}
 			</ul>
+			</Marked>
 		{/if}
 	</section>
 

@@ -9,6 +9,7 @@
 	import ConverterLists from '#lib/components/ConverterLists.svelte';
 	import ProviderIcon from '#lib/components/ProviderIcon.svelte';
 	import Watermark from '#lib/components/Watermark.svelte';
+	import Marked from '#lib/components/Marked.svelte';
 	import { currencyLabel, currencyMeta, currencyName, isFiat } from '#lib/currencies.ts';
 	import { money, num, ago, amountIn } from '#lib/format.ts';
 	import { payouts, slugFor } from '#lib/convert.ts';
@@ -185,18 +186,18 @@
 				<h2 id="ct-h" class="text-lg">{F} to {T} conversion table</h2>
 				<p class="mt-1.5 text-[13px] text-muted">Common amounts at the current rate. Select a row to open that conversion.</p>
 				<div class="mt-3 flex flex-wrap gap-8">
-					<div class="min-w-0 flex-[1_1_280px]">
+					<Marked rows={fromSteps.length} top={34} class="min-w-0 flex-[1_1_280px]">
 						<div class="label flex justify-between py-2.5 text-[9px]! text-muted"><span>{F} to {T}</span></div>
 						{#each fromSteps as a (a)}
 							<a href="/converter/{slugFor(a, from, to)}" onclick={(e) => inPlace(e, () => pair(from, to, a))} class="num flex justify-between border-t border-line-soft py-2.5 text-[13px] hover:text-accent-fg"><span class="text-muted">{amountIn(a, from, 0)}</span><span>{amountIn(a * rate, to)}</span></a>
 						{/each}
-					</div>
-					<div class="min-w-0 flex-[1_1_280px]">
+					</Marked>
+					<Marked rows={toSteps.length} top={34} class="min-w-0 flex-[1_1_280px]">
 						<div class="label flex justify-between py-2.5 text-[9px]! text-muted"><span>{T} to {F}</span></div>
 						{#each toSteps as a (a)}
 							<a href="/converter/{slugFor(a, to, from)}" onclick={(e) => inPlace(e, () => pair(to, from, a))} class="num flex justify-between border-t border-line-soft py-2.5 text-[13px] hover:text-accent-fg"><span class="text-muted">{amountIn(a, to, 0)}</span><span>{amountIn(a / rate, from)}</span></a>
 						{/each}
-					</div>
+					</Marked>
 				</div>
 			</section>
 		{/if}

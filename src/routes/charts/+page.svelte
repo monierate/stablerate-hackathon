@@ -11,6 +11,7 @@
 	import RateChart from '#lib/components/RateChart.svelte';
 	import Legend from '#lib/components/Legend.svelte';
 	import Sparkline from '#lib/components/Sparkline.svelte';
+	import Marked from '#lib/components/Marked.svelte';
 	import ProviderIcon from '#lib/components/ProviderIcon.svelte';
 	import Empty from '#lib/components/Empty.svelte';
 	import { displayCoin } from '#lib/coins.ts';
@@ -172,6 +173,7 @@
 			<Legend items={[{ label: 'Market rate', color: 'var(--chart-buy)' }, { label: 'Daily high–low', color: '', band: true }, ...(hasRef ? [{ label: b.reference.label, color: 'var(--chart-ref)', dashed: true }] : [])]} />
 		</div>
 		{#if tableView}
+			<Marked rows={Math.min(data.history.length, FREE_ROWS)} top={32}>
 			<div class="overflow-x-auto">
 				<table class="num w-full text-sm">
 					<thead class="sticky top-0 bg-surface"><tr class="label text-[9px]! text-muted"><th scope="col" class="py-2 text-left font-normal">Date</th><th scope="col" class="py-2 text-right font-normal">Low</th><th scope="col" class="py-2 text-right font-normal">High</th><th scope="col" class="py-2 text-right font-normal">Close</th>{#if hasRef}<th scope="col" class="py-2 text-right font-normal">Official</th><th scope="col" class="py-2 text-right font-normal">Premium</th>{/if}</tr></thead>
@@ -182,6 +184,7 @@
 					</tbody>
 				</table>
 			</div>
+			</Marked>
 			{#if data.history.length > FREE_ROWS}<ProUnlock title="Unlock the full {coin}/{data.local} history" text="Sign in to see every day of {coin}/{data.local} data and export it as CSV." />{/if}
 		{:else}
 			<RateChart {dates} height={300} format={(n) => money(n, data.local, 0)} label="{coin}/{data.local} market rate, {data.range}" band={{ label: 'High–low', lo: data.history.map((h) => h.low), hi: data.history.map((h) => h.high) }} series={[{ label: 'Market rate', color: 'var(--chart-buy)', values: closes }, ...(hasRef ? [{ label: b.reference.label, color: 'var(--chart-ref)', values: refSeries, dashed: true }] : [])]} />
@@ -207,11 +210,13 @@
 						{#each [1, 0.75, 0.5, 0.25, 0] as k (k)}<span>{num(spreadMax * k, 2)}%</span>{/each}
 					</div>
 					<div class="min-w-0 flex-1">
+						<Marked kind="chart">
 						<div class="flex h-50 items-end gap-0.5 border-b border-line-soft" role="img" aria-label="Average {coin}/{data.local} spread, as a percentage of the market rate, daily">
 							{#each spreadVals as v, i (i)}
 								<span class="min-w-0 flex-1 rounded-t-[3px] bg-(--chart-buy) hover:opacity-80" style="height: {spreadMax ? (v / spreadMax) * 100 : 0}%" title="{longDate(spreadDates[i])}: {num(v, 2)}%"></span>
 							{/each}
 						</div>
+						</Marked>
 						<div class="flex justify-between pt-2 font-mono text-[9px] text-muted uppercase" aria-hidden="true">
 							{#each [0, 1, 2, 3, 4].map((k) => spreadDates[Math.round((k * (spreadDates.length - 1)) / 4)]) as d, i (i)}<span>{shortDate(d)}</span>{/each}
 						</div>
@@ -230,6 +235,7 @@
 				<Legend items={[{ label: 'Sell', color: 'var(--chart-sell)' }, { label: 'Buy', color: 'var(--chart-buy)' }]} />
 			</div>
 			{#if dumb.rows.length}
+				<Marked rows={dumb.rows.length}>
 				<ul class="flex flex-col">
 					{#each dumb.rows as r (r.code)}
 						<li class="grid grid-cols-[120px_minmax(0,1fr)] items-center gap-3 py-1.5 md:grid-cols-[160px_minmax(0,1fr)_90px]" title="{r.name}: sell {money(r.sell, data.local)}, buy {money(r.buy, data.local)}">
@@ -243,6 +249,7 @@
 						</li>
 					{/each}
 				</ul>
+				</Marked>
 				<div class="mt-2 flex justify-between pl-33 font-mono text-[9px] text-muted uppercase md:pl-43" aria-hidden="true"><span>{money(dumb.lo, data.local, 0)}</span><span class="md:mr-auto md:ml-auto">{money(dumb.hi, data.local, 0)}</span><span class="hidden tracking-[0.16em] md:inline">Spread</span></div>
 			{:else}
 				<Empty>No exchange is quoting both sides right now.</Empty>
@@ -251,6 +258,7 @@
 		<section class="card p-4 md:p-6" aria-labelledby="pg-h">
 			<h2 id="pg-h" class="text-lg">Peg health</h2>
 			<p class="mt-1 mb-2 text-xs text-muted">Each coin's own price in US dollars, last 7 days (CoinGecko). Off by more than 0.5% is a warning sign.</p>
+			<Marked rows={data.peg.length}>
 			<ul>
 				{#each data.peg as c (c.symbol)}
 					<li class="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 border-t border-line-soft py-3">
@@ -260,12 +268,14 @@
 					</li>
 				{/each}
 			</ul>
+			</Marked>
 		</section>
 	</div>
 
 	<section class="card overflow-hidden" aria-labelledby="am-h">
 		<div class="px-4 pt-4 md:px-6 md:pt-5"><h2 id="am-h" class="text-lg">{coin} across markets</h2><p class="mt-1 text-[13px] leading-normal text-muted">The same stablecoin priced in each local currency, against that country's official rate.</p></div>
-		<ul class="mt-3 md:hidden">
+		<Marked rows={allMarkets ? data.markets.length : Math.min(5, data.markets.length)} class="mt-3 md:hidden">
+		<ul>
 			{#each (allMarkets ? data.markets : data.markets.slice(0, 5)) as m (m.local)}
 				<li class="border-t border-line-soft"><a href={q({ market: m.local })} onclick={(e) => inPlace(e, () => pick(data.coin, data.range, m.local))} class="num grid grid-cols-[minmax(0,1fr)_88px_auto] items-center gap-3 px-4 py-3">
 					<span class="min-w-0"><span class="block truncate text-sm">{currencyMeta(m.local).country} <span class="label text-[9px]! text-muted">{m.local}</span></span><span class="text-xs text-muted">{money(m.avg, m.local)}</span></span>
@@ -274,8 +284,10 @@
 				</a></li>
 			{/each}
 		</ul>
+		</Marked>
 		{#if data.markets.length > 5 && !allMarkets}<button type="button" class="block w-full border-t border-line-soft p-3 text-center text-[13px] text-accent-fg underline md:hidden" onclick={() => (allMarkets = true)}>All markets</button>{/if}
-		<div class="mt-3 hidden overflow-x-auto md:block">
+		<Marked rows={data.markets.length} top={36} class="mt-3 hidden md:block">
+		<div class="overflow-x-auto">
 			<table class="num w-full min-w-225 text-sm">
 				<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Market</th><th scope="col" class="px-3 py-2.5 text-right font-normal">{coin} rate</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Official rate</th><th scope="col" class="w-55 px-3 py-2.5 text-left font-normal">Premium</th><th scope="col" class="px-3 py-2.5 text-right font-normal">30D change</th><th scope="col" class="px-4 py-2.5 text-right font-normal md:px-6">14D trend</th></tr></thead>
 				<tbody>
@@ -292,12 +304,14 @@
 				</tbody>
 			</table>
 		</div>
+		</Marked>
 	</section>
 
 	{#if data.compare.length > 1}
 		<section class="card overflow-hidden" aria-labelledby="cmp-h">
 			<div class="px-4 pt-4 md:px-6 md:pt-5"><h2 id="cmp-h" class="text-lg">Stablecoins compared in {meta.country}</h2><p class="mt-1 text-[13px] leading-normal text-muted">Which dollar stablecoin is cheapest to trade, and how many exchanges carry it.</p></div>
-			<div class="mt-3 overflow-x-auto">
+			<Marked rows={data.compare.length} top={36} class="mt-3">
+			<div class="overflow-x-auto">
 				<table class="num w-full text-sm md:min-w-140">
 					<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Coin</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Mid rate</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Spread</th><th scope="col" class="hidden px-3 py-2.5 text-right font-normal md:table-cell">Exchanges</th><th scope="col" class="px-4 py-2.5 text-right font-normal md:px-6">30D</th></tr></thead>
 					<tbody>
@@ -308,6 +322,7 @@
 					</tbody>
 				</table>
 			</div>
+			</Marked>
 		</section>
 	{/if}
 

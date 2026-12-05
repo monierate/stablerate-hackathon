@@ -86,6 +86,7 @@ All live in `src/lib/components/`. Reuse them; don't restyle them inline.
 | `RateChart` | Buy/sell lines, shaded spread band, dashed reference line, crosshair tooltip on hover, HTML axis labels. |
 | `Sparkline` | 1.5px line, no axes, for table rows. |
 | `Watermark` | The faint Stablerate logo (mark + wordmark in `--fg` at `--wm` opacity: 7% dark, 6% light) so screenshots carry our brand. `aria-hidden`, ignores clicks. Already built into `RateChart`, `StackedTimeline`, `IndexGauge`, `ConverterCard` and `RatesTable`; any new chart or platform list gets one too (charts: centred, 26px; platform lists: one every ~6 rows, 44px desktop / 26px mobile, fixed to the card; cards: 18px). Never on blog or article images, link-preview images or row sparklines. |
+| `Marked` | Wrap any chart or data table/list not drawn by the components above in `<Marked rows={n}>` (or `kind="chart"`) to give it the watermark. Wrap the scroll box, not the table, so the logo stays put; `top` skips the header row. An empty list gets no logo. Not for prose lists, forms, FAQs or plan tables. |
 | `ShareDialog` | "Share this list" from the rates table's Share button: draws a PNG in the browser (logo, top five rows, date and time, stablerate.co, "Data: Monierate", faint logo) and offers Save image · Share (device share sheet) · Copy link. Pop-up on desktop, bottom sheet on mobile. |
 | `Faq` | Accordion using `<details>`; first item open. |
 | `Breadcrumbs` | `Home / Section / Page`, muted with the current page in `fg`. |
