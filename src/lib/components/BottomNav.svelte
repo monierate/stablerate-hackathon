@@ -74,10 +74,10 @@
 	</div>
 {/if}
 
-<nav aria-label="Main" bind:clientHeight={barH} class="fixed inset-x-0 bottom-0 z-40 border-t border-line-mid bg-surface px-1 pt-1.5 lg:hidden" style="padding-bottom: max(22px, env(safe-area-inset-bottom))">
+<nav aria-label="Main" bind:clientHeight={barH} class="fixed inset-x-0 bottom-0 z-40 border-t border-line-mid bg-surface px-1 pt-1 lg:hidden" style="padding-bottom: max(4px, env(safe-area-inset-bottom))">
 	<div class="mx-auto flex max-w-xl">
 		{#each tabs as t (t.href)}
-			<a href={t.href} aria-current={active(t.href) ? 'page' : undefined} class="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] {active(t.href) && !open ? 'text-cta' : 'text-muted'}">
+			<a href={t.href} aria-current={active(t.href) ? 'page' : undefined} class="flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] {active(t.href) && !open ? 'text-cta' : 'text-muted'}">
 				<Icon name={t.icon} size={22} />{t.label}
 			</a>
 		{/each}
@@ -86,7 +86,7 @@
 			type="button"
 			aria-expanded={open}
 			aria-controls="more-sheet"
-			class="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] {open || inMore ? 'text-cta' : 'text-muted'}"
+			class="flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] {open || inMore ? 'text-cta' : 'text-muted'}"
 			onclick={toggle}
 		>
 			<Icon name="dots" size={22} />More
