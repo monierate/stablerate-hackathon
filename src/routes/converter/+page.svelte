@@ -81,7 +81,7 @@
 				<a href="/converter/{slugFor(amount, conv.from, conv.to)}" class="text-[13px] text-accent-fg underline">All exchanges</a>
 			</div>
 			{#each best as p, i (p.row.code)}
-				<a href="/exchanges/{p.row.code}?coin={ex.coin}&cur={ex.local}" class="num flex items-center gap-3 border-t border-line-soft px-4 py-3.5 hover:bg-surface-2 md:px-5">
+				<a href="/exchanges/{p.row.code}?cur={ex.local}" data-coin={ex.coin} class="num flex items-center gap-3 border-t border-line-soft px-4 py-3.5 hover:bg-surface-2 md:px-5">
 					<span class="label w-4 text-[10px]! text-muted">{i + 1}</span>
 					<ProviderIcon src={p.row.icon} name={p.row.name} size={28} />
 					<span class="flex-1 text-sm">{p.row.name}</span>

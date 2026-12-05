@@ -3,13 +3,12 @@ import { posts } from '#lib/server/blog.ts';
 import { slugFor } from '#lib/convert.ts';
 import { canonical } from '#lib/seo.ts';
 import { marketPath } from '#lib/markets.ts';
-import { DEFAULT_COIN, DEFAULT_CURRENCY } from '#lib/currencies.ts';
 
 // sitemap.xml for search engines (submit https://stablerate.co/sitemap.xml in
 // Google Search Console). Lists every page worth finding: the main pages, each
 // stablecoin, each exchange quoting a stablecoin pair (banks and FX-only
 // providers have no page worth finding), each blog post, and the converter page for every
-// pair exchanges quote (both ways, for 1 unit), plus the homepage (?cur= with ?coin=)
+// pair exchanges quote (both ways, for 1 unit), plus each coin and currency's rates page (/USDT-NGN)
 // and the market page (/markets/COIN-MARKET) for every market and coin. Each address is
 // written exactly as that page's canonical link (#lib/seo.ts), so the two agree.
 // Other query strings (?range=) are views of the same pages and left out.
@@ -38,8 +37,7 @@ export async function GET() {
 	// Every market and coin: the homepage's rate table and the market page.
 	for (const local of cov.locals) {
 		for (const coin of [...(cov.coinsByLocal[local] ?? []), ...(cov.otherCoinsByLocal?.[local] ?? [])]) {
-			const home = local === DEFAULT_CURRENCY && coin === DEFAULT_COIN;
-			addUrl(canonical('/', { cur: home ? null : local, coin: coin === DEFAULT_COIN ? null : coin }));
+			addUrl(canonical(`/${coin}-${local}`));
 			if ((cov.coinsByLocal[local] ?? []).includes(coin)) addUrl(canonical(marketPath(coin, local)));
 		}
 	}

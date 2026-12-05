@@ -112,7 +112,7 @@
 					<p class="label text-[9px]! text-muted">Live rate</p>
 					<p class="mt-2.5 text-sm">{displayCoin(data.coin)}/{data.local} market rate</p>
 					<p class="num mt-1.5 text-[32px] tracking-[-0.02em]">{money(data.rate.avg, data.local)}{#if data.rate.change !== null}{' '}<span class="text-[13px] {data.rate.change >= 0 ? 'text-up' : 'text-down'}">{change(data.rate.change)}</span>{/if}</p>
-					<a href="/?coin={data.coin}&cur={data.local}" class="btn btn-cta mt-4 w-full">Compare exchanges</a>
+					<a href="/{data.coin}-{data.local}" class="btn btn-cta mt-4 w-full">Compare exchanges</a>
 				</section>
 			{/if}
 		</div>

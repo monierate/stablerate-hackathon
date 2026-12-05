@@ -240,7 +240,7 @@
 				<ul class="flex flex-col">
 					{#each dumb.rows as r (r.code)}
 						<li class="grid grid-cols-[120px_minmax(0,1fr)] items-center gap-3 py-1.5 md:grid-cols-[160px_minmax(0,1fr)_90px]" title="{r.name}: sell {money(r.sell, data.local)}, buy {money(r.buy, data.local)}">
-							<a href="/exchanges/{r.code}?coin={data.coin}&cur={data.local}" class="flex min-w-0 items-center gap-2 text-[13px] hover:text-accent-fg"><ProviderIcon src={r.icon} name={r.name} size={20} /><span class="truncate">{r.name}</span></a>
+							<a href="/exchanges/{r.code}?cur={data.local}" data-coin={data.coin} class="flex min-w-0 items-center gap-2 text-[13px] hover:text-accent-fg"><ProviderIcon src={r.icon} name={r.name} size={20} /><span class="truncate">{r.name}</span></a>
 							<span class="relative block h-5" aria-hidden="true">
 								<span class="absolute top-1/2 h-0.5 -translate-y-1/2 bg-line-strong" style="left: {pos(r.sell!)}%; width: {pos(r.buy!) - pos(r.sell!)}%"></span>
 								<span class="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-surface" style="left: {pos(r.sell!)}%; background: var(--chart-sell)"></span>

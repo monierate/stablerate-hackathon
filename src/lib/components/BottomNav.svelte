@@ -22,7 +22,7 @@
 	const path = $derived(page.url.pathname);
 	const under = (href: string) => path === href || path.startsWith(href + '/');
 	// Same rule as the header: Fear & Greed sits under Markets.
-	const active = (href: string) => (href === '/' ? path === '/' : under(href) || (href === '/markets' && under('/fear-and-greed')));
+	const active = (href: string) => (href === '/' ? path === '/' || /^\/[A-Za-z0-9]{2,10}-[A-Za-z]{3}$/.test(path) : under(href) || (href === '/markets' && under('/fear-and-greed')));
 	const inMore = $derived(more.some((m) => under(m.href)));
 
 	let open = $state(false);

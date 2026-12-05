@@ -14,7 +14,7 @@
 	import { displayCoin } from '#lib/coins.ts';
 	import { currencyMeta } from '#lib/currencies.ts';
 	import { money, ago, shortDate, longDate, num, pct, change } from '#lib/format.ts';
-	import { loader, setQuery } from '#lib/inplace.ts';
+	import { loader, savePref, setQuery } from '#lib/inplace.ts';
 	import type { PairView } from '#lib/server/exchange-pair.ts';
 
 	let { data } = $props();
@@ -39,13 +39,14 @@
 	async function choosePair(cc: string, ll: string) {
 		const k = `${cc}/${ll}`;
 		if (view && k === pairKey(view.chosen)) return;
-		setQuery({ coin: cc, cur: ll, range });
+		setQuery({ coin: null, cur: ll, range });
+		savePref('coin', cc);
 		loadingPair = k;
 		const v = await pairData.get(k);
 		if (loadingPair !== k) return; // another pair was picked meanwhile
 		loadingPair = null;
 		if (v) view = v;
-		else location.href = `/exchanges/${p.code}?coin=${cc}&cur=${ll}&range=${range}`; // fall back to a normal load
+		else location.href = `/exchanges/${p.code}?cur=${ll}&range=${range}`; // fall back to a normal load (the coin is saved above)
 	}
 	function pickRange(r: string) {
 		range = r as typeof range;
@@ -247,7 +248,7 @@
 						</div>
 						<div role="group" aria-label="Time range" class="flex gap-1.5">
 							{#each Object.keys(RANGE_DAYS) as r (r)}
-								<a href="?coin={c.coin}&cur={c.local}&range={r}" data-sveltekit-preload-data="off" onclick={(e) => inPlace(e, () => pickRange(r))} aria-current={range === r ? 'true' : undefined} class="btn h-11! px-2! text-[10px]! md:h-8! md:px-2.5! {range === r ? 'btn-on' : ''}">{r}</a>
+								<a href="?cur={c.local}&range={r}" data-coin={c.coin} data-sveltekit-preload-data="off" onclick={(e) => inPlace(e, () => pickRange(r))} aria-current={range === r ? 'true' : undefined} class="btn h-11! px-2! text-[10px]! md:h-8! md:px-2.5! {range === r ? 'btn-on' : ''}">{r}</a>
 							{/each}
 						</div>
 					</div>
@@ -374,13 +375,13 @@
 						<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-5">Pair</th><th scope="col" class="px-2 py-2.5 text-right font-normal">Buy</th><th scope="col" class="px-2 py-2.5 text-right font-normal">Sell</th><th scope="col" class="hidden px-4 py-2.5 text-right font-normal md:table-cell md:px-5">Updated</th></tr></thead>
 						<tbody>
 							{#each data.pairs as x (x.coin + x.local)}
-								<tr class="border-t border-line-soft hover:bg-surface-2"><td class="px-4 py-3.5 md:px-5"><a href="?coin={x.coin}&cur={x.local}" data-sveltekit-preload-data="off" onclick={(e) => inPlace(e, () => { choosePair(x.coin, x.local); document.getElementById('analytics')?.scrollIntoView({ behavior: 'smooth' }); })} class="inline-flex items-center gap-2.5 hover:text-accent-fg"><PairIcon coin={x.coin} coinSrc={data.images[x.coin] ?? null} quote={x.local} />{displayCoin(x.coin)}/{x.local}</a></td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_buy, x.local)}</td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_sell, x.local)}</td><td class="hidden px-4 py-3.5 text-right text-muted md:table-cell md:px-5">{ago(x.rate.timestamp, now)}</td></tr>
+								<tr class="border-t border-line-soft hover:bg-surface-2"><td class="px-4 py-3.5 md:px-5"><a href="?cur={x.local}" data-coin={x.coin} data-sveltekit-preload-data="off" onclick={(e) => inPlace(e, () => { choosePair(x.coin, x.local); document.getElementById('analytics')?.scrollIntoView({ behavior: 'smooth' }); })} class="inline-flex items-center gap-2.5 hover:text-accent-fg"><PairIcon coin={x.coin} coinSrc={data.images[x.coin] ?? null} quote={x.local} />{displayCoin(x.coin)}/{x.local}</a></td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_buy, x.local)}</td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_sell, x.local)}</td><td class="hidden px-4 py-3.5 text-right text-muted md:table-cell md:px-5">{ago(x.rate.timestamp, now)}</td></tr>
 							{/each}
 							{#each data.crossPairs as x (x.coin + x.quote)}
 								<tr class="border-t border-line-soft hover:bg-surface-2"><td class="px-4 py-3.5 md:px-5"><a href="/stablecoins/{x.quote.toLowerCase()}" class="inline-flex items-center gap-2.5 hover:text-accent-fg"><PairIcon coin={x.coin} coinSrc={data.images[x.coin] ?? null} quote={x.quote} quoteSrc={data.images[x.quote] ?? null} />{displayCoin(x.coin)}/{displayCoin(x.quote)}</a></td><td class="px-2 py-3.5 text-right">{x.rate.rate_buy ? `${num(x.rate.rate_buy, 2)} ${displayCoin(x.quote)}` : '—'}</td><td class="px-2 py-3.5 text-right">{x.rate.rate_sell ? `${num(x.rate.rate_sell, 2)} ${displayCoin(x.quote)}` : '—'}</td><td class="hidden px-4 py-3.5 text-right text-muted md:table-cell md:px-5">{ago(x.rate.timestamp, now)}</td></tr>
 							{/each}
 							{#each data.btcPairs as x (x.coin + x.quote)}
-								<tr class="border-t border-line-soft hover:bg-surface-2"><td class="px-4 py-3.5 md:px-5"><a href="/?coin={x.coin}&cur={x.quote}" class="inline-flex items-center gap-2.5 hover:text-accent-fg"><PairIcon coin={x.coin} coinSrc={data.images[x.coin] ?? null} quote={x.quote} />{x.coin}/{x.quote}</a></td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_buy, x.quote)}</td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_sell, x.quote)}</td><td class="hidden px-4 py-3.5 text-right text-muted md:table-cell md:px-5">{ago(x.rate.timestamp, now)}</td></tr>
+								<tr class="border-t border-line-soft hover:bg-surface-2"><td class="px-4 py-3.5 md:px-5"><a href="/{x.coin}-{x.quote}" class="inline-flex items-center gap-2.5 hover:text-accent-fg"><PairIcon coin={x.coin} coinSrc={data.images[x.coin] ?? null} quote={x.quote} />{x.coin}/{x.quote}</a></td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_buy, x.quote)}</td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_sell, x.quote)}</td><td class="hidden px-4 py-3.5 text-right text-muted md:table-cell md:px-5">{ago(x.rate.timestamp, now)}</td></tr>
 							{/each}
 						</tbody>
 					</table>

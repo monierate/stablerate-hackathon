@@ -9,7 +9,13 @@
 	async function pick(code: string) {
 		document.cookie = `cur=${code}; path=/; max-age=31536000; samesite=lax`;
 		const url = new URL(page.url.href);
-		if (url.searchParams.has('cur')) {
+		// On a coin/currency page (/USDT-NGN), go to the same coin in the new currency.
+		const pair = /^\/([A-Za-z0-9]{2,10})-[A-Za-z]{3}$/.exec(url.pathname);
+		if (pair) {
+			const coin = pair[1].toUpperCase();
+			const coins = [...(page.data.coverage?.coinsByLocal[code] ?? []), ...(page.data.coverage?.otherCoinsByLocal?.[code] ?? [])];
+			await goto(`/${coins.includes(coin) ? coin : (coins[0] ?? coin)}-${code}`, { refreshAll: true, reset: false, replace: true });
+		} else if (url.searchParams.has('cur')) {
 			url.searchParams.set('cur', code);
 			// A new currency needs new rates, but it replaces the current entry so
 			// Back doesn't step through every currency tried.

@@ -27,7 +27,7 @@
 		return [...list].sort(by[sort]);
 	});
 	const now = Date.now();
-	const href = (code: string) => `/exchanges/${code}?coin=${coin}&cur=${local}`;
+	const href = (code: string) => `/exchanges/${code}?cur=${local}`;
 </script>
 
 <section class="card overflow-hidden" aria-labelledby="pt-h">
@@ -60,7 +60,7 @@
 					{#each shown as r (r.code)}
 						<tr class="border-t border-line-soft hover:bg-surface-2">
 							<td class="px-6 py-3">
-								<a href={href(r.code)} class="flex items-center gap-3">
+								<a href={href(r.code)} data-coin={coin} class="flex items-center gap-3">
 									<ProviderIcon src={r.icon} name={r.name} />
 									<span class="flex flex-col"><span>{r.name}</span><span class="text-xs text-muted">{r.kind}</span></span>
 								</a>
@@ -80,7 +80,7 @@
 		<ul class="mt-3 md:hidden">
 			{#each shown as r (r.code)}
 				<li class="border-t border-line-soft">
-					<a href={href(r.code)} class="grid grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
+					<a href={href(r.code)} data-coin={coin} class="grid grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
 						<ProviderIcon src={r.icon} name={r.name} />
 						<span class="min-w-0"><span class="block truncate text-[15px]">{r.name}</span><span class="text-xs text-muted">{r.kind} · {ago(r.updated, now)}</span></span>
 						<span class="num text-right text-sm">

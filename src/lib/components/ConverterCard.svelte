@@ -89,7 +89,7 @@
 			{#if conv.source === 'exchanges'}This is the average of what the exchanges we track are quoting right now. You will not get this exact rate: each platform sets its own price and may charge fees.{:else}This is Monierate's market rate{conv.source === 'parallel' ? ', using the parallel (street) rate where there is one' : ''}, converted through the US dollar. It's a guide: banks, exchanges and money transfer services set their own prices and fees.{/if}
 		</p>
 		{#if ratesLink}
-			<a href="/?coin={ratesLink.coin}&cur={ratesLink.local}" class="mt-3.5 inline-flex items-center gap-1.5 text-[13px] text-accent-fg underline">See every {currencyLabel(ratesLink.coin)}/{ratesLink.local} rate on exchanges <Icon name="arrow" size={12} /></a>
+			<a href="/{ratesLink.coin}-{ratesLink.local}" class="mt-3.5 inline-flex items-center gap-1.5 text-[13px] text-accent-fg underline">See every {currencyLabel(ratesLink.coin)}/{ratesLink.local} rate on exchanges <Icon name="arrow" size={12} /></a>
 		{/if}
 		<div class="mt-4 flex justify-end"><Watermark size={18} /></div>
 	</div>

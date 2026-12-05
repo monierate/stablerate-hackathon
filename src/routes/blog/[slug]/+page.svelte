@@ -74,7 +74,7 @@
 					<div><p class="text-xs text-muted">Best sell</p><p class="num text-xl">{money(data.live.sell, data.local)}</p></div>
 				</div>
 			</div>
-			<a href="/?coin={data.coin}&cur={data.local}" class="btn btn-cta btn-sm no-underline!">Compare all {data.live.count}</a>
+			<a href="/{data.coin}-{data.local}" class="btn btn-cta btn-sm no-underline!">Compare all {data.live.count}</a>
 		</aside>
 	{/if}
 {/snippet}
@@ -108,7 +108,7 @@
 				<div class="card hidden p-4 lg:block">
 					<p class="text-sm">Compare before you trade</p>
 					<p class="mt-1.5 text-xs leading-normal text-muted">Live {coin} rates from {data.live.count} exchanges.</p>
-					<a href="/?coin={data.coin}&cur={data.local}" class="btn btn-cta mt-3 h-9! text-[10px]!">Open rates</a>
+					<a href="/{data.coin}-{data.local}" class="btn btn-cta mt-3 h-9! text-[10px]!">Open rates</a>
 				</div>
 			{/if}
 		</aside>
@@ -125,7 +125,7 @@
 			{@render liveBox()}
 			<div class="prose-sr">{@html parts[1]}</div>
 			<p class="mt-6 flex flex-col gap-1 text-[15px]">
-				<a href="/?coin={data.coin}&cur={data.local}" class="underline">See today's {coin}/{data.local} rates</a>
+				<a href="/{data.coin}-{data.local}" class="underline">See today's {coin}/{data.local} rates</a>
 				<a href={marketPath(data.coin, data.local)} class="underline">Open the {coin}/{data.local} market</a>
 			</p>
 		</article>

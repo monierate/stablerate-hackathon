@@ -156,7 +156,7 @@
 							{@const vs = i ? '−' + amountIn(-e.diff, to) : 'Best'}
 							<tr class="border-t border-line-soft hover:bg-surface-2">
 								<td class="px-4 py-3 md:px-6">
-									<a href="/exchanges/{e.row.code}?coin={ex.coin}&cur={ex.local}" class="flex items-center gap-2.5">
+									<a href="/exchanges/{e.row.code}?cur={ex.local}" data-coin={ex.coin} class="flex items-center gap-2.5">
 										<ProviderIcon src={e.row.icon} name={e.row.name} size={28} />
 										<span class="flex min-w-0 flex-col"><span class="truncate">{e.row.name}</span><span class="text-[11px] text-muted"><span class="md:hidden">{money(e.rate, ex.local)} · </span>{ago(e.row.updated, now)}</span></span>
 									</a>
