@@ -2,6 +2,7 @@
 	import '../app.css';
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
+	import BottomNav from '#lib/components/BottomNav.svelte';
 	import StickyAd from '#lib/components/StickyAd.svelte';
 	import AdPreviewBar from '#lib/components/AdPreviewBar.svelte';
 	import { navigating } from '$app/state';
@@ -28,3 +29,4 @@
 	{@render children()}
 </div>
 <Footer />
+<BottomNav />

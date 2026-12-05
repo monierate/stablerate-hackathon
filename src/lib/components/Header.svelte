@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import Logo from './Logo.svelte';
-	import Icon from './Icon.svelte';
 	import ThemeToggle from './ThemeToggle.svelte';
 	import CountryPicker from './CountryPicker.svelte';
 	import SponsoredLink from './SponsoredLink.svelte';
@@ -24,11 +23,6 @@
 	const home = $derived(page.url.pathname === '/');
 	// The Fear & Greed page sits under Charts (its breadcrumb says so), so Charts stays lit there.
 	const active = (href: string) => (href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href) || (href === '/charts' && page.url.pathname.startsWith('/fear-and-greed')));
-	let open = $state(false);
-	$effect(() => {
-		page.url.pathname;
-		open = false;
-	});
 </script>
 
 {#snippet tick(t: Tick, small: boolean, copy = false)}
@@ -52,7 +46,7 @@
 {/if}
 
 <header class="border-b border-line-mid">
-	<!-- lg+: three columns so the menu sits in the true centre of the bar -->
+	<!-- Below lg the menu is the bottom tab bar (BottomNav). lg+: three columns so the menu sits in the true centre of the bar -->
 	<div class="wrap flex items-center gap-6 py-3 md:py-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
 		<a href="/" aria-label="Stablerate home" class="flex shrink-0 justify-self-start"><span class="flex md:hidden"><Logo size={27} text={19} /></span><span class="hidden md:flex"><Logo size={35} /></span></a>
 		<nav aria-label="Main" class="hidden gap-5 lg:flex xl:gap-7">
@@ -66,21 +60,8 @@
 		<div class="ml-auto flex items-center gap-2 justify-self-end md:gap-3">
 			<CountryPicker {locals} value={local} />
 			<ThemeToggle />
-			<button type="button" class="btn w-11! px-0! lg:hidden!" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-menu" onclick={() => (open = !open)}>
-				<Icon name={open ? 'close' : 'menu'} size={18} />
-			</button>
 		</div>
 	</div>
-	{#if open}
-		<div id="mobile-menu" class="border-t border-line-mid lg:hidden">
-			<nav aria-label="Main" class="wrap flex flex-col py-2">
-				{#each nav as n (n.href)}
-					<a href={n.href} aria-current={active(n.href) ? 'page' : undefined} class="flex min-h-12 items-center border-b border-line-soft text-[17px] {active(n.href) ? 'text-cta' : ''}">{n.label}</a>
-				{/each}
-				<SponsoredLink variant="menu" />
-			</nav>
-		</div>
-	{/if}
 </header>
 
 <!-- Ticker (desktop) -->

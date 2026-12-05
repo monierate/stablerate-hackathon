@@ -1,0 +1,95 @@
+<script lang="ts">
+	// App-style tab bar for phones and tablets (canvas page "Mobile menu", Option A). lg+ uses the header nav.
+	// More opens a sheet above the bar; the bar stays on top so More reads as the open tab.
+	import { page } from '$app/state';
+	import { tick } from 'svelte';
+	import Icon from './Icon.svelte';
+	import SponsoredLink from './SponsoredLink.svelte';
+
+	const tabs = [
+		{ href: '/', label: 'Rates', icon: 'list-details' },
+		{ href: '/converter', label: 'Convert', icon: 'arrows-exchange' },
+		{ href: '/charts', label: 'Charts', icon: 'chart-line' },
+		{ href: '/stablecoins', label: 'Stables', icon: 'coin' }
+	];
+	const more = [
+		{ href: '/blog', label: 'Blog', icon: 'news' },
+		{ href: '/api', label: 'API', icon: 'code' },
+		{ href: '/list-your-platform', label: 'List your platform', icon: 'plus' },
+		{ href: '/advertise', label: 'Advertise', icon: 'speakerphone' }
+	];
+
+	const path = $derived(page.url.pathname);
+	const under = (href: string) => path === href || path.startsWith(href + '/');
+	// Same rule as the header: Fear & Greed sits under Charts.
+	const active = (href: string) => (href === '/' ? path === '/' : under(href) || (href === '/charts' && under('/fear-and-greed')));
+	const inMore = $derived(more.some((m) => under(m.href)));
+
+	let open = $state(false);
+	let barH = $state(0);
+	let moreBtn = $state<HTMLButtonElement>();
+	let sheet = $state<HTMLElement>();
+
+	$effect(() => {
+		path;
+		open = false;
+	});
+
+	async function toggle() {
+		open = !open;
+		if (open) {
+			await tick();
+			sheet?.querySelector('a')?.focus();
+		}
+	}
+	function close() {
+		open = false;
+		moreBtn?.focus();
+	}
+</script>
+
+<svelte:window onkeydown={(e) => open && e.key === 'Escape' && close()} />
+
+<!-- Keeps the footer clear of the fixed bar -->
+<div aria-hidden="true" class="lg:hidden" style="height: {barH}px"></div>
+
+{#if open}
+	<button type="button" tabindex="-1" aria-label="Close menu" class="fixed inset-0 z-30 cursor-default bg-(--scrim) lg:hidden" onclick={close}></button>
+	<div
+		bind:this={sheet}
+		id="more-sheet"
+		class="fixed inset-x-3 z-40 rounded-3xl border border-line-strong bg-surface px-4 pt-3 pb-1.5 shadow-(--sheet-shadow) sm:right-3 sm:left-auto sm:w-80 lg:hidden"
+		style="bottom: {barH + 11}px"
+	>
+		<div aria-hidden="true" class="mx-auto mb-4 h-1 w-9 rounded-sm bg-line-strong"></div>
+		<p class="label mb-1 text-[10px]! text-muted">More</p>
+		<nav aria-label="More">
+			{#each more as m, i (m.href)}
+				<a href={m.href} aria-current={under(m.href) ? 'page' : undefined} class="flex min-h-13 items-center gap-3.5 text-base {i < more.length - 1 ? 'border-b border-line-soft' : ''} {under(m.href) ? 'text-cta' : ''}">
+					<Icon name={m.icon} size={20} />{m.label}
+				</a>
+			{/each}
+			<SponsoredLink variant="menu" />
+		</nav>
+	</div>
+{/if}
+
+<nav aria-label="Main" bind:clientHeight={barH} class="fixed inset-x-0 bottom-0 z-40 border-t border-line-mid bg-surface px-1 pt-1.5 lg:hidden" style="padding-bottom: max(22px, env(safe-area-inset-bottom))">
+	<div class="mx-auto flex max-w-xl">
+		{#each tabs as t (t.href)}
+			<a href={t.href} aria-current={active(t.href) ? 'page' : undefined} class="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] {active(t.href) && !open ? 'text-cta' : 'text-muted'}">
+				<Icon name={t.icon} size={22} />{t.label}
+			</a>
+		{/each}
+		<button
+			bind:this={moreBtn}
+			type="button"
+			aria-expanded={open}
+			aria-controls="more-sheet"
+			class="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] {open || inMore ? 'text-cta' : 'text-muted'}"
+			onclick={toggle}
+		>
+			<Icon name="dots" size={22} />More
+		</button>
+	</div>
+</nav>
