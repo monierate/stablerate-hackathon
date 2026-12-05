@@ -3,6 +3,7 @@
 	import { onMount, tick } from 'svelte';
 	import RatesTable, { type Sort } from '#lib/components/RatesTable.svelte';
 	import IndexGauge from '#lib/components/IndexGauge.svelte';
+	import Watermark from '#lib/components/Watermark.svelte';
 	import ProviderIcon from '#lib/components/ProviderIcon.svelte';
 	import AdBanner from '#lib/components/AdBanner.svelte';
 	import { currencyMeta } from '#lib/currencies.ts';
@@ -72,7 +73,8 @@
 		return [
 			{ title: 'Best buying rate', sort: 'buy', rows: top(rows, (r) => r.buy, 1).map((r) => ({ r, value: r.buy, chg: r.buyChange })), empty: 'No buy quotes right now.' },
 			{ title: 'Best selling rate', sort: 'sell', rows: top(rows, (r) => r.sell, -1).map((r) => ({ r, value: r.sell, chg: r.sellChange })), empty: 'No sell quotes right now.' },
-			{ title: 'Lowest spread', sort: 'spread', rows: top(rows, (r) => r.spread, 1).map((r) => ({ r, value: r.spread, chg: r.spreadChange })), empty: 'No spreads to compare right now.' }
+			// P2P platforms (kind 'P2P' in exchanges.json) with the lowest buy price.
+			{ title: 'Best P2P rate', rows: top(rows.filter((r) => r.kind === 'P2P'), (r) => r.buy, 1).map((r) => ({ r, value: r.buy, chg: r.buyChange })), empty: 'No P2P quotes right now.' }
 		];
 	});
 
@@ -137,6 +139,7 @@
 							<button type="button" class="py-2 text-xs text-accent-fg hover:underline md:py-0" onclick={() => seeAll(c.sort!)}>See all</button>
 						{/if}
 					</div>
+					<div class="relative">
 					{#each c.rows as { r, value, chg } (r.coin + r.code)}
 						<a href="/exchanges/{r.code}?coin={r.coin}&cur={data.local}" class="num flex items-center gap-2.5 border-t border-line-soft py-2.5 text-[13px] hover:text-accent-fg">
 							<ProviderIcon src={r.icon} name={r.name} size={22} />
@@ -147,6 +150,10 @@
 					{:else}
 						<p class="border-t border-line-soft py-4 text-[13px] text-muted">{c.empty}</p>
 					{/each}
+					{#if c.rows.length}
+						<div class="pointer-events-none absolute inset-0 flex items-center justify-center"><Watermark size={26} /></div>
+					{/if}
+					</div>
 				</article>
 			{/each}
 			{#if data.fng}
