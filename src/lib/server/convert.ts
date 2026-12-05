@@ -91,10 +91,12 @@ export async function conversion(from: string, to: string, o: ConvertOptions, co
 		}
 	}
 	const { mid, parallel, pairs, updatedAt } = await usdRates();
-	// The street rate only where Monierate has a parallel market for this pair
-	// (EUR → NGN, USD → NGN, NGN → GHS); its euro is an African street rate, so
-	// USD → EUR or EUR → JPY use the mid-market rate.
-	const street = sides(from).some((f) => sides(to).some((t) => pairs[f]?.includes(t) || pairs[t]?.includes(f)));
+	// The street rate only where Monierate has a parallel market for the pair
+	// (EUR → NGN, USD → NGN, NGN → GHS, TZS → NGN through the dollar); GBP → JPY
+	// and the like use the mid-market rate.
+	const direct = (a: string, b: string) => sides(a).some((x) => sides(b).some((y) => pairs[x]?.includes(y) || pairs[y]?.includes(x)));
+	// A direct street market (EUR → NGN), or both sides with one against the dollar (TZS → NGN).
+	const street = direct(from, to) || (direct(from, 'USD') && direct(to, 'USD'));
 	// Each side's street rate where it has one (the dollar coins and the euro
 	// don't), its mid-market rate otherwise.
 	const useStreet = street && (from !== 'USD' && !!parallel[from] || to !== 'USD' && !!parallel[to]);
