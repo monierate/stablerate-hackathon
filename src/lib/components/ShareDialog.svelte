@@ -25,18 +25,26 @@
 	let src = $state<string | null>(null);
 	let file = $state<File | null>(null);
 	let copied = $state(false);
+	// Which list the image ranks: best buy price (cheapest first, the default) or best sell price (highest first).
+	let order = $state<'buy' | 'sell'>('buy');
 	let failed = $state(false);
 
 	$effect(() => {
 		if (!dialog) return;
 		if (open && !dialog.open) {
 			dialog.showModal();
+			order = 'buy';
 			draw();
 		} else if (!open && dialog.open) dialog.close();
 	});
 	$effect(() => () => {
 		if (src) URL.revokeObjectURL(src);
 	});
+	function pickOrder(o: 'buy' | 'sell') {
+		if (o === order) return;
+		order = o;
+		draw();
+	}
 
 	const host = SITE.replace(/^https?:\/\//, '');
 	const name = $derived(`stablerate-${coinWord}-${local}`.toLowerCase());
@@ -65,10 +73,16 @@
 			const SANS = 'Inter, ui-sans-serif, system-ui, sans-serif';
 			const MONO = "'JetBrains Mono', ui-monospace, monospace";
 			await Promise.all([document.fonts.load(`400 26px Inter`), document.fonts.load(`500 18px Inter`), document.fonts.load(`400 9px 'JetBrains Mono'`)]).catch(() => {});
-			const top = rows.slice(0, SHARE_ROWS);
+			const byBuy = order === 'buy';
+			const top = [...rows]
+				.filter((r) => (byBuy ? r.buy : r.sell) !== null)
+				.sort((a, b) => (byBuy ? a.buy! - b.buy! : b.sell! - a.sell!))
+				.slice(0, SHARE_ROWS);
+			// A computer gets a wide image, a phone the narrow card.
+			const wide = matchMedia('(min-width: 768px)').matches;
 			const icons = await Promise.all(top.map((r) => (r.icon ? loadImage(r.icon) : Promise.resolve(null))));
 
-			const W = 600, PAD = 28, ROW = 48, S = 2;
+			const W = wide ? 1040 : 600, PAD = wide ? 40 : 28, ROW = 48, S = 2;
 			const rowsTop = PAD + 29 + 22 + 30 + 18 + 17;
 			const H = rowsTop + ROW * top.length + 18 + 14 + 14 + PAD;
 			const canvas = document.createElement('canvas');
@@ -139,7 +153,7 @@
 			const buys = top.map((r) => money(r.buy, local));
 			const sellW = Math.max(40, ...sells.map((t) => ctx.measureText(t).width));
 			const buyW = Math.max(40, ...buys.map((t) => ctx.measureText(t).width));
-			const sellR = W - PAD, buyR = sellR - sellW - 16;
+			const sellR = W - PAD, buyR = wide ? sellR - 200 : sellR - sellW - 16;
 			const xName = PAD + 36;
 			const headY = rowsTop - 17;
 			ctx.font = `400 9px ${MONO}`;
@@ -148,8 +162,8 @@
 			ctx.fillText('#', PAD, headY);
 			ctx.fillText('EXCHANGE', xName, headY);
 			ctx.textAlign = 'right';
-			ctx.fillText('BUY', buyR, headY);
-			ctx.fillText('SELL', sellR, headY);
+			ctx.fillText(wide ? 'BUY PRICE' : 'BUY', buyR, headY);
+			ctx.fillText(wide ? 'SELL PRICE' : 'SELL', sellR, headY);
 			ctx.textAlign = 'left';
 			spacing(0);
 			void buyW;
@@ -191,10 +205,24 @@
 				const room = buyR - buyW - 16 - (ix + r0 * 2 + 8);
 				while (label.length > 3 && ctx.measureText(label).width > room) label = label.slice(0, -2) + '…';
 				ctx.fillText(label, ix + r0 * 2 + 8, cy);
+				// The ranked column in full colour, the other one muted and a little faded.
 				ctx.textAlign = 'right';
-				ctx.fillText(buys[i], buyR, cy);
-				ctx.fillStyle = C.muted;
-				ctx.fillText(sells[i], sellR, cy);
+				const faded = (text: string, x: number) => {
+					ctx.save();
+					ctx.fillStyle = C.muted;
+					ctx.globalAlpha = 0.75;
+					ctx.fillText(text, x, cy);
+					ctx.restore();
+				};
+				if (byBuy) {
+					ctx.fillStyle = C.fg;
+					ctx.fillText(buys[i], buyR, cy);
+					faded(sells[i], sellR);
+				} else {
+					faded(buys[i], buyR);
+					ctx.fillStyle = C.fg;
+					ctx.fillText(sells[i], sellR, cy);
+				}
 				ctx.textAlign = 'left';
 			});
 
@@ -262,7 +290,7 @@
 	onclose={() => (open = false)}
 	onclick={(e) => e.target === dialog && dialog?.close()}
 	aria-labelledby="share-h"
-	class="m-0 mt-auto w-full max-w-none rounded-t-[20px] border border-line bg-surface p-4 text-fg backdrop:bg-black/70 md:m-auto md:max-w-130 md:rounded-2xl md:p-6"
+	class="m-0 mt-auto w-full max-w-none rounded-t-[20px] border border-line bg-surface p-4 text-fg backdrop:bg-black/70 md:m-auto md:max-w-200 md:rounded-2xl md:p-6"
 >
 	{#if open}
 		<div aria-hidden="true" class="mx-auto mb-3 h-1 w-9 rounded-sm bg-line-strong md:hidden"></div>
@@ -272,6 +300,10 @@
 				<p class="mt-1 text-[13px] text-muted">An image of the top {SHARE_ROWS}, with our logo and link.</p>
 			</div>
 			<button type="button" class="btn w-11! shrink-0 px-0!" aria-label="Close" onclick={() => dialog?.close()}><Icon name="close" size={16} /></button>
+		</div>
+		<div role="group" aria-label="Rank the image by" class="mt-4 flex gap-2">
+			<button type="button" aria-pressed={order === 'buy'} class="btn h-11! flex-1 text-[13px]! tracking-normal! normal-case {order === 'buy' ? 'btn-on' : ''}" onclick={() => pickOrder('buy')}>Best buy price</button>
+			<button type="button" aria-pressed={order === 'sell'} class="btn h-11! flex-1 text-[13px]! tracking-normal! normal-case {order === 'sell' ? 'btn-on' : ''}" onclick={() => pickOrder('sell')}>Best sell price</button>
 		</div>
 		<div class="mt-4 max-h-[48svh] overflow-y-auto rounded-xl md:max-h-[60svh]">
 			{#if src}
