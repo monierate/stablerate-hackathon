@@ -1,11 +1,12 @@
 <script lang="ts">
 	// Stablerate's Fear & Greed gauge (the /fear-and-greed board): a half circle in
 	// the five mood bands, fear in orange and greed in blue (never red/green),
-	// a knob at the score, the score and its mood. Used on /fear-and-greed and in the homepage Highlights.
+	// a knob at the score, the score and its mood. Used on /fear-and-greed and in the homepage Highlights;
+	// size 'xs' is the compact one in the /stablecoins highlight tiles (no axis labels or watermark).
 	import { BANDS, MOOD_COLOR, moodOf, toneOf } from '#lib/feargreed.ts';
 	import Watermark from './Watermark.svelte';
 
-	let { value, size = 'lg' }: { value: number; size?: 'lg' | 'sm' } = $props();
+	let { value, size = 'lg' }: { value: number; size?: 'lg' | 'sm' | 'xs' } = $props();
 
 	const cx = 100, cy = 100, r = 80;
 	const point = (s: number) => {
@@ -24,17 +25,19 @@
 	const tone = $derived(toneOf(score) === 'down' ? 'text-down' : toneOf(score) === 'up' ? 'text-up' : 'text-muted');
 </script>
 
-<div class="mx-auto w-full {size === 'lg' ? 'max-w-75' : 'max-w-60'}">
+<div class="mx-auto w-full {size === 'lg' ? 'max-w-75' : size === 'sm' ? 'max-w-60' : 'max-w-40'}">
 	<div class="relative" role="img" aria-label="Fear and Greed Index: {score} out of 100, {mood}">
 		<svg viewBox="0 0 200 112" class="block w-full" aria-hidden="true">
 			{#each segs as s, i (i)}<path d={s.d} fill="none" stroke={s.color} stroke-width="14" />{/each}
 			<circle cx={knob[0]} cy={knob[1]} r="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="3" />
 		</svg>
 		<div class="absolute inset-x-0 bottom-1 text-center">
-			<p class="num leading-none tracking-[-0.03em] {size === 'lg' ? 'text-[48px] md:text-[56px]' : 'text-[36px]'}">{score}</p>
-			<p class="mt-1.5 {size === 'lg' ? 'text-sm md:text-[15px]' : 'text-[13px]'} {tone}">{mood}</p>
+			<p class="num leading-none tracking-[-0.03em] {size === 'lg' ? 'text-[48px] md:text-[56px]' : size === 'sm' ? 'text-[36px]' : 'text-[26px]'}">{score}</p>
+			<p class="{size === 'xs' ? 'mt-1 text-[11px]' : 'mt-1.5'} {size === 'lg' ? 'text-sm md:text-[15px]' : size === 'sm' ? 'text-[13px]' : ''} {tone}">{mood}</p>
 		</div>
 	</div>
+	{#if size !== 'xs'}
 	<div class="num mt-1 flex justify-between font-mono text-[9px] tracking-[0.16em] text-muted uppercase" aria-hidden="true"><span>0 · Fear</span><span>Greed · 100</span></div>
 	<div class="mt-4.5 flex justify-center"><Watermark size={18} /></div>
+	{/if}
 </div>

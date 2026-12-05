@@ -1,6 +1,7 @@
-import { stablecoinDirectory } from '#lib/server/data.ts';
+import { fearGreedSummary, stablecoinDirectory } from '#lib/server/data.ts';
 
 export async function load({ parent }) {
 	const { local } = await parent();
-	return { coins: await stablecoinDirectory(local) };
+	const [coins, fng] = await Promise.all([stablecoinDirectory(local), fearGreedSummary(local)]);
+	return { coins, fng };
 }
