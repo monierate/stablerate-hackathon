@@ -76,6 +76,7 @@ All live in `src/lib/components/`. Reuse them; don't restyle them inline.
 | `Header` | Ticker strip, logo, main nav, search, country picker, theme toggle. No log in / sign up buttons. Collapses to a menu on mobile. |
 | `Footer` | Product / Company / Legal columns and the "Data powered by Monierate" line. |
 | `Button` | Outlined, 40px (44px on touch). Variants: default (`border-line-strong`), `cta` (orange outline), `on` (selected: accent border + `accent-soft` fill). Never filled. |
+| `CurrencySelect` | Dropdown for picking a currency or coin (the converter's From / To): a field-style button that opens a list under it with a search box, grouped options, flags and coin logos, ↑/↓ + Enter, Esc or click outside to close. Use it (or the same pattern) for any long picker; never the browser's native `<select>` menu, which looks foreign and can't be searched. |
 | `Chips` | Single-select row of `Button`s with `aria-pressed`; scrolls horizontally on mobile. Used for coin, range, peg, type and region filters. Give it both `href` (the shareable link) and `onpick` (the in-place switch); see [Switching views](#switching-views). |
 | `Card` | `bg-surface border border-line rounded-2xl`. |
 | `Kpi` | Label (mono), value (large, tabular), optional sub-line. Laid out in a 2-col (mobile) / 3–6-col (desktop) grid. |
@@ -108,6 +109,7 @@ Coin, currency pair, time range, tab, sort and plan buttons switch what the page
 - **Already loaded, or loaded ahead.** If the page already holds the data (a range that slices loaded history), switch with no request. Otherwise fetch it from a small JSON endpoint under `src/routes/data/` and preload the neighbouring options in the background once the page has settled. Re-preload after each switch.
 - **Real links underneath.** Each control keeps an `href` with the full query, so new tabs, shared links and visitors without JavaScript still work. Ctrl/⌘/Shift/middle clicks follow the link; only plain clicks switch in place. Turn off SvelteKit's hover preload on these links (`data-sveltekit-preload-data="off"`).
 - **Show progress.** While a switch waits for data, fade the affected section (`opacity-40`, `aria-busy`); keep the old numbers until the new ones arrive. If the request fails, fall back to a normal page load.
+- **Effects that update the address** must track only the values that make up the address (pair, amount). Remember the last address in a plain variable and call `replaceState` inside `untrack`; an effect that reads `page.url` or `page.state` re-runs on its own `replaceState` and freezes the page.
 - **When the server must reload** (the currency picker, the converter's pickers), use `goto(url, { replace: true, reset: false })` so it still adds no Back step and keeps the scroll position.
 
 Build it with `src/lib/inplace.ts`: `loader()` (fetch once, `seed` with the server's data, `preload` the rest), `setQuery()` (update the address without a history entry) and `savePref()` (remember the visitor's coin or currency). The homepage coin buttons, `/charts`, exchange pages and the stablecoin chart are the reference implementations.
