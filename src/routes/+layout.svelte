@@ -4,6 +4,7 @@
 	import Footer from '#lib/components/Footer.svelte';
 	import BottomNav from '#lib/components/BottomNav.svelte';
 	import StickyAd from '#lib/components/StickyAd.svelte';
+	import NotificationBar from '#lib/components/NotificationBar.svelte';
 	import AdPreviewBar from '#lib/components/AdPreviewBar.svelte';
 	import { navigating } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
@@ -19,6 +20,12 @@
 		// Only stablecoins are saved (BTC lives in the homepage table alone).
 		if (coin && Object.values(data.coverage.coinsByLocal).some((l) => l.includes(coin))) savePref('coin', coin);
 	}
+	// The pinned bar (sticky ad + notification bar) at the top of every page. Its height is
+	// --pin-h, so anything else that pins (the rates table's coin bar) sits under it.
+	let pinH = $state(0);
+	$effect(() => {
+		document.documentElement.style.setProperty('--pin-h', `${pinH}px`);
+	});
 	afterNavigate(({ to }) => {
 		if (to?.url.searchParams.has('coin')) setQuery({ coin: null });
 	});
@@ -39,7 +46,10 @@
 	</div>
 {/if}
 <AdPreviewBar />
-<StickyAd />
+<div class="sticky top-0 z-40" bind:clientHeight={pinH}>
+	<StickyAd />
+	<NotificationBar />
+</div>
 <Header locals={data.coverage.locals} local={data.local} ticker={data.ticker} exchanges={data.exchangeCount} />
 <div id="main">
 	{@render children()}

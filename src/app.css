@@ -99,6 +99,8 @@
 
 @layer base {
 	html {
+		/* Jumps to a section land below the bar pinned to the top (see +layout.svelte). */
+		scroll-padding-top: var(--pin-h, 0px);
 		background: var(--bg);
 		color: var(--fg);
 		font-family: var(--font-sans);

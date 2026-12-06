@@ -48,6 +48,46 @@
 	let slid = $state(false); // table scrolled sideways: the exchange column gets an edge
 	let panel = $state(false); // mobile exchange search
 
+	// The coin bar and the column headings pin under the site's top bar while the
+	// rows scroll, and let go at the end of the list. The table scrolls sideways
+	// on a phone, and a box that scrolls sideways can't pin anything to the page,
+	// so the pinned headings are a copy outside it: same column widths (measured
+	// from the table's own heading row, which stays for screen readers and is
+	// tucked out of sight), slid sideways with the rows.
+	let head = $state<HTMLTableSectionElement>();
+	let body = $state<HTMLElement>(); // the box that scrolls sideways
+	let pin = $state<HTMLElement>(); // the pinned headings
+	let widths = $state<number[]>([]);
+	let tableW = $state(0);
+	let headH = $state(0);
+	const ready = $derived(widths.length > 0); // before this (no script yet) the table shows its own headings
+	$effect(() => {
+		const h = head;
+		if (!h) return;
+		const ths = [...h.querySelectorAll('th')];
+		const measure = () => {
+			widths = ths.map((th) => th.getBoundingClientRect().width);
+			tableW = h.parentElement!.getBoundingClientRect().width;
+			headH = h.getBoundingClientRect().height;
+		};
+		const ro = new ResizeObserver(measure);
+		ths.forEach((th) => ro.observe(th));
+		ro.observe(h.parentElement!);
+		return () => {
+			ro.disconnect();
+			widths = [];
+		};
+	});
+	function slide() {
+		if (!body) return;
+		slid = body.scrollLeft > 0;
+		if (pin) pin.scrollLeft = body.scrollLeft;
+	}
+	$effect(() => {
+		tableW; // keep the copy in line after a resize
+		slide();
+	});
+
 	const filtered = $derived.by(() => {
 		const q = query.trim().toLowerCase();
 		const list = rows.filter((r) => !q || r.name.toLowerCase().includes(q));
@@ -113,69 +153,94 @@
 	{/if}
 {/snippet}
 
-{#snippet sortHead(key: Col, label: string, cls: string)}
-	<button type="button" class="label inline-flex items-center gap-1 font-normal hover:text-fg {col?.key === key ? 'text-fg' : ''} {cls}" onclick={() => cycle(key)} title={col?.key !== key ? 'Sort high to low' : col.dir === 'hl' ? 'Sort low to high' : 'Back to default order'}>
-		{label}
-		<svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true" class="shrink-0">
-			<path d="M4 0 8 4H0z" fill="currentColor" opacity={col?.key === key && col.dir === 'lh' ? 1 : 0.3} />
-			<path d="M4 10 0 6h8z" fill="currentColor" opacity={col?.key === key && col.dir === 'hl' ? 1 : 0.3} />
-		</svg>
-	</button>
+{#snippet arrows(key: Col)}
+	<svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true" class="shrink-0">
+		<path d="M4 0 8 4H0z" fill="currentColor" opacity={col?.key === key && col.dir === 'lh' ? 1 : 0.3} />
+		<path d="M4 10 0 6h8z" fill="currentColor" opacity={col?.key === key && col.dir === 'hl' ? 1 : 0.3} />
+	</svg>
+{/snippet}
+
+{#snippet sortHead(key: Col, label: string, cls: string, plain = false)}
+	{@const c = `label inline-flex items-center gap-1 font-normal ${col?.key === key ? 'text-fg' : ''} ${cls}`}
+	{#if plain}
+		<!-- The table's own heading row (tucked out of sight once the pinned copy, which holds the buttons, is up) -->
+		<span class={c}>{label}{@render arrows(key)}</span>
+	{:else}
+		<button type="button" class="{c} hover:text-fg" onclick={() => cycle(key)} title={col?.key !== key ? 'Sort high to low' : col.dir === 'hl' ? 'Sort low to high' : 'Back to default order'}>
+			{label}
+			{@render arrows(key)}
+		</button>
+	{/if}
+{/snippet}
+
+{#snippet headCells(plain: boolean)}
+	{@const w = (i: number) => (plain || !widths[i] ? undefined : `width:${widths[i]}px`)}
+	<tr class="label text-[9px]! text-muted md:text-[10px]!">
+		<th scope="col" style={w(0)} class="hidden w-10 py-4 pl-5 font-normal md:table-cell"><span class="sr-only">Alert</span></th>
+		<th scope="col" style={w(1)} class="w-8 py-3 pr-1 pl-3.5 text-left font-normal md:px-3 md:py-4">#</th>
+		<th scope="col" style={w(2)} class="sticky left-0 z-1 bg-surface {slid ? 'shadow-[10px_0_10px_-10px_rgb(0_0_0/0.45)]' : ''} px-2 py-3 text-left font-normal md:px-3 md:py-4">Exchange</th>
+		<th scope="col" style={w(3)} aria-sort={plain ? ariaSort('buy') : undefined} class="px-3 py-3 text-right font-normal md:py-4">{@render sortHead('buy', 'Buy price', 'text-[9px]! md:text-[10px]!', plain)}</th>
+		<th scope="col" style={w(4)} aria-sort={plain ? ariaSort('sell') : undefined} class="px-3 py-3 text-right font-normal md:py-4">{@render sortHead('sell', 'Sell price', 'text-[9px]! md:text-[10px]!', plain)}</th>
+		<th scope="col" style={w(5)} aria-sort={plain ? ariaSort('spread') : undefined} class="px-3 py-3 text-right font-normal md:py-4">{@render sortHead('spread', 'Spread', 'text-[9px]! md:text-[10px]!', plain)}</th>
+		<th scope="col" style={w(6)} aria-sort={plain ? ariaSort('updated') : undefined} class="px-3 py-3 text-right font-normal md:py-4">{@render sortHead('updated', 'Updated', 'text-[9px]! md:text-[10px]!', plain)}</th>
+		<th scope="col" style={w(7)} class="py-3 pr-3.5 pl-3 text-right font-normal md:py-4 md:pr-5">Last 7 days</th>
+	</tr>
 {/snippet}
 
 <section {id} aria-label="Rates table" class="scroll-mt-6" data-nosnippet>
-	<!-- Filter bar (desktop) -->
-	<div class="hidden flex-wrap items-center justify-between gap-4 pb-4 md:flex">
-		<div role="group" aria-label="Stablecoin" class="flex flex-wrap items-center gap-2">
-			{@render coinChips('')}
+	<!-- Pinned under the site's top bar while the rows scroll: coin bar, then the column headings -->
+	<div class="sticky z-20 -mt-3 bg-bg pt-3 md:-mt-4 md:pt-4" style="top: var(--pin-h, 0px)">
+		<!-- Filter bar (desktop) -->
+		<div class="hidden flex-wrap items-center justify-between gap-4 pb-4 md:flex">
+			<div role="group" aria-label="Stablecoin" class="flex flex-wrap items-center gap-2">
+				{@render coinChips('')}
+			</div>
+			<div class="flex items-center gap-2">
+				<button type="button" class="btn btn-sm text-[13px]! tracking-normal! normal-case" onclick={() => (sharing = true)}><Icon name="share" size={15} />Share</button>
+				<label class="field h-9! w-56">
+					<span class="text-muted"><Icon name="search" size={14} /></span>
+					<input type="search" bind:value={query} placeholder="Search platforms" aria-label="Search platforms" class="text-[13px]!" />
+				</label>
+			</div>
 		</div>
-		<div class="flex items-center gap-2">
-			<button type="button" class="btn btn-sm text-[13px]! tracking-normal! normal-case" onclick={() => (sharing = true)}><Icon name="share" size={15} />Share</button>
-			<label class="field h-9! w-56">
-				<span class="text-muted"><Icon name="search" size={14} /></span>
-				<input type="search" bind:value={query} placeholder="Search platforms" aria-label="Search platforms" class="text-[13px]!" />
-			</label>
-		</div>
-	</div>
 
-	<!-- Coin buttons and exchange search (mobile) -->
-	<div class="flex items-center gap-2 md:hidden">
-		<div role="group" aria-label="Stablecoin" class="noscroll flex min-w-0 flex-1 gap-2 overflow-x-auto">
-			{@render coinChips('h-11!')}
+		<!-- Coin buttons and exchange search (mobile) -->
+		<div class="flex items-center gap-2 md:hidden">
+			<div role="group" aria-label="Stablecoin" class="noscroll flex min-w-0 flex-1 gap-2 overflow-x-auto">
+				{@render coinChips('h-11!')}
+			</div>
+			<button type="button" aria-label="Share this list as an image" class="btn h-11! w-11! shrink-0 px-0!" onclick={() => (sharing = true)}><Icon name="share" size={16} /></button>
+			<button type="button" aria-label="Search platforms" aria-expanded={panel} aria-controls="{id}-panel" class="btn h-11! w-11! shrink-0 px-0! {panel ? 'btn-on' : ''}" onclick={() => (panel = !panel)}>
+				<Icon name="search" size={16} />
+			</button>
 		</div>
-		<button type="button" aria-label="Share this list as an image" class="btn h-11! w-11! shrink-0 px-0!" onclick={() => (sharing = true)}><Icon name="share" size={16} /></button>
-		<button type="button" aria-label="Search platforms" aria-expanded={panel} aria-controls="{id}-panel" class="btn h-11! w-11! shrink-0 px-0! {panel ? 'btn-on' : ''}" onclick={() => (panel = !panel)}>
-			<Icon name="search" size={16} />
-		</button>
+		{#if panel}
+			<div id="{id}-panel" class="card mt-3 flex flex-col gap-3 p-3 md:hidden">
+				<label class="field"><span class="text-muted"><Icon name="search" size={14} /></span><input type="search" bind:value={query} placeholder="Search platforms" aria-label="Search platforms" /></label>
+			</div>
+		{/if}
+
+		{#if filtered.length}
+			<!-- The column headings, pinned: a copy of the table's own, slid sideways with the rows -->
+			<div bind:this={pin} class="card mt-4 overflow-hidden rounded-b-none border-b-line-soft md:mt-0 {ready ? '' : 'hidden'}">
+				<table role="presentation" class="num border-collapse text-[13px] md:text-sm" style="table-layout: fixed; width: {tableW}px">
+					<thead>{@render headCells(false)}</thead>
+				</table>
+			</div>
+		{/if}
 	</div>
-	{#if panel}
-		<div id="{id}-panel" class="card mt-3 flex flex-col gap-3 p-3 md:hidden">
-			<label class="field"><span class="text-muted"><Icon name="search" size={14} /></span><input type="search" bind:value={query} placeholder="Search platforms" aria-label="Search platforms" /></label>
-		</div>
-	{/if}
 
 	{#if !filtered.length}
 		<div class="card mt-4 md:mt-0"><Empty>{rows.length ? 'No exchange matches these filters.' : 'No exchange is quoting this pair right now.'}</Empty></div>
 	{:else}
 		<!-- Table: on narrow screens the exchange column stays while the rest slides -->
-		<div class="card relative mt-4 overflow-hidden md:mt-0">
-		<div class="overflow-x-auto" onscroll={(e) => (slid = e.currentTarget.scrollLeft > 0)}>
+		<div class="card relative overflow-hidden {ready ? 'rounded-t-none border-t-0' : 'mt-4 md:mt-0'}">
+		<div bind:this={body} class="overflow-x-auto" style={ready ? `margin-top: -${headH}px` : undefined} onscroll={slide}>
 			<table class="num w-full min-w-205 border-collapse text-[13px] md:min-w-245 md:text-sm">
-				<thead>
-					<tr class="label text-[9px]! text-muted md:text-[10px]!">
-						<th scope="col" class="hidden w-10 py-4 pl-5 font-normal md:table-cell"><span class="sr-only">Alert</span></th>
-						<th scope="col" class="w-8 py-3 pr-1 pl-3.5 text-left font-normal md:px-3 md:py-4">#</th>
-						<th scope="col" class="sticky left-0 z-1 bg-surface {slid ? 'shadow-[10px_0_10px_-10px_rgb(0_0_0/0.45)]' : ''} px-2 py-3 text-left font-normal md:px-3 md:py-4">Exchange</th>
-						<th scope="col" aria-sort={ariaSort('buy')} class="px-3 py-3 text-right font-normal md:py-4">{@render sortHead('buy', 'Buy price', 'text-[9px]! md:text-[10px]!')}</th>
-						<th scope="col" aria-sort={ariaSort('sell')} class="px-3 py-3 text-right font-normal md:py-4">{@render sortHead('sell', 'Sell price', 'text-[9px]! md:text-[10px]!')}</th>
-						<th scope="col" aria-sort={ariaSort('spread')} class="px-3 py-3 text-right font-normal md:py-4">{@render sortHead('spread', 'Spread', 'text-[9px]! md:text-[10px]!')}</th>
-						<th scope="col" aria-sort={ariaSort('updated')} class="px-3 py-3 text-right font-normal md:py-4">{@render sortHead('updated', 'Updated', 'text-[9px]! md:text-[10px]!')}</th>
-						<th scope="col" class="py-3 pr-3.5 pl-3 text-right font-normal md:py-4 md:pr-5">Last 7 days</th>
-					</tr>
-				</thead>
+				<thead bind:this={head}>{@render headCells(true)}</thead>
 				<tbody>
 					{#each shown as r, i (r.coin + r.code)}
-						<tr class="group border-t border-line-soft hover:bg-surface-2">
+						<tr class="group border-t border-line-soft hover:bg-surface-2 {i === 0 && ready ? 'border-t-0' : ''}">
 							<td class="hidden py-3.5 pl-5 md:table-cell">
 								<a href={PRO} target="_blank" rel="noopener" aria-label="Set a price alert for {r.name} on Monierate Pro" title="Set a price alert" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line text-muted hover:text-fg">
 									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
@@ -205,7 +270,7 @@
 			</table>
 		</div>
 		<!-- The faint logo stays on the card while the columns slide -->
-		<div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-10 bottom-0 z-2 flex flex-col justify-around md:top-12">
+		<div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 z-2 flex flex-col justify-around {ready ? 'top-0' : 'top-10 md:top-12'}">
 			{#each { length: marks } as _, k (k)}
 				<div class="flex justify-center"><span class="md:hidden"><Watermark size={26} /></span><span class="hidden md:block"><Watermark size={44} /></span></div>
 			{/each}
