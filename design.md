@@ -144,6 +144,7 @@ Build it with `src/lib/inplace.ts`: `loader()` (fetch once, `seed` with the serv
 
 - **Monierate:** local-currency stablecoin rates per exchange, pair summaries, composite index, history, volatility, spread analysis, exchange profiles. Coverage is read from `/rates/markets.json`, never hard-coded.
 - **CoinGecko:** stablecoin prices in USD, market cap, supply, chains, peg history.
+- **CoinGecko on-chain (GeckoTerminal):** DEX pools, 24-hour buys and sells per pool, supply per chain, holders (paid). Used by the stablecoin page's "supply and demand on-chain" section; method in `docs/stablecoin-onchain.md`. Buys and sells are of a pool's base token, so read them from the coin's side.
 - **Maintained files:** `src/lib/data/stablecoins.json` (issuer, where it's based, backing, links) and `src/lib/data/exchanges.json` (profile extras: payment methods, FAQ).
 - **Blog:** Markdown files in `src/content/blog/`.
 

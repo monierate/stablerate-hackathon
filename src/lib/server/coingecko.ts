@@ -17,6 +17,9 @@ function base() {
 	};
 }
 
+/** True on a paid plan (pro host), where the paid-only endpoints work. */
+export const paidPlan = () => base().header === 'x-cg-pro-api-key';
+
 async function get<T>(path: string, params: Record<string, string | number | undefined> = {}): Promise<T> {
 	const b = base();
 	const url = new URL(b.url + path);
@@ -132,12 +135,43 @@ export const ohlc = (id: string, days: number) => {
 	return get<[number, number, number, number, number][]>(`/coins/${id}/ohlc`, { vs_currency: 'usd', days: d, interval });
 };
 
+/** 24-hour trade counts for a pool. Buys and sells are of the pool's base token. */
+export interface CgPoolTx {
+	buys?: number | null;
+	sells?: number | null;
+	buyers?: number | null;
+	sellers?: number | null;
+}
+
 /** A DEX pool from CoinGecko's onchain (GeckoTerminal) data. */
 export interface CgPool {
 	id: string;
-	attributes: { name: string; address: string; reserve_in_usd: string | null; volume_usd?: { h24?: string | null } };
-	relationships?: { dex?: { data?: { id: string } }; base_token?: { data?: { id: string } }; quote_token?: { data?: { id: string } } };
+	attributes: {
+		name: string;
+		address: string;
+		reserve_in_usd: string | null;
+		volume_usd?: { h24?: string | null };
+		transactions?: { h24?: CgPoolTx };
+		/** 1 base token in quote tokens, and the reverse. */
+		base_token_price_quote_token?: string | null;
+		quote_token_price_base_token?: string | null;
+	};
+	relationships?: {
+		dex?: { data?: { id: string } };
+		base_token?: { data?: { id: string } };
+		quote_token?: { data?: { id: string } };
+		/** Present on pools of three or more tokens (Curve 3pool). */
+		quote_tokens?: { data?: { id: string }[] };
+	};
 }
+
+/** One token on one network (GeckoTerminal): its supply on that chain. */
+export const tokenInfo = (network: string, address: string) =>
+	get<{ data: { attributes: { normalized_total_supply: string | null; price_usd: string | null } } }>(`/onchain/networks/${network}/tokens/${address}`);
+
+/** Holder count history for a token on one network (paid plans, beta): [time, holders] pairs, daily for 30 days. */
+export const tokenHolders = (network: string, address: string) =>
+	get<{ data: { attributes: { token_holders_list: [string | number, number | string][] } } }>(`/onchain/networks/${network}/tokens/${address}/holders_chart`, { days: '30' });
 
 /** Top pools for a token on one network (GeckoTerminal network id), with DEX names. */
 export const tokenPools = (network: string, address: string) =>

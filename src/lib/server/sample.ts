@@ -274,15 +274,33 @@ export const coingecko = {
 		return {
 			data: Array.from({ length: 4 }, (_, i) => ({
 				id: `${network}_${address}_${i}`,
-				attributes: { name: ['USDC / USDT', 'WETH / USDT', 'DAI / USDC / USDT', 'WBTC / USDT'][i], address: `0x${network}${i}`, reserve_in_usd: String(Math.round((r() * 80 + 5) * 1e6)), volume_usd: { h24: String(Math.round(r() * 60 * 1e6)) } },
-				relationships: { dex: { data: { id: `dex-${i}` } }, base_token: { data: { id: `tok-a${i}` } }, quote_token: { data: { id: `tok-b${i}` } } }
+				attributes: {
+					name: ['USDC / USDT', 'WETH / USDT', 'DAI / USDC / USDT', 'WBTC / USDT'][i],
+					address: `0x${network}${i}`,
+					reserve_in_usd: String(Math.round((r() * 80 + 5) * 1e6)),
+					volume_usd: { h24: String(Math.round(r() * 60 * 1e6)) },
+					transactions: { h24: { buys: Math.round(r() * 4000 + 500), sells: Math.round(r() * 4000 + 500), buyers: Math.round(r() * 1500 + 200), sellers: Math.round(r() * 1500 + 200) } },
+					base_token_price_quote_token: String(1 + (r() - 0.5) * 0.002),
+					quote_token_price_base_token: String(1 + (r() - 0.5) * 0.002)
+				},
+				// The coin is the quote token of each pool (USDC / USDT: a buy is of USDC).
+				relationships: { dex: { data: { id: `dex-${i}` } }, base_token: { data: { id: `tok-a${i}` } }, quote_token: { data: { id: `${network}_${address}` } }, ...(i === 2 ? { quote_tokens: { data: [{ id: 'tok-x' }] } } : {}) }
 			})),
 			included: [
 				...Array.from({ length: 4 }, (_, i) => ({ id: `dex-${i}`, type: 'dex', attributes: { name: dexes[(i + network.length) % dexes.length] } })),
-				...Array.from({ length: 4 }, (_, i) => ({ id: `tok-a${i}`, type: 'token', attributes: { coingecko_coin_id: 'sample' } })),
-				...Array.from({ length: 4 }, (_, i) => ({ id: `tok-b${i}`, type: 'token', attributes: { coingecko_coin_id: i === 3 ? null : 'sample' } }))
+				...Array.from({ length: 4 }, (_, i) => ({ id: `tok-a${i}`, type: 'token', attributes: { coingecko_coin_id: i === 3 ? null : i === 0 ? 'usd-coin' : 'sample' } })),
+				{ id: `${network}_${address}`, type: 'token', attributes: { coingecko_coin_id: 'sample' } }
 			]
 		};
+	},
+	tokenInfo: async (network: string, address: string) => {
+		const r = rng('tok' + network + address);
+		return { data: { attributes: { normalized_total_supply: String(Math.round((r() * 60 + 1) * 1e9)), price_usd: '1' } } };
+	},
+	tokenHolders: async (network: string, address: string) => {
+		const r = rng('hold' + network + address);
+		let h = Math.round(r() * 3e6 + 2e5);
+		return { data: { attributes: { token_holders_list: Array.from({ length: 30 }, (_, i) => [Date.now() - (30 - i) * 86400000, (h = Math.round(h * (1 + (r() - 0.4) * 0.004)))] as [number, number]) } } };
 	},
 	news: async (id: string): Promise<CG.CgNews[]> =>
 		Array.from({ length: 6 }, (_, i) => ({
