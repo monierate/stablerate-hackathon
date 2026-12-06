@@ -4,7 +4,7 @@
 	import Footer from '#lib/components/Footer.svelte';
 	import BottomNav from '#lib/components/BottomNav.svelte';
 	import StickyAd from '#lib/components/StickyAd.svelte';
-	import NotificationBar from '#lib/components/NotificationBar.svelte';
+	import NotificationBar, { SHOW_NOTIFICATION_BAR } from '#lib/components/NotificationBar.svelte';
 	import AdPreviewBar from '#lib/components/AdPreviewBar.svelte';
 	import { navigating } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
@@ -48,7 +48,7 @@
 <AdPreviewBar />
 <div class="sticky top-0 z-40" bind:clientHeight={pinH}>
 	<StickyAd />
-	<NotificationBar />
+	{#if SHOW_NOTIFICATION_BAR}<NotificationBar />{/if}
 </div>
 <Header locals={data.coverage.locals} local={data.local} ticker={data.ticker} exchanges={data.exchangeCount} />
 <div id="main">
