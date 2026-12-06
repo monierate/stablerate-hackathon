@@ -777,6 +777,25 @@ async function onchain(f: CoinFacts, id: string | null, detail: realCg.CgCoin | 
 	}).catch(() => null);
 }
 
+/**
+ * Refreshes every tracked coin's on-chain figures, so the daily copies are
+ * saved even on days nobody opens a coin's page. Run hourly by the Worker's
+ * cron (scripts/add-cron.js → /internal/onchain-refresh). Coins go one at a
+ * time to keep the run's outgoing requests well under the Worker's limit.
+ */
+export async function refreshOnchainAll() {
+	const markets = await cgMarkets();
+	const done: string[] = [];
+	for (const f of COINS) {
+		const m = matchMarket(markets, f);
+		const id = m?.id ?? f.coingeckoId;
+		if (!id) continue;
+		const detail = await cached(k(`cg:coin:${id}`), TTL.coinDetail, () => cg().coin(id)).catch(() => null);
+		if (await onchain(f, id, detail, m?.current_price ?? null)) done.push(f.symbol);
+	}
+	return done;
+}
+
 /** The coin's social accounts from CoinGecko, as links. */
 function socialLinks(detail: realCg.CgCoin | null): { kind: 'x' | 'telegram' | 'discord' | 'reddit' | 'github' | 'facebook'; url: string }[] {
 	const l = detail?.links;
