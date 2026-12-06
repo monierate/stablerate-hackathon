@@ -49,6 +49,8 @@ export const LISTING_PERKS = ['Listing announcements across channels', 'AI-optim
 export type ListingPlan = { id: string; tagline: string; price: string; features: [string, boolean][]; popular?: boolean };
 
 // [feature, included] — excluded features are shown struck through, as on Monierate's page.
+// Hidden from the List your platform page since 6 Dec 2026 (no plans section,
+// no Plan field in the form); kept here in case the plans come back.
 export const LISTING_PLANS: ListingPlan[] = [
 	{ id: 'RL0', tagline: 'List your rate only', price: '$200', features: [['Rate listing', true], ['Social announcements', true], ['No recurring fees', true], ['Blog post (1)', false], ['Product video (1)', false], ['Stablerate onboarding', false], ['30 days homepage banner', false]] },
 	{ id: 'RL1', tagline: 'One-time fee + add-ons', price: '$500', features: [['Rate listing', true], ['Blog post (1)', true], ['Product video (1)', true], ['Social announcements', true], ['No recurring fees', true], ['Stablerate onboarding', true], ['30 days homepage banner', false]] },
