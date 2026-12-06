@@ -32,12 +32,12 @@
 			<circle cx={knob[0]} cy={knob[1]} r="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="3" />
 		</svg>
 		<div class="absolute inset-x-0 bottom-1 text-center">
-			<p class="num stat leading-none  {size === 'lg' ? 'text-[48px] md:text-[56px]' : size === 'sm' ? 'text-[36px]' : 'text-[26px]'}">{score}</p>
+			<p class="num leading-none tracking-[-0.03em] {size === 'lg' ? 'text-[48px] md:text-[56px]' : size === 'sm' ? 'text-[36px]' : 'text-[26px]'}">{score}</p>
 			<p class="{size === 'xs' ? 'mt-1 text-[11px]' : 'mt-1.5'} {size === 'lg' ? 'text-sm md:text-[15px]' : size === 'sm' ? 'text-[13px]' : ''} {tone}">{mood}</p>
 		</div>
 	</div>
 	{#if size !== 'xs'}
-		<div class="num mt-1 flex justify-between text-[9px] text-muted" aria-hidden="true"><span>0 · Fear</span><span>Greed · 100</span></div>
+		<div class="num mt-1 flex justify-between font-mono text-[9px] tracking-[0.16em] text-muted uppercase" aria-hidden="true"><span>0 · Fear</span><span>Greed · 100</span></div>
 	{/if}
 	<div class="{size === 'xs' ? 'mt-3' : 'mt-4.5'} flex justify-center"><Watermark size={18} /></div>
 </div>

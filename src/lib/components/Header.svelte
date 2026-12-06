@@ -40,7 +40,7 @@
 		<a href="/" aria-label="Stablerate home" class="flex shrink-0 justify-self-start"><span class="flex md:hidden"><Logo size={27} text={19} /></span><span class="hidden md:flex"><Logo size={35} /></span></a>
 		<nav aria-label="Main" class="hidden gap-5 lg:flex xl:gap-7">
 			{#each nav as n (n.href)}
-				<a href={n.href} aria-current={active(n.href) ? 'page' : undefined} class="label inline-flex items-center gap-1.5 text-[13px]! whitespace-nowrap {active(n.href) ? 'text-cta' : 'hover:text-accent-fg'}">
+				<a href={n.href} aria-current={active(n.href) ? 'page' : undefined} class="label inline-flex items-center gap-1.5 whitespace-nowrap {active(n.href) ? 'text-cta' : 'hover:text-accent-fg'}">
 					{#if active(n.href)}<span class="h-1.25 w-1.25 rounded-full bg-cta"></span>{/if}{n.label}
 				</a>
 			{/each}

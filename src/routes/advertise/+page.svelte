@@ -52,7 +52,7 @@
 <Breadcrumbs items={[['Home', '/'], ['Advertise']]} />
 <main class="wrap flex flex-col gap-10 pt-2 md:gap-16 md:pt-4">
 	<div>
-		<h1 class="text-[length:clamp(34px,calc(20.854px_+_3.371vw),64px)] leading-[1.04] tracking-[-0.01em]">Reach people <span class="text-accent">deciding where to trade</span></h1>
+		<h1 class="text-[length:clamp(34px,calc(20.854px_+_3.371vw),64px)] leading-[1.04] tracking-[-0.03em]">Reach people <span class="text-accent">deciding where to trade</span></h1>
 		<p class="mt-4 max-w-115 text-sm leading-normal text-muted md:text-[15px]">Reach a highly engaged audience of finance and crypto enthusiasts in Nigeria and beyond, right when they are deciding where to trade.</p>
 	</div>
 
@@ -126,8 +126,8 @@
 						</div>
 					</div>
 					<div class="rounded-lg border border-line bg-surface-2 p-4" aria-live="polite">
-						<p class="label text-[10px]! text-muted">Estimated cost</p>
-						<p class="num stat mt-1.5 text-[28px]">{selected.length ? usd(estimate.total) : '—'}{#if estimate.perClick}<span class="text-sm text-muted"> + $0.20 / click</span>{/if}</p>
+						<p class="label text-[9px]! text-muted">Estimated cost</p>
+						<p class="num mt-1.5 text-[28px] tracking-[-0.02em]">{selected.length ? usd(estimate.total) : '—'}{#if estimate.perClick}<span class="text-sm text-muted"> + $0.20 / click</span>{/if}</p>
 						<p class="mt-1 text-xs text-muted">{Number(months) >= 3 ? 'Includes 30% off display banners for 3+ months. ' : ''}Final price is confirmed by our team.</p>
 					</div>
 					<FormField name="company" label="Company name" required placeholder="e.g. Acme Exchange" value={v.company} error={e.company} />

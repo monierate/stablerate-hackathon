@@ -201,7 +201,7 @@
 	<div class="flex flex-wrap items-end justify-between gap-6">
 		<div>
 			<p class="label mb-2.5 text-[10px]! text-muted md:mb-3.5 md:text-[11px]!"><span class="md:hidden">Stablerate index · daily, 00:00 UTC</span><span class="hidden md:inline">Stablerate index · updated daily at 00:00 UTC</span></p>
-			<h1 class="text-[length:clamp(34px,calc(24.36px_+_2.472vw),56px)] leading-[1.06] tracking-[-0.01em] md:leading-[1.04]">Crypto <span class="text-accent">Fear &amp; Greed</span> Index</h1>
+			<h1 class="text-[length:clamp(34px,calc(24.36px_+_2.472vw),56px)] leading-[1.06] tracking-[-0.03em] md:leading-[1.04]">Crypto <span class="text-accent">Fear &amp; Greed</span> Index</h1>
 		</div>
 		<p class="max-w-115 text-sm leading-normal text-muted md:text-[15px]">Stablerate’s daily score of crypto market mood, built from CoinGecko market data and Monierate local stablecoin rates.</p>
 	</div>
@@ -234,10 +234,10 @@
 				<div class="grid grid-cols-2 gap-2.5 md:gap-3">
 					{#each kpis as k (k.label)}
 						<div class="card fit-box p-3.5 md:p-5">
-							<div class="flex items-center justify-between gap-2"><p class="label text-[10px]! leading-[1.4] text-muted">{k.label}</p><span class="tag hidden md:inline">{k.src}</span></div>
-							<p class="num stat fit mt-2  [--fit-max:22px] md:mt-3 md:[--fit-max:32px]" style="--n: {k.value.length}">{k.value}</p>
+							<div class="flex items-center justify-between gap-2"><p class="label text-[9px]! leading-[1.4] text-muted">{k.label}</p><span class="tag hidden md:inline">{k.src}</span></div>
+							<p class="num fit mt-2 tracking-[-0.02em] [--fit-max:22px] md:mt-3 md:[--fit-max:32px]" style="--n: {k.value.length}">{k.value}</p>
 							<p class="mt-1 text-[11px] leading-[1.4] md:mt-1.5 md:text-xs {k.sub.startsWith('▲') ? 'text-up' : k.sub.startsWith('▼') ? 'text-down' : 'text-muted'}">{k.sub}</p>
-							<p class="label mt-2 text-[10px]! text-muted md:hidden">{k.src}</p>
+							<p class="label mt-2 text-[8px]! text-muted md:hidden">{k.src}</p>
 						</div>
 					{/each}
 				</div>
@@ -280,7 +280,7 @@
 			<Marked rows={(moods).length} top={36} class="hidden md:block">
 			<div class="overflow-x-auto">
 				<table class="num w-full min-w-225 text-sm">
-					<thead><tr class="label text-[10px]! text-muted"><th scope="col" class="px-6 py-2.5 text-left font-medium">Mood</th><th scope="col" class="px-3 py-2.5 text-left font-medium">Score</th><th scope="col" class="px-3 py-2.5 text-right font-medium">Days</th><th scope="col" class="px-3 py-2.5 text-right font-medium">Stablecoin dominance</th><th scope="col" class="px-3 py-2.5 text-right font-medium">Supply, next 30 days</th><th scope="col" class="px-3 py-2.5 text-right font-medium">USDT/{market} premium</th><th scope="col" class="px-6 py-2.5 text-right font-medium">USDT/{market} spread</th></tr></thead>
+					<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-6 py-2.5 text-left font-normal">Mood</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Score</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Days</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Stablecoin dominance</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Supply, next 30 days</th><th scope="col" class="px-3 py-2.5 text-right font-normal">USDT/{market} premium</th><th scope="col" class="px-6 py-2.5 text-right font-normal">USDT/{market} spread</th></tr></thead>
 					<tbody>
 						{#each moods as m (m.mood)}
 							<tr class="border-t border-line-soft hover:bg-surface-2">
@@ -318,7 +318,7 @@
 				<Marked rows={(marketRows).length} top={36} class="hidden md:block">
 				<div class="overflow-x-auto">
 					<table class="num w-full min-w-225 text-sm">
-						<thead><tr class="label text-[10px]! text-muted"><th scope="col" class="px-6 py-2.5 text-left font-medium">Market</th><th scope="col" class="w-60 px-3 py-2.5 text-left font-medium">Premium now</th><th scope="col" class="px-3 py-2.5 text-right font-medium">Before the {moodWord}</th><th scope="col" class="px-3 py-2.5 text-right font-medium">Change</th><th scope="col" class="px-6 py-2.5 text-right font-medium">Since {began}</th></tr></thead>
+						<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-6 py-2.5 text-left font-normal">Market</th><th scope="col" class="w-60 px-3 py-2.5 text-left font-normal">Premium now</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Before the {moodWord}</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Change</th><th scope="col" class="px-6 py-2.5 text-right font-normal">Since {began}</th></tr></thead>
 						<tbody>
 							{#each marketRows as m (m.local)}
 								<tr class="border-t border-line-soft {m.local === market ? 'bg-accent-soft' : 'hover:bg-surface-2'}">

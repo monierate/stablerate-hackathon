@@ -21,7 +21,7 @@
 <main class="wrap flex flex-col gap-12 pt-4 md:gap-20 md:pt-10">
 	<div class="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-2 lg:gap-16">
 		<section class="flex flex-col gap-6 lg:pt-6">
-			<h1 class="text-[length:clamp(34px,calc(24.36px_+_2.472vw),56px)] leading-[1.04] tracking-[-0.01em]">Get in front of people <span class="text-accent">ready to transact</span></h1>
+			<h1 class="text-[length:clamp(34px,calc(24.36px_+_2.472vw),56px)] leading-[1.04] tracking-[-0.03em]">Get in front of people <span class="text-accent">ready to transact</span></h1>
 			<p class="text-[15px] leading-relaxed text-muted md:text-[17px]">People come to Stablerate to decide where to buy, sell and swap. List your exchange, fintech or P2P platform and put your rates in front of them at the moment they're making a decision.</p>
 			<ul class="flex flex-col gap-3 text-[15px]">
 				{#each ['Reach high-intent users actively comparing rates and providers.', 'Feature your live rates across relevant currency pairs and markets.', 'We review every request and follow up personally to get you set up.'] as t (t)}

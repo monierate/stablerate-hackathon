@@ -64,7 +64,7 @@
 <section class="card px-4 py-5 md:p-7" aria-label="Converter">
 	<div class="flex flex-col gap-3 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px_minmax(0,1fr)] md:items-end">
 		<label class="flex flex-col gap-1.5">
-			<span class="label text-[10px]! text-muted">Amount</span>
+			<span class="label text-[9px]! text-muted">Amount</span>
 			<span class="field h-13! bg-bg!"><input bind:value={text} inputmode="decimal" aria-label="Amount" class="num text-lg!" /></span>
 		</label>
 		<Dropdown variant="tall" label="From" showLabel value={f} {groups} images={options.images} search searchPlaceholder="Search currency or coin" onpick={(c) => onpair(c, c === t ? f : t)} />
@@ -73,7 +73,7 @@
 	</div>
 	<div data-nosnippet class="mt-7 transition-opacity {loading ? 'opacity-40' : ''}" aria-busy={loading} aria-live="polite">
 		<p class="text-[13px] text-muted">{num(amount, Number.isInteger(amount) ? 0 : undefined)} {currencyLabel(f)} equals</p>
-		<p class="num stat mt-1.5 text-[length:clamp(40px,calc(32.989px_+_1.798vw),56px)] leading-[1.05]  break-words">
+		<p class="num mt-1.5 text-[length:clamp(40px,calc(32.989px_+_1.798vw),56px)] leading-[1.05] tracking-[-0.03em] break-words">
 			{#if isFiat(t)}{amountIn(result, t)}{:else}{result === null ? '—' : num(result, result >= 1 ? 2 : undefined)}{/if}
 			<span class="text-xl text-muted">{currencyLabel(t)}</span>
 		</p>
@@ -83,7 +83,7 @@
 			<p class="mt-2.5 text-[13px]">
 				{#if conv.source === 'exchanges'}Market rate · average of {count} exchange{count === 1 ? '' : 's'}{:else if conv.source === 'parallel'}Market rate · Monierate parallel market{:else}Mid-market rate · Monierate{/if}{#if time}{' '}at {time} UTC{/if}
 			</p>
-			<p class="num label mt-2 text-[10px]! text-muted">1 {currencyLabel(f)} = {amountIn(conv.rate, t)} · 1 {currencyLabel(t)} = {amountIn(1 / conv.rate, f)}</p>
+			<p class="num label mt-2 text-[10px]! tracking-[0.06em]! text-muted">1 {currencyLabel(f)} = {amountIn(conv.rate, t)} · 1 {currencyLabel(t)} = {amountIn(1 / conv.rate, f)}</p>
 		{/if}
 		<p class="mt-3.5 max-w-160 text-xs leading-[1.6] text-muted">
 			{#if conv.source === 'exchanges'}This is the average of what the exchanges we track are quoting right now. You will not get this exact rate: each platform sets its own price and may charge fees.{:else}This is Monierate's market rate{conv.source === 'parallel' ? ', using the parallel (street) rate where there is one' : ''}, converted through the US dollar. It's a guide: banks, exchanges and money transfer services set their own prices and fees.{/if}

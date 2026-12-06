@@ -177,15 +177,15 @@
 		{#if f.transparency}<div class="flex justify-between gap-3 border-t border-line-soft p-3"><span class="text-muted">Attestations</span><a href={f.transparency} target="_blank" rel="noopener nofollow" class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-accent-fg underline">View reports <Icon name="ext" size={11} /></a></div>{/if}
 	</div>
 	{#if d.chains.length}
-		<div><p class="label mb-2.5 text-[10px]! text-muted">Available on</p><div class="flex flex-wrap gap-1.5">{#each d.chains.slice(0, 12) as c (c)}<span class="tag">{c}</span>{/each}{#if d.chains.length > 12}<span class="tag">+{d.chains.length - 12}</span>{/if}</div></div>
+		<div><p class="label mb-2.5 text-[9px]! text-muted">Available on</p><div class="flex flex-wrap gap-1.5">{#each d.chains.slice(0, 12) as c (c)}<span class="tag">{c}</span>{/each}{#if d.chains.length > 12}<span class="tag">+{d.chains.length - 12}</span>{/if}</div></div>
 	{/if}
 	{#if d.socials.length}
-		<div><p class="label mb-2.5 text-[10px]! text-muted">Follow {f.display}</p><div class="flex flex-wrap gap-1.5">{#each d.socials as s (s.url)}<a href={s.url} target="_blank" rel="noopener nofollow" class="btn btn-sm w-9! px-0! text-muted hover:text-fg" aria-label="{f.display} on {SOCIAL[s.kind]}" title={SOCIAL[s.kind]}><SocialIcon kind={s.kind} size={15} /></a>{/each}</div></div>
+		<div><p class="label mb-2.5 text-[9px]! text-muted">Follow {f.display}</p><div class="flex flex-wrap gap-1.5">{#each d.socials as s (s.url)}<a href={s.url} target="_blank" rel="noopener nofollow" class="btn btn-sm w-9! px-0! text-muted hover:text-fg" aria-label="{f.display} on {SOCIAL[s.kind]}" title={SOCIAL[s.kind]}><SocialIcon kind={s.kind} size={15} /></a>{/each}</div></div>
 	{/if}
 	{#if d.homepage || d.coingeckoUrl}
 		<div class="grid gap-2 {d.homepage && d.coingeckoUrl ? 'grid-cols-2' : ''}">
-			{#if d.homepage}<a href={d.homepage} target="_blank" rel="noopener nofollow" class="btn text-xs! normal-case! tracking-normal!">Official website <Icon name="ext" size={12} /></a>{/if}
-			{#if d.coingeckoUrl}<a href={d.coingeckoUrl} target="_blank" rel="noopener nofollow" class="btn text-xs! normal-case! tracking-normal!">CoinGecko <Icon name="ext" size={12} /></a>{/if}
+			{#if d.homepage}<a href={d.homepage} target="_blank" rel="noopener nofollow" class="btn font-sans text-xs! normal-case! tracking-normal!">Official website <Icon name="ext" size={12} /></a>{/if}
+			{#if d.coingeckoUrl}<a href={d.coingeckoUrl} target="_blank" rel="noopener nofollow" class="btn font-sans text-xs! normal-case! tracking-normal!">CoinGecko <Icon name="ext" size={12} /></a>{/if}
 		</div>
 	{/if}
 </section>
@@ -198,8 +198,8 @@
 			<span class="md:hidden"><CoinIcon src={d.image} symbol={f.display} size={40} /></span><span class="hidden md:block"><CoinIcon src={d.image} symbol={f.display} size={64} /></span>
 			<div>
 				<div class="flex flex-wrap items-center gap-2.5">
-					<h1 class="text-[length:clamp(30px,calc(22.112px_+_2.022vw),48px)] leading-[1.05] tracking-[-0.01em]">{nameHead} <span class="text-accent">{nameTail}</span></h1>
-					<span class="label text-[10px]! text-muted md:text-xs!">{f.display}</span>
+					<h1 class="text-[length:clamp(30px,calc(22.112px_+_2.022vw),48px)] leading-[1.05] tracking-[-0.03em]">{nameHead} <span class="text-accent">{nameTail}</span></h1>
+					<span class="label text-[9px]! tracking-[0.12em]! text-muted md:text-xs! md:tracking-[0.16em]!">{f.display}</span>
 				</div>
 				<div class="mt-2.5 flex flex-wrap gap-1.5">
 					{#if f.peg}<span class="tag">{f.peg} peg</span>{/if}
@@ -211,7 +211,7 @@
 		</div>
 		{#if d.board}
 			<div class="flex gap-2">
-				<a href="/converter/1-{f.symbol.toLowerCase()}-to-{data.local.toLowerCase()}" class="btn text-[13px]! normal-case! tracking-normal!">Convert {f.display}</a>
+				<a href="/converter/1-{f.symbol.toLowerCase()}-to-{data.local.toLowerCase()}" class="btn font-sans text-[13px]! normal-case! tracking-normal!">Convert {f.display}</a>
 				<a href={marketPath(f.symbol, data.local)} class="btn btn-cta">{f.display} market <Icon name="arrow" size={12} /></a>
 			</div>
 		{/if}
@@ -220,8 +220,8 @@
 	<section class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" aria-label="Key figures" data-nosnippet>
 		{#each [['Price', d.price !== null ? usd(d.price, dec(d.price)) : '—', d.pegValue && d.deviation !== null ? `${pct(d.deviation)} from ${usd(d.pegValue, pegDec(d.pegValue))}` : 'CoinGecko', ''], ['Peg health', d.pegValue ? (onPeg ? 'On peg' : 'Off peg') : '—', d.pegValue ? (offDays === 0 ? (intraday ? `Within ±0.5% over ${span}` : `Within ±0.5% for ${rangeDays} days`) : intraday ? `Off by 0.5%+ at times in ${span}` : `Off by 0.5%+ on ${offDays} of ${rangeDays} days`) : 'No fixed USD target', d.pegValue ? (onPeg && offDays === 0 ? 'text-up' : 'text-down') : ''], ['Market cap', compact(d.marketCap), 'CoinGecko', ''], ['Circulating supply', compact(d.supply, ''), 'Across all chains', ''], ['Local markets', `${d.markets.length} ${d.markets.length === 1 ? 'country' : 'countries'}`, 'Quoted for local currency', ''], ['Exchanges', String(d.exchangesWorldwide || '—'), `Quoting ${f.display} worldwide`, '']] as [label, value, sub, tone] (label)}
 			<div class="card p-4">
-				<p class="label text-[10px]! text-muted">{label}</p>
-				<p class="num stat mt-2.5 text-[length:clamp(20px,calc(18.247px_+_0.449vw),24px)]">{value}</p>
+				<p class="label text-[9px]! text-muted">{label}</p>
+				<p class="num mt-2.5 text-[length:clamp(20px,calc(18.247px_+_0.449vw),24px)] tracking-[-0.02em]">{value}</p>
 				<p class="mt-1 text-[11px] {tone || 'text-muted'}">{sub}</p>
 			</div>
 		{/each}
@@ -279,7 +279,7 @@
 				<Marked rows={(d.peers).length} top={36}>
 				<div class="overflow-x-auto">
 					<table class="num w-full text-sm md:min-w-130">
-						<thead><tr class="label text-[10px]! text-muted"><th scope="col" class="px-4 py-2.5 text-left font-medium md:px-6">Coin</th><th scope="col" class="px-3 py-2.5 text-right font-medium">Price</th><th scope="col" class="px-3 py-2.5 text-right font-medium">From peg</th><th scope="col" class="px-3 py-2.5 text-right font-medium">{data.local} spread</th><th scope="col" class="hidden px-4 py-2.5 text-right font-medium md:table-cell md:px-6">Exchanges</th></tr></thead>
+						<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Coin</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Price</th><th scope="col" class="px-3 py-2.5 text-right font-normal">From peg</th><th scope="col" class="px-3 py-2.5 text-right font-normal">{data.local} spread</th><th scope="col" class="hidden px-4 py-2.5 text-right font-normal md:table-cell md:px-6">Exchanges</th></tr></thead>
 						<tbody>
 							{#each d.peers as c (c.symbol)}
 								<tr class="border-t border-line-soft {c.symbol === f.symbol ? 'bg-accent-soft' : 'hover:bg-surface-2'}">
@@ -319,7 +319,7 @@
 			<Marked rows={(d.dexPools).length} top={36} class="hidden md:block">
 			<div class="overflow-x-auto">
 				<table class="num w-full text-sm">
-					<thead><tr class="label text-[10px]! text-muted"><th scope="col" class="w-10 px-4 py-2.5 text-left font-medium md:px-6">#</th><th scope="col" class="px-3 py-2.5 text-left font-medium">DEX</th><th scope="col" class="px-3 py-2.5 text-left font-medium">Pool</th><th scope="col" class="px-3 py-2.5 text-left font-medium">Chain</th><th scope="col" class="px-3 py-2.5 text-right font-medium">Liquidity</th><th scope="col" class="px-3 py-2.5 text-right font-medium">24h volume</th><th scope="col" class="px-4 py-2.5 font-medium md:px-6"><span class="sr-only">Link</span></th></tr></thead>
+					<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="w-10 px-4 py-2.5 text-left font-normal md:px-6">#</th><th scope="col" class="px-3 py-2.5 text-left font-normal">DEX</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Pool</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Chain</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Liquidity</th><th scope="col" class="px-3 py-2.5 text-right font-normal">24h volume</th><th scope="col" class="px-4 py-2.5 font-normal md:px-6"><span class="sr-only">Link</span></th></tr></thead>
 					<tbody>
 						{#each d.dexPools as p, i (p.url)}
 							<tr class="border-t border-line-soft hover:bg-surface-2">
@@ -347,8 +347,8 @@
 			{/snippet}
 			{#snippet stat(label: string, value: string, tone: string, toneCls: string, sub: string, bar: number | null | undefined, cls: string)}
 				<div class="flex min-w-0 flex-col gap-2 px-4 py-3.5 md:px-6 md:py-4.5 {cls}">
-					<p class="label text-[10px]! text-muted">{label}</p>
-					<p class="num stat flex flex-wrap items-baseline gap-2.5 text-xl  md:text-2xl">{value}{#if tone}<span class="text-xs tracking-normal {toneCls}">{tone}</span>{/if}</p>
+					<p class="label text-[9px]! text-muted">{label}</p>
+					<p class="num flex flex-wrap items-baseline gap-2.5 text-xl tracking-[-0.02em] md:text-2xl">{value}{#if tone}<span class="text-xs tracking-normal {toneCls}">{tone}</span>{/if}</p>
 					{#if bar !== undefined}{@render split(bar, 'h-1.5')}{/if}
 					<p class="text-[11px] text-muted">{sub}</p>
 				</div>
@@ -407,7 +407,7 @@
 					<Marked rows={oc.pools.length} top={36} class="hidden md:block">
 						<div class="overflow-x-auto">
 							<table class="num w-full min-w-190 text-sm">
-								<thead><tr class="label text-[10px]! text-muted"><th scope="col" class="px-4 py-2.5 text-left font-medium md:px-6">Pool</th><th scope="col" class="px-3 py-2.5 text-right font-medium">{f.display} bought</th><th scope="col" class="px-3 py-2.5 text-right font-medium">{f.display} sold</th><th scope="col" class="px-3 py-2.5 text-left font-medium">Buy share</th><th scope="col" class="px-3 py-2.5 text-right font-medium">Price in pool</th><th scope="col" class="px-4 py-2.5 text-right font-medium md:px-6">vs 1:1</th></tr></thead>
+								<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Pool</th><th scope="col" class="px-3 py-2.5 text-right font-normal">{f.display} bought</th><th scope="col" class="px-3 py-2.5 text-right font-normal">{f.display} sold</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Buy share</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Price in pool</th><th scope="col" class="px-4 py-2.5 text-right font-normal md:px-6">vs 1:1</th></tr></thead>
 								<tbody>
 									{#each oc.pools as p (p.url)}
 										{@const share = p.bought + p.sold ? (p.bought / (p.bought + p.sold)) * 100 : null}
@@ -442,7 +442,7 @@
 					{#each markets as m (m.local)}
 						{@const bb = d.bests[m.local]}
 						<li class="border-t border-line-soft"><a href="/{f.symbol}-{m.local}" class="num flex items-center justify-between gap-3 px-4 py-3">
-							<span class="min-w-0"><span class="block truncate text-sm">{currencyMeta(m.local).country} <span class="label text-[10px]! text-muted">{m.local}</span></span><span class="text-[11px] text-muted">{bb?.exchanges ?? '—'} exchanges · premium {pct(m.premium)}</span></span>
+							<span class="min-w-0"><span class="block truncate text-sm">{currencyMeta(m.local).country} <span class="label text-[9px]! text-muted">{m.local}</span></span><span class="text-[11px] text-muted">{bb?.exchanges ?? '—'} exchanges · premium {pct(m.premium)}</span></span>
 							<span class="text-right"><span class="block text-sm">{money(bb?.bestBuy, m.local)}</span><span class="text-[11px] text-muted">sell {money(bb?.bestSell, m.local)}</span></span>
 						</a></li>
 					{/each}
@@ -451,7 +451,7 @@
 				<Marked rows={(markets).length} top={36} class="mt-3 hidden md:block">
 				<div class="overflow-x-auto">
 					<table class="num w-full min-w-240 text-sm">
-						<thead><tr class="label text-[10px]! text-muted"><th scope="col" class="px-4 py-2.5 text-left font-medium md:px-6">Country</th><th scope="col" class="px-3 py-2.5 text-left font-medium">Region</th><th scope="col" class="px-3 py-2.5 text-right font-medium">Best buy</th><th scope="col" class="px-3 py-2.5 text-right font-medium">Best sell</th><th scope="col" class="w-50 px-3 py-2.5 text-left font-medium">Premium vs official</th><th scope="col" class="px-3 py-2.5 text-right font-medium">Exchanges</th><th scope="col" class="px-4 py-2.5 font-medium md:px-6"><span class="sr-only">Action</span></th></tr></thead>
+						<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Country</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Region</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Best buy</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Best sell</th><th scope="col" class="w-50 px-3 py-2.5 text-left font-normal">Premium vs official</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Exchanges</th><th scope="col" class="px-4 py-2.5 font-normal md:px-6"><span class="sr-only">Action</span></th></tr></thead>
 						<tbody>
 							{#each markets as m (m.local)}
 								{@const bb = d.bests[m.local]}
@@ -481,7 +481,7 @@
 	{#if d.news.length}
 		<section aria-labelledby="nw-h" class="flex flex-col gap-4">
 			<div class="flex items-end justify-between gap-3">
-				<h2 id="nw-h" class="text-[length:clamp(20px,calc(18.247px_+_0.449vw),24px)] tracking-[-0.019em]">Latest <span class="text-accent">{f.display}</span> news</h2>
+				<h2 id="nw-h" class="text-[length:clamp(20px,calc(18.247px_+_0.449vw),24px)] tracking-[-0.01em]">Latest <span class="text-accent">{f.display}</span> news</h2>
 				{#if d.coingeckoUrl}<a href="{d.coingeckoUrl}#news" target="_blank" rel="noopener nofollow" class="text-[13px] text-accent-fg underline">More on CoinGecko</a>{/if}
 			</div>
 			<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -500,7 +500,7 @@
 	{/if}
 
 	<section class="card px-4 py-2 md:px-6" aria-labelledby="faq-h">
-		<h2 id="faq-h" class="py-4 text-[length:clamp(20px,calc(18.247px_+_0.449vw),24px)] tracking-[-0.019em]">Frequently asked questions</h2>
+		<h2 id="faq-h" class="py-4 text-[length:clamp(20px,calc(18.247px_+_0.449vw),24px)] tracking-[-0.01em]">Frequently asked questions</h2>
 		{#each faq as q, i (q.q)}
 			<div class="border-t border-line-soft">
 				<button type="button" aria-expanded={open === i} class="flex min-h-13 w-full items-center justify-between gap-3 py-3 text-left text-[15px]" onclick={() => (open = open === i ? -1 : i)}>{q.q}<span aria-hidden="true" class="text-lg text-muted">{open === i ? '−' : '+'}</span></button>
