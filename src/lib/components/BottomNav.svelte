@@ -5,6 +5,7 @@
 	import { tick } from 'svelte';
 	import Icon from './Icon.svelte';
 	import SponsoredLink from './SponsoredLink.svelte';
+	import { SHOW_ADVERTISE_PAGE } from '#lib/ads.ts';
 
 	const tabs = [
 		{ href: '/', label: 'Rates', icon: 'list-details' },
@@ -16,7 +17,7 @@
 		{ href: '/blog', label: 'Blog', icon: 'news' },
 		{ href: '/api', label: 'API', icon: 'code' },
 		{ href: '/list-your-platform', label: 'List your platform', icon: 'plus' },
-		{ href: '/advertise', label: 'Advertise', icon: 'speakerphone' }
+		...(SHOW_ADVERTISE_PAGE ? [{ href: '/advertise', label: 'Advertise', icon: 'speakerphone' }] : [])
 	];
 
 	const path = $derived(page.url.pathname);

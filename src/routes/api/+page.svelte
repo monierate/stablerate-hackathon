@@ -62,8 +62,7 @@
 <main class="wrap flex flex-col gap-8 pt-2 md:gap-12 md:pt-4">
 	<div class="flex flex-wrap items-end justify-between gap-6">
 		<div>
-			<p class="label text-[10px]! text-muted md:text-[11px]!">API · Data providers</p>
-			<h1 class="mt-3 max-w-4xl text-[34px] leading-[1.06] tracking-[-0.03em] md:text-[64px] md:leading-[1.02]">The data behind <span class="text-accent">Stablerate</span>,<br class="hidden md:inline" /> for your app</h1>
+			<h1 class="max-w-4xl text-[34px] leading-[1.06] tracking-[-0.03em] md:text-[64px] md:leading-[1.02]">The data behind <span class="text-accent">Stablerate</span>,<br class="hidden md:inline" /> for your app</h1>
 		</div>
 		<p class="max-w-md text-sm leading-relaxed text-muted md:text-[15px]">Stablerate runs on two data providers. Sign up with them to use the same rates and market data in your own product.</p>
 	</div>

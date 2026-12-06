@@ -28,7 +28,6 @@
 <main class="wrap flex flex-col gap-8 pt-8 md:gap-12 md:pt-12">
 	<div class="flex flex-wrap items-end justify-between gap-6">
 		<div>
-			<p class="label mb-3 text-[10px]! text-muted md:mb-3.5 md:text-[11px]!">Journal</p>
 			<h1 class="text-4xl leading-[1.05] tracking-[-0.03em] md:text-[64px] md:leading-[1.02]">The <span class="text-accent">Stablerate</span> journal</h1>
 		</div>
 		<p class="max-w-95 text-sm leading-normal text-muted md:text-[15px]">News, research and guides on stablecoin prices in local markets.</p>
