@@ -15,7 +15,7 @@
 	const e = $derived((form && 'errors' in form ? form.errors : {}) as Record<string, string>);
 </script>
 
-<Seo title="List your exchange's stablecoin rates · Stablerate" description="List your exchange, fintech or P2P platform's rates on Stablerate and Monierate, in front of people comparing stablecoin prices." canonical={canonical('/list-your-platform')} />
+<Seo title="List your exchange's stablecoin rates · Stablerate" description="List your exchange, fintech or P2P platform's rates on Stablerate, in front of people comparing stablecoin prices." canonical={canonical('/list-your-platform')} />
 
 <Breadcrumbs items={[['Home', '/'], ['List your platform']]} />
 <main class="wrap flex flex-col gap-12 pt-4 md:gap-20 md:pt-10">
@@ -23,7 +23,7 @@
 		<section class="flex flex-col gap-6 lg:pt-6">
 			<p class="label text-[11px]! text-accent-fg">List your platform</p>
 			<h1 class="text-[34px] leading-[1.04] tracking-[-0.03em] md:text-[56px]">Get in front of people <span class="text-accent">ready to transact</span></h1>
-			<p class="text-[15px] leading-relaxed text-muted md:text-[17px]">People come to Stablerate and Monierate to decide where to buy, sell and swap. List your exchange, fintech or P2P platform and put your rates in front of them at the moment they're making a decision.</p>
+			<p class="text-[15px] leading-relaxed text-muted md:text-[17px]">People come to Stablerate to decide where to buy, sell and swap. List your exchange, fintech or P2P platform and put your rates in front of them at the moment they're making a decision.</p>
 			<ul class="flex flex-col gap-3 text-[15px]">
 				{#each ['Reach high-intent users actively comparing rates and providers.', 'Feature your live rates across relevant currency pairs and markets.', 'We review every request and follow up personally to get you set up.'] as t (t)}
 					<li class="flex gap-3"><span class="mt-0.5 text-accent-fg"><Icon name="check" size={16} /></span>{t}</li>

@@ -111,7 +111,6 @@
 	<!-- Hero -->
 	<section class="flex flex-col gap-5 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-8">
 		<div class="max-w-220">
-			<p class="label mb-3.5 text-[10px]! text-muted md:mb-5 md:text-[11px]!">Live · Updated every 2 min<span class="hidden md:inline">{' · '}{meta.country}</span></p>
 			<h1 class="text-[34px] leading-[1.08] tracking-[-0.03em] md:text-[64px] md:leading-[1.06]">
 				Today's <span class="text-accent">{coinWord}</span> to <span class="text-accent">{localWord}</span> rates on exchanges
 			</h1>

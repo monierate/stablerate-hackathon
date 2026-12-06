@@ -6,7 +6,7 @@
 	import SponsoredLink from './SponsoredLink.svelte';
 
 	const product: [string, string][] = [['/', "Today's rates"], ['/converter', 'Converter'], ['/markets', 'Markets'], ['/fear-and-greed', 'Fear & Greed'], ['/stablecoins', 'Stablecoins']];
-	const company: [string, string][] = [['/blog', 'Blog'], ['/api', 'API'], ['/advertise', 'Advertise'], ['/list-your-platform', 'List your platform'], ['https://pro.monierate.com', 'Monierate Pro']];
+	const company: [string, string][] = [['/blog', 'Blog'], ['/api', 'API'], ['/advertise', 'Advertise'], ['/list-your-platform', 'List your platform']];
 	// Mobile grid order, as on the mobile boards (left column, right column).
 	const mobile = Array.from({ length: Math.max(product.length, company.length) }, (_, i) => [product[i], company[i]]).flat().filter((l): l is [string, string] => !!l);
 	const home = $derived(page.url.pathname === '/' || /^\/[A-Za-z0-9]{2,10}-[A-Za-z]{3}$/.test(page.url.pathname));
