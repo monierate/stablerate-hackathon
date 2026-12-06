@@ -624,6 +624,159 @@ async function dexPools(detail: realCg.CgCoin | null): Promise<DexPool[]> {
 		.slice(0, 5);
 }
 
+// ---------- Supply and demand on-chain (docs/stablecoin-onchain.md) ----------
+
+export interface OnchainPool {
+	pair: string;
+	dex: string;
+	network: string;
+	/** Trades that bought or sold the coin in 24 hours, counted from the coin's side. */
+	bought: number;
+	sold: number;
+	/** 1 coin in the other stablecoin, for pools against a stablecoin with the same peg. */
+	price: number | null;
+	peer: string | null;
+	url: string;
+}
+
+export interface Onchain {
+	bought: number;
+	sold: number;
+	buyers: number | null;
+	sellers: number | null;
+	pools: OnchainPool[];
+	chains: { network: string; usd: number; change30: number | null }[];
+	chainsTotal: number;
+	supply30: number | null;
+	supply7: number | null;
+	created30: number | null;
+	holders: { count: number; change30: number | null; chains: number } | null;
+	history: { date: string; share: number }[];
+	since: string | null;
+}
+
+/**
+ * Buying and selling of a coin on DEXes over 24 hours (top pools on each of its
+ * main chains), its supply per chain and 30-day change, and holders. Pool trade
+ * counts are of each pool's base token, so they're flipped where the coin is
+ * the quote token; pools of three or more tokens are left out (their counts
+ * aren't from the coin's side). Today's totals are saved daily so the page can
+ * show history CoinGecko doesn't keep.
+ */
+async function onchain(f: CoinFacts, id: string | null, detail: realCg.CgCoin | null, price: number | null): Promise<Onchain | null> {
+	const platforms = detail?.detail_platforms ?? {};
+	const chains = DEX_NETWORKS.filter(([p]) => platforms[p]?.contract_address);
+	if (!chains.length) return null;
+	return cached(k(`oc:${f.symbol}:v1`), TTL.pools, async () => {
+		const peg = f.peg;
+		const peers = new Map(COINS.filter((c) => c.coingeckoId && c.peg && c.peg === peg && c.symbol !== f.symbol).map((c) => [c.coingeckoId!, c.display]));
+		const paid = usingSample() || realCg.paidPlan();
+		const perChain = await Promise.all(
+			chains.map(async ([p, network, name]) => {
+				const address = platforms[p].contract_address!;
+				const [pools, info, holders] = await Promise.all([
+					cached(k(`cg:pools:${network}:${address}`), TTL.pools, () => cg().tokenPools(network, address)).catch(() => null),
+					cached(k(`cg:tok:${network}:${address}`), TTL.pegHistory, () => cg().tokenInfo(network, address)).catch(() => null),
+					paid ? cached(k(`cg:holders:${network}:${address}`), TTL.pegHistory, () => cg().tokenHolders(network, address)).catch(() => null) : null
+				]);
+				return { network, name, address, pools, info, holders };
+			})
+		);
+
+		let bought = 0, sold = 0, buyers = 0, sellers = 0, wallets = false;
+		const pools: (OnchainPool & { volume: number })[] = [];
+		for (const c of perChain) {
+			if (!c.pools) continue;
+			const inc = c.pools.included ?? [];
+			const dexName = new Map(inc.filter((i) => i.type === 'dex').map((i) => [i.id, i.attributes.name ?? i.id]));
+			const token = new Map(inc.filter((i) => i.type === 'token').map((i) => [i.id, i.attributes]));
+			const mine = `${c.network}_${c.address}`.toLowerCase();
+			for (const pool of c.pools.data) {
+				const a = pool.attributes, r = pool.relationships;
+				const base = r?.base_token?.data?.id ?? '', quote = r?.quote_token?.data?.id ?? '';
+				if (r?.quote_tokens?.data?.length) continue;
+				// Same rule as the DEX pools table: both tokens listed on CoinGecko.
+				if (!token.get(base)?.coingecko_coin_id || !token.get(quote)?.coingecko_coin_id) continue;
+				const isBase = base.toLowerCase() === mine, isQuote = quote.toLowerCase() === mine;
+				if (!isBase && !isQuote) continue;
+				const tx = a.transactions?.h24 ?? {};
+				const b = Number((isBase ? tx.buys : tx.sells) ?? 0), s = Number((isBase ? tx.sells : tx.buys) ?? 0);
+				const by = isBase ? tx.buyers : tx.sellers, sl = isBase ? tx.sellers : tx.buyers;
+				bought += b;
+				sold += s;
+				if (by != null && sl != null) {
+					buyers += Number(by);
+					sellers += Number(sl);
+					wallets = true;
+				}
+				const other = token.get(isBase ? quote : base);
+				const peer = other?.coingecko_coin_id ? peers.get(other.coingecko_coin_id) ?? null : null;
+				const px = Number(isBase ? a.base_token_price_quote_token : a.quote_token_price_base_token);
+				pools.push({
+					pair: a.name,
+					dex: dexName.get(r?.dex?.data?.id ?? '') ?? r?.dex?.data?.id ?? 'DEX',
+					network: c.name,
+					bought: b,
+					sold: s,
+					price: peer && px > 0 ? px : null,
+					peer,
+					url: `https://www.geckoterminal.com/${c.network}/pools/${a.address}`,
+					volume: Number(a.volume_usd?.h24 ?? 0)
+				});
+			}
+		}
+		if (!bought && !sold) return null;
+
+		// Supply per chain in US dollars, today and (from our saved copies) 30 days ago.
+		const day = today();
+		const supplies = perChain
+			.map((c) => ({ c, tokens: Number(c.info?.data?.attributes?.normalized_total_supply) }))
+			.filter((x) => x.tokens > 0);
+		const chainRows = await Promise.all(
+			supplies.map(async ({ c, tokens }) => {
+				const series = k(`oc:${f.symbol}:${c.network}`);
+				later(candlesPut(series, [{ date: day, open: tokens, high: tokens, low: tokens, close: tokens }]));
+				const old = (await candlesGet(series, daysAgo(35), daysAgo(28)).catch(() => []))[0];
+				return { network: c.name, usd: tokens * (price ?? 1), change30: old?.close ? (tokens / old.close - 1) * 100 : null };
+			})
+		);
+		chainRows.sort((a, b) => b.usd - a.usd);
+
+		// Total supply change from CoinGecko's daily market cap and price.
+		const chart = id ? await cached(k(`cg:chart:${id}:30`), TTL.pegHistory, () => cg().marketChart(id, 30)).catch(() => null) : null;
+		const supply = (chart?.market_caps ?? []).map(([t, cap], i) => [t, cap / (chart!.prices[i]?.[1] || NaN)] as [number, number]).filter(([, v]) => v > 0);
+		const last = supply.at(-1), first = supply[0];
+		const week = supply.findLast(([t]) => t <= (last?.[0] ?? 0) - 7 * 86400000);
+
+		// Holders: the sum over chains, now and 30 days back (a wallet on two chains counts twice).
+		const lists = perChain.map((c) => c.holders?.data?.attributes?.token_holders_list ?? []).filter((l) => l.length > 1);
+		const holders = lists.length
+			? { count: lists.reduce((s, l) => s + Number(l.at(-1)![1]), 0), change30: (() => { const a = lists.reduce((s, l) => s + Number(l[0][1]), 0); const b = lists.reduce((s, l) => s + Number(l.at(-1)![1]), 0); return a ? (b / a - 1) * 100 : null; })(), chains: lists.length }
+			: null;
+
+		// Save today's trade counts (the last save of the day stands), then read the history.
+		const flow = k(`oc:${f.symbol}`);
+		await candlesPut(flow, [{ date: day, open: bought, high: sold, low: wallets ? buyers : 0, close: wallets ? sellers : 0 }]).catch(() => {});
+		const saved = await candlesGet(flow, daysAgo(90), day).catch(() => [] as Candle[]);
+
+		return {
+			bought,
+			sold,
+			buyers: wallets ? buyers : null,
+			sellers: wallets ? sellers : null,
+			pools: pools.sort((a, b) => b.volume - a.volume).slice(0, 5).map(({ volume: _, ...p }) => p),
+			chains: chainRows,
+			chainsTotal: chainRows.reduce((s, c) => s + c.usd, 0),
+			supply30: last && first ? (last[1] / first[1] - 1) * 100 : null,
+			supply7: last && week ? (last[1] / week[1] - 1) * 100 : null,
+			created30: last && first ? (last[1] - first[1]) * (price ?? 1) : null,
+			holders,
+			history: saved.filter((c) => c.open + c.high > 0).map((c) => ({ date: c.date, share: (c.open / (c.open + c.high)) * 100 })),
+			since: saved[0]?.date ?? null
+		};
+	}).catch(() => null);
+}
+
 /** The coin's social accounts from CoinGecko, as links. */
 function socialLinks(detail: realCg.CgCoin | null): { kind: 'x' | 'telegram' | 'discord' | 'reddit' | 'github' | 'facebook'; url: string }[] {
 	const l = detail?.links;
@@ -762,6 +915,7 @@ export async function stablecoinDetail(symbol: string, local: string, days: numb
 		news: news.filter((n) => n.title && n.url).slice(0, 6).map((n) => ({ title: n.title, url: n.url, image: n.image || null, source: n.source_name, date: n.posted_at })),
 		altBest: quotedHere ? [] : await bestVia(f.symbol),
 		dexPools: await dexPools(detail),
+		onchain: await onchain(f, id, detail, m?.current_price ?? null),
 		...series,
 		markets: (cov.localsByCoin[f.symbol] ?? []).length ? await acrossMarkets(f.symbol) : [],
 		board: quotedHere ? await board(f.symbol, local) : null,

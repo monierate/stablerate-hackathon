@@ -150,6 +150,12 @@
 		{ q: `What backs ${f.display}?`, a: f.reserves ? `${f.issuer ?? 'The issuer'} reports ${f.reserves.charAt(0).toLowerCase() + f.reserves.slice(1)}. Read the issuer's own reports for the latest figures.` : `Read the issuer's own disclosures for what backs ${f.display}.` },
 		{ q: `Why is ${f.display} more expensive in ${meta.name.split(' ').pop()} than the ${d.board?.reference.short ?? 'official'} rate?`, a: `The ${d.board?.reference.label.replace(/^O/, 'o').replace(/^M/, 'm') ?? 'official rate'} is a reference for the dollar. ${f.display} prices reflect what traders actually pay, which rises when dollars are hard to get locally.` }
 	]);
+	// Supply and demand on-chain: shown only when DEX trades were counted.
+	const oc = $derived(d.onchain && d.onchain.bought + d.onchain.sold > 0 ? d.onchain : null);
+	const buyShare = $derived(oc ? (oc.bought / (oc.bought + oc.sold)) * 100 : 0);
+	const walletShare = $derived(oc?.buyers != null && oc.sellers != null && oc.buyers + oc.sellers > 0 ? (oc.buyers / (oc.buyers + oc.sellers)) * 100 : null);
+	const mood = $derived(buyShare >= 52 ? { label: 'More buying', cls: 'text-(--chart-buy)' } : buyShare <= 48 ? { label: 'More selling', cls: 'text-(--chart-sell)' } : { label: 'Balanced', cls: 'text-muted' });
+
 	let open = $state(0);
 	const SOCIAL = { x: 'X', telegram: 'Telegram', discord: 'Discord', reddit: 'Reddit', github: 'GitHub', facebook: 'Facebook' } as const;
 </script>
@@ -330,6 +336,97 @@
 				</table>
 			</div>
 			</Marked>
+		</section>
+	{/if}
+
+	{#if oc}
+		<!-- Supply and demand on-chain (CoinGecko onchain data; method in docs/stablecoin-onchain.md) -->
+		<section class="card overflow-hidden" aria-labelledby="oc-h" data-nosnippet>
+			{#snippet split(share: number | null, h: string)}
+				<span class="flex {h} gap-0.5 overflow-hidden rounded-full">{#if share !== null}<span class="bg-(--chart-buy)" style="width: {share}%"></span><span class="flex-1 bg-(--chart-sell)"></span>{:else}<span class="flex-1 bg-(--chart-grid)"></span>{/if}</span>
+			{/snippet}
+			{#snippet stat(label: string, value: string, tone: string, toneCls: string, sub: string, bar: number | null | undefined, cls: string)}
+				<div class="flex min-w-0 flex-col gap-2 px-4 py-3.5 md:px-6 md:py-4.5 {cls}">
+					<p class="label text-[9px]! text-muted">{label}</p>
+					<p class="num flex flex-wrap items-baseline gap-2.5 text-xl tracking-[-0.02em] md:text-2xl">{value}{#if tone}<span class="text-xs tracking-normal {toneCls}">{tone}</span>{/if}</p>
+					{#if bar !== undefined}{@render split(bar, 'h-1.5')}{/if}
+					<p class="text-[11px] text-muted">{sub}</p>
+				</div>
+			{/snippet}
+			<div class="px-4 py-4.5 md:px-6">
+				<h2 id="oc-h" class="text-lg md:text-xl">{f.display} supply and demand on-chain</h2>
+				<p class="mt-1 text-[13px] text-muted">Buying and selling on decentralised exchanges in the last 24 hours, and {f.display} supply across chains. From CoinGecko on-chain data (GeckoTerminal).</p>
+			</div>
+			<div class="grid grid-cols-2 border-t border-line-soft lg:grid-cols-4">
+				{@render stat('Buy pressure · 24H', `${Math.round(buyShare)}%`, mood.label, mood.cls, `${num(oc.bought, 0)} buys · ${num(oc.sold, 0)} sells`, buyShare, '')}
+				{@render stat('Wallets · 24H', oc.buyers !== null ? num(oc.buyers, 0) : '—', oc.buyers !== null ? 'buyers' : '', 'text-muted', oc.buyers !== null && oc.sellers !== null ? `${num(oc.sellers, 0)} sellers · ${walletShare !== null ? Math.round(walletShare) : '—'}% of wallets bought` : 'Not reported for these pools', walletShare, 'border-l border-line-soft')}
+				{@render stat('Supply · 30 days', pct(oc.supply30, 1), oc.created30 !== null ? (oc.created30 < 0 ? '−' : '+') + compact(Math.abs(oc.created30)) : '', 'text-muted', `${oc.created30 !== null && oc.created30 < 0 ? `${f.display} destroyed, net` : `New ${f.display} created, net`} · 7 days ${pct(oc.supply7, 1)}`, undefined, 'border-t border-line-soft lg:border-t-0 lg:border-l')}
+				{@render stat('Holders', oc.holders ? compact(oc.holders.count, '') : '—', oc.holders ? pct(oc.holders.change30, 1) : '', 'text-muted', oc.holders ? `Wallets holding ${f.display} on ${oc.holders.chains} chain${oc.holders.chains === 1 ? '' : 's'} · 30-day change` : 'Not available for this coin', undefined, 'border-t border-l border-line-soft lg:border-t-0')}
+			</div>
+
+			<div class="grid border-t border-line-soft lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+				<div class="flex min-w-0 flex-col gap-3 px-4 py-4.5 md:px-6">
+					<div><h3 class="text-[15px]">Buy share by day</h3><p class="mt-1 text-xs text-muted">Share of DEX trades that bought {f.display} each day. Above the dashed 50% line, more trades bought than sold.</p></div>
+					{#if oc.history.length > 1}
+						<RateChart dates={oc.history.map((h) => h.date)} height={180} format={(n) => `${num(n, 1)}%`} label="Share of DEX trades that bought {f.display} each day" series={[{ label: 'Buy share', color: 'var(--chart-buy)', values: oc.history.map((h) => h.share) }, { label: 'Even', color: 'var(--chart-ref)', values: oc.history.map(() => 50), dashed: true }]} />
+					{:else}
+						<div class="flex h-45 items-center justify-center rounded-lg border border-dashed border-line-mid px-6 text-center text-[13px] text-muted">Stablerate started saving these daily figures on {longDate(oc.since ?? new Date().toISOString().slice(0, 10))}. The chart fills in from the next day.</div>
+					{/if}
+					<p class="text-[11px] text-muted">Daily figures are saved by Stablerate from CoinGecko’s 24-hour totals.</p>
+				</div>
+				{#if oc.chains.length}
+					<div class="flex min-w-0 flex-col gap-2 border-t border-line-soft px-4 py-4.5 md:px-6 lg:border-t-0 lg:border-l">
+						<div class="mb-1"><h3 class="text-[15px]">Supply by chain</h3><p class="mt-1 text-xs text-muted">{f.display} on each blockchain<span class="hidden md:inline">, and its change over 30 days</span>. Total {compact(oc.chainsTotal)}.</p></div>
+						{#each oc.chains as c, i (c.network)}
+							{@const share = oc.chainsTotal ? (c.usd / oc.chainsTotal) * 100 : 0}
+							<div class="grid grid-cols-[92px_1fr_62px] items-center gap-3 py-2.5 md:grid-cols-[110px_1fr_74px_64px] {i ? 'border-t border-line-soft' : ''}">
+								<span class="text-[13px]">{c.network}</span>
+								<span class="flex items-center gap-2"><span class="h-1.5 flex-1 overflow-hidden rounded-full bg-(--chart-grid)"><span class="block h-full rounded-full bg-(--chart-buy)" style="width: {share}%"></span></span><span class="num w-7 text-right text-[11px] text-muted">{Math.round(share)}%</span></span>
+								<span class="num text-right text-[13px]">{compact(c.usd)}</span>
+								<span class="num hidden text-right text-xs md:block {c.change30 === null ? 'text-muted' : c.change30 > 0 ? 'text-up' : c.change30 < 0 ? 'text-down' : 'text-muted'}">{pct(c.change30, 1)}</span>
+							</div>
+						{/each}
+					</div>
+				{/if}
+			</div>
+
+			{#if oc.pools.length}
+				<div class="border-t border-line-soft">
+					<div class="px-4 pt-4.5 pb-2.5 md:px-6"><h3 class="text-[15px]">By pool, last 24 hours</h3><p class="mt-1 text-xs text-muted">Trades counted from {f.display}’s side. Price in pool is 1 {f.display} in the other stablecoin; below 1 means {f.display} is being sold into the pool.</p></div>
+					<Marked rows={oc.pools.length} top={0} class="md:hidden">
+						<ul>
+							{#each oc.pools as p (p.url)}
+								{@const share = p.bought + p.sold ? (p.bought / (p.bought + p.sold)) * 100 : null}
+								<li class="border-t border-line-soft"><a href={p.url} target="_blank" rel="noopener nofollow" class="flex flex-col gap-2 px-4 py-3">
+									<span class="flex justify-between gap-3"><span class="min-w-0"><span class="block truncate text-sm">{p.pair}</span><span class="text-[11px] text-muted">{p.dex} · {p.network}</span></span><span class="num text-right text-[13px]">{p.price !== null ? `${num(p.price, 4)} ${p.peer}` : '—'}<span class="block text-[11px] {p.price === null ? 'text-muted' : p.price > 1 ? 'text-up' : p.price < 1 ? 'text-down' : 'text-muted'}">{p.price !== null ? pct((p.price - 1) * 100) : 'not a stablecoin pair'}</span></span></span>
+									<span class="flex items-center gap-2.5"><span class="min-w-0 flex-1">{@render split(share, 'h-1')}</span><span class="num text-[11px] whitespace-nowrap text-muted">{num(p.bought, 0)} buys · {num(p.sold, 0)} sells</span></span>
+								</a></li>
+							{/each}
+						</ul>
+					</Marked>
+					<Marked rows={oc.pools.length} top={36} class="hidden md:block">
+						<div class="overflow-x-auto">
+							<table class="num w-full min-w-190 text-sm">
+								<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Pool</th><th scope="col" class="px-3 py-2.5 text-right font-normal">{f.display} bought</th><th scope="col" class="px-3 py-2.5 text-right font-normal">{f.display} sold</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Buy share</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Price in pool</th><th scope="col" class="px-4 py-2.5 text-right font-normal md:px-6">vs 1:1</th></tr></thead>
+								<tbody>
+									{#each oc.pools as p (p.url)}
+										{@const share = p.bought + p.sold ? (p.bought / (p.bought + p.sold)) * 100 : null}
+										<tr class="border-t border-line-soft hover:bg-surface-2">
+											<td class="px-4 py-3 md:px-6"><a href={p.url} target="_blank" rel="noopener nofollow" class="block hover:text-accent-fg">{p.pair}</a><span class="text-[11px] text-muted">{p.dex} · {p.network}</span></td>
+											<td class="px-3 py-3 text-right">{num(p.bought, 0)}</td>
+											<td class="px-3 py-3 text-right">{num(p.sold, 0)}</td>
+											<td class="w-45 px-3 py-3"><span class="flex items-center gap-2.5"><span class="flex-1">{@render split(share, 'h-1')}</span><span class="w-8 text-right text-xs">{share !== null ? Math.round(share) : '—'}%</span></span></td>
+											<td class="px-3 py-3 text-right">{p.price !== null ? `${num(p.price, 4)} ${p.peer}` : '—'}</td>
+											<td class="px-4 py-3 text-right md:px-6 {p.price === null ? 'text-muted' : p.price > 1 ? 'text-up' : p.price < 1 ? 'text-down' : 'text-muted'}">{p.price !== null ? pct((p.price - 1) * 100) : '—'}</td>
+										</tr>
+									{/each}
+								</tbody>
+							</table>
+						</div>
+					</Marked>
+				</div>
+			{/if}
+			<p class="border-t border-line-soft px-4 py-3.5 text-[11px] leading-[1.6] text-muted md:px-6">Decentralised exchanges only: centralised exchanges and P2P desks aren’t included. Most DEX trades swap one stablecoin for another, so buying {f.display} can mean moving out of {f.display === 'USDC' ? 'USDT' : 'USDC'} rather than new demand for dollars. Trade counts include bots, and wallets are counted per pool. Supply and holders from CoinGecko; holders on the chains CoinGecko tracks.</p>
 		</section>
 	{/if}
 

@@ -61,6 +61,10 @@ Stablerate calculates its own Crypto Fear & Greed Index from six inputs: three c
 
 **Planned, not built:** a per-market USDT Supply & Demand Index, designed on the canvas (page "Supply & Demand") and written up in [docs/supply-demand-index.md](docs/supply-demand-index.md), including the data we'd need from Monierate first.
 
+## Supply and demand on-chain
+
+Each stablecoin page shows DEX buying and selling over 24 hours, supply per chain and holders, from CoinGecko's on-chain data, plus daily figures Stablerate saves itself. How each figure is worked out, which pools count and what the page may claim: [docs/stablecoin-onchain.md](docs/stablecoin-onchain.md).
+
 ## Ads
 
 Booked ads go in `src/lib/data/ads.json` (slot, brand, text, link, optional banner images in `static/ads/`, start and end dates). Slots: `sticky-header`, `sponsored-link`, `banner-home-top`, `banner-home-bottom`, `banner-converter-top`, `banner-converter-bottom`. Add `?ad=<slot>` to a page URL to preview a slot with a sample ad; the Advertise page links to each preview.
