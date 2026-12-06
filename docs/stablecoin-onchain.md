@@ -46,7 +46,18 @@ CoinGecko keeps only 24-hour totals, so Stablerate saves daily copies in the `ca
 | `oc:<SYMBOL>` | open = bought, high = sold, low = buyers, close = sellers | 0 when wallets aren't reported |
 | `oc:<SYMBOL>:<network>` | close = tokens on that chain | Supply on one chain |
 
-A copy is written whenever the section's cache refreshes (every 30 minutes, cache key `oc:<SYMBOL>:v1`), and the last write of the day stands. So each day's figure is close to the 24 hours ending at midnight UTC, but only if someone opened the page late in the day. A day nobody opens leaves a gap. If that becomes a problem, add a scheduled job (Workers cron) that refreshes every coin once an hour.
+A copy is written whenever the section's cache refreshes (every 30 minutes, cache key `oc:<SYMBOL>:v1`), and the last write of the day stands.
+
+So no day is missed, the Worker refreshes every coin hourly at :50 UTC (`triggers.crons` in `wrangler.jsonc`). The 23:50 run closes each day, so a day's figure is close to the 24 hours ending at midnight UTC.
+
+How the cron is wired:
+
+- The Cloudflare adapter only builds a `fetch` handler. `scripts/add-cron.js` runs after `vite build` and wraps it in `cron.js` with a `scheduled()` handler.
+- `scheduled()` posts to `/internal/onchain-refresh` (which calls `refreshOnchainAll()` in `data.ts`) through the same Worker.
+- The request carries a token that exists only inside the running Worker; anyone else gets a 404.
+- The build command must stay `npm run build`, not a bare `vite build`, or the cron handler is left out.
+
+Cron runs show in the Worker's logs as `[cron] on-chain refresh`.
 
 ## Data and plan
 
@@ -77,3 +88,4 @@ The footnote on the page says all of this.
 ## Changelog
 
 - **2026-12-06:** first version. Boards first, then built.
+- **2026-12-06:** hourly cron refresh, so days nobody visits aren't missed.

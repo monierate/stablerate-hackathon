@@ -10,6 +10,10 @@
 	// Keep variables set in the dashboard when deploying from GitHub (secrets are
 	// always kept). API keys should still be added as type Secret.
 	"keep_vars": true,
+	// Hourly at :50 (UTC): refreshes every stablecoin's on-chain figures so the
+	// daily copies are saved even when nobody opens a coin's page; the 23:50 run
+	// closes each day. The handler is added after the build by scripts/add-cron.js.
+	"triggers": { "crons": ["50 * * * *"] },
 	// Settings that aren't secret. The Turnstile site key is public (it is sent to
 	// every visitor's browser). Secrets (MONIERATE_API_KEY, COINGECKO_API_KEY,
 	// ZOHO_CPAAS_API_KEY, TURNSTILE_SECRET_KEY…) are set in the dashboard under
