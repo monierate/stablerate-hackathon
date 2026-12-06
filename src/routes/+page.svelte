@@ -111,7 +111,7 @@
 	<!-- Hero -->
 	<section class="flex flex-col gap-5 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-8">
 		<div class="max-w-220">
-			<h1 class="text-[34px] leading-[1.08] tracking-[-0.03em] md:text-[64px] md:leading-[1.06]">
+			<h1 class="text-[length:clamp(34px,calc(20.854px_+_3.371vw),64px)] leading-[1.08] tracking-[-0.03em] md:leading-[1.06]">
 				Today's <span class="text-accent">{coinWord}</span> to <span class="text-accent">{localWord}</span> rates on exchanges
 			</h1>
 			<p class="mt-3.5 max-w-140 text-sm leading-relaxed text-muted md:mt-5 md:text-base">
@@ -142,7 +142,7 @@
 					{#each c.rows as { r, value, chg } (r.coin + r.code)}
 						<a href="/exchanges/{r.code}?cur={data.local}" data-coin={r.coin} class="num flex items-center gap-2.5 border-t border-line-soft py-2.5 text-[13px] hover:text-accent-fg">
 							<ProviderIcon src={r.icon} name={r.name} size={22} />
-							<span class="min-w-0 flex-1 truncate">{r.name}</span>
+							<span class="min-w-0 flex-1 leading-snug">{r.name}</span>
 							<span>{money(value, data.local)}</span>
 							<span class="min-w-13 text-right text-[11px] {tone(chg)}">{chg === null ? '—' : change(chg)}</span>
 						</a>
@@ -207,7 +207,7 @@
 		<div class="wrap py-10 md:py-20">
 			<div class="mb-6 flex items-end justify-between gap-4 md:mb-10">
 				<div>
-					<h2 id="news-h" class="text-[26px] leading-[1.1] tracking-[-0.02em] md:text-[40px]">Latest <span class="text-accent">stablecoin</span> news</h2>
+					<h2 id="news-h" class="text-[length:clamp(26px,calc(19.865px_+_1.573vw),40px)] leading-[1.1] tracking-[-0.02em]">Latest <span class="text-accent">stablecoin</span> news</h2>
 				</div>
 				<a href="/blog" class="label py-2.5 text-[10px]! underline underline-offset-2 md:text-[11px]!">See all</a>
 			</div>

@@ -84,7 +84,7 @@
 <main class="wrap pt-6 md:pt-12">
 	<header class="mx-auto max-w-205 md:text-center">
 		<p class="label text-[10px]! text-accent-fg md:text-[11px]!">{p.category}</p>
-		<h1 class="mt-3 text-[32px] leading-[1.1] tracking-[-0.03em] md:mt-4 md:text-[52px] md:leading-[1.08]">{p.title}</h1>
+		<h1 class="mt-3 text-[length:clamp(32px,calc(23.236px_+_2.247vw),52px)] leading-[1.1] tracking-[-0.03em] md:mt-4 md:leading-[1.08]">{p.title}</h1>
 		<p class="mt-3.5 text-xs text-muted md:mt-4.5 md:text-[13px]">{p.author} · {longDate(p.date)} · {p.readingMinutes} min read</p>
 		{@render shareButtons('mt-4 lg:hidden')}
 	</header>
@@ -135,7 +135,7 @@
 	{#if data.related.length}
 		<section aria-labelledby="rel-h" class="mt-16 md:mt-24">
 			<p class="label text-[10px]! text-muted">Read more</p>
-			<h2 id="rel-h" class="mt-2.5 mb-6 text-[28px] tracking-[-0.03em] md:text-[40px]">Related articles</h2>
+			<h2 id="rel-h" class="mt-2.5 mb-6 text-[length:clamp(28px,calc(22.742px_+_1.348vw),40px)] tracking-[-0.03em]">Related articles</h2>
 			<div class="grid gap-6 md:grid-cols-3">
 				{#each data.related as r (r.slug)}
 					<a href="/blog/{r.slug}" class="group flex flex-col gap-2.5 border-t border-line-strong pt-4.5">

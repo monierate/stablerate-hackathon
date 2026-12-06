@@ -73,7 +73,7 @@
 	</div>
 	<div data-nosnippet class="mt-7 transition-opacity {loading ? 'opacity-40' : ''}" aria-busy={loading} aria-live="polite">
 		<p class="text-[13px] text-muted">{num(amount, Number.isInteger(amount) ? 0 : undefined)} {currencyLabel(f)} equals</p>
-		<p class="num mt-1.5 text-[40px] leading-[1.05] tracking-[-0.03em] break-words md:text-[56px]">
+		<p class="num mt-1.5 text-[length:clamp(40px,calc(32.989px_+_1.798vw),56px)] leading-[1.05] tracking-[-0.03em] break-words">
 			{#if isFiat(t)}{amountIn(result, t)}{:else}{result === null ? '—' : num(result, result >= 1 ? 2 : undefined)}{/if}
 			<span class="text-xl text-muted">{currencyLabel(t)}</span>
 		</p>

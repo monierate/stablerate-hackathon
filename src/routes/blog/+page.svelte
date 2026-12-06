@@ -28,7 +28,7 @@
 <main class="wrap flex flex-col gap-8 pt-8 md:gap-12 md:pt-12">
 	<div class="flex flex-wrap items-end justify-between gap-6">
 		<div>
-			<h1 class="text-4xl leading-[1.05] tracking-[-0.03em] md:text-[64px] md:leading-[1.02]">The <span class="text-accent">Stablerate</span> journal</h1>
+			<h1 class="text-[length:clamp(36px,calc(23.73px_+_3.146vw),64px)] leading-[1.05] tracking-[-0.03em] md:leading-[1.02]">The <span class="text-accent">Stablerate</span> journal</h1>
 		</div>
 		<p class="max-w-95 text-sm leading-normal text-muted md:text-[15px]">News, research and guides on stablecoin prices in local markets.</p>
 	</div>
@@ -38,7 +38,7 @@
 			<a href="/blog/{data.featured.slug}" class="group flex flex-col gap-3 md:gap-4">
 				{@render cover(data.featured, 'h-55 rounded-2xl md:h-105')}
 				<span class="label text-[9px]! text-accent-fg md:text-[10px]!">{data.featured.category}</span>
-				<span class="text-2xl leading-[1.2] tracking-[-0.02em] group-hover:text-accent-fg md:text-4xl md:leading-[1.12] md:tracking-[-0.03em]">{data.featured.title}</span>
+				<span class="text-[length:clamp(24px,calc(18.742px_+_1.348vw),36px)] leading-[1.2] tracking-[-0.02em] group-hover:text-accent-fg md:leading-[1.12] md:tracking-[-0.03em]">{data.featured.title}</span>
 				<span class="text-xs text-muted md:text-[13px]">{data.featured.author} · {when(data.featured)} · {data.featured.readingMinutes} min read</span>
 			</a>
 			<div class="hidden flex-col gap-6 md:flex">
@@ -67,7 +67,7 @@
 	<section aria-labelledby="ln-h" class="grid grid-cols-[minmax(0,1fr)] items-start gap-8 border-line-mid md:grid-cols-[minmax(0,2.4fr)_minmax(300px,1fr)] md:gap-12 md:border-t md:pt-12">
 		<div>
 			<div class="mb-3 flex flex-col gap-3.5 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-4">
-				<h2 id="ln-h" class="text-[32px] tracking-[-0.03em] md:text-5xl">Latest</h2>
+				<h2 id="ln-h" class="text-[length:clamp(32px,calc(24.989px_+_1.798vw),48px)] tracking-[-0.03em]">Latest</h2>
 				<div role="group" aria-label="Category" class="noscroll -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
 					{#each ['All', ...data.cats] as c (c)}
 						<a href={catHref(c)} data-sveltekit-reset="false" aria-current={c === data.cat ? 'true' : undefined} class="btn btn-sm shrink-0 text-[10px]! max-md:h-11! {c === data.cat ? 'btn-on' : ''}">{c}</a>

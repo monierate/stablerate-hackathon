@@ -201,7 +201,7 @@
 	<div class="flex flex-wrap items-end justify-between gap-6">
 		<div>
 			<p class="label mb-2.5 text-[10px]! text-muted md:mb-3.5 md:text-[11px]!"><span class="md:hidden">Stablerate index · daily, 00:00 UTC</span><span class="hidden md:inline">Stablerate index · updated daily at 00:00 UTC</span></p>
-			<h1 class="text-[34px] leading-[1.06] tracking-[-0.03em] md:text-[56px] md:leading-[1.04]">Crypto <span class="text-accent">Fear &amp; Greed</span> Index</h1>
+			<h1 class="text-[length:clamp(34px,calc(24.36px_+_2.472vw),56px)] leading-[1.06] tracking-[-0.03em] md:leading-[1.04]">Crypto <span class="text-accent">Fear &amp; Greed</span> Index</h1>
 		</div>
 		<p class="max-w-115 text-sm leading-normal text-muted md:text-[15px]">Stablerate’s daily score of crypto market mood, built from CoinGecko market data and Monierate local stablecoin rates.</p>
 	</div>
@@ -233,9 +233,9 @@
 			<div class="flex min-w-0 flex-col gap-4 md:gap-6">
 				<div class="grid grid-cols-2 gap-2.5 md:gap-3">
 					{#each kpis as k (k.label)}
-						<div class="card p-3.5 md:p-5">
+						<div class="card fit-box p-3.5 md:p-5">
 							<div class="flex items-center justify-between gap-2"><p class="label text-[9px]! leading-[1.4] text-muted">{k.label}</p><span class="tag hidden md:inline">{k.src}</span></div>
-							<p class="num mt-2 truncate text-[22px] tracking-[-0.02em] md:mt-3 md:text-[32px]">{k.value}</p>
+							<p class="num fit mt-2 tracking-[-0.02em] [--fit-max:22px] md:mt-3 md:[--fit-max:32px]" style="--n: {k.value.length}">{k.value}</p>
 							<p class="mt-1 text-[11px] leading-[1.4] md:mt-1.5 md:text-xs {k.sub.startsWith('▲') ? 'text-up' : k.sub.startsWith('▼') ? 'text-down' : 'text-muted'}">{k.sub}</p>
 							<p class="label mt-2 text-[8px]! text-muted md:hidden">{k.src}</p>
 						</div>

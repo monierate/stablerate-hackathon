@@ -147,12 +147,23 @@ Build it with `src/lib/inplace.ts`: `loader()` (fetch once, `seed` with the serv
 - **Maintained files:** `src/lib/data/stablecoins.json` (issuer, where it's based, backing, links) and `src/lib/data/exchanges.json` (profile extras: payment methods, FAQ).
 - **Blog:** Markdown files in `src/content/blog/`.
 
+## Adapting to the screen
+
+Every page has to work at any width, not only at the two board sizes (390 phone, 1440 computer). The boards set the sizes at their ends; in between, things scale.
+
+- **Headings scale with the screen.** Big type is one fluid size, not a phone size that jumps to a computer size at `md`: `text-[length:clamp(A,calc(…vw),B)]`, A at 390px wide, B from 1280px, a straight line in between (A = the phone board's size, B = the computer board's). Use it for anything 20px and up.
+- **Figures shrink to fit, never get cut.** A big number in a card (key figures, index stats) uses `.fit` inside a `.fit-box` card (app.css), with `--n` = its length and `--fit-max` = its designed size. It shows at the designed size when it fits and only gets smaller when the card is narrow, down to 15px.
+- **Words wrap, they are not cut.** No `truncate` on names, labels or the line under a figure: let them take a second line (`leading-snug`). Keep `truncate` only where one line is the design and the full text is shown elsewhere (e.g. a single-line dropdown button).
+- **Grids step down before they squeeze.** Add columns only when each column still fits its content (e.g. currency lists: 2 → `lg:` 3 → `xl:` 4).
+- **Wide tables slide sideways** inside their card, first column held on the left, headings pinned (see `RatesTable`, Stablecoins table). The page itself never scrolls sideways.
+- **Check** at 360, 390, 600, 768, 1024, 1280 and 1440: nothing cut off with "…", nothing wider than the screen.
+
 ## Adding a page — checklist
 
 1. Mock it up on the canvas (web + mobile, dark + light) and get approval first.
 2. Use `Header`/`Footer` from the root layout and `Breadcrumbs` at the top.
 3. Build from tokens and existing components; no raw hex values.
-4. Check it at 390px and 1440px in both themes.
+4. Check it at 390px and 1440px in both themes, and at the widths in between ([Adapting to the screen](#adapting-to-the-screen)): nothing cut off, nothing wider than the screen.
 5. Every interactive control is a real `<button>`/`<a>` with a visible focus ring and an accessible name.
 6. Every coin, range, pair, tab or filter control switches in place ([Switching views](#switching-views)). Before shipping, click each one and check: no page load, the address updates, and Back leaves the page.
 7. SEO: the page uses `Seo` (`src/lib/components/Seo.svelte`) instead of its own `<title>`/meta tags: a title with the words people search for ("USDT to Naira rate today: live USDT/NGN prices"), a description under 160 characters that says the price is live and updated every 2 minutes, a canonical address from `canonical()` in `src/lib/seo.ts` (path plus only the query keys that change what the page is about), and schema.org data where one fits. **Never put live figures (rates, prices, amounts) in titles, descriptions, structured data or `llms.txt`**: search engines and AI tools should send people to the page for the current price, not quote a stale one. Wrap blocks of live figures in `data-nosnippet`. Pass `faq` only when its answers have no live figures. If the page has its own address worth finding, add it to `src/routes/sitemap.xml` in exactly its canonical form, and to `src/routes/llms.txt` if AI assistants should know it. Pages not worth indexing (search, errors) pass `noindex`.

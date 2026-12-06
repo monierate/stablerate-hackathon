@@ -119,7 +119,7 @@
 <div class="wrap pt-2"><AdBanner slot="banner-converter-top" /></div>
 
 <main class="mx-auto flex max-w-276 flex-col gap-4 px-4 pt-4 md:gap-6 md:px-8 md:pt-12">
-	<h1 class="text-[30px] leading-[1.1] tracking-[-0.03em] md:text-[44px]">
+	<h1 class="text-[length:clamp(30px,calc(23.865px_+_1.573vw),44px)] leading-[1.1] tracking-[-0.03em]">
 		{amt(amount)} <span class="text-accent">{F}</span> to <span class="text-accent">{T}</span>
 		<span class="text-muted">— {currencyName(from)} to {currencyName(to)}</span>
 	</h1>
@@ -203,7 +203,7 @@
 		{/if}
 
 		<section class="card px-4 py-2 md:px-6" aria-labelledby="faq-h">
-			<h2 id="faq-h" class="py-4 text-xl tracking-[-0.01em] md:text-2xl">Frequently asked questions</h2>
+			<h2 id="faq-h" class="py-4 text-[length:clamp(20px,calc(18.247px_+_0.449vw),24px)] tracking-[-0.01em]">Frequently asked questions</h2>
 			{#each faq as f, i (f.q)}
 				<div class="border-t border-line-soft">
 					<button type="button" aria-expanded={open === i} class="flex min-h-13 w-full items-center justify-between gap-3 py-3 text-left text-[15px]" onclick={() => (open = open === i ? -1 : i)}>

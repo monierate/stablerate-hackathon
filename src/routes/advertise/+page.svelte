@@ -52,7 +52,7 @@
 <Breadcrumbs items={[['Home', '/'], ['Advertise']]} />
 <main class="wrap flex flex-col gap-10 pt-2 md:gap-16 md:pt-4">
 	<div>
-		<h1 class="text-[34px] leading-[1.04] tracking-[-0.03em] md:text-[64px]">Reach people <span class="text-accent">deciding where to trade</span></h1>
+		<h1 class="text-[length:clamp(34px,calc(20.854px_+_3.371vw),64px)] leading-[1.04] tracking-[-0.03em]">Reach people <span class="text-accent">deciding where to trade</span></h1>
 		<p class="mt-4 max-w-115 text-sm leading-normal text-muted md:text-[15px]">Reach a highly engaged audience of finance and crypto enthusiasts in Nigeria and beyond, right when they are deciding where to trade.</p>
 	</div>
 
@@ -99,7 +99,7 @@
 					<p class="text-[15px] leading-relaxed text-muted">We'll get back to {form.company} about {(form.options as string[]).join(', ')} by email, usually within two working days.</p>
 				</div>
 			{:else}
-				<h2 id="req-h" class="text-[22px] md:text-2xl">Request a booking</h2>
+				<h2 id="req-h" class="text-[length:clamp(22px,calc(21.124px_+_0.225vw),24px)]">Request a booking</h2>
 				<p class="mt-1 text-sm text-muted">Choose the ads you want and we'll confirm availability and dates.</p>
 				<form method="POST" class="relative mt-6 flex flex-col gap-5" use:enhance={() => { sending = true; return async ({ update }) => { await update({ reset: false }); sending = false; }; }}>
 					<Honeypot />

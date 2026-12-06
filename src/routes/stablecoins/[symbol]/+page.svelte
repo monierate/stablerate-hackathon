@@ -192,7 +192,7 @@
 			<span class="md:hidden"><CoinIcon src={d.image} symbol={f.display} size={40} /></span><span class="hidden md:block"><CoinIcon src={d.image} symbol={f.display} size={64} /></span>
 			<div>
 				<div class="flex flex-wrap items-center gap-2.5">
-					<h1 class="text-[30px] leading-[1.05] tracking-[-0.03em] md:text-5xl">{nameHead} <span class="text-accent">{nameTail}</span></h1>
+					<h1 class="text-[length:clamp(30px,calc(22.112px_+_2.022vw),48px)] leading-[1.05] tracking-[-0.03em]">{nameHead} <span class="text-accent">{nameTail}</span></h1>
 					<span class="label text-[9px]! tracking-[0.12em]! text-muted md:text-xs! md:tracking-[0.16em]!">{f.display}</span>
 				</div>
 				<div class="mt-2.5 flex flex-wrap gap-1.5">
@@ -215,7 +215,7 @@
 		{#each [['Price', d.price !== null ? usd(d.price, dec(d.price)) : '—', d.pegValue && d.deviation !== null ? `${pct(d.deviation)} from ${usd(d.pegValue, pegDec(d.pegValue))}` : 'CoinGecko', ''], ['Peg health', d.pegValue ? (onPeg ? 'On peg' : 'Off peg') : '—', d.pegValue ? (offDays === 0 ? (intraday ? `Within ±0.5% over ${span}` : `Within ±0.5% for ${rangeDays} days`) : intraday ? `Off by 0.5%+ at times in ${span}` : `Off by 0.5%+ on ${offDays} of ${rangeDays} days`) : 'No fixed USD target', d.pegValue ? (onPeg && offDays === 0 ? 'text-up' : 'text-down') : ''], ['Market cap', compact(d.marketCap), 'CoinGecko', ''], ['Circulating supply', compact(d.supply, ''), 'Across all chains', ''], ['Local markets', `${d.markets.length} ${d.markets.length === 1 ? 'country' : 'countries'}`, 'Quoted for local currency', ''], ['Exchanges', String(d.exchangesWorldwide || '—'), `Quoting ${f.display} worldwide`, '']] as [label, value, sub, tone] (label)}
 			<div class="card p-4">
 				<p class="label text-[9px]! text-muted">{label}</p>
-				<p class="num mt-2.5 text-xl tracking-[-0.02em] md:text-2xl">{value}</p>
+				<p class="num mt-2.5 text-[length:clamp(20px,calc(18.247px_+_0.449vw),24px)] tracking-[-0.02em]">{value}</p>
 				<p class="mt-1 text-[11px] {tone || 'text-muted'}">{sub}</p>
 			</div>
 		{/each}
@@ -384,7 +384,7 @@
 	{#if d.news.length}
 		<section aria-labelledby="nw-h" class="flex flex-col gap-4">
 			<div class="flex items-end justify-between gap-3">
-				<h2 id="nw-h" class="text-xl tracking-[-0.01em] md:text-2xl">Latest <span class="text-accent">{f.display}</span> news</h2>
+				<h2 id="nw-h" class="text-[length:clamp(20px,calc(18.247px_+_0.449vw),24px)] tracking-[-0.01em]">Latest <span class="text-accent">{f.display}</span> news</h2>
 				{#if d.coingeckoUrl}<a href="{d.coingeckoUrl}#news" target="_blank" rel="noopener nofollow" class="text-[13px] text-accent-fg underline">More on CoinGecko</a>{/if}
 			</div>
 			<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -403,7 +403,7 @@
 	{/if}
 
 	<section class="card px-4 py-2 md:px-6" aria-labelledby="faq-h">
-		<h2 id="faq-h" class="py-4 text-xl tracking-[-0.01em] md:text-2xl">Frequently asked questions</h2>
+		<h2 id="faq-h" class="py-4 text-[length:clamp(20px,calc(18.247px_+_0.449vw),24px)] tracking-[-0.01em]">Frequently asked questions</h2>
 		{#each faq as q, i (q.q)}
 			<div class="border-t border-line-soft">
 				<button type="button" aria-expanded={open === i} class="flex min-h-13 w-full items-center justify-between gap-3 py-3 text-left text-[15px]" onclick={() => (open = open === i ? -1 : i)}>{q.q}<span aria-hidden="true" class="text-lg text-muted">{open === i ? '−' : '+'}</span></button>
