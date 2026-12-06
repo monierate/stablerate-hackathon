@@ -56,6 +56,8 @@
 	let trigger: HTMLButtonElement | undefined = $state();
 	let searchBox: HTMLInputElement | undefined = $state();
 	let listEl: HTMLDivElement | undefined = $state();
+	let panel: HTMLDivElement | undefined = $state();
+	let shift = $state(0); // px the open list is nudged sideways to stay on screen
 
 	const all = $derived(groups.flatMap((g) => g.items));
 	const current = $derived(all.find((i) => i.value === value) ?? null);
@@ -69,10 +71,28 @@
 	const flat = $derived(shown.flatMap((g) => g.items.map((i) => i.value)));
 	const optId = (v: string) => `${uid}-o-${v.replace(/[^\w-]/g, '_')}`;
 
+	// Keep the open list inside the screen: on a phone a list anchored to a
+	// button near one edge would otherwise run off the other edge.
+	function place() {
+		if (!panel) return;
+		shift = 0;
+		const r = panel.getBoundingClientRect();
+		const vw = document.documentElement.clientWidth;
+		const pad = 8;
+		if (r.left < pad) shift = pad - r.left;
+		else if (r.right > vw - pad) shift = Math.max(pad - r.left, vw - pad - r.right);
+	}
+	$effect(() => {
+		if (!open) return;
+		window.addEventListener('resize', place);
+		return () => window.removeEventListener('resize', place);
+	});
 	async function show() {
 		open = true;
 		query = '';
+		shift = 0;
 		await tick();
+		place();
 		active = Math.max(0, flat.indexOf(value));
 		(searchable ? searchBox : listEl)?.focus();
 		document.getElementById(optId(value))?.scrollIntoView({ block: 'center' });
@@ -160,7 +180,7 @@
 	</button>
 
 	{#if open}
-		<div class="absolute top-full z-40 mt-2 flex max-h-[min(26rem,65vh)] min-w-full flex-col overflow-hidden rounded-xl border border-line-strong bg-surface {align === 'right' ? 'right-0' : 'left-0'} {variant === 'compact' ? 'w-72 max-w-[calc(100vw-2rem)]' : variant === 'tall' ? 'md:min-w-80' : ''}">
+		<div bind:this={panel} style="translate: {shift}px 0" class="absolute top-full z-40 mt-2 flex max-h-[min(26rem,65vh)] max-w-[calc(100vw-1rem)] min-w-full flex-col overflow-hidden rounded-xl border border-line-strong bg-surface {align === 'right' ? 'right-0' : 'left-0'} {variant === 'compact' ? 'w-72' : variant === 'tall' ? 'md:min-w-80' : ''}">
 			{#if searchable}
 				<div class="border-b border-line-soft p-2">
 					<label class="field h-10! bg-bg!">
