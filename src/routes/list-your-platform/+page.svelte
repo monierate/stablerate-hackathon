@@ -21,7 +21,7 @@
 <main class="wrap flex flex-col gap-12 pt-4 md:gap-20 md:pt-10">
 	<div class="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-2 lg:gap-16">
 		<section class="flex flex-col gap-6 lg:pt-6">
-			<h1 class="text-[34px] leading-[1.04] tracking-[-0.03em] md:text-[56px]">Get in front of people <span class="text-accent">ready to transact</span></h1>
+			<h1 class="text-[length:clamp(34px,calc(24.36px_+_2.472vw),56px)] leading-[1.04] tracking-[-0.03em]">Get in front of people <span class="text-accent">ready to transact</span></h1>
 			<p class="text-[15px] leading-relaxed text-muted md:text-[17px]">People come to Stablerate to decide where to buy, sell and swap. List your exchange, fintech or P2P platform and put your rates in front of them at the moment they're making a decision.</p>
 			<ul class="flex flex-col gap-3 text-[15px]">
 				{#each ['Reach high-intent users actively comparing rates and providers.', 'Feature your live rates across relevant currency pairs and markets.', 'We review every request and follow up personally to get you set up.'] as t (t)}
@@ -38,7 +38,7 @@
 					<p class="text-[15px] leading-relaxed text-muted">We'll review {form.platform}'s request and reply by email, usually within two working days. You can also reach us at <a class="text-accent-fg underline" href="mailto:{SALES_EMAIL}">{SALES_EMAIL}</a>.</p>
 				</div>
 			{:else}
-				<h2 id="req-h" class="text-[22px] md:text-2xl">Submit a listing request</h2>
+				<h2 id="req-h" class="text-[length:clamp(22px,calc(21.124px_+_0.225vw),24px)]">Submit a listing request</h2>
 				<p class="mt-1 text-sm text-muted">Tell us about your platform and we'll be in touch.</p>
 				<form method="POST" class="relative mt-6 flex flex-col gap-5" use:enhance={() => { sending = true; return async ({ update }) => { await update({ reset: false }); sending = false; }; }}>
 					<Honeypot />

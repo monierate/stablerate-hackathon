@@ -379,3 +379,22 @@
 		padding: 1px 5px;
 	}
 }
+
+/*
+ * A figure that shrinks to fit its box instead of being cut off ("GH₵ 12…").
+ * Put .fit-box on the box (usually the card) and .fit on the figure, with
+ * --n set to its number of characters and --fit-max to its designed size
+ * (e.g. [--fit-max:22px] md:[--fit-max:26px]). It shows at the designed size
+ * whenever it fits, and gets smaller only as far as it must, down to 15px.
+ */
+@layer components {
+	.fit-box {
+		container-type: inline-size;
+	}
+	.fit {
+		font-size: clamp(15px, calc(100cqi / (var(--n, 8) * 0.62)), var(--fit-max, 26px));
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+}

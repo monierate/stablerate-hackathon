@@ -3,7 +3,7 @@
 </script>
 
 <section class="card px-4 py-2 md:px-6" aria-labelledby="faq-h">
-	<h2 id="faq-h" class="py-4 text-xl tracking-[-0.01em] md:text-2xl">{title}</h2>
+	<h2 id="faq-h" class="py-4 text-[length:clamp(20px,calc(18.247px_+_0.449vw),24px)] tracking-[-0.01em]">{title}</h2>
 	{#each items as it, i (it.q)}
 		<details class="group border-t border-line-soft" open={i === 0}>
 			<summary class="flex min-h-13 cursor-pointer list-none items-center justify-between gap-3 py-3 text-[15px] [&::-webkit-details-marker]:hidden">

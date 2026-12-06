@@ -199,7 +199,7 @@
 		<ProviderIcon src={data.ex.icon} name={p.name} size={56} />
 		<div>
 			<div class="flex flex-wrap items-center gap-2.5">
-				<h1 class="text-[30px] leading-[1.1] tracking-[-0.03em] md:text-[40px]">{p.name}</h1>
+				<h1 class="text-[length:clamp(30px,calc(25.618px_+_1.124vw),40px)] leading-[1.1] tracking-[-0.03em]">{p.name}</h1>
 				<span class="tag">{extras.kind}</span>
 				{#if me && now - Date.parse(me.updated) < 3600000}<span class="tag border-accent! text-accent-fg!">Live feed</span>{/if}
 			</div>
@@ -232,7 +232,7 @@
 				{#each [['Buy rate', money(buy, local), `${local} per ${coin}`], ['Sell rate', money(sell, local), `${local} per ${coin}`], ['Mid rate', money(mid, local), 'average of both'], ['Spread', money(spread, local), spread && mid ? `${num((spread / mid) * 100, 2)}% buy vs sell` : 'buy minus sell'], ['30D high', money(hi30?.high, local), hi30 ? shortDate(hi30.date) : 'no history yet'], ['30D low', money(lo30?.low, local), lo30 ? shortDate(lo30.date) : 'no history yet']] as [label, value, sub] (label)}
 					<div class="card p-4">
 						<p class="label text-[9px]! text-muted">{label}</p>
-						<p class="num mt-2.5 text-[22px] tracking-[-0.02em] md:text-2xl">{value}</p>
+						<p class="num mt-2.5 text-[length:clamp(22px,calc(21.124px_+_0.225vw),24px)] tracking-[-0.02em]">{value}</p>
 						<p class="mt-1 text-[11px] text-muted">{sub}</p>
 					</div>
 				{/each}
@@ -338,7 +338,7 @@
 	<section id="profile" aria-labelledby="prof-h" class="mt-6 flex scroll-mt-6 flex-col gap-6 md:mt-12">
 		<div class="flex items-baseline gap-4 border-t border-line-mid pt-8 md:pt-12">
 			<p class="label text-[11px]! text-muted">02</p>
-			<h2 id="prof-h" class="text-[28px] tracking-[-0.02em] md:text-[40px]">Exchange <span class="text-accent">profile</span></h2>
+			<h2 id="prof-h" class="text-[length:clamp(28px,calc(22.742px_+_1.348vw),40px)] tracking-[-0.02em]">Exchange <span class="text-accent">profile</span></h2>
 		</div>
 		<div class="grid items-start gap-6 lg:grid-cols-[minmax(300px,1fr)_2fr]">
 			<div class="card flex flex-col gap-4 p-5">
@@ -411,7 +411,7 @@
 
 		{#if faq.length}
 		<section class="card px-4 py-2 md:px-6" aria-labelledby="faq-h">
-			<h2 id="faq-h" class="py-4 text-xl tracking-[-0.01em] md:text-2xl">Frequently asked questions</h2>
+			<h2 id="faq-h" class="py-4 text-[length:clamp(20px,calc(18.247px_+_0.449vw),24px)] tracking-[-0.01em]">Frequently asked questions</h2>
 			{#each faq as f, i (f.q)}
 				<div class="border-t border-line-soft">
 					<button type="button" aria-expanded={open === i} class="flex min-h-13 w-full items-center justify-between gap-3 py-3 text-left text-[15px]" onclick={() => (open = open === i ? -1 : i)}>{f.q}<span aria-hidden="true" class="text-lg text-muted">{open === i ? '−' : '+'}</span></button>

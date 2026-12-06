@@ -124,7 +124,7 @@
 <Breadcrumbs items={[['Home', '/'], ['Stablecoins']]} />
 <main class="wrap flex flex-col gap-6 pt-2 md:gap-8 md:pt-4">
 	<div class="flex flex-wrap items-end justify-between gap-6">
-		<h1 class="text-[34px] leading-[1.06] tracking-[-0.03em] md:text-[64px] md:leading-[1.02]">Every <span class="text-accent">stablecoin</span> in the world</h1>
+		<h1 class="text-[length:clamp(34px,calc(20.854px_+_3.371vw),64px)] leading-[1.06] tracking-[-0.03em] md:leading-[1.02]">Every <span class="text-accent">stablecoin</span> in the world</h1>
 		<p class="max-w-md text-sm leading-relaxed text-muted md:text-[15px]">What each one is pegged to, who issues it, how close it is to its peg, and whether you can trade it for your local currency.</p>
 	</div>
 
@@ -135,7 +135,7 @@
 		<Kpi label="Quoted in your market" value={String(quoted)} sub="Tradeable for {data.local} today" />
 		{#if data.fng}
 			<a href="/fear-and-greed{data.fng.market !== data.local ? `?market=${data.fng.market}` : ''}" class="card col-span-2 flex flex-col p-4 transition-colors hover:border-line-strong md:p-5 lg:col-span-1">
-				<span class="flex items-center justify-between gap-2"><span class="label truncate text-[9px]! text-muted">Fear &amp; Greed · {data.fng.market}</span><span class="shrink-0 text-[11px] text-accent-fg">See index</span></span>
+				<span class="flex items-center justify-between gap-2"><span class="label text-[9px]! leading-[1.4] text-muted">Fear &amp; Greed · {data.fng.market}</span><span class="shrink-0 text-[11px] text-accent-fg">See index</span></span>
 				<span class="mt-2 flex flex-1 items-end"><IndexGauge value={data.fng.value} size="xs" /></span>
 			</a>
 		{/if}
@@ -213,7 +213,7 @@
 	</section>
 
 	<section aria-labelledby="ty-h">
-		<h2 id="ty-h" class="mb-5 text-[26px] tracking-[-0.02em] md:text-4xl">How stablecoins <span class="text-accent">hold their value</span></h2>
+		<h2 id="ty-h" class="mb-5 text-[length:clamp(26px,calc(21.618px_+_1.124vw),36px)] tracking-[-0.02em]">How stablecoins <span class="text-accent">hold their value</span></h2>
 		<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
 			{#each explainer as [t, d] (t)}
 				<div class="card p-5"><p class="label text-[10px]! text-accent-fg">{t}</p><p class="mt-2.5 text-sm leading-relaxed text-muted">{d}</p></div>

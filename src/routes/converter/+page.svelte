@@ -68,7 +68,7 @@
 
 <main class="mx-auto flex max-w-276 flex-col gap-4 px-4 pt-4 md:gap-6 md:px-8 md:pt-12">
 	<div>
-		<h1 class="text-[34px] leading-[1.06] tracking-[-0.03em] md:text-[56px]">Stablecoin <span class="text-accent">converter</span></h1>
+		<h1 class="text-[length:clamp(34px,calc(24.36px_+_2.472vw),56px)] leading-[1.06] tracking-[-0.03em]">Stablecoin <span class="text-accent">converter</span></h1>
 		<p class="mt-3.5 max-w-155 text-sm leading-normal text-muted md:text-base">Convert USDT, USDC and other stablecoins to your local currency at the live market rate, then see what each exchange would actually pay you.</p>
 	</div>
 
