@@ -7,7 +7,7 @@
 	import Turnstile from '#lib/components/Turnstile.svelte';
 	import Honeypot from '#lib/components/Honeypot.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import { AD_OPTIONS, AD_NOTES, BRANDS, LISTING_PERKS, type AdOption } from '#lib/data/marketing.ts';
+	import { AD_OPTIONS, AD_NOTES, LISTING_PERKS, type AdOption } from '#lib/data/marketing.ts';
 	import { SLOTS, isSlot, type SlotId } from '#lib/ads.ts';
 	import AdPreviewDialog from '#lib/components/AdPreviewDialog.svelte';
 
@@ -52,28 +52,9 @@
 <Breadcrumbs items={[['Home', '/'], ['Advertise']]} />
 <main class="wrap flex flex-col gap-10 pt-2 md:gap-16 md:pt-4">
 	<div>
-		<p class="label text-[10px]! text-muted md:text-[11px]!">Advertising options</p>
-		<h1 class="mt-3 text-[34px] leading-[1.04] tracking-[-0.03em] md:mt-3.5 md:text-[64px]">Reach people <span class="text-accent">deciding where to trade</span></h1>
+		<h1 class="text-[34px] leading-[1.04] tracking-[-0.03em] md:text-[64px]">Reach people <span class="text-accent">deciding where to trade</span></h1>
 		<p class="mt-4 max-w-115 text-sm leading-normal text-muted md:text-[15px]">Reach a highly engaged audience of finance and crypto enthusiasts in Nigeria and beyond, right when they are deciding where to trade.</p>
 	</div>
-
-	<section aria-labelledby="brands-h">
-		<h2 id="brands-h" class="label text-[10px]! text-muted">Brands we've worked with</h2>
-		<div class="marquee mt-4 overflow-hidden border-y border-line-mid py-5">
-			<div class="track flex w-max">
-				{#each [0, 1] as copy (copy)}
-					<ul class="flex shrink-0 items-center" aria-hidden={copy === 1 ? 'true' : undefined}>
-						{#each BRANDS as b (b.name)}
-							<li class="flex items-center">
-								<a href={b.url} target="_blank" rel="noopener nofollow" tabindex={copy === 1 ? -1 : undefined} class="px-6 text-2xl whitespace-nowrap text-muted tracking-[-0.02em] transition-colors hover:text-fg md:px-8 md:text-[32px]">{b.name}</a>
-								<span aria-hidden="true" class="text-accent">✦</span>
-							</li>
-						{/each}
-					</ul>
-				{/each}
-			</div>
-		</div>
-	</section>
 
 	<div class="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(340px,2fr)] lg:gap-8">
 		<!-- On mobile the booking form comes before Platform features, as on the mobile board. -->
@@ -167,28 +148,3 @@
 
 <AdPreviewDialog bind:slot={previewing} />
 
-<style>
-	.track {
-		animation: brands 40s linear infinite;
-	}
-	.marquee:hover .track,
-	.marquee:focus-within .track {
-		animation-play-state: paused;
-	}
-	@keyframes brands {
-		to {
-			transform: translateX(-50%);
-		}
-	}
-	.marquee {
-		mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.track {
-			animation: none;
-		}
-		.marquee {
-			overflow-x: auto;
-		}
-	}
-</style>

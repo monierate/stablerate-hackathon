@@ -21,7 +21,6 @@
 <main class="wrap flex flex-col gap-12 pt-4 md:gap-20 md:pt-10">
 	<div class="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-2 lg:gap-16">
 		<section class="flex flex-col gap-6 lg:pt-6">
-			<p class="label text-[11px]! text-accent-fg">List your platform</p>
 			<h1 class="text-[34px] leading-[1.04] tracking-[-0.03em] md:text-[56px]">Get in front of people <span class="text-accent">ready to transact</span></h1>
 			<p class="text-[15px] leading-relaxed text-muted md:text-[17px]">People come to Stablerate to decide where to buy, sell and swap. List your exchange, fintech or P2P platform and put your rates in front of them at the moment they're making a decision.</p>
 			<ul class="flex flex-col gap-3 text-[15px]">

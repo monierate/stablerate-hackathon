@@ -37,6 +37,13 @@ export const SLOTS: Record<SlotId, { name: string; path: string; size: string }>
  */
 export const SHOW_HOUSE_ADS = false;
 
+/**
+ * Whether the Advertise page (/advertise) is open. Hidden since 6 Dec 2026: the page is a 404
+ * and every link to it (footer, phone More menu, sitemap, ad preview bar) is left out.
+ * The page and its form are kept; set this to true to bring them back.
+ */
+export const SHOW_ADVERTISE_PAGE = false;
+
 export const isSlot = (s: string | null): s is SlotId => !!s && s in SLOTS;
 
 /** A clearly fictional ad shown only in preview mode. */
@@ -45,7 +52,7 @@ export const SAMPLE: Omit<Ad, 'slot' | 'start' | 'end'> = {
 	text: 'Your message here: buy USDT with zero fees this week',
 	sub: 'Reach people comparing stablecoin rates right before they trade.',
 	cta: 'Learn more',
-	href: '/advertise'
+	href: SHOW_ADVERTISE_PAGE ? '/advertise' : '/'
 };
 
 export function activeAds(now = new Date()): Ad[] {

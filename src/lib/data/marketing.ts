@@ -36,7 +36,8 @@ export const AD_NOTES = {
 	banners: 'Book for 3 or more months and get 30% off.'
 };
 
-// [name, website, logo on Monierate's icon CDN]
+// [name, website, logo on Monierate's icon CDN]. Not shown anywhere since 6 Dec 2026 (the
+// "Brands we've worked with" strip was taken off the Advertise page); kept for later.
 export const BRANDS = [
 	['Bitnob', 'https://bitnob.com', 'png/bitnob.png'], ['Busha', 'https://busha.co', 'png/busha.png'], ['Cedar Money', 'https://cedar.money', 'png/cedarmoney.png'],
 	['Spenda', 'https://spenda.co', 'png/spenda.png'], ['nSave', 'https://nsave.com', 'png/nsave.png'], ['HyperFX', 'https://hyperfx.finance', 'png/hyperfx.png'],

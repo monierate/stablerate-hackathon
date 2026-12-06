@@ -207,7 +207,6 @@
 		<div class="wrap py-10 md:py-20">
 			<div class="mb-6 flex items-end justify-between gap-4 md:mb-10">
 				<div>
-					<p class="label mb-3 hidden text-[11px]! text-muted md:block">Journal</p>
 					<h2 id="news-h" class="text-[26px] leading-[1.1] tracking-[-0.02em] md:text-[40px]">Latest <span class="text-accent">stablecoin</span> news</h2>
 				</div>
 				<a href="/blog" class="label py-2.5 text-[10px]! underline underline-offset-2 md:text-[11px]!">See all</a>

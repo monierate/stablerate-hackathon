@@ -1,4 +1,5 @@
-import { fail } from '@sveltejs/kit';
+import { error, fail } from '@sveltejs/kit';
+import { SHOW_ADVERTISE_PAGE } from '#lib/ads.ts';
 import { submitLead, turnstileSiteKey, type Field } from '#lib/server/leads.ts';
 import { AD_OPTIONS } from '#lib/data/marketing.ts';
 
@@ -13,11 +14,13 @@ const FIELDS: Field[] = [
 ];
 
 export function load() {
+	if (!SHOW_ADVERTISE_PAGE) error(404, 'Not found');
 	return { siteKey: turnstileSiteKey() };
 }
 
 export const actions = {
 	default: async ({ request, getClientAddress }) => {
+		if (!SHOW_ADVERTISE_PAGE) error(404, 'Not found');
 		const form = await request.formData();
 		const ids = form.getAll('options').map(String).filter((id) => AD_OPTIONS.some((o) => o.id === id));
 		if (!ids.length) {

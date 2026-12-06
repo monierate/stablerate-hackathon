@@ -3,6 +3,7 @@ import { posts } from '#lib/server/blog.ts';
 import { slugFor } from '#lib/convert.ts';
 import { canonical } from '#lib/seo.ts';
 import { marketPath } from '#lib/markets.ts';
+import { SHOW_ADVERTISE_PAGE } from '#lib/ads.ts';
 
 // sitemap.xml for search engines (submit https://stablerate.co/sitemap.xml in
 // Google Search Console). Lists every page worth finding: the main pages, each
@@ -12,7 +13,7 @@ import { marketPath } from '#lib/markets.ts';
 // and the market page (/markets/COIN-MARKET) for every market and coin. Each address is
 // written exactly as that page's canonical link (#lib/seo.ts), so the two agree.
 // Other query strings (?range=) are views of the same pages and left out.
-const STATIC = ['/', '/converter', '/markets', '/fear-and-greed', '/stablecoins', '/blog', '/api', '/advertise', '/list-your-platform'];
+const STATIC = ['/', '/converter', '/markets', '/fear-and-greed', '/stablecoins', '/blog', '/api', ...(SHOW_ADVERTISE_PAGE ? ['/advertise'] : []), '/list-your-platform'];
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
