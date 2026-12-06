@@ -199,7 +199,7 @@
 		<ProviderIcon src={data.ex.icon} name={p.name} size={56} />
 		<div>
 			<div class="flex flex-wrap items-center gap-2.5">
-				<h1 class="text-[length:clamp(30px,calc(25.618px_+_1.124vw),40px)] leading-[1.1] tracking-[-0.03em]">{p.name}</h1>
+				<h1 class="text-[length:clamp(30px,calc(25.618px_+_1.124vw),40px)] leading-[1.1] tracking-[-0.01em]">{p.name}</h1>
 				<span class="tag">{extras.kind}</span>
 				{#if me && now - Date.parse(me.updated) < 3600000}<span class="tag border-accent! text-accent-fg!">Live feed</span>{/if}
 			</div>
@@ -231,8 +231,8 @@
 			<div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" data-nosnippet>
 				{#each [['Buy rate', money(buy, local), `${local} per ${coin}`], ['Sell rate', money(sell, local), `${local} per ${coin}`], ['Mid rate', money(mid, local), 'average of both'], ['Spread', money(spread, local), spread && mid ? `${num((spread / mid) * 100, 2)}% buy vs sell` : 'buy minus sell'], ['30D high', money(hi30?.high, local), hi30 ? shortDate(hi30.date) : 'no history yet'], ['30D low', money(lo30?.low, local), lo30 ? shortDate(lo30.date) : 'no history yet']] as [label, value, sub] (label)}
 					<div class="card p-4">
-						<p class="label text-[9px]! text-muted">{label}</p>
-						<p class="num mt-2.5 text-[length:clamp(22px,calc(21.124px_+_0.225vw),24px)] tracking-[-0.02em]">{value}</p>
+						<p class="label text-[10px]! text-muted">{label}</p>
+						<p class="num stat mt-2.5 text-[length:clamp(22px,calc(21.124px_+_0.225vw),24px)]">{value}</p>
 						<p class="mt-1 text-[11px] text-muted">{sub}</p>
 					</div>
 				{/each}
@@ -259,13 +259,13 @@
 					<div class="flex items-center justify-between">
 						<h2 id="qc-h" class="label text-[10px]!">Quick convert</h2>
 						<div role="group" aria-label="Side" class="flex gap-1 rounded-lg border border-line p-0.75">
-							<button type="button" aria-pressed={side === 'buy'} class="btn h-8! font-sans text-xs! normal-case! tracking-normal! {side === 'buy' ? '' : 'border-transparent!'}" onclick={() => (side = 'buy')}>Buy</button>
-							<button type="button" aria-pressed={side === 'sell'} class="btn h-8! font-sans text-xs! normal-case! tracking-normal! {side === 'sell' ? '' : 'border-transparent!'}" onclick={() => (side = 'sell')}>Sell</button>
+							<button type="button" aria-pressed={side === 'buy'} class="btn h-8! text-xs! normal-case! tracking-normal! {side === 'buy' ? '' : 'border-transparent!'}" onclick={() => (side = 'buy')}>Buy</button>
+							<button type="button" aria-pressed={side === 'sell'} class="btn h-8! text-xs! normal-case! tracking-normal! {side === 'sell' ? '' : 'border-transparent!'}" onclick={() => (side = 'sell')}>Sell</button>
 						</div>
 					</div>
-					<label class="flex flex-col gap-1.5"><span class="label text-[9px]! text-muted">You pay</span>
+					<label class="flex flex-col gap-1.5"><span class="label text-[10px]! text-muted">You pay</span>
 						<span class="field bg-bg!"><input bind:value={text} inputmode="decimal" class="num" aria-label="Amount in {side === 'buy' ? local : coin}" /><span class="label text-[11px]!">{side === 'buy' ? local : coin}</span></span></label>
-					<label class="flex flex-col gap-1.5"><span class="label text-[9px]! text-muted">You get</span>
+					<label class="flex flex-col gap-1.5"><span class="label text-[10px]! text-muted">You get</span>
 						<span class="field bg-bg!"><input value={quick === null ? '—' : num(quick, side === 'buy' ? 4 : 2)} readonly class="num" aria-label="Amount in {side === 'buy' ? coin : local}" /><span class="label text-[11px]!">{side === 'buy' ? coin : local}</span></span></label>
 					<p class="text-xs text-muted">1 {coin} = {money(side === 'buy' ? buy : sell, local)} · {side} rate · fees not included</p>
 					{#if site}<a href={site} target="_blank" rel="noopener" class="btn btn-cta h-11!">{side === 'buy' ? 'Buy' : 'Sell'} on {p.name} <Icon name="ext" size={12} /></a>{/if}
@@ -282,7 +282,7 @@
 					<Marked rows={ohlc.length} top={40}>
 					<div class="overflow-x-auto">
 						<table class="num w-full text-[13px]">
-							<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-4 py-3 text-left font-normal md:px-5">Date</th><th scope="col" class="hidden px-3 py-3 text-right font-normal md:table-cell">Open</th><th scope="col" class="px-3 py-3 text-right font-normal">High</th><th scope="col" class="px-3 py-3 text-right font-normal">Low</th><th scope="col" class="px-3 py-3 text-right font-normal">Close</th><th scope="col" class="hidden px-4 py-3 text-right font-normal md:table-cell md:px-5">Change</th></tr></thead>
+							<thead><tr class="label text-[10px]! text-muted"><th scope="col" class="px-4 py-3 text-left font-medium md:px-5">Date</th><th scope="col" class="hidden px-3 py-3 text-right font-medium md:table-cell">Open</th><th scope="col" class="px-3 py-3 text-right font-medium">High</th><th scope="col" class="px-3 py-3 text-right font-medium">Low</th><th scope="col" class="px-3 py-3 text-right font-medium">Close</th><th scope="col" class="hidden px-4 py-3 text-right font-medium md:table-cell md:px-5">Change</th></tr></thead>
 							<tbody>
 								{#each ohlc as r (r.date)}
 									<tr class="border-t border-line-soft hover:bg-surface-2"><td class="px-4 py-3 md:px-5"><span class="md:hidden">{shortDate(r.date)}</span><span class="hidden md:inline">{longDate(r.date)}</span></td><td class="hidden px-3 py-3 text-right md:table-cell">{money(r.open, local)}</td><td class="px-3 py-3 text-right">{money(r.high, local)}</td><td class="px-3 py-3 text-right">{money(r.low, local)}</td><td class="px-3 py-3 text-right">{money(r.close, local)}</td><td class="hidden px-4 py-3 text-right md:table-cell md:px-5 {r.chg === null ? 'text-muted' : r.chg >= 0 ? 'text-up' : 'text-down'}">{r.chg === null ? '—' : change(r.chg)}</td></tr>
@@ -303,11 +303,11 @@
 					<p class="mt-1.5 text-[13px] text-muted">Common amounts at {p.name}'s current buy rate of {money(buy, local)}.</p>
 					<div class="mt-3 flex flex-wrap gap-8">
 						<Marked rows={coinSteps.length} top={34} class="min-w-0 flex-[1_1_280px]">
-							<div class="label flex justify-between py-2.5 text-[9px]! text-muted"><span>{coin}</span><span>{local}</span></div>
+							<div class="label flex justify-between py-2.5 text-[10px]! text-muted"><span>{coin}</span><span>{local}</span></div>
 							{#each coinSteps as a (a)}<div class="num flex justify-between border-t border-line-soft py-2.5 text-[13px]"><span class="text-muted">{num(a, 0)} {coin}</span><span>{money(buy ? a * buy : null, local)}</span></div>{/each}
 						</Marked>
 						<Marked rows={localSteps.length} top={34} class="min-w-0 flex-[1_1_280px]">
-							<div class="label flex justify-between py-2.5 text-[9px]! text-muted"><span>{local}</span><span>{coin}</span></div>
+							<div class="label flex justify-between py-2.5 text-[10px]! text-muted"><span>{local}</span><span>{coin}</span></div>
 							{#each localSteps as a (a)}<div class="num flex justify-between border-t border-line-soft py-2.5 text-[13px]"><span class="text-muted">{money(a, local, 0)}</span><span>{buy ? num(a / buy, 4) : '—'} {coin}</span></div>{/each}
 						</Marked>
 					</div>
@@ -320,7 +320,7 @@
 					<Marked rows={stats.length} top={34} class="mt-3">
 					<div class="overflow-x-auto">
 						<table class="num w-full text-[13px]">
-							<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="py-2.5 text-left font-normal">Period</th><th scope="col" class="px-2 py-2.5 text-right font-normal">High</th><th scope="col" class="px-2 py-2.5 text-right font-normal">Low</th><th scope="col" class="px-2 py-2.5 text-right font-normal">Average</th><th scope="col" class="py-2.5 text-right font-normal">Change</th></tr></thead>
+							<thead><tr class="label text-[10px]! text-muted"><th scope="col" class="py-2.5 text-left font-medium">Period</th><th scope="col" class="px-2 py-2.5 text-right font-medium">High</th><th scope="col" class="px-2 py-2.5 text-right font-medium">Low</th><th scope="col" class="px-2 py-2.5 text-right font-medium">Average</th><th scope="col" class="py-2.5 text-right font-medium">Change</th></tr></thead>
 							<tbody>
 								{#each stats as s (s.d)}
 									<tr class="border-t border-line-soft"><td class="py-3">{s.d} days</td><td class="px-2 py-3 text-right">{money(s.hi, local)}</td><td class="px-2 py-3 text-right">{money(s.lo, local)}</td><td class="px-2 py-3 text-right">{money(s.avg, local)}</td><td class="py-3 text-right {s.chg === null ? 'text-muted' : s.chg >= 0 ? 'text-up' : 'text-down'}">{s.chg === null ? '—' : change(s.chg)}</td></tr>
@@ -338,13 +338,13 @@
 	<section id="profile" aria-labelledby="prof-h" class="mt-6 flex scroll-mt-6 flex-col gap-6 md:mt-12">
 		<div class="flex items-baseline gap-4 border-t border-line-mid pt-8 md:pt-12">
 			<p class="label text-[11px]! text-muted">02</p>
-			<h2 id="prof-h" class="text-[length:clamp(28px,calc(22.742px_+_1.348vw),40px)] tracking-[-0.02em]">Exchange <span class="text-accent">profile</span></h2>
+			<h2 id="prof-h" class="text-[length:clamp(28px,calc(22.742px_+_1.348vw),40px)] tracking-[-0.01em]">Exchange <span class="text-accent">profile</span></h2>
 		</div>
 		<div class="grid items-start gap-6 lg:grid-cols-[minmax(300px,1fr)_2fr]">
 			<div class="card flex flex-col gap-4 p-5">
 				<div class="flex items-center justify-between gap-3">
 					<span class="flex items-center gap-2.5"><ProviderIcon src={data.ex.icon} name={p.name} size={36} /><span class="text-[17px]">{p.name}</span></span>
-					{#if site}<a href={site} target="_blank" rel="noopener" class="btn h-9! font-sans text-xs! normal-case! tracking-normal!">Visit website <Icon name="ext" size={12} /></a>{/if}
+					{#if site}<a href={site} target="_blank" rel="noopener" class="btn h-9! text-xs! normal-case! tracking-normal!">Visit website <Icon name="ext" size={12} /></a>{/if}
 				</div>
 				{#if quickBlurb}<p class="text-sm leading-[1.6] text-muted">{quickBlurb}</p>{/if}
 				<div class="rounded-lg border border-line-mid text-[13px]">
@@ -357,13 +357,13 @@
 				{/if}
 				{#if mp.pros?.length || mp.cons?.length}
 					<div class="grid gap-3 text-[13px] sm:grid-cols-2">
-						{#if mp.pros?.length}<div><p class="label mb-1.5 text-[9px]! text-muted">Pros</p><ul class="flex flex-col gap-1">{#each mp.pros as x (x)}<li>+ {x}</li>{/each}</ul></div>{/if}
-						{#if mp.cons?.length}<div><p class="label mb-1.5 text-[9px]! text-muted">Cons</p><ul class="flex flex-col gap-1">{#each mp.cons as x (x)}<li>− {x}</li>{/each}</ul></div>{/if}
+						{#if mp.pros?.length}<div><p class="label mb-1.5 text-[10px]! text-muted">Pros</p><ul class="flex flex-col gap-1">{#each mp.pros as x (x)}<li>+ {x}</li>{/each}</ul></div>{/if}
+						{#if mp.cons?.length}<div><p class="label mb-1.5 text-[10px]! text-muted">Cons</p><ul class="flex flex-col gap-1">{#each mp.cons as x (x)}<li>− {x}</li>{/each}</ul></div>{/if}
 					</div>
 				{/if}
 				{#if apps.length}
-					<div><p class="label mb-2 text-[9px]! text-muted">Download app</p>
-						<div class="flex gap-2">{#each apps as a (a.url)}<a href={a.url} target="_blank" rel="noopener" class="btn flex-1 font-sans text-xs! normal-case! tracking-normal!">{storeName(a.url)}</a>{/each}</div></div>
+					<div><p class="label mb-2 text-[10px]! text-muted">Download app</p>
+						<div class="flex gap-2">{#each apps as a (a.url)}<a href={a.url} target="_blank" rel="noopener" class="btn flex-1 text-xs! normal-case! tracking-normal!">{storeName(a.url)}</a>{/each}</div></div>
 				{/if}
 			</div>
 
@@ -372,7 +372,7 @@
 					<h3 class="px-4 py-4.5 text-lg md:px-5">Pairs on {p.name}</h3>
 					<Marked rows={data.pairs.length + data.crossPairs.length + data.btcPairs.length} top={34}>
 					<table class="num w-full text-[13px]">
-						<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-5">Pair</th><th scope="col" class="px-2 py-2.5 text-right font-normal">Buy</th><th scope="col" class="px-2 py-2.5 text-right font-normal">Sell</th><th scope="col" class="hidden px-4 py-2.5 text-right font-normal md:table-cell md:px-5">Updated</th></tr></thead>
+						<thead><tr class="label text-[10px]! text-muted"><th scope="col" class="px-4 py-2.5 text-left font-medium md:px-5">Pair</th><th scope="col" class="px-2 py-2.5 text-right font-medium">Buy</th><th scope="col" class="px-2 py-2.5 text-right font-medium">Sell</th><th scope="col" class="hidden px-4 py-2.5 text-right font-medium md:table-cell md:px-5">Updated</th></tr></thead>
 						<tbody>
 							{#each data.pairs as x (x.coin + x.local)}
 								<tr class="border-t border-line-soft hover:bg-surface-2"><td class="px-4 py-3.5 md:px-5"><a href="?cur={x.local}" data-coin={x.coin} data-sveltekit-preload-data="off" onclick={(e) => inPlace(e, () => { choosePair(x.coin, x.local); document.getElementById('analytics')?.scrollIntoView({ behavior: 'smooth' }); })} class="inline-flex items-center gap-2.5 hover:text-accent-fg"><PairIcon coin={x.coin} coinSrc={data.images[x.coin] ?? null} quote={x.local} />{displayCoin(x.coin)}/{x.local}</a></td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_buy, x.local)}</td><td class="px-2 py-3.5 text-right">{money(x.rate.rate_sell, x.local)}</td><td class="hidden px-4 py-3.5 text-right text-muted md:table-cell md:px-5">{ago(x.rate.timestamp, now)}</td></tr>
@@ -388,7 +388,7 @@
 					</Marked>
 				</div>
 				{#if payMethods.length}
-					<div class="card p-5"><h3 class="mb-3.5 text-lg">Payment methods</h3><div class="flex flex-wrap gap-2">{#each payMethods as m (m)}<span class="btn h-8! cursor-default font-sans text-xs! normal-case! tracking-normal!">{m}</span>{/each}</div></div>
+					<div class="card p-5"><h3 class="mb-3.5 text-lg">Payment methods</h3><div class="flex flex-wrap gap-2">{#each payMethods as m (m)}<span class="btn h-8! cursor-default text-xs! normal-case! tracking-normal!">{m}</span>{/each}</div></div>
 				{/if}
 				{#if data.news.length || press.length}
 					<div class="card overflow-hidden">
@@ -411,7 +411,7 @@
 
 		{#if faq.length}
 		<section class="card px-4 py-2 md:px-6" aria-labelledby="faq-h">
-			<h2 id="faq-h" class="py-4 text-[length:clamp(20px,calc(18.247px_+_0.449vw),24px)] tracking-[-0.01em]">Frequently asked questions</h2>
+			<h2 id="faq-h" class="py-4 text-[length:clamp(20px,calc(18.247px_+_0.449vw),24px)] tracking-[-0.019em]">Frequently asked questions</h2>
 			{#each faq as f, i (f.q)}
 				<div class="border-t border-line-soft">
 					<button type="button" aria-expanded={open === i} class="flex min-h-13 w-full items-center justify-between gap-3 py-3 text-left text-[15px]" onclick={() => (open = open === i ? -1 : i)}>{f.q}<span aria-hidden="true" class="text-lg text-muted">{open === i ? '−' : '+'}</span></button>

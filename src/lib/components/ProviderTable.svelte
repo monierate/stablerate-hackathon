@@ -46,14 +46,14 @@
 		<div class="mt-3 hidden overflow-x-auto md:block">
 			<table class="num w-full text-sm">
 				<thead>
-					<tr class="label text-[9px]! text-muted">
-						<th scope="col" class="px-6 py-2.5 text-left font-normal">Exchange</th>
-						<th scope="col" class="px-3 py-2.5 text-right font-normal">Buy price</th>
-						<th scope="col" class="px-3 py-2.5 text-right font-normal">vs best buy</th>
-						<th scope="col" class="px-3 py-2.5 text-right font-normal">Sell price</th>
-						<th scope="col" class="px-3 py-2.5 text-right font-normal">vs best sell</th>
-						<th scope="col" class="px-3 py-2.5 text-right font-normal">Spread</th>
-						<th scope="col" class="px-6 py-2.5 text-right font-normal">Updated</th>
+					<tr class="label text-[10px]! text-muted">
+						<th scope="col" class="px-6 py-2.5 text-left font-medium">Exchange</th>
+						<th scope="col" class="px-3 py-2.5 text-right font-medium">Buy price</th>
+						<th scope="col" class="px-3 py-2.5 text-right font-medium">vs best buy</th>
+						<th scope="col" class="px-3 py-2.5 text-right font-medium">Sell price</th>
+						<th scope="col" class="px-3 py-2.5 text-right font-medium">vs best sell</th>
+						<th scope="col" class="px-3 py-2.5 text-right font-medium">Spread</th>
+						<th scope="col" class="px-6 py-2.5 text-right font-medium">Updated</th>
 					</tr>
 				</thead>
 				<tbody>

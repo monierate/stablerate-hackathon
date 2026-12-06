@@ -18,7 +18,7 @@
 		<section class="card overflow-hidden" aria-labelledby="sc-h">
 			<h2 id="sc-h" class="px-4 pt-4 text-lg md:px-6">Stablecoins <span class="text-sm text-muted">· {data.coins.length}</span></h2>
 			{#if data.coins.length}
-				<ul class="mt-3">{#each data.coins as c (c.symbol)}<li class="border-t border-line-soft"><a href="/stablecoins/{c.symbol.toLowerCase()}" class="flex justify-between gap-3 px-4 py-3 hover:bg-surface-2 md:px-6"><span>{c.name} <span class="font-mono text-xs text-muted">{c.display}</span></span><span class="text-sm text-muted">{c.issuer ?? ''}</span></a></li>{/each}</ul>
+				<ul class="mt-3">{#each data.coins as c (c.symbol)}<li class="border-t border-line-soft"><a href="/stablecoins/{c.symbol.toLowerCase()}" class="flex justify-between gap-3 px-4 py-3 hover:bg-surface-2 md:px-6"><span>{c.name} <span class="text-xs text-muted">{c.display}</span></span><span class="text-sm text-muted">{c.issuer ?? ''}</span></a></li>{/each}</ul>
 			{:else}<Empty>No stablecoins match “{data.q}”.</Empty>{/if}
 		</section>
 		<section class="card overflow-hidden" aria-labelledby="se-h">

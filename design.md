@@ -45,19 +45,33 @@ The chart colours were checked for colour-blind separation and contrast against 
 
 ### Type
 
-- **Sans:** Inter (stand-in for Monument), weights 400 and 500 only. Stylistic sets `ss01`, `ss02` on.
-- **Mono:** JetBrains Mono 400, used for labels, eyebrows, table headers, tags and buttons. Always uppercase with wide tracking: use the `.label` utility (`text-[11px] uppercase tracking-[0.16em] font-mono`).
-- Headings are weight 400 with tight tracking (`tracking-[-0.03em]`). One or two words in a heading may be set in `text-accent` for emphasis — never a whole heading.
-- Numbers: add `tabular-nums` (the `.num` utility).
+Three fonts, all from Google Fonts (loaded in `src/app.html`):
 
-| Role | Desktop | Mobile |
+| Font | Token | Role |
 |---|---|---|
-| Page title (h1) | 64px / 1.02 | 34px / 1.06 |
-| Section title (h2) | 36px | 26px |
-| Card title | 18–24px | 17–20px |
-| Body | 15px | 14px |
-| Small / meta | 12–13px | 12px |
-| Label (mono) | 9–11px | 9–10px |
+| **Onest** | `--font-head` | h1–h6 (600, −1% tracking), buttons and tab pills (`.btn`, 600), big figures (`.stat`, 600) |
+| **Instrument Sans** | `--font-sans` / `--font-body` | Everything else: body, links, inputs, labels, table text (400–500, −1% tracking on the page) |
+| **JetBrains Mono** | `--font-mono` | Every numeral: prices, % changes, rate table cells (Bold) |
+
+- **Numerals:** put `.num` on the number or on its whole row. Its font stack starts with `SR Figures`, a face of JetBrains Mono Bold self-hosted at `static/fonts/` that covers only digits and `+ , - . % −`. So digits come out mono bold, and words in the same row stay in Instrument Sans. Tabular figures are on.
+- **Big figures:** key figures, highlight-card values, the gauge score and the converter result take `.stat` (Onest 600, no tracking) next to `.num`.
+- **Labels:** `.label` and `.tag` are micro labels: Instrument Sans 10px, weight 500, no tracking, no uppercase. Don't go below 10px.
+- **Buttons:** `.btn` is Onest 600, 13px (12px for `.btn-sm`), sentence case. Dropdown triggers stay in Instrument Sans (they read as fields).
+- **Headings:** Onest 600, −1% tracking. The 24px section heading uses −1.9% (`tracking-[-0.019em]`). One or two words may be set in `text-accent` for emphasis, never a whole heading.
+- Code blocks keep JetBrains Mono 400.
+
+| Role | Font / size / weight | Line height / tracking |
+|---|---|---|
+| Micro label | Instrument Sans 10 · 500 | 1.0 / 0 |
+| UI default, table cell | Instrument Sans 12 · 500 | 1.0 / −1% |
+| Body | Instrument Sans 14 · 400–500 | 1.0–1.5 / −1% |
+| Rate numeral | JetBrains Mono 12–17 · 700 (17px for buy and sell cells on desktop) | 1.0 / 0 |
+| Card title | Onest 16 · 600 | 1.0 / −1% |
+| Subhead | Onest 18–20 · 500–600 | 1.0 / −1% |
+| Section heading | Onest 24 · 600 | 1.5 / −1.9% |
+| Page title | Onest 28–32 · 600 | 1.0 / −1% |
+| Hero | Onest 48 · 600 | 1.0 / −1% |
+| Display stat | Onest 80–100 · 600 | 1.0 / 0 |
 
 ### Space, radius, layout
 
@@ -72,7 +86,7 @@ All live in `src/lib/components/`. Reuse them; don't restyle them inline.
 
 | Component | What it is |
 |---|---|
-| `Logo` | The Stablerate mark (SVG only, filled with `--logo`) plus the wordmark set in Inter 500. |
+| `Logo` | The Stablerate mark (SVG only, filled with `--logo`) plus the wordmark set in Instrument Sans 500. |
 | `Header` | Ticker strip, logo, main nav, search, country picker, theme toggle. No log in / sign up buttons. Below `lg` the nav is not in the header: it moves to `BottomNav`. |
 | `NotificationBar` | The one-line notification bar at the top (label · message · link; the wording changes, it currently reads "Stablerate API · … · Get access"). On every page, pinned to the top with `StickyAd` (when an ad is booked) above it; the root layout pins both and publishes their height as `--pin-h`, so anything else that pins sits under them and jumps to a section land below them. **Hidden since 6 Dec 2026** (`SHOW_NOTIFICATION_BAR = false` in the component); with it off, pinned headings sit at the very top. |
 | `RatesTable` (pinning) | Scrolling down, the coin bar (coins · Share · Search) and the column headings stop under the top bar, the rows scroll beneath them, and they let go once the last row has passed. Phone and computer alike. The pinned headings are a copy of the table's own (same measured widths, slid sideways with the rows on a phone); the table's own heading row stays, out of sight, for screen readers. |

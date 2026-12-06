@@ -58,9 +58,9 @@
 
 {#snippet shareButtons(cls: string)}
 <div class="flex gap-2 {cls}">
-		<a href="https://www.linkedin.com/sharing/share-offsite/?url={share}" target="_blank" rel="noopener" class="btn w-10! px-0! font-sans text-xs! normal-case! tracking-normal!" aria-label="Share on LinkedIn">in</a>
-		<a href="https://x.com/intent/post?url={share}&text={text}" target="_blank" rel="noopener" class="btn w-10! px-0! font-sans text-xs! normal-case! tracking-normal!" aria-label="Share on X">X</a>
-		<button type="button" class="btn w-10! px-0! font-sans text-xs!" aria-label={copied ? 'Link copied' : 'Copy link'} onclick={copy}>{copied ? '✓' : '⧉'}</button>
+		<a href="https://www.linkedin.com/sharing/share-offsite/?url={share}" target="_blank" rel="noopener" class="btn w-10! px-0! text-xs! normal-case! tracking-normal!" aria-label="Share on LinkedIn">in</a>
+		<a href="https://x.com/intent/post?url={share}&text={text}" target="_blank" rel="noopener" class="btn w-10! px-0! text-xs! normal-case! tracking-normal!" aria-label="Share on X">X</a>
+		<button type="button" class="btn w-10! px-0! text-xs!" aria-label={copied ? 'Link copied' : 'Copy link'} onclick={copy}>{copied ? '✓' : '⧉'}</button>
 	</div>
 {/snippet}
 
@@ -68,10 +68,10 @@
 	{#if data.live}
 		<aside class="not-prose my-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-accent bg-surface p-5" aria-label="Live rates">
 			<div>
-				<p class="label text-[9px]! text-muted">Live · {coin}/{data.local}</p>
+				<p class="label text-[10px]! text-muted">Live · {coin}/{data.local}</p>
 				<div class="mt-2 flex gap-6">
-					<div><p class="text-xs text-muted">Best buy</p><p class="num text-xl">{money(data.live.buy, data.local)}</p></div>
-					<div><p class="text-xs text-muted">Best sell</p><p class="num text-xl">{money(data.live.sell, data.local)}</p></div>
+					<div><p class="text-xs text-muted">Best buy</p><p class="num stat text-xl">{money(data.live.buy, data.local)}</p></div>
+					<div><p class="text-xs text-muted">Best sell</p><p class="num stat text-xl">{money(data.live.sell, data.local)}</p></div>
 				</div>
 			</div>
 			<a href="/{data.coin}-{data.local}" class="btn btn-cta btn-sm no-underline!">Compare all {data.live.count}</a>
@@ -84,7 +84,7 @@
 <main class="wrap pt-6 md:pt-12">
 	<header class="mx-auto max-w-205 md:text-center">
 		<p class="label text-[10px]! text-accent-fg md:text-[11px]!">{p.category}</p>
-		<h1 class="mt-3 text-[length:clamp(32px,calc(23.236px_+_2.247vw),52px)] leading-[1.1] tracking-[-0.03em] md:mt-4 md:leading-[1.08]">{p.title}</h1>
+		<h1 class="mt-3 text-[length:clamp(32px,calc(23.236px_+_2.247vw),52px)] leading-[1.1] tracking-[-0.01em] md:mt-4 md:leading-[1.08]">{p.title}</h1>
 		<p class="mt-3.5 text-xs text-muted md:mt-4.5 md:text-[13px]">{p.author} · {longDate(p.date)} · {p.readingMinutes} min read</p>
 		{@render shareButtons('mt-4 lg:hidden')}
 	</header>
@@ -135,13 +135,13 @@
 	{#if data.related.length}
 		<section aria-labelledby="rel-h" class="mt-16 md:mt-24">
 			<p class="label text-[10px]! text-muted">Read more</p>
-			<h2 id="rel-h" class="mt-2.5 mb-6 text-[length:clamp(28px,calc(22.742px_+_1.348vw),40px)] tracking-[-0.03em]">Related articles</h2>
+			<h2 id="rel-h" class="mt-2.5 mb-6 text-[length:clamp(28px,calc(22.742px_+_1.348vw),40px)] tracking-[-0.01em]">Related articles</h2>
 			<div class="grid gap-6 md:grid-cols-3">
 				{#each data.related as r (r.slug)}
 					<a href="/blog/{r.slug}" class="group flex flex-col gap-2.5 border-t border-line-strong pt-4.5">
 						<span class="text-xl leading-[1.3] tracking-[-0.01em] group-hover:text-accent-fg">{r.title}</span>
 						<span class="text-sm leading-normal text-muted">{r.description}</span>
-						<span class="label text-[9px]! text-muted">{r.category}</span>
+						<span class="label text-[10px]! text-muted">{r.category}</span>
 					</a>
 				{/each}
 			</div>

@@ -24,7 +24,7 @@
 	<div class="grid grid-cols-1 gap-x-6 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 		{#each popular as p (p.from + p.to)}
 			<a href="/converter/{slugFor(1, p.from, p.to)}" class="flex items-center justify-between gap-3 border-t border-line-soft py-3 text-[13px] hover:text-accent-fg">
-				<span class="label text-[11px]! tracking-[0.08em]! whitespace-nowrap">{label(p.from)} → {label(p.to)}</span>
+				<span class="label text-[11px]! whitespace-nowrap">{label(p.from)} → {label(p.to)}</span>
 				<span class="min-w-0 text-right text-xs leading-snug text-muted">{name(p.to)}</span>
 			</a>
 		{/each}
@@ -38,7 +38,7 @@
 		<div class="grid grid-cols-2 gap-x-6 lg:grid-cols-3 xl:grid-cols-4">
 			{#each locals as c (c)}
 				<a href="/converter/{slugFor(1, base(c), c)}" class="flex min-w-0 items-center gap-2.5 border-t border-line-soft py-2.75 text-[13px] hover:text-accent-fg">
-					<span class="label w-9 shrink-0 text-[11px]! tracking-[0.08em]!">{c}</span>
+					<span class="label w-9 shrink-0 text-[11px]!">{c}</span>
 					<span class="min-w-0 leading-snug text-muted">{name(c)}</span>
 				</a>
 			{/each}

@@ -119,7 +119,7 @@
 <div class="wrap pt-2"><AdBanner slot="banner-converter-top" /></div>
 
 <main class="mx-auto flex max-w-276 flex-col gap-4 px-4 pt-4 md:gap-6 md:px-8 md:pt-12">
-	<h1 class="text-[length:clamp(30px,calc(23.865px_+_1.573vw),44px)] leading-[1.1] tracking-[-0.03em]">
+	<h1 class="text-[length:clamp(30px,calc(23.865px_+_1.573vw),44px)] leading-[1.1] tracking-[-0.01em]">
 		{amt(amount)} <span class="text-accent">{F}</span> to <span class="text-accent">{T}</span>
 		<span class="text-muted">— {currencyName(from)} to {currencyName(to)}</span>
 	</h1>
@@ -144,11 +144,11 @@
 				<div class="relative">
 				<table class="num w-full text-sm">
 					<thead>
-						<tr class="label text-[9px]! text-muted">
-							<th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Exchange</th>
-							<th scope="col" class="hidden px-3 py-2.5 text-right font-normal md:table-cell">Rate</th>
-							<th scope="col" class="px-3 py-2.5 text-right font-normal">You get</th>
-							<th scope="col" class="hidden px-4 py-2.5 text-right font-normal md:table-cell md:px-6">Vs best</th>
+						<tr class="label text-[10px]! text-muted">
+							<th scope="col" class="px-4 py-2.5 text-left font-medium md:px-6">Exchange</th>
+							<th scope="col" class="hidden px-3 py-2.5 text-right font-medium md:table-cell">Rate</th>
+							<th scope="col" class="px-3 py-2.5 text-right font-medium">You get</th>
+							<th scope="col" class="hidden px-4 py-2.5 text-right font-medium md:table-cell md:px-6">Vs best</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -187,13 +187,13 @@
 				<p class="mt-1.5 text-[13px] text-muted">Common amounts at the current rate. Select a row to open that conversion.</p>
 				<div class="mt-3 flex flex-wrap gap-8">
 					<Marked rows={fromSteps.length} top={34} class="min-w-0 flex-[1_1_280px]">
-						<div class="label flex justify-between py-2.5 text-[9px]! text-muted"><span>{F} to {T}</span></div>
+						<div class="label flex justify-between py-2.5 text-[10px]! text-muted"><span>{F} to {T}</span></div>
 						{#each fromSteps as a (a)}
 							<a href="/converter/{slugFor(a, from, to)}" onclick={(e) => inPlace(e, () => pair(from, to, a))} class="num flex justify-between border-t border-line-soft py-2.5 text-[13px] hover:text-accent-fg"><span class="text-muted">{amountIn(a, from, 0)}</span><span>{amountIn(a * rate, to)}</span></a>
 						{/each}
 					</Marked>
 					<Marked rows={toSteps.length} top={34} class="min-w-0 flex-[1_1_280px]">
-						<div class="label flex justify-between py-2.5 text-[9px]! text-muted"><span>{T} to {F}</span></div>
+						<div class="label flex justify-between py-2.5 text-[10px]! text-muted"><span>{T} to {F}</span></div>
 						{#each toSteps as a (a)}
 							<a href="/converter/{slugFor(a, to, from)}" onclick={(e) => inPlace(e, () => pair(to, from, a))} class="num flex justify-between border-t border-line-soft py-2.5 text-[13px] hover:text-accent-fg"><span class="text-muted">{amountIn(a, to, 0)}</span><span>{amountIn(a / rate, from)}</span></a>
 						{/each}
@@ -203,7 +203,7 @@
 		{/if}
 
 		<section class="card px-4 py-2 md:px-6" aria-labelledby="faq-h">
-			<h2 id="faq-h" class="py-4 text-[length:clamp(20px,calc(18.247px_+_0.449vw),24px)] tracking-[-0.01em]">Frequently asked questions</h2>
+			<h2 id="faq-h" class="py-4 text-[length:clamp(20px,calc(18.247px_+_0.449vw),24px)] tracking-[-0.019em]">Frequently asked questions</h2>
 			{#each faq as f, i (f.q)}
 				<div class="border-t border-line-soft">
 					<button type="button" aria-expanded={open === i} class="flex min-h-13 w-full items-center justify-between gap-3 py-3 text-left text-[15px]" onclick={() => (open = open === i ? -1 : i)}>
@@ -218,7 +218,7 @@
 			{#each sides as s (s.code)}
 				{@const facts = view.facts[s.code]}
 				<section class="card p-5">
-					<p class="label text-[9px]! text-muted">{s.kind === 'Currency' ? 'Currency' : s.kind}</p>
+					<p class="label text-[10px]! text-muted">{s.kind === 'Currency' ? 'Currency' : s.kind}</p>
 					<h2 class="mt-2 mb-2.5 text-lg">{currencyLabel(s.code)} · {currencyName(s.code)}</h2>
 					<p class="text-sm leading-[1.6] text-muted">
 						{#if s.kind === 'Currency'}

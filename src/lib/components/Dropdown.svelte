@@ -146,7 +146,7 @@
 </script>
 
 <div class="relative flex min-w-0 flex-col gap-1.5 {variant === 'compact' || variant === 'button' ? 'w-auto' : ''}" bind:this={root}>
-	{#if showLabel}<span class="label text-[9px]! text-muted" id="{uid}-l">{label}</span>{/if}
+	{#if showLabel}<span class="label text-[10px]! text-muted" id="{uid}-l">{label}</span>{/if}
 	{#if name}<input type="hidden" {name} {value} />{/if}
 	<button
 		bind:this={trigger}
@@ -214,7 +214,7 @@
 			>
 				{#each shown as g, gi (g.label ?? gi)}
 					<div role="group" aria-label={g.label}>
-						{#if g.label}<p class="label px-3.5 pt-3 pb-1.5 text-[9px]! text-muted" aria-hidden="true">{g.label}</p>{/if}
+						{#if g.label}<p class="label px-3.5 pt-3 pb-1.5 text-[10px]! text-muted" aria-hidden="true">{g.label}</p>{/if}
 						{#each g.items as it (it.value)}
 							{@const i = flat.indexOf(it.value)}
 							<div

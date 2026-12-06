@@ -93,12 +93,12 @@
 					{#if p.sub && !compact}<p class="mt-1 text-xs text-muted">{p.sub}</p>{/if}
 				</div>
 				<div class="shrink-0 text-right" aria-live={k === 0 ? 'polite' : undefined}>
-					<p class="num tracking-[-0.02em] {compact ? 'text-base' : 'text-xl'}">{v === null ? '—' : (p.text ?? p.format)(v)}</p>
-					<p class="mt-1 font-mono text-[8px] tracking-[0.16em] text-muted uppercase md:text-[9px]">{hover === null ? 'Latest' : longDate(dates[shown])}</p>
+					<p class="num stat  {compact ? 'text-base' : 'text-xl'}">{v === null ? '—' : (p.text ?? p.format)(v)}</p>
+					<p class="mt-1 text-[8px] text-muted md:text-[9px]">{hover === null ? 'Latest' : longDate(dates[shown])}</p>
 				</div>
 			</div>
 			<div class="flex gap-1.5 md:gap-2">
-				<div class="num flex shrink-0 flex-col justify-between text-right font-mono text-[8px] tracking-[0.16em] text-muted md:w-12 md:text-[9px] {compact ? 'w-9' : 'w-12'}" style="height: {p.height}px" aria-hidden="true">
+				<div class="num flex shrink-0 flex-col justify-between text-right text-[8px] text-muted md:w-12 md:text-[9px] {compact ? 'w-9' : 'w-12'}" style="height: {p.height}px" aria-hidden="true">
 					{#each s.ticks as t, i (i)}<span>{p.format(t)}</span>{/each}
 				</div>
 				<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
@@ -124,14 +124,14 @@
 					</svg>
 					<div class="pointer-events-none absolute inset-0 flex items-center justify-center"><Watermark size={p.height < 140 ? 18 : 26} /></div>
 					{#if p.zones}
-						<span class="pointer-events-none absolute top-1.5 left-2 font-mono text-[8px] tracking-[0.16em] text-up uppercase md:text-[9px]">Extreme greed</span>
-						<span class="pointer-events-none absolute bottom-1.5 left-2 font-mono text-[8px] tracking-[0.16em] text-down uppercase md:text-[9px]">Extreme fear</span>
+						<span class="pointer-events-none absolute top-1.5 left-2 text-[8px] text-up md:text-[9px]">Extreme greed</span>
+						<span class="pointer-events-none absolute bottom-1.5 left-2 text-[8px] text-down md:text-[9px]">Extreme fear</span>
 					{/if}
 					{#if hover !== null}
 						<div class="pointer-events-none absolute inset-y-0 w-px bg-line-strong" style="left: {pct}%" aria-hidden="true"></div>
 						{#if hoverPane === k && !compact}
 							<div class="card pointer-events-none absolute top-2 z-10 min-w-52.5 px-3 py-2.5 text-xs" style={pct > 60 ? `right: ${100 - pct + 2}%` : `left: ${pct + 2}%`} aria-hidden="true">
-								<p class="mb-1.5 font-mono text-[9px] tracking-[0.16em] text-muted uppercase">{longDate(dates[shown])}</p>
+								<p class="mb-1.5 text-[9px] text-muted">{longDate(dates[shown])}</p>
 								{#each panes as q, j (q.title)}
 									{@const qv = at(q.values, shown)}
 									<p class="flex justify-between gap-3 {j ? 'mt-1' : ''}"><span>{q.tipLabel}</span><span class="num">{qv === null ? '—' : (q.text ?? q.format)(qv)}</span></p>
@@ -143,7 +143,7 @@
 			</div>
 		</div>
 	{/each}
-	<div class="flex justify-between pt-2 font-mono text-[8px] tracking-[0.16em] text-muted uppercase md:pl-14 md:text-[9px] {compact ? 'pl-10.5' : 'pl-14'}" aria-hidden="true">
+	<div class="flex justify-between pt-2 text-[8px] text-muted md:pl-14 md:text-[9px] {compact ? 'pl-10.5' : 'pl-14'}" aria-hidden="true">
 		{#each xTicks as d, i (i)}<span>{long ? longDate(d) : shortDate(d)}</span>{/each}
 	</div>
 {/if}

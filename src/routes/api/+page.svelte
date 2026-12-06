@@ -62,7 +62,7 @@
 <main class="wrap flex flex-col gap-8 pt-2 md:gap-12 md:pt-4">
 	<div class="flex flex-wrap items-end justify-between gap-6">
 		<div>
-			<h1 class="max-w-4xl text-[length:clamp(34px,calc(20.854px_+_3.371vw),64px)] leading-[1.06] tracking-[-0.03em] md:leading-[1.02]">The data behind <span class="text-accent">Stablerate</span>,<br class="hidden md:inline" /> for your app</h1>
+			<h1 class="max-w-4xl text-[length:clamp(34px,calc(20.854px_+_3.371vw),64px)] leading-[1.06] tracking-[-0.01em] md:leading-[1.02]">The data behind <span class="text-accent">Stablerate</span>,<br class="hidden md:inline" /> for your app</h1>
 		</div>
 		<p class="max-w-md text-sm leading-relaxed text-muted md:text-[15px]">Stablerate runs on two data providers. Sign up with them to use the same rates and market data in your own product.</p>
 	</div>
@@ -71,7 +71,7 @@
 		{#each providers as p (p.id)}
 			<article class="card flex flex-col gap-6 p-5 md:p-8" aria-labelledby="{p.id}-h">
 				<div class="flex flex-wrap items-start justify-between gap-3">
-					<div class="flex items-center gap-3"><span class="inline-flex h-11 w-11 items-center justify-center rounded-full text-sm {p.id === 'mr' ? 'bg-accent' : 'bg-[#2b2f33]'} font-medium text-white">{p.i}</span><h2 id="{p.id}-h" class="text-[length:clamp(26px,calc(23.371px_+_0.674vw),32px)] tracking-[-0.02em]">{p.name}</h2></div>
+					<div class="flex items-center gap-3"><span class="inline-flex h-11 w-11 items-center justify-center rounded-full text-sm {p.id === 'mr' ? 'bg-accent' : 'bg-[#2b2f33]'} font-medium text-white">{p.i}</span><h2 id="{p.id}-h" class="text-[length:clamp(26px,calc(23.371px_+_0.674vw),32px)] tracking-[-0.01em]">{p.name}</h2></div>
 					<span class="tag border-accent! text-accent-fg!">{p.tag}</span>
 				</div>
 				<div><p class="text-[17px] leading-snug md:text-[19px]">{p.lede}</p><p class="mt-2.5 text-[13px] text-muted">{p.powers}</p></div>
@@ -99,7 +99,7 @@
 	</div>
 
 	<section aria-labelledby="ch-h">
-		<h2 id="ch-h" class="mb-5 text-[length:clamp(26px,calc(21.618px_+_1.124vw),36px)] tracking-[-0.02em]">Which one <span class="text-accent">do you need?</span></h2>
+		<h2 id="ch-h" class="mb-5 text-[length:clamp(26px,calc(21.618px_+_1.124vw),36px)] tracking-[-0.01em]">Which one <span class="text-accent">do you need?</span></h2>
 		<div class="grid gap-4 md:grid-cols-2">
 			<div class="card p-6"><p class="text-[17px]">Choose Monierate if you need local prices</p><p class="mt-2.5 text-sm leading-relaxed text-muted">What people actually pay for a stablecoin in naira, cedi, shilling or rand, at each exchange, and how that compares with the official rate.</p></div>
 			<div class="card p-6"><p class="text-[17px]">Choose CoinGecko if you need global market data</p><p class="mt-2.5 text-sm leading-relaxed text-muted">A stablecoin’s US dollar price, market cap, supply, the chains it runs on, and liquidity on decentralised exchanges.</p></div>
@@ -114,7 +114,7 @@
 		</ul>
 		<div class="mt-3 hidden overflow-x-auto md:block">
 			<table class="w-full min-w-140 text-sm">
-				<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Page</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Data</th><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Provider</th></tr></thead>
+				<thead><tr class="label text-[10px]! text-muted"><th scope="col" class="px-4 py-2.5 text-left font-medium md:px-6">Page</th><th scope="col" class="px-3 py-2.5 text-left font-medium">Data</th><th scope="col" class="px-4 py-2.5 text-left font-medium md:px-6">Provider</th></tr></thead>
 				<tbody>{#each map as [a, b, c], i (i)}<tr class="border-t border-line-soft"><td class="px-4 py-3.5 md:px-6">{a}</td><td class="px-3 py-3.5 text-muted">{b}</td><td class="px-4 py-3.5 md:px-6"><span class="tag">{c}</span></td></tr>{/each}</tbody>
 			</table>
 		</div>

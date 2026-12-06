@@ -146,10 +146,10 @@
 	{#if coins.length > 1}
 		{#each coins as c (c)}
 			{@const on = c === coin}
-			<a href={coinHref(c)} data-sveltekit-reset="false" data-sveltekit-preload-data={onpick ? 'off' : undefined} aria-current={on ? 'true' : undefined} onclick={(e) => { if (onpick && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); onpick(c); } }} class="btn btn-sm shrink-0 font-mono md:text-[11px]! {cls} {on ? 'btn-on' : ''}">{displayCoin(c)}</a>
+			<a href={coinHref(c)} data-sveltekit-reset="false" data-sveltekit-preload-data={onpick ? 'off' : undefined} aria-current={on ? 'true' : undefined} onclick={(e) => { if (onpick && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); onpick(c); } }} class="btn btn-sm shrink-0 md:text-[11px]! {cls} {on ? 'btn-on' : ''}">{displayCoin(c)}</a>
 		{/each}
 	{:else}
-		<span class="btn btn-sm btn-on font-mono md:text-[11px]! {cls}">{displayCoin(coin)}</span>
+		<span class="btn btn-sm btn-on md:text-[11px]! {cls}">{displayCoin(coin)}</span>
 	{/if}
 {/snippet}
 
@@ -175,15 +175,15 @@
 
 {#snippet headCells(plain: boolean)}
 	{@const w = (i: number) => (plain || !widths[i] ? undefined : `width:${widths[i]}px`)}
-	<tr class="label text-[9px]! text-muted md:text-[10px]!">
-		<th scope="col" style={w(0)} class="hidden w-10 py-4 pl-5 font-normal md:table-cell"><span class="sr-only">Alert</span></th>
-		<th scope="col" style={w(1)} class="w-8 py-3 pr-1 pl-3.5 text-left font-normal md:px-3 md:py-4">#</th>
-		<th scope="col" style={w(2)} class="sticky left-0 z-1 bg-surface {slid ? 'shadow-[10px_0_10px_-10px_rgb(0_0_0/0.45)]' : ''} px-2 py-3 text-left font-normal md:px-3 md:py-4">Exchange</th>
-		<th scope="col" style={w(3)} aria-sort={plain ? ariaSort('buy') : undefined} class="px-3 py-3 text-right font-normal md:py-4">{@render sortHead('buy', 'Buy price', 'text-[9px]! md:text-[10px]!', plain)}</th>
-		<th scope="col" style={w(4)} aria-sort={plain ? ariaSort('sell') : undefined} class="px-3 py-3 text-right font-normal md:py-4">{@render sortHead('sell', 'Sell price', 'text-[9px]! md:text-[10px]!', plain)}</th>
-		<th scope="col" style={w(5)} aria-sort={plain ? ariaSort('spread') : undefined} class="px-3 py-3 text-right font-normal md:py-4">{@render sortHead('spread', 'Spread', 'text-[9px]! md:text-[10px]!', plain)}</th>
-		<th scope="col" style={w(6)} aria-sort={plain ? ariaSort('updated') : undefined} class="px-3 py-3 text-right font-normal md:py-4">{@render sortHead('updated', 'Updated', 'text-[9px]! md:text-[10px]!', plain)}</th>
-		<th scope="col" style={w(7)} class="py-3 pr-3.5 pl-3 text-right font-normal md:py-4 md:pr-5">Last 7 days</th>
+	<tr class="label text-[10px]! text-muted md:text-[10px]!">
+		<th scope="col" style={w(0)} class="hidden w-10 py-4 pl-5 font-medium md:table-cell"><span class="sr-only">Alert</span></th>
+		<th scope="col" style={w(1)} class="w-8 py-3 pr-1 pl-3.5 text-left font-medium md:px-3 md:py-4">#</th>
+		<th scope="col" style={w(2)} class="sticky left-0 z-1 bg-surface {slid ? 'shadow-[10px_0_10px_-10px_rgb(0_0_0/0.45)]' : ''} px-2 py-3 text-left font-medium md:px-3 md:py-4">Exchange</th>
+		<th scope="col" style={w(3)} aria-sort={plain ? ariaSort('buy') : undefined} class="px-3 py-3 text-right font-medium md:py-4">{@render sortHead('buy', 'Buy price', 'text-[9px]! md:text-[10px]!', plain)}</th>
+		<th scope="col" style={w(4)} aria-sort={plain ? ariaSort('sell') : undefined} class="px-3 py-3 text-right font-medium md:py-4">{@render sortHead('sell', 'Sell price', 'text-[9px]! md:text-[10px]!', plain)}</th>
+		<th scope="col" style={w(5)} aria-sort={plain ? ariaSort('spread') : undefined} class="px-3 py-3 text-right font-medium md:py-4">{@render sortHead('spread', 'Spread', 'text-[9px]! md:text-[10px]!', plain)}</th>
+		<th scope="col" style={w(6)} aria-sort={plain ? ariaSort('updated') : undefined} class="px-3 py-3 text-right font-medium md:py-4">{@render sortHead('updated', 'Updated', 'text-[9px]! md:text-[10px]!', plain)}</th>
+		<th scope="col" style={w(7)} class="py-3 pr-3.5 pl-3 text-right font-medium md:py-4 md:pr-5">Last 7 days</th>
 	</tr>
 {/snippet}
 
@@ -253,8 +253,8 @@
 									<span class="max-w-30 truncate md:max-w-none">{r.name}</span>
 								</a>
 							</td>
-							<td class="px-3 py-3 text-right md:py-3.5 whitespace-nowrap">{money(r.buy, local)}{#if r.buyChange !== null}<span class="ml-1.5 text-[11px] {tone(r.buyChange)}">{change(r.buyChange)}</span>{/if}</td>
-							<td class="px-3 py-3 text-right md:py-3.5 whitespace-nowrap">{money(r.sell, local)}{#if r.sellChange !== null}<span class="ml-1.5 text-[11px] {tone(r.sellChange)}">{change(r.sellChange)}</span>{/if}</td>
+							<td class="px-3 py-3 text-right md:py-3.5 md:text-[17px] whitespace-nowrap">{money(r.buy, local)}{#if r.buyChange !== null}<span class="ml-1.5 text-[11px] {tone(r.buyChange)}">{change(r.buyChange)}</span>{/if}</td>
+							<td class="px-3 py-3 text-right md:py-3.5 md:text-[17px] whitespace-nowrap">{money(r.sell, local)}{#if r.sellChange !== null}<span class="ml-1.5 text-[11px] {tone(r.sellChange)}">{change(r.sellChange)}</span>{/if}</td>
 							<td class="px-3 py-3 text-right md:py-3.5 text-muted">{money(r.spread, local)}</td>
 							<td class="px-3 py-3 text-right md:py-3.5 whitespace-nowrap text-muted">{ago(r.updated, now)}</td>
 							<td class="py-2 pr-3.5 pl-3 text-right md:pr-5">

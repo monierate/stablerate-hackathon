@@ -99,18 +99,18 @@
 
 {#snippet headCells(plain: boolean)}
 	{@const w = (i: number) => (plain || !widths[i] ? undefined : `width:${widths[i]}px`)}
-	<tr class="label text-[9px]! text-muted">
-		<th scope="col" style={w(0)} class="py-2.5 pl-4 text-left font-normal md:pl-6">#</th>
-		<th scope="col" style={w(1)} class="sticky left-0 z-1 bg-surface px-3 py-2.5 text-left font-normal md:static {slid ? 'shadow-[10px_0_10px_-10px_rgb(0_0_0/0.45)] md:shadow-none' : ''}">Stablecoin</th>
-		<th scope="col" style={w(2)} class="px-3 py-2.5 text-left font-normal">Peg</th>
-		<th scope="col" style={w(3)} class="px-3 py-2.5 text-left font-normal">Type</th>
-		<th scope="col" style={w(4)} class="px-3 py-2.5 text-left font-normal">Issuer</th>
-		<th scope="col" style={w(5)} class="px-3 py-2.5 text-left font-normal">Issuer based in</th>
-		<th scope="col" style={w(6)} class="px-3 py-2.5 text-right font-normal">Price</th>
-		<th scope="col" style={w(7)} class="px-3 py-2.5 text-right font-normal">Peg deviation</th>
-		<th scope="col" style={w(8)} class="px-3 py-2.5 text-right font-normal">7D</th>
-		<th scope="col" style={w(9)} class="px-3 py-2.5 text-right font-normal">Market cap</th>
-		<th scope="col" style={w(10)} class="py-2.5 pr-4 pl-3 text-right font-normal md:pr-6">In {data.local}</th>
+	<tr class="label text-[10px]! text-muted">
+		<th scope="col" style={w(0)} class="py-2.5 pl-4 text-left font-medium md:pl-6">#</th>
+		<th scope="col" style={w(1)} class="sticky left-0 z-1 bg-surface px-3 py-2.5 text-left font-medium md:static {slid ? 'shadow-[10px_0_10px_-10px_rgb(0_0_0/0.45)] md:shadow-none' : ''}">Stablecoin</th>
+		<th scope="col" style={w(2)} class="px-3 py-2.5 text-left font-medium">Peg</th>
+		<th scope="col" style={w(3)} class="px-3 py-2.5 text-left font-medium">Type</th>
+		<th scope="col" style={w(4)} class="px-3 py-2.5 text-left font-medium">Issuer</th>
+		<th scope="col" style={w(5)} class="px-3 py-2.5 text-left font-medium">Issuer based in</th>
+		<th scope="col" style={w(6)} class="px-3 py-2.5 text-right font-medium">Price</th>
+		<th scope="col" style={w(7)} class="px-3 py-2.5 text-right font-medium">Peg deviation</th>
+		<th scope="col" style={w(8)} class="px-3 py-2.5 text-right font-medium">7D</th>
+		<th scope="col" style={w(9)} class="px-3 py-2.5 text-right font-medium">Market cap</th>
+		<th scope="col" style={w(10)} class="py-2.5 pr-4 pl-3 text-right font-medium md:pr-6">In {data.local}</th>
 	</tr>
 {/snippet}
 
@@ -124,7 +124,7 @@
 <Breadcrumbs items={[['Home', '/'], ['Stablecoins']]} />
 <main class="wrap flex flex-col gap-6 pt-2 md:gap-8 md:pt-4">
 	<div class="flex flex-wrap items-end justify-between gap-6">
-		<h1 class="text-[length:clamp(34px,calc(20.854px_+_3.371vw),64px)] leading-[1.06] tracking-[-0.03em] md:leading-[1.02]">Every <span class="text-accent">stablecoin</span> in the world</h1>
+		<h1 class="text-[length:clamp(34px,calc(20.854px_+_3.371vw),64px)] leading-[1.06] tracking-[-0.01em] md:leading-[1.02]">Every <span class="text-accent">stablecoin</span> in the world</h1>
 		<p class="max-w-md text-sm leading-relaxed text-muted md:text-[15px]">What each one is pegged to, who issues it, how close it is to its peg, and whether you can trade it for your local currency.</p>
 	</div>
 
@@ -135,7 +135,7 @@
 		<Kpi label="Quoted in your market" value={String(quoted)} sub="Tradeable for {data.local} today" />
 		{#if data.fng}
 			<a href="/fear-and-greed{data.fng.market !== data.local ? `?market=${data.fng.market}` : ''}" class="card col-span-2 flex flex-col p-4 transition-colors hover:border-line-strong md:p-5 lg:col-span-1">
-				<span class="flex items-center justify-between gap-2"><span class="label text-[9px]! leading-[1.4] text-muted">Fear &amp; Greed · {data.fng.market}</span><span class="shrink-0 text-[11px] text-accent-fg">See index</span></span>
+				<span class="flex items-center justify-between gap-2"><span class="label text-[10px]! leading-[1.4] text-muted">Fear &amp; Greed · {data.fng.market}</span><span class="shrink-0 text-[11px] text-accent-fg">See index</span></span>
 				<span class="mt-2 flex flex-1 items-end"><IndexGauge value={data.fng.value} size="xs" /></span>
 			</a>
 		{/if}
@@ -192,7 +192,7 @@
 								{#each rows as c, i (c.symbol)}
 									<tr class="group border-t border-line-soft hover:bg-surface-2 {i === 0 && ready ? 'border-t-0' : ''}">
 										<td class="py-3 pl-4 text-muted md:pl-6">{i + 1}</td>
-										<td class="sticky left-0 z-1 bg-surface px-3 py-3 group-hover:bg-surface-2 md:static {slid ? 'shadow-[10px_0_10px_-10px_rgb(0_0_0/0.45)] md:shadow-none' : ''}"><a href="/stablecoins/{c.symbol.toLowerCase()}" class="flex items-center gap-2.5"><CoinIcon src={c.image} symbol={c.display} /><span class="flex flex-col"><span>{c.name}</span><span class="font-mono text-[10px] tracking-[0.08em] text-muted uppercase">{c.display}</span></span></a></td>
+										<td class="sticky left-0 z-1 bg-surface px-3 py-3 group-hover:bg-surface-2 md:static {slid ? 'shadow-[10px_0_10px_-10px_rgb(0_0_0/0.45)] md:shadow-none' : ''}"><a href="/stablecoins/{c.symbol.toLowerCase()}" class="flex items-center gap-2.5"><CoinIcon src={c.image} symbol={c.display} /><span class="flex flex-col"><span>{c.name}</span><span class="text-[10px] text-muted">{c.display}</span></span></a></td>
 										<td class="px-3 py-3">{#if c.peg}<span class="tag">{c.peg}</span>{:else}<span class="text-muted">—</span>{/if}</td>
 										<td class="px-3 py-3 text-[13px] text-muted">{c.type ?? '—'}</td>
 										<td class="px-3 py-3 text-[13px] text-muted">{c.issuer ?? '—'}</td>
@@ -213,7 +213,7 @@
 	</section>
 
 	<section aria-labelledby="ty-h">
-		<h2 id="ty-h" class="mb-5 text-[length:clamp(26px,calc(21.618px_+_1.124vw),36px)] tracking-[-0.02em]">How stablecoins <span class="text-accent">hold their value</span></h2>
+		<h2 id="ty-h" class="mb-5 text-[length:clamp(26px,calc(21.618px_+_1.124vw),36px)] tracking-[-0.01em]">How stablecoins <span class="text-accent">hold their value</span></h2>
 		<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
 			{#each explainer as [t, d] (t)}
 				<div class="card p-5"><p class="label text-[10px]! text-accent-fg">{t}</p><p class="mt-2.5 text-sm leading-relaxed text-muted">{d}</p></div>

@@ -1,5 +1,15 @@
 @import 'tailwindcss';
 
+/* JetBrains Mono Bold (SIL Open Font License), digits and signs only: see .num. */
+@font-face {
+	font-family: 'SR Figures';
+	src: url('/fonts/jetbrains-mono-700-latin.woff2') format('woff2');
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+	unicode-range: U+0030-0039, U+0025, U+002B-002E, U+2212;
+}
+
 /* Theme tokens — see design.md. Values switch on <html data-theme>. */
 :root,
 [data-theme='dark'] {
@@ -67,7 +77,11 @@
 }
 
 @theme {
-	--font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+	/* Type (design.md → Type): Onest for headings, buttons, pills and big figures;
+	   Instrument Sans for everything else; JetBrains Mono for numerals. */
+	--font-head: Onest, 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+	--font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+	--font-body: var(--font-sans);
 	--font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
 	--color-bg: var(--bg);
@@ -105,9 +119,7 @@
 		color: var(--fg);
 		font-family: var(--font-sans);
 		line-height: normal;
-		font-feature-settings:
-			'ss01' on,
-			'ss02' on;
+		letter-spacing: -0.01em;
 		-webkit-text-size-adjust: 100%;
 	}
 	body {
@@ -116,9 +128,13 @@
 	}
 	h1,
 	h2,
-	h3 {
-		font-weight: 400;
-		/* Card titles keep normal tracking; large headings set theirs (−0.02/−0.03em). */
+	h3,
+	h4,
+	h5,
+	h6 {
+		font-family: var(--font-head);
+		font-weight: 600;
+		letter-spacing: -0.01em;
 	}
 	a {
 		color: inherit;
@@ -134,14 +150,25 @@
 }
 
 @layer components {
+	/* Micro label: Instrument Sans 500, no tracking. */
 	.label {
-		font-family: var(--font-mono);
-		font-size: 11px;
-		text-transform: uppercase;
-		letter-spacing: 0.16em;
+		font-family: var(--font-sans);
+		font-size: 10px;
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: 0;
 	}
+	/* Numerals in JetBrains Mono Bold. 'SR Figures' covers only digits and signs,
+	   so a whole row can carry .num and its words stay in Instrument Sans. */
 	.num {
+		font-family: 'SR Figures', var(--font-sans);
 		font-variant-numeric: tabular-nums;
+	}
+	/* Big figures (key figures, highlight cards, gauge score, converter result): Onest 600. */
+	.stat {
+		font-family: var(--font-head);
+		font-weight: 600;
+		letter-spacing: 0;
 	}
 	.card {
 		background: var(--surface);
@@ -170,11 +197,11 @@
 		border: 1px solid var(--line-strong);
 		background: transparent;
 		color: var(--fg);
-		/* Boards: .btn uses the page font (sans), uppercase with wide tracking. */
-		font-family: inherit;
-		font-size: 11px;
-		text-transform: uppercase;
-		letter-spacing: 0.16em;
+		/* Buttons and tab pills: Onest 600. */
+		font-family: var(--font-head);
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: -0.01em;
 		white-space: nowrap;
 		cursor: pointer;
 		transition: border-color 0.15s, background-color 0.15s;
@@ -189,7 +216,7 @@
 	}
 	.btn-sm {
 		height: 44px; /* mobile boards: every button is 44px tall */
-		font-size: 10px;
+		font-size: 12px;
 	}
 	@media (min-width: 768px) {
 		.btn-sm {
@@ -212,10 +239,10 @@
 	.tag {
 		display: inline-flex;
 		align-items: center;
-		font-family: var(--font-mono);
-		font-size: 9px;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
+		font-family: var(--font-sans);
+		font-size: 10px;
+		font-weight: 500;
+		letter-spacing: 0;
 		color: var(--muted);
 		border: 1px solid var(--line-strong);
 		border-radius: 6px;
@@ -363,12 +390,10 @@
 		border-bottom: 1px solid var(--line);
 	}
 	.prose-sr th {
-		font-family: var(--font-mono);
 		font-size: 10px;
-		text-transform: uppercase;
-		letter-spacing: 0.14em;
+		letter-spacing: 0;
 		color: var(--muted);
-		font-weight: 400;
+		font-weight: 500;
 	}
 	.prose-sr code {
 		font-family: var(--font-mono);

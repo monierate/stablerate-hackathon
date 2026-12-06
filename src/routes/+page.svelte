@@ -111,7 +111,7 @@
 	<!-- Hero -->
 	<section class="flex flex-col gap-5 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-8">
 		<div class="max-w-220">
-			<h1 class="text-[length:clamp(34px,calc(20.854px_+_3.371vw),64px)] leading-[1.08] tracking-[-0.03em] md:leading-[1.06]">
+			<h1 class="text-[length:clamp(34px,calc(20.854px_+_3.371vw),64px)] leading-[1.08] tracking-[-0.01em] md:leading-[1.06]">
 				Today's <span class="text-accent">{coinWord}</span> to <span class="text-accent">{localWord}</span> rates on exchanges
 			</h1>
 			<p class="mt-3.5 max-w-140 text-sm leading-relaxed text-muted md:mt-5 md:text-base">
@@ -143,7 +143,7 @@
 						<a href="/exchanges/{r.code}?cur={data.local}" data-coin={r.coin} class="num flex items-center gap-2.5 border-t border-line-soft py-2.5 text-[13px] hover:text-accent-fg">
 							<ProviderIcon src={r.icon} name={r.name} size={22} />
 							<span class="min-w-0 flex-1 leading-snug">{r.name}</span>
-							<span>{money(value, data.local)}</span>
+							<span class="stat">{money(value, data.local)}</span>
 							<span class="min-w-13 text-right text-[11px] {tone(chg)}">{chg === null ? '—' : change(chg)}</span>
 						</a>
 					{:else}
@@ -164,7 +164,7 @@
 					<div class="flex flex-1 items-center"><IndexGauge value={data.fng.value} size="sm" /></div>
 					<dl class="num mt-3 grid grid-cols-3 border-t border-line-soft pt-2.5 text-center text-[11px]">
 						{#each [['Yesterday', data.fng.yesterday], ['Last week', data.fng.week], ['Last month', data.fng.month]] as [label, v] (label)}
-							<div><dt class="text-muted">{label}</dt><dd class="mt-0.5 text-[13px]">{v ?? '—'}</dd></div>
+							<div><dt class="text-muted">{label}</dt><dd class="stat mt-0.5 text-[13px]">{v ?? '—'}</dd></div>
 						{/each}
 					</dl>
 				</article>
@@ -182,7 +182,7 @@
 	<section aria-labelledby="faq-h" class="border-y border-line-mid">
 		<div class="flex items-center justify-between py-2.5 md:py-4">
 			<h2 id="faq-h" class="text-sm tracking-normal md:text-[15px]">Frequently asked questions</h2>
-			<button type="button" aria-expanded={faqOpen} aria-controls="faq-list" class="btn btn-sm h-11! font-mono md:h-9! md:text-[11px]!" onclick={() => (faqOpen = !faqOpen)}>{faqOpen ? 'Hide −' : 'Show +'}</button>
+			<button type="button" aria-expanded={faqOpen} aria-controls="faq-list" class="btn btn-sm h-11! md:h-9! md:text-[11px]!" onclick={() => (faqOpen = !faqOpen)}>{faqOpen ? 'Hide −' : 'Show +'}</button>
 		</div>
 		{#if faqOpen}
 			<div id="faq-list" class="pb-2">
@@ -207,7 +207,7 @@
 		<div class="wrap py-10 md:py-20">
 			<div class="mb-6 flex items-end justify-between gap-4 md:mb-10">
 				<div>
-					<h2 id="news-h" class="text-[length:clamp(26px,calc(19.865px_+_1.573vw),40px)] leading-[1.1] tracking-[-0.02em]">Latest <span class="text-accent">stablecoin</span> news</h2>
+					<h2 id="news-h" class="text-[length:clamp(26px,calc(19.865px_+_1.573vw),40px)] leading-[1.1] tracking-[-0.01em]">Latest <span class="text-accent">stablecoin</span> news</h2>
 				</div>
 				<a href="/blog" class="label py-2.5 text-[10px]! underline underline-offset-2 md:text-[11px]!">See all</a>
 			</div>
@@ -220,9 +220,9 @@
 							<div class="dots h-45 md:h-42" aria-hidden="true"></div>
 						{/if}
 						<div class="flex flex-1 flex-col gap-2.5 p-4 md:gap-3 md:p-5">
-							<p class="label text-[9px]! text-muted md:text-[10px]!">{p.category} · {longDate(p.date)}</p>
+							<p class="label text-[10px]! text-muted md:text-[10px]!">{p.category} · {longDate(p.date)}</p>
 							<h3 class="flex-1 text-lg leading-[1.35] tracking-[-0.01em]">{p.title}</h3>
-							<a href="/blog/{p.slug}" class="btn btn-cta btn-sm h-auto! self-start font-mono px-4! py-3.5 md:px-3.5! md:py-2.5 md:text-[11px]!" aria-label="Read: {p.title}">Read</a>
+							<a href="/blog/{p.slug}" class="btn btn-cta btn-sm h-auto! self-start px-4! py-3.5 md:px-3.5! md:py-2.5 md:text-[11px]!" aria-label="Read: {p.title}">Read</a>
 						</div>
 					</article>
 				{/each}

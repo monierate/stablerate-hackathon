@@ -10,7 +10,7 @@
 	{:else}
 		<div class="dots rounded-xl {large ? 'aspect-[16/9]' : 'aspect-[16/10]'}" aria-hidden="true"></div>
 	{/if}
-	<span class="label text-[9px]! text-accent-fg">{post.category}</span>
+	<span class="label text-[10px]! text-accent-fg">{post.category}</span>
 	<span class="{large ? 'text-2xl md:text-[32px]' : 'text-[19px]'} leading-snug tracking-[-0.01em] group-hover:text-accent-fg">{post.title}</span>
 	{#if large && post.description}<span class="text-sm leading-relaxed text-muted">{post.description}</span>{/if}
 	<span class="text-xs text-muted">{post.author} · {longDate(post.date)} · {post.readingMinutes} min read</span>
