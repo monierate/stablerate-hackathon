@@ -38,6 +38,47 @@
 			return true;
 		})
 	);
+
+	// The title and column headings pin under the site's top bar while the rows
+	// scroll. The rows slide sideways in their own box, which can't pin anything to
+	// the page, so the pinned headings are a copy outside it: same column widths
+	// (measured), slid sideways with the rows; the table's own heading row stays
+	// for screen readers, tucked out of sight. Same as the homepage rates table.
+	let head = $state<HTMLTableSectionElement>();
+	let body = $state<HTMLElement>(); // the box that scrolls sideways
+	let pin = $state<HTMLElement>(); // the pinned headings
+	let widths = $state<number[]>([]);
+	let tableW = $state(0);
+	let headH = $state(0);
+	let slid = $state(false); // rows slid sideways: the stablecoin column gets an edge (phone)
+	const ready = $derived(widths.length > 0); // before this (no script yet) the table shows its own headings
+	$effect(() => {
+		const h = head;
+		if (!h) return;
+		const ths = [...h.querySelectorAll('th')];
+		const measure = () => {
+			widths = ths.map((th) => th.getBoundingClientRect().width);
+			tableW = h.parentElement!.getBoundingClientRect().width;
+			headH = h.getBoundingClientRect().height;
+		};
+		const ro = new ResizeObserver(measure);
+		ths.forEach((th) => ro.observe(th));
+		ro.observe(h.parentElement!);
+		return () => {
+			ro.disconnect();
+			widths = [];
+		};
+	});
+	function slide() {
+		if (!body) return;
+		slid = body.scrollLeft > 0;
+		if (pin) pin.scrollLeft = body.scrollLeft;
+	}
+	$effect(() => {
+		tableW; // keep the copy in line after a resize
+		slide();
+	});
+
 	const total = $derived(data.coins.reduce((a, c) => a + (c.marketCap ?? 0), 0));
 	const usdShare = $derived(total ? (data.coins.filter((c) => c.peg === 'USD').reduce((a, c) => a + (c.marketCap ?? 0), 0) / total) * 100 : null);
 	const quoted = $derived(data.coins.filter((c) => c.localPrice !== null).length);
@@ -55,6 +96,23 @@
 		{ q: 'What does “Issuer based in” mean?', a: 'Where the company that issues the coin is headquartered. Coins run by a decentralised community, with no single company behind them, are listed under “No single HQ”.' }
 	]);
 </script>
+
+{#snippet headCells(plain: boolean)}
+	{@const w = (i: number) => (plain || !widths[i] ? undefined : `width:${widths[i]}px`)}
+	<tr class="label text-[9px]! text-muted">
+		<th scope="col" style={w(0)} class="py-2.5 pl-4 text-left font-normal md:pl-6">#</th>
+		<th scope="col" style={w(1)} class="sticky left-0 z-1 bg-surface px-3 py-2.5 text-left font-normal md:static {slid ? 'shadow-[10px_0_10px_-10px_rgb(0_0_0/0.45)] md:shadow-none' : ''}">Stablecoin</th>
+		<th scope="col" style={w(2)} class="px-3 py-2.5 text-left font-normal">Peg</th>
+		<th scope="col" style={w(3)} class="px-3 py-2.5 text-left font-normal">Type</th>
+		<th scope="col" style={w(4)} class="px-3 py-2.5 text-left font-normal">Issuer</th>
+		<th scope="col" style={w(5)} class="px-3 py-2.5 text-left font-normal">Issuer based in</th>
+		<th scope="col" style={w(6)} class="px-3 py-2.5 text-right font-normal">Price</th>
+		<th scope="col" style={w(7)} class="px-3 py-2.5 text-right font-normal">Peg deviation</th>
+		<th scope="col" style={w(8)} class="px-3 py-2.5 text-right font-normal">7D</th>
+		<th scope="col" style={w(9)} class="px-3 py-2.5 text-right font-normal">Market cap</th>
+		<th scope="col" style={w(10)} class="py-2.5 pr-4 pl-3 text-right font-normal md:pr-6">In {data.local}</th>
+	</tr>
+{/snippet}
 
 <Seo
 	title="Stablecoin prices today: every stablecoin, peg and market cap · Stablerate"
@@ -104,59 +162,54 @@
 		</div>
 	</div>
 
-	<section class="card overflow-hidden" aria-labelledby="tb-h">
-		<div class="flex items-center justify-between gap-3 px-4 pt-4 md:px-6 md:pt-5">
-			<h2 id="tb-h" class="text-[17px] md:text-lg">All stablecoins <span class="text-[13px] text-muted">· showing {rows.length} of {data.coins.length}</span></h2>
-		</div>
-		{#if !rows.length}
-			<Empty>{region !== 'All regions' ? `No stablecoin issuers based in ${region} match these filters yet.` : 'No stablecoins match these filters.'}</Empty>
-		{:else}
-			<Marked rows={(rows).length} top={36} class="mt-3 hidden md:block">
-			<div class="overflow-x-auto">
-				<table class="num w-full min-w-275 text-sm">
-					<thead>
-						<tr class="label text-[9px]! text-muted">
-							<th scope="col" class="py-2.5 pl-6 text-left font-normal">#</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Stablecoin</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Peg</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Type</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Issuer</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Issuer based in</th>
-							<th scope="col" class="px-3 py-2.5 text-right font-normal">Price</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Peg deviation</th><th scope="col" class="px-3 py-2.5 text-right font-normal">7D</th><th scope="col" class="px-3 py-2.5 text-right font-normal">Market cap</th><th scope="col" class="py-2.5 pr-6 pl-3 text-right font-normal">In {data.local}</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each rows as c, i (c.symbol)}
-							<tr class="border-t border-line-soft hover:bg-surface-2">
-								<td class="py-3 pl-6 text-muted">{i + 1}</td>
-								<td class="px-3 py-3"><a href="/stablecoins/{c.symbol.toLowerCase()}" class="flex items-center gap-2.5"><CoinIcon src={c.image} symbol={c.display} /><span class="flex flex-col"><span>{c.name}</span><span class="font-mono text-[10px] tracking-[0.08em] text-muted uppercase">{c.display}</span></span></a></td>
-								<td class="px-3 py-3">{#if c.peg}<span class="tag">{c.peg}</span>{:else}<span class="text-muted">—</span>{/if}</td>
-								<td class="px-3 py-3 text-[13px] text-muted">{c.type ?? '—'}</td>
-								<td class="px-3 py-3 text-[13px] text-muted">{c.issuer ?? '—'}</td>
-								<td class="px-3 py-3 text-[13px] text-muted">{c.issuerHq ?? '—'}</td>
-								<td class="px-3 py-3 text-right">{c.peg === 'Gold' ? '1 oz · ' : ''}{usd(c.price, c.price && c.price > 10 ? 2 : 4)}</td>
-								<td class="px-3 py-3 text-right {c.deviation !== null && Math.abs(c.deviation) >= 0.5 ? 'text-down' : 'text-muted'}">{pct(c.deviation)}</td>
-								<td class="px-3 py-1.5 text-right">{#if c.spark.length > 1}<Sparkline values={c.spark} baseline={c.pegValue ?? undefined} label="{c.display} 7-day price" />{/if}</td>
-								<td class="px-3 py-3 text-right">{compact(c.marketCap)}</td>
-								<td class="py-3 pr-6 pl-3 text-right"><span class="flex flex-col items-end"><span>{c.localPrice !== null ? money(c.localPrice, data.local) : '—'}</span><span class="text-[11px] text-muted">{c.localPrice !== null ? `${c.localExchanges ?? '—'} exchanges` : 'Not quoted'}</span></span></td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
+	<section aria-labelledby="tb-h">
+		<!-- Pinned under the site's top bar while the rows scroll: the title, then the column headings -->
+		<div class="sticky z-20 -mt-3 bg-bg pt-3" style="top: var(--pin-h, 0px)">
+			<div class="card overflow-hidden rounded-b-none border-b-0">
+				<div class="flex items-center justify-between gap-3 px-4 pt-4 pb-3 md:px-6 md:pt-5">
+					<h2 id="tb-h" class="text-[17px] md:text-lg">All stablecoins <span class="text-[13px] text-muted">· showing {rows.length} of {data.coins.length}</span></h2>
+				</div>
+				{#if rows.length}
+					<!-- The column headings, pinned: a copy of the table's own, slid sideways with the rows -->
+					<div bind:this={pin} class="overflow-hidden border-b border-line-soft {ready ? '' : 'hidden'}">
+						<table role="presentation" class="num border-collapse text-sm" style="table-layout: fixed; width: {tableW}px">
+							<thead>{@render headCells(false)}</thead>
+						</table>
+					</div>
+				{/if}
 			</div>
-			</Marked>
-			<Marked rows={(rows).length} top={0} class="mt-3 md:hidden">
-			<ul>
-				{#each rows as c (c.symbol)}
-					<li class="border-t border-line-soft">
-						<a href="/stablecoins/{c.symbol.toLowerCase()}" class="grid grid-cols-[30px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
-							<CoinIcon src={c.image} symbol={c.display} />
-							<span class="min-w-0">
-								<span class="block truncate text-sm">{c.name}</span>
-								<span class="flex items-center gap-1.5 text-[11px] text-muted"><span class="font-mono text-[10px] tracking-[0.08em] uppercase">{c.display}</span>{#if c.peg}<span class="tag">{c.peg}</span>{/if}<span class="truncate">{c.issuer ?? ''}{c.issuerHq ? ` · ${c.issuerHq}` : ''}</span></span>
-							</span>
-							<span class="num text-right text-sm"><span class="block">{usd(c.price, c.price && c.price > 10 ? 2 : 4)}</span><span class="block text-xs {c.deviation !== null && Math.abs(c.deviation) >= 0.5 ? 'text-down' : 'text-muted'}">{pct(c.deviation)}</span></span>
-						</a>
-					</li>
-				{/each}
-			</ul>
-			</Marked>
-		{/if}
+		</div>
+		<div class="card relative overflow-hidden rounded-t-none border-t-0">
+			{#if !rows.length}
+				<Empty>{region !== 'All regions' ? `No stablecoin issuers based in ${region} match these filters yet.` : 'No stablecoins match these filters.'}</Empty>
+			{:else}
+				<Marked rows={rows.length} top={ready ? 0 : 36}>
+					<!-- On a phone the stablecoin column stays while the rest slides -->
+					<div bind:this={body} class="overflow-x-auto" style={ready ? `margin-top: -${headH}px` : undefined} onscroll={slide}>
+						<table class="num w-full min-w-275 border-collapse text-sm">
+							<thead bind:this={head}>{@render headCells(true)}</thead>
+							<tbody>
+								{#each rows as c, i (c.symbol)}
+									<tr class="group border-t border-line-soft hover:bg-surface-2 {i === 0 && ready ? 'border-t-0' : ''}">
+										<td class="py-3 pl-4 text-muted md:pl-6">{i + 1}</td>
+										<td class="sticky left-0 z-1 bg-surface px-3 py-3 group-hover:bg-surface-2 md:static {slid ? 'shadow-[10px_0_10px_-10px_rgb(0_0_0/0.45)] md:shadow-none' : ''}"><a href="/stablecoins/{c.symbol.toLowerCase()}" class="flex items-center gap-2.5"><CoinIcon src={c.image} symbol={c.display} /><span class="flex flex-col"><span>{c.name}</span><span class="font-mono text-[10px] tracking-[0.08em] text-muted uppercase">{c.display}</span></span></a></td>
+										<td class="px-3 py-3">{#if c.peg}<span class="tag">{c.peg}</span>{:else}<span class="text-muted">—</span>{/if}</td>
+										<td class="px-3 py-3 text-[13px] text-muted">{c.type ?? '—'}</td>
+										<td class="px-3 py-3 text-[13px] text-muted">{c.issuer ?? '—'}</td>
+										<td class="px-3 py-3 text-[13px] text-muted">{c.issuerHq ?? '—'}</td>
+										<td class="px-3 py-3 text-right">{c.peg === 'Gold' ? '1 oz · ' : ''}{usd(c.price, c.price && c.price > 10 ? 2 : 4)}</td>
+										<td class="px-3 py-3 text-right {c.deviation !== null && Math.abs(c.deviation) >= 0.5 ? 'text-down' : 'text-muted'}">{pct(c.deviation)}</td>
+										<td class="px-3 py-1.5 text-right">{#if c.spark.length > 1}<Sparkline values={c.spark} baseline={c.pegValue ?? undefined} label="{c.display} 7-day price" />{/if}</td>
+										<td class="px-3 py-3 text-right">{compact(c.marketCap)}</td>
+										<td class="py-3 pr-4 pl-3 text-right md:pr-6"><span class="flex flex-col items-end"><span>{c.localPrice !== null ? money(c.localPrice, data.local) : '—'}</span><span class="text-[11px] text-muted">{c.localPrice !== null ? `${c.localExchanges ?? '—'} exchanges` : 'Not quoted'}</span></span></td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
+				</Marked>
+			{/if}
+		</div>
 	</section>
 
 	<section aria-labelledby="ty-h">
