@@ -34,18 +34,6 @@
 	</a>
 {/snippet}
 
-<!-- Announcement (homepage board only) -->
-{#if home}
-<div class="border-b border-line-mid bg-surface">
-	<p class="wrap flex items-center gap-2 overflow-hidden py-2.5 text-xs whitespace-nowrap md:justify-center md:gap-3 md:text-[13px]">
-		<span class="label text-[10px]! md:text-[11px]!">Stablerate API</span>
-		<span class="h-1 w-1 shrink-0 rounded-full bg-muted/60" aria-hidden="true"></span>
-		<span class="truncate text-muted"><span class="md:hidden">Stablecoin rates for every market.</span><span class="hidden md:inline">Stablecoin-to-local-currency rates for every market, in one feed.</span></span>
-		<a href="/api" class="shrink-0 text-accent-fg underline underline-offset-3">Get access</a>
-	</p>
-</div>
-{/if}
-
 <header class="border-b border-line-mid">
 	<!-- Below lg the menu is the bottom tab bar (BottomNav). lg+: three columns so the menu sits in the true centre of the bar -->
 	<div class="wrap flex items-center gap-6 py-3 md:py-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
