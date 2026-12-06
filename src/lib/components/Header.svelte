@@ -53,10 +53,10 @@
 	</div>
 </header>
 
-<!-- Ticker (desktop) -->
+<!-- Ticker (desktop). Speed: 9s per item, 40% faster since 6 Dec 2026 (÷ 1.4); mobile is 8s per item, same. -->
 <div class="hidden border-b border-line-mid md:block">
 	<div class="wrap overflow-hidden py-3 text-[13px] whitespace-nowrap" aria-label="Live prices" data-nosnippet>
-		<div class="ticker flex w-max" style="--dur:{ticks.length * 9}s">
+		<div class="ticker flex w-max" style="--dur:{(ticks.length * 9) / 1.4}s">
 			{#each [false, true] as copy (copy)}
 				<div class="flex shrink-0 items-center gap-6 pr-6" aria-hidden={copy || undefined}>
 					{#each ticks as t (t.coin + t.local)}{@render tick(t, false, copy)}{/each}
@@ -73,7 +73,7 @@
 {#if home}
 <div class="md:hidden">
 	<div class="overflow-hidden border-b border-line-mid px-4 py-2.5 text-xs whitespace-nowrap" aria-label="Live prices" data-nosnippet>
-		<div class="ticker flex w-max" style="--dur:{ticks.length * 8}s">
+		<div class="ticker flex w-max" style="--dur:{(ticks.length * 8) / 1.4}s">
 			{#each [false, true] as copy (copy)}
 				<div class="flex shrink-0 gap-5 pr-5" aria-hidden={copy || undefined}>
 					{#each ticks as t (t.coin + t.local)}{@render tick(t, true, copy)}{/each}
