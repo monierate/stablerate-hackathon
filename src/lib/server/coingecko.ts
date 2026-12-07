@@ -43,7 +43,13 @@ export interface CgMarket {
 	circulating_supply: number | null;
 	total_supply: number | null;
 	price_change_percentage_24h: number | null;
+	last_updated?: string | null;
 	sparkline_in_7d?: { price: number[] };
+}
+
+/** Units of each currency, metal and coin per bitcoin (/exchange_rates). */
+export interface CgExchangeRates {
+	rates: Record<string, { name: string; unit: string; value: number; type: 'crypto' | 'fiat' | 'commodity' }>;
 }
 
 export interface CgCoin {
@@ -86,6 +92,13 @@ export const stablecoinMarkets = () =>
 		page: 1,
 		sparkline: 'true'
 	});
+
+/** Dollar price, logo and update time of the given coins (the converter's second source). */
+export const marketsById = (ids: string[]) =>
+	get<CgMarket[]>('/coins/markets', { vs_currency: 'usd', ids: ids.join(','), per_page: 250, page: 1 });
+
+/** CoinGecko's rate for every currency it prices, against bitcoin (cross through `usd` for dollar rates). */
+export const exchangeRates = () => get<CgExchangeRates>('/exchange_rates');
 
 export const coin = (id: string) =>
 	get<CgCoin>(`/coins/${id}`, {

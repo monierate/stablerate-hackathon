@@ -104,7 +104,18 @@ export function flagUrl(code: string): string | null {
 
 // ---------- any currency the converter offers (stablecoins and crypto too) ----------
 
-const CRYPTO_NAMES: Record<string, string> = { BTC: 'Bitcoin' };
+/** The crypto the converter offers: Monierate prices BTC, CoinGecko prices all of them. */
+export const CRYPTO: Record<string, { name: string; coingeckoId: string }> = {
+	BTC: { name: 'Bitcoin', coingeckoId: 'bitcoin' },
+	ETH: { name: 'Ethereum', coingeckoId: 'ethereum' },
+	BNB: { name: 'BNB', coingeckoId: 'binancecoin' },
+	SOL: { name: 'Solana', coingeckoId: 'solana' },
+	XRP: { name: 'XRP', coingeckoId: 'ripple' },
+	TRX: { name: 'TRON', coingeckoId: 'tron' },
+	TON: { name: 'Toncoin', coingeckoId: 'the-open-network' },
+	DOGE: { name: 'Dogecoin', coingeckoId: 'dogecoin' }
+};
+export const isCrypto = (code: string) => !!CRYPTO[code.toUpperCase()];
 export const isFiat = (code: string) => !!CURRENCIES[code.toUpperCase()];
 
 /** Short label: USDT, cNGN, NGN, BTC. */
@@ -114,7 +125,7 @@ export const currencyLabel = (code: string) => (isFiat(code) ? code.toUpperCase(
 export const currencyName = (code: string) => {
 	const c = code.toUpperCase();
 	if (isFiat(c)) return currencyTitle(c);
-	if (CRYPTO_NAMES[c]) return CRYPTO_NAMES[c];
+	if (CRYPTO[c]) return CRYPTO[c].name;
 	const n = coinName(c);
 	return n === c ? c : n;
 };

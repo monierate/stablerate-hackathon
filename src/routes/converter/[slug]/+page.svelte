@@ -10,7 +10,7 @@
 	import ProviderIcon from '#lib/components/ProviderIcon.svelte';
 	import Watermark from '#lib/components/Watermark.svelte';
 	import Marked from '#lib/components/Marked.svelte';
-	import { currencyLabel, currencyMeta, currencyName, isFiat } from '#lib/currencies.ts';
+	import { currencyLabel, currencyMeta, currencyName, isCrypto, isFiat } from '#lib/currencies.ts';
 	import { money, num, ago, amountIn } from '#lib/format.ts';
 	import { payouts, slugFor } from '#lib/convert.ts';
 	import { loader } from '#lib/inplace.ts';
@@ -83,7 +83,8 @@
 	const when = $derived(conv.updatedAt ? new Date(conv.updatedAt) : null);
 	const whenText = $derived(when ? `${when.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}, ${when.toISOString().slice(11, 16)} UTC` : null);
 	const now = Date.now();
-	const rateWord = $derived(conv.source === 'exchanges' ? 'the market rate' : conv.source === 'parallel' ? "Monierate's market rate" : "Monierate's mid-market rate");
+	const rateWord = $derived(conv.source === 'exchanges' ? 'the market rate' : conv.source === 'parallel' ? "Monierate's market rate" : conv.source === 'coingecko' ? "CoinGecko's price" : "Monierate's mid-market rate");
+	const cgCoins = $derived(conv.cgSides.map(currencyLabel).join(' and '));
 
 	// Conversion table: common amounts each way. The side worth less per unit
 	// (the naira against the dollar) counts in bigger steps.
@@ -99,13 +100,22 @@
 					{ q: `Which exchange gives the best ${F} to ${T} rate?`, a: each[0] ? `Right now ${each[0].row.name} gives the most: ${amountIn(each[0].out, to)} for ${inAmount}. Prices change through the day, so check the table above before you trade.` : 'No exchange is quoting this pair right now.' },
 					{ q: `Why is this rate different from the ${ex.board.reference.short} rate?`, a: `The ${ex.board.reference.label.replace(/^O/, 'o').replace(/^M/, 'm')} is a reference for the dollar. Exchanges price ${currencyLabel(ex.coin)} by what traders actually pay, which is higher when dollars are hard to get locally.` }
 				]
-			: [{ q: `Where does the ${F} to ${T} rate come from?`, a: `From Monierate's market rates, converted through the US dollar${conv.source === 'parallel' ? ', using the parallel (street) rate for currencies that have one' : ''}. Banks, exchanges and transfer services set their own prices and fees, so treat it as a guide.` }]),
-		{ q: `How often does the ${F} to ${T} rate update?`, a: 'Stablerate refreshes prices from Monierate every few minutes.' }
+			: [
+					{
+						q: `Where does the ${F} to ${T} rate come from?`,
+						a:
+							conv.source === 'coingecko'
+								? `From CoinGecko's prices, converted through the US dollar: Monierate doesn't price this pair right now. Banks, exchanges and transfer services set their own prices and fees, so treat it as a guide.`
+								: `From Monierate's market rates, converted through the US dollar${conv.source === 'parallel' ? ', using the parallel (street) rate for currencies that have one' : ''}${cgCoins ? `, with the ${cgCoins} dollar price from CoinGecko` : ''}. Banks, exchanges and transfer services set their own prices and fees, so treat it as a guide.`
+					}
+				]),
+		...(conv.alt && rate ? [{ q: `Why does CoinGecko show a different ${F} to ${T} price?`, a: `CoinGecko averages prices from markets around the world, so it often sits close to the official rate. ${conv.source === 'exchanges' ? 'Our number is what local exchanges are quoting' : "Monierate's number follows the local market"}, which can differ when dollars are scarce. Both are shown under the result so you can compare.` }] : []),
+		{ q: `How often does the ${F} to ${T} rate update?`, a: 'Stablerate refreshes prices from Monierate and CoinGecko every few minutes.' }
 	]);
 	let open = $state(0);
 
 	type Side = { code: string; kind: 'Stablecoin' | 'Crypto' | 'Currency' };
-	const sides = $derived<Side[]>([from, to].map((c) => ({ code: c, kind: isFiat(c) ? 'Currency' : view.facts[c] ? 'Stablecoin' : c === 'BTC' ? 'Crypto' : 'Stablecoin' })));
+	const sides = $derived<Side[]>([from, to].map((c) => ({ code: c, kind: isFiat(c) ? 'Currency' : view.facts[c] ? 'Stablecoin' : isCrypto(c) ? 'Crypto' : 'Stablecoin' })));
 </script>
 
 <Seo
@@ -224,9 +234,9 @@
 						{#if s.kind === 'Currency'}
 							{#if s.code === 'USD'}The currency of the United States, and the dollar most stablecoins track (symbol $).{:else if s.code === 'EUR'}The currency of the eurozone (symbol €).{:else}The official currency of {currencyMeta(s.code).country} (symbol {currencyMeta(s.code).symbol}).{/if}
 						{:else if s.kind === 'Crypto'}
-							Bitcoin, the first cryptocurrency. Its price moves freely, unlike a stablecoin's.
+							{s.code === 'BTC' ? 'Bitcoin, the first cryptocurrency' : `${currencyName(s.code)}, a cryptocurrency`}. Its price moves freely, unlike a stablecoin's.
 						{:else}
-							A stablecoin{#if facts?.issuer}{' '}issued by {facts.issuer}{/if} that aims to hold a value of one {facts?.peg === 'EUR' ? 'euro' : facts?.peg === 'NGN' ? 'naira' : 'US dollar'}.
+							A stablecoin{#if facts?.issuer}{' '}issued by {facts.issuer}{/if} that aims to hold a value of {facts?.peg === 'Gold' ? 'one troy ounce of gold' : facts?.peg === 'EUR' ? 'one euro' : facts?.peg === 'NGN' ? 'one naira' : facts?.peg && facts.peg !== 'USD' ? `one ${currencyMeta(facts.peg).name}` : 'one US dollar'}.
 							<a href="/stablecoins/{s.code.toLowerCase()}" class="text-accent-fg underline">About {currencyLabel(s.code)}</a>
 						{/if}
 					</p>

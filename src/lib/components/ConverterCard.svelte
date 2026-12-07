@@ -1,8 +1,11 @@
 <script lang="ts">
 	// The converter card from the Converter boards: Amount · From · swap · To,
-	// then "<amount> <from> equals". Any two currencies Monierate prices: the
-	// exchanges' average where exchanges quote the pair, Monierate's market rate
-	// otherwise. Picking a currency calls `onpair`; the page switches in place.
+	// then "<amount> <from> equals". Any two currencies Monierate or CoinGecko
+	// prices: the exchanges' average where exchanges quote the pair, Monierate's
+	// market rate otherwise (with CoinGecko's dollar price for a coin Monierate
+	// doesn't price), CoinGecko's alone where Monierate has nothing. Wherever
+	// CoinGecko prices the pair too, "Both sources" shows its price beside the
+	// main one. Picking a currency calls `onpair`; the page switches in place.
 	import Dropdown, { type DropdownGroup } from './Dropdown.svelte';
 	import Icon from './Icon.svelte';
 	import Watermark from './Watermark.svelte';
@@ -53,6 +56,14 @@
 	const f = $derived(conv.from);
 	const t = $derived(conv.to);
 	const result = $derived(conv.rate !== null ? amount * conv.rate : null);
+	const shown = (v: number | null) => (isFiat(t) ? amountIn(v, t) : v === null ? '—' : num(v, v >= 1 ? 2 : undefined));
+	// Coins priced with CoinGecko's dollar price inside Monierate's rate: "DAI price from CoinGecko".
+	const cgNote = $derived(conv.cgSides.length ? `${conv.cgSides.map(currencyLabel).join(' and ')} price from CoinGecko` : '');
+	const mrLabel = $derived(
+		(conv.source === 'exchanges' ? `Average of ${conv.exchanges?.board.providers.length ?? 0} exchange${conv.exchanges?.board.providers.length === 1 ? '' : 's'}` : conv.source === 'parallel' ? 'Parallel market' : 'Mid-market rate') + (cgNote ? `, ${cgNote}` : '')
+	);
+	const altResult = $derived(conv.alt && conv.rate !== null ? amount * conv.alt.rate : null);
+	const altDiff = $derived(conv.alt && conv.rate ? (conv.alt.rate / conv.rate - 1) * 100 : null);
 	const time = $derived(conv.updatedAt ? new Date(conv.updatedAt).toISOString().slice(11, 16) : null);
 	const ex = $derived(conv.exchanges);
 	const count = $derived(ex?.board.providers.length ?? 0);
@@ -74,19 +85,36 @@
 	<div data-nosnippet class="mt-7 transition-opacity {loading ? 'opacity-40' : ''}" aria-busy={loading} aria-live="polite">
 		<p class="text-[13px] text-muted">{num(amount, Number.isInteger(amount) ? 0 : undefined)} {currencyLabel(f)} equals</p>
 		<p class="num mt-1.5 text-[length:clamp(40px,calc(32.989px_+_1.798vw),56px)] leading-[1.05] tracking-[-0.03em] break-words">
-			{#if isFiat(t)}{amountIn(result, t)}{:else}{result === null ? '—' : num(result, result >= 1 ? 2 : undefined)}{/if}
+			{shown(result)}
 			<span class="text-xl text-muted">{currencyLabel(t)}</span>
 		</p>
 		{#if conv.rate === null}
 			<p class="mt-2.5 text-[13px]">No rate for {currencyLabel(f)} to {currencyLabel(t)} right now. Try another pair.</p>
 		{:else}
 			<p class="mt-2.5 text-[13px]">
-				{#if conv.source === 'exchanges'}Market rate · average of {count} exchange{count === 1 ? '' : 's'}{:else if conv.source === 'parallel'}Market rate · Monierate parallel market{:else}Mid-market rate · Monierate{/if}{#if time}{' '}at {time} UTC{/if}
+				{#if conv.source === 'exchanges'}Market rate · average of {count} exchange{count === 1 ? '' : 's'}{:else if conv.source === 'parallel'}Market rate · Monierate parallel market{:else if conv.source === 'coingecko'}Market rate · CoinGecko{:else}Mid-market rate · Monierate{/if}{#if cgNote}{' '}· {cgNote}{/if}{#if time}{' '}at {time} UTC{/if}
 			</p>
 			<p class="num label mt-2 text-[10px]! tracking-[0.06em]! text-muted">1 {currencyLabel(f)} = {amountIn(conv.rate, t)} · 1 {currencyLabel(t)} = {amountIn(1 / conv.rate, f)}</p>
+			{#if conv.alt && altResult !== null}
+				<!-- Both sources (canvas: Converter boards): Monierate's price, the number above, and CoinGecko's -->
+				<div class="mt-4 rounded-xl border border-line md:max-w-130">
+					<p class="label px-4 pt-3 text-[9px]! text-muted">Both sources</p>
+					<div class="flex items-center justify-between gap-3 px-4 py-2.5">
+						<span class="flex min-w-0 flex-col gap-0.5"><span class="text-[13px]">Monierate</span><span class="text-[11px] text-muted">{mrLabel}</span></span>
+						<span class="num text-[15px] whitespace-nowrap">{shown(result)}</span>
+					</div>
+					<div class="flex items-center justify-between gap-3 border-t border-line-soft px-4 py-2.5">
+						<span class="flex min-w-0 flex-col gap-0.5"><span class="text-[13px]">CoinGecko</span><span class="text-[11px] text-muted">Global average price</span></span>
+						<span class="flex flex-col items-end gap-0.5">
+							<span class="num text-[15px] whitespace-nowrap">{shown(altResult)}</span>
+							{#if altDiff !== null}<span class="num text-[11px] text-muted">{Math.abs(altDiff) < 0.05 ? 'Same' : `${Math.abs(altDiff).toFixed(1)}% ${altDiff > 0 ? 'higher' : 'lower'}`}</span>{/if}
+						</span>
+					</div>
+				</div>
+			{/if}
 		{/if}
 		<p class="mt-3.5 max-w-160 text-xs leading-[1.6] text-muted">
-			{#if conv.source === 'exchanges'}This is the average of what the exchanges we track are quoting right now. You will not get this exact rate: each platform sets its own price and may charge fees.{:else}This is Monierate's market rate{conv.source === 'parallel' ? ', using the parallel (street) rate where there is one' : ''}, converted through the US dollar. It's a guide: banks, exchanges and money transfer services set their own prices and fees.{/if}
+			{#if conv.source === 'exchanges'}This is the average of what the exchanges we track are quoting right now. You will not get this exact rate: each platform sets its own price and may charge fees.{:else if conv.source === 'coingecko'}This is CoinGecko's price, converted through the US dollar: Monierate doesn't price this pair right now. It's a guide: banks, exchanges and money transfer services set their own prices and fees.{:else}This is Monierate's market rate{conv.source === 'parallel' ? ', using the parallel (street) rate where there is one' : ''}, converted through the US dollar{cgNote ? `, with the ${conv.cgSides.map(currencyLabel).join(' and ')} dollar price from CoinGecko` : ''}. It's a guide: banks, exchanges and money transfer services set their own prices and fees.{/if}
 		</p>
 		{#if ratesLink}
 			<a href="/{ratesLink.coin}-{ratesLink.local}" class="mt-3.5 inline-flex items-center gap-1.5 text-[13px] text-accent-fg underline">See every {currencyLabel(ratesLink.coin)}/{ratesLink.local} rate on exchanges <Icon name="arrow" size={12} /></a>
