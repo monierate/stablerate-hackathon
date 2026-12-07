@@ -248,6 +248,26 @@ export const coingecko = {
 			};
 		});
 	},
+	marketsById: async (ids: string[]): Promise<CG.CgMarket[]> => {
+		const crypto: Record<string, [string, string, number]> = {
+			bitcoin: ['btc', 'Bitcoin', 98000], ethereum: ['eth', 'Ethereum', 3600], binancecoin: ['bnb', 'BNB', 690], solana: ['sol', 'Solana', 210],
+			ripple: ['xrp', 'XRP', 2.3], tron: ['trx', 'TRON', 0.25], 'the-open-network': ['ton', 'Toncoin', 5.4], dogecoin: ['doge', 'Dogecoin', 0.38]
+		};
+		const stables = await coingecko.stablecoinMarkets();
+		return ids.flatMap((id) => {
+			const st = stables.find((m) => m.id === id);
+			if (st) return [{ ...st, last_updated: new Date().toISOString() }];
+			const c = crypto[id];
+			if (!c) return [];
+			return [{ id, symbol: c[0], name: c[1], image: '', current_price: c[2], market_cap: null, market_cap_rank: null, total_volume: null, circulating_supply: null, total_supply: null, price_change_percentage_24h: null, last_updated: new Date().toISOString() }];
+		});
+	},
+	// CoinGecko's rates sit a little off Monierate's mid-market ones, and price a few currencies Monierate's sample doesn't.
+	exchangeRates: async (): Promise<CG.CgExchangeRates> => {
+		const btc = 98000;
+		const fiat: Record<string, number> = { ...Object.fromEntries(Object.entries(MID).filter(([c]) => !['USDT', 'USDC', 'CNGN'].includes(c)).map(([c, v]) => [c, c === 'USD' ? 1 : v * 1.003])), INR: 84.2, JPY: 151.3, BRL: 5.61, CAD: 1.38 };
+		return { rates: { btc: { name: 'Bitcoin', unit: 'BTC', value: 1, type: 'crypto' }, ...Object.fromEntries(Object.entries(fiat).map(([c, v]) => [c.toLowerCase(), { name: c, unit: c, value: v * btc, type: 'fiat' as const }])) } };
+	},
 	coin: async (id: string): Promise<CG.CgCoin> => ({
 		id,
 		symbol: id,
