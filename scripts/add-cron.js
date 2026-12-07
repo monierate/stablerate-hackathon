@@ -19,13 +19,18 @@ fs.writeFileSync(
 	`${dir}/cron.js`,
 	`import worker from './index.js';
 
-const token = crypto.randomUUID();
-globalThis.__STABLERATE_CRON_TOKEN = token;
-
 export default {
 	...worker,
 	async scheduled(controller, env, ctx) {
-		const req = new Request('https://stablerate.co/internal/onchain-refresh', { method: 'POST', headers: { 'x-cron-token': token } });
+		// Made here, not when the Worker loads: Workers refuse random values (and
+		// any I/O) at load time, so a token made there fails every deploy (10021).
+		const token = (globalThis.__STABLERATE_CRON_TOKEN ??= crypto.randomUUID());
+		// Same origin and a JSON body type, or SvelteKit's cross-site form check answers 403.
+		const req = new Request('https://stablerate.co/internal/onchain-refresh', {
+			method: 'POST',
+			headers: { 'x-cron-token': token, origin: 'https://stablerate.co', 'content-type': 'application/json' },
+			body: '{}'
+		});
 		const res = await worker.fetch(req, env, ctx);
 		console.log('[cron] on-chain refresh', controller.cron, res.status, await res.text());
 	}
