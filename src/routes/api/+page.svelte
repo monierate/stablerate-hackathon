@@ -5,7 +5,7 @@
 	import Faq from '#lib/components/Faq.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 
-	// Plans and figures from monierate.com/api and coingecko.com/en/api (checked 2 Dec 2026).
+	// Details from monierate.com/api and coingecko.com/en/api (checked 2 Dec 2026).
 	const providers = [
 		{
 			id: 'mr', name: 'Monierate', logo: '/logos/monierate.png', tag: 'Currency and stablecoin rates',
@@ -18,8 +18,6 @@
 				['History and exports', 'Daily candles, composite index history, spreads and volatility.']
 			],
 			code: 'GET https://api.monierate.com/core/rates/latest.json?base=USD&market=parallel',
-			plans: [['Free', 'Pay as you go, $0.01 per request'], ['Pro', '$47 / month · 10,000 requests'], ['Max', '$147 / month · 100,000 requests']],
-			note: '$1 free credit on signup, no card needed.',
 			cta: ['Get a free API key', 'https://pro.monierate.com/auth/signup'],
 			links: [['About the API', 'https://monierate.com/api'], ['Docs', 'https://docs.monierate.com']]
 		},
@@ -34,8 +32,6 @@
 				['On-chain DEX data', 'Pools, tokens and trades across 360+ networks, from GeckoTerminal.']
 			],
 			code: 'GET https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&category=stablecoins',
-			plans: [['Demo', 'Free · 10,000 calls / month'], ['Paid', 'From $35 / month · 100,000 calls'], ['Enterprise', 'Custom limits and support']],
-			note: 'On-chain DEX endpoints use the same API key.',
 			cta: ['Get an API key', 'https://www.coingecko.com/en/api/pricing'],
 			links: [['On-chain DEX API', 'https://www.coingecko.com/en/api/dex'], ['Docs', 'https://docs.coingecko.com']]
 		}
@@ -81,11 +77,6 @@
 					<p class="label mb-2.5 text-[10px]! text-muted">Example request</p>
 					<pre class="rounded-lg border border-line bg-bg p-3.5 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap">{p.code}</pre>
 				</div>
-				<div>
-					<p class="label mb-1 text-[10px]! text-muted">Plans</p>
-					{#each p.plans as [n, d], i (n)}<div class="flex justify-between gap-3 py-2.5 text-[13px] {i ? 'border-t border-line-soft' : ''}"><span>{n}</span><span class="num text-right text-muted">{d}</span></div>{/each}
-					<p class="mt-1.5 text-xs text-muted">{p.note}</p>
-				</div>
 				<div class="mt-auto flex flex-wrap gap-2 pt-2">
 					<a href={p.cta[1]} target="_blank" rel="noopener" class="btn btn-cta">{p.cta[0]} <Icon name="ext" size={12} /></a>
 					{#each p.links as [l, u] (u)}<a href={u} target="_blank" rel="noopener" class="btn">{l} <Icon name="ext" size={12} /></a>{/each}
@@ -95,5 +86,5 @@
 	</div>
 
 	<Faq items={faq} />
-	<p class="text-xs leading-relaxed text-muted">Plans, prices and limits are set by each provider and may change; check their pricing pages before you sign up. Figures shown as of December 2026.</p>
+	<p class="text-xs leading-relaxed text-muted">Plans, prices and limits are set by each provider and may change; check their pricing pages before you sign up.</p>
 </main>
