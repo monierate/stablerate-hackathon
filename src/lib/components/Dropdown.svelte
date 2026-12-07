@@ -30,6 +30,7 @@
 		searchPlaceholder = 'Search',
 		align = 'left',
 		invalid = false,
+		loading = false,
 		onpick
 	}: {
 		value: string;
@@ -45,6 +46,7 @@
 		searchPlaceholder?: string;
 		align?: 'left' | 'right';
 		invalid?: boolean;
+		loading?: boolean; // the pick is loading: a spinner takes the icon's place
 		onpick?: (value: string) => void;
 	} = $props();
 
@@ -156,6 +158,7 @@
 		class="flex cursor-pointer items-center outline-none {triggerCls} {open ? 'border-accent!' : ''} focus-visible:border-accent"
 		aria-haspopup="listbox"
 		aria-expanded={open}
+		aria-busy={loading || undefined}
 		aria-label={showLabel ? undefined : `${label}: ${current?.label ?? value}`}
 		aria-labelledby={showLabel ? `${uid}-l ${uid}-v` : undefined}
 		onclick={() => (open ? hide() : show())}
@@ -170,7 +173,8 @@
 		}}
 	>
 		<span class="flex min-w-0 items-center gap-2.5" id="{uid}-v">
-			{#if current?.icon}<CurrencyIcon code={current.icon} {images} size={variant === 'tall' ? 24 : 18} />{/if}
+			{#if loading}<span class="inline-flex shrink-0 text-accent-fg" aria-hidden="true"><Icon name="loader-2" size={variant === 'tall' ? 24 : 18} class="animate-spin motion-reduce:animate-none" /></span>
+			{:else if current?.icon}<CurrencyIcon code={current.icon} {images} size={variant === 'tall' ? 24 : 18} />{/if}
 			{#if variant === 'tall'}
 				<span class="flex min-w-0 flex-col"><span class="text-sm">{current?.label ?? value}</span>{#if current?.sub}<span class="truncate text-[11px] text-muted">{current.sub}</span>{/if}</span>
 			{:else}

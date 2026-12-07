@@ -9,6 +9,7 @@
 	import { navigating } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
 	import { savePref, setQuery } from '#lib/inplace.ts';
+	import { loading } from '#lib/loading.svelte.ts';
 
 	let { data, children } = $props();
 
@@ -33,9 +34,9 @@
 
 <svelte:document onclickcapture={rememberCoin} />
 
-{#if navigating.to}
-	<!-- Shown while another page (or currency) is loading -->
-	<div class="loadbar pointer-events-none fixed inset-x-0 top-0 z-50 h-0.75 overflow-hidden" role="progressbar" aria-label="Loading"><span class="block h-full w-2/5 rounded-full bg-accent"></span></div>
+{#if navigating.to || loading.busy}
+	<!-- Shown while another page or a new currency's rates load (design: canvas page "Loading states") -->
+	<div class="loadbar pointer-events-none fixed inset-x-0 top-0 z-50 h-0.75" role="progressbar" aria-label="Loading"><span class="block h-full rounded-r-xs bg-accent"></span></div>
 {/if}
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 btn">Skip to content</a>
 {#if data.sample}
@@ -51,7 +52,8 @@
 	{#if SHOW_NOTIFICATION_BAR}<NotificationBar />{/if}
 </div>
 <Header locals={data.coverage.locals} local={data.local} ticker={data.ticker} exchanges={data.exchangeCount} />
-<div id="main">
+<!-- While a new currency's rates load the page fades and ignores clicks, then snaps back -->
+<div id="main" aria-busy={loading.busy || undefined} class="transition-opacity duration-150 {loading.busy ? 'pointer-events-none opacity-50' : ''}">
 	{@render children()}
 </div>
 <Footer />
