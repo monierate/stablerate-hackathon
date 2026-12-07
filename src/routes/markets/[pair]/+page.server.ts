@@ -8,7 +8,8 @@ export async function load({ parent, params, url }) {
 	// currency in the header.
 	const p = parsePair(params.pair);
 	if (!p || !coverage.locals.includes(p.local)) error(404, 'Market not found');
-	const coins = coverage.coinsByLocal[p.local] ?? [];
+	// Dollar stablecoins, then the market's own stablecoin (cNGN, as USDT → cNGN).
+	const coins = [...(coverage.coinsByLocal[p.local] ?? []), ...(coverage.localCoinsByLocal?.[p.local] ?? [])];
 	const range = url.searchParams.get('range');
 	// A coin this market doesn't quote opens on the market's first coin.
 	if (!coins.includes(p.coin)) {

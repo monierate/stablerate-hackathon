@@ -75,13 +75,14 @@ const tableTicker = (coin: string, local: string) => (isLocalCoin(coin, local) ?
 // ---------- coverage ----------
 
 export function coverage(): Promise<Coverage> {
-	return cached(k('mr:coverage:v3'), TTL.coverage, async () => {
+	return cached(k('mr:coverage:v4'), TTL.coverage, async () => {
 		const markets = await mr().markets();
 		const parallel = markets.find((m) => m.market === 'parallel' && m.available);
 		const pairs = parallel?.pairs ?? {};
 		const coinsByLocal: Record<string, string[]> = {};
 		const localsByCoin: Record<string, string[]> = {};
 		const otherCoinsByLocal: Record<string, string[]> = {};
+		const localCoinsByLocal: Record<string, string[]> = {};
 		for (const [base, quotes] of Object.entries(pairs)) {
 			if (OTHER_COINS.includes(base)) {
 				for (const q of quotes) if (!STABLE.has(q) && q !== 'USD' && !OTHER_COINS.includes(q)) (otherCoinsByLocal[q] ??= []).push(base);
@@ -106,8 +107,9 @@ export function coverage(): Promise<Coverage> {
 			const peg = coinFacts(c)?.peg;
 			if (!STABLE.has(c) || !peg || !coinsByLocal[peg] || peg === 'USD') continue;
 			otherCoinsByLocal[peg] = [c, ...(otherCoinsByLocal[peg] ?? []).filter((x) => x !== c)];
+			(localCoinsByLocal[peg] ??= []).push(c);
 		}
-		return { locals, coinsByLocal, localsByCoin, otherCoinsByLocal };
+		return { locals, coinsByLocal, localsByCoin, otherCoinsByLocal, localCoinsByLocal };
 	});
 }
 
@@ -335,7 +337,7 @@ const next = (d: string) => new Date(Date.parse(d + 'T00:00:00Z') + 86400000).to
 const prev = (d: string) => new Date(Date.parse(d + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
 
 export async function pairHistory(coin: string, local: string, days: number): Promise<Point[]> {
-	const ticker = tickerOf(coin, local);
+	const ticker = tableTicker(coin, local);
 	try {
 		return await syncCandles(`pair:${ticker}`, days, async (start, end) => {
 			const out: Candle[] = [];
@@ -382,12 +384,12 @@ export async function referenceHistory(local: string, days: number): Promise<Poi
 }
 
 export async function volatility(coin: string, local: string, days = 30) {
-	const ticker = tickerOf(coin, local);
+	const ticker = tableTicker(coin, local);
 	return cached(k(`mr:vol:${ticker}:${days}`), TTL.analytics, () => mr().volatility(ticker, days)).catch(() => null);
 }
 
 export async function spreadTrend(coin: string, local: string, days: number) {
-	const ticker = tickerOf(coin, local);
+	const ticker = tableTicker(coin, local);
 	const d = Math.min(365, Math.max(7, days));
 	return cached(k(`mr:spread:${ticker}:${d}`), TTL.analytics, () => mr().spreadAnalysis(ticker, d, d > 120 ? 'week' : 'day'))
 		.then((r) => ({ ...r, by_provider: shown(r.by_provider) }))

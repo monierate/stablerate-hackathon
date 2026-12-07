@@ -9,6 +9,8 @@ export interface Coverage {
 	localsByCoin: Record<string, string[]>;
 	/** Other coins shown only in each currency's homepage rates table: its own stablecoin (cNGN, as USDT → cNGN quotes), then BTC. */
 	otherCoinsByLocal?: Record<string, string[]>;
+	/** Each currency's own stablecoin (cNGN under NGN), also in otherCoinsByLocal; offered on market pages after the dollar stablecoins. */
+	localCoinsByLocal?: Record<string, string[]>;
 }
 
 export interface ProviderRow {
