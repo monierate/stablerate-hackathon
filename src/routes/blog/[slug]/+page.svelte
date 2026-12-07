@@ -53,6 +53,7 @@
 	image={p.cover ?? undefined}
 	type="article"
 	published={p.date}
+	faq={p.faq}
 	jsonld={[{ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.description, datePublished: p.date, author: { '@type': 'Person', name: p.author }, publisher: ORGANIZATION, mainEntityOfPage: canonical(`/blog/${p.slug}`), ...(p.cover ? { image: p.cover } : {}) }]}
 />
 

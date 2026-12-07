@@ -136,4 +136,6 @@ export interface Post {
 export interface PostFull extends Post {
 	html: string;
 	toc: { id: string; text: string }[];
+	/** Questions under a "## Frequently asked questions" heading (each a ### line), for FAQ structured data. */
+	faq: { q: string; a: string }[];
 }
