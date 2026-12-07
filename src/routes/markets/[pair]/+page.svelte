@@ -137,12 +137,12 @@
 
 <Breadcrumbs items={[['Home', '/'], ['Markets', '/markets'], [`${coin}/${data.local}`]]} />
 <main class="wrap flex flex-col gap-6 pt-4 md:pt-8">
-	<div class="flex flex-wrap items-end justify-between gap-6">
+	<div>
 		<div>
 			<p class="label mb-3.5 text-[10px]! text-muted md:text-[11px]!">Market charts{#if b.stats.updatedAt}{' '}· updated {new Date(b.stats.updatedAt).toISOString().slice(11, 16)} UTC{/if}</p>
 			<h1 class="text-[length:clamp(34px,calc(24.36px_+_2.472vw),56px)] leading-[1.06] tracking-[-0.03em] md:leading-[1.04]"><span class="text-accent">{coin}</span>/{data.local} market</h1>
+			<p class="mt-3.5 max-w-140 text-sm leading-relaxed text-muted md:mt-5 md:text-base">Price, premium, spread and peg health for dollar stablecoins in {meta.country}, from {b.providers.length} exchanges.</p>
 		</div>
-		<p class="max-w-110 text-sm leading-normal text-muted md:text-[15px]">Price, premium, spread and peg health for dollar stablecoins in {meta.country}, from {b.providers.length} exchanges.</p>
 	</div>
 
 	<div class="flex flex-wrap items-center justify-between gap-3 border-y border-line-mid py-3.5">

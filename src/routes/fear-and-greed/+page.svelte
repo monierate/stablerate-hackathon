@@ -198,12 +198,12 @@
 
 <Breadcrumbs items={[['Home', '/'], ['Markets', '/markets'], ['Fear & Greed']]} />
 <main class="wrap flex flex-col gap-4 pt-2 md:gap-6 md:pt-8">
-	<div class="flex flex-wrap items-end justify-between gap-6">
+	<div>
 		<div>
 			<p class="label mb-2.5 text-[10px]! text-muted md:mb-3.5 md:text-[11px]!"><span class="md:hidden">Stablerate index · daily, 00:00 UTC</span><span class="hidden md:inline">Stablerate index · updated daily at 00:00 UTC</span></p>
 			<h1 class="text-[length:clamp(34px,calc(24.36px_+_2.472vw),56px)] leading-[1.06] tracking-[-0.03em] md:leading-[1.04]">Crypto <span class="text-accent">Fear &amp; Greed</span> Index</h1>
+			<p class="mt-3.5 max-w-140 text-sm leading-relaxed text-muted md:mt-5 md:text-base">Stablerate’s daily score of crypto market mood, built from CoinGecko market data and Monierate local stablecoin rates.</p>
 		</div>
-		<p class="max-w-115 text-sm leading-normal text-muted md:text-[15px]">Stablerate’s daily score of crypto market mood, built from CoinGecko market data and Monierate local stablecoin rates.</p>
 	</div>
 
 	<div class="flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-3 md:border-y md:border-line-mid md:py-3.5">
