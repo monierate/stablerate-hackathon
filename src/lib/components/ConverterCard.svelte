@@ -69,7 +69,7 @@
 	const count = $derived(ex?.board.providers.length ?? 0);
 	// Where to compare exchanges for this pair: the pair itself, or the dollar stablecoin in the local currency on either side.
 	const tracked = $derived([f, t].find((c) => options.locals.includes(c)) ?? null);
-	const ratesLink = $derived(ex ? { coin: ex.coin, local: ex.local } : tracked ? { coin: options.coins.includes(f) ? f : options.coins.includes(t) ? t : 'USDT', local: tracked } : null);
+	const ratesLink = $derived(ex && options.locals.includes(ex.local) ? { coin: ex.coin, local: ex.local } : tracked ? { coin: options.coins.includes(f) ? f : options.coins.includes(t) ? t : 'USDT', local: tracked } : null);
 </script>
 
 <section class="card px-4 py-5 md:p-7" aria-label="Converter">

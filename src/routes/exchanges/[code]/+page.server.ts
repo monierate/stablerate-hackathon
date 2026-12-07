@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { coinImages, exchange, splitTicker } from '#lib/server/data.ts';
+import { coinImages, exchange } from '#lib/server/data.ts';
 import { pairView } from '#lib/server/exchange-pair.ts';
 import { viewAdd } from '#lib/server/db.ts';
 import { later } from '#lib/server/scope.ts';
@@ -19,7 +19,7 @@ export async function load({ params, url, parent, request }) {
 	const [{ coin, local }, images] = await Promise.all([parent(), coinImages().catch(() => ({}) as Record<string, string>)]);
 
 	// Use the visitor's pair if this exchange quotes it; otherwise its first stablecoin pair.
-	const pairs = ex.rates.map((r) => ({ ...splitTicker(r.pair), rate: r }));
+	const pairs = ex.rates.map((r) => ({ coin: r.coin, local: r.local, rate: r }));
 	const chosen =
 		pairs.find((p) => p.coin === (url.searchParams.get('coin') ?? coin).toUpperCase() && p.local === (url.searchParams.get('cur') ?? local).toUpperCase()) ??
 		pairs.find((p) => p.local === local) ??

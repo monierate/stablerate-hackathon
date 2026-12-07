@@ -19,6 +19,8 @@ import { computeIndex } from './feargreed';
 import { METHOD_VERSION } from '#lib/feargreed.ts';
 import type { Board, CoinFacts, CoinRow, Coverage, HomeRow, MarketRow, Point, ProviderRow, Reference } from '#lib/types.ts';
 import { CURRENCIES, currencyMeta } from '#lib/currencies.ts';
+import { ASSETS, monierateCode, splitMonieratePair } from '#lib/identity.ts';
+import { heldIds } from './identity.ts';
 
 export function usingSample() {
 	return SAMPLE_DATA === 'true' || dev && !MONIERATE_API_KEY && SAMPLE_DATA !== 'false';
@@ -33,7 +35,7 @@ export const COINS: CoinFacts[] = coinFile.coins.map((c) => ({
 	symbol: c.symbol,
 	display: (c as { display?: string }).display ?? c.symbol,
 	name: c.name,
-	coingeckoId: c.coingeckoId,
+	coingeckoId: c.ids.coingecko,
 	issuer: c.issuer,
 	issuerHq: c.issuerHq,
 	issuerRegion: c.issuerRegion,
@@ -47,13 +49,6 @@ export const COINS: CoinFacts[] = coinFile.coins.map((c) => ({
 	quotedAsLocal: (c as { quotedAsLocal?: CoinFacts['quotedAsLocal'] }).quotedAsLocal
 }));
 const STABLE = new Set(COINS.map((c) => c.symbol));
-// Longest first, so USDT wins over U and USDGO over USDG.
-const STABLE_LONGEST = [...STABLE].sort((a, b) => b.length - a.length);
-/** The stablecoin a pair code starts with ("USDTNGN" → "USDT"), if the rest is a 3-letter currency. "USDNGN" → null. */
-const stableBase = (pair: string) => {
-	const t = pair.toUpperCase();
-	return STABLE_LONGEST.find((s) => t.startsWith(s) && /^[A-Z]{3}$/.test(t.slice(s.length))) ?? null;
-};
 const EXCHANGES = exchangeFile.exchanges as Record<string, { kind: string; paymentMethods: string[]; faq: { q: string; a: string }[] }>;
 
 export const coinFacts = (symbol: string) => COINS.find((c) => c.symbol === symbol.toUpperCase()) ?? null;
@@ -65,7 +60,8 @@ const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString()
 /** Non-stablecoins offered in the homepage rates table (after the stablecoins), where Monierate quotes them. */
 const OTHER_COINS = ['BTC'];
 
-const tickerOf = (coin: string, local: string) => (coin + local).toLowerCase();
+/** Monierate's pair code for two of our symbols (USDT + CNGN → usdtcngn), through the registry's Monierate codes. */
+const tickerOf = (coin: string, local: string) => (monierateCode(coin) + monierateCode(local)).toLowerCase();
 
 // ---------- coverage ----------
 
@@ -400,34 +396,36 @@ export async function exchange(code: string) {
 		const d = await cached(k(`mr:provider:${code}`), TTL.rates, () => mr().provider(code));
 		// Monierate sends 0 when a side isn't quoted: treat it as missing.
 		const clean = (r: realMr.ProviderRate) => ({ ...r, rate_buy: quote(r.rate_buy), rate_sell: quote(r.rate_sell) });
-		// Stablecoin → local currency (USDT/NGN): the pairs the page can select.
-		const rates = d.latest_rates
-			.filter((r) => {
-				const base = stableBase(r.pair);
-				return !!base && !STABLE.has(r.pair.toUpperCase().slice(base.length));
-			})
-			.map(clean);
+		// Pair codes are read through the registry, with Monierate's own pair list
+		// settling codes that read two ways (usdcngn: USDC + NGN, not USD + CNGN).
+		const listed = (await cached(k('mr:markets'), TTL.coverage, () => mr().markets()).catch(() => [] as realMr.MarketCoverage[])).find((m) => m.market === 'parallel' && m.available)?.pairs ?? {};
+		const split = (t: string) => splitMonieratePair(t, listed);
+		// Stablecoin → local currency (USDT/NGN): the pairs the page can select, with the coin and currency they're for.
+		const rates = d.latest_rates.flatMap((r) => {
+			const p = split(r.pair);
+			return p && STABLE.has(p.base) && !STABLE.has(p.quote) ? [{ ...clean(r), coin: p.base, local: p.quote, invertedFrom: undefined as string | undefined }] : [];
+		});
 		// Some exchanges quote a currency in a stablecoin (EURUSDT: 1 EUR in USDT).
 		// Flip those into the stablecoin → currency form every other pair uses
 		// (USDT/EUR). Buying 1 USDT means selling euros, so the new buy price is
 		// 1 / the old sell price, and the new sell price 1 / the old buy price.
 		const inv = (v: number | null) => (v ? 1 / v : null);
 		for (const r of d.latest_rates) {
-			const t = r.pair.toUpperCase();
-			const fiat = t.slice(0, 3);
-			const coin = t.slice(3);
+			const p = split(r.pair);
+			const fiat = p?.base ?? '';
+			const coin = p?.quote ?? '';
 			if (!CURRENCIES[fiat] || !STABLE.has(coin) || coinFacts(coin)?.peg !== 'USD') continue;
 			const pair = (coin + fiat).toLowerCase();
 			if (rates.some((x) => x.pair === pair)) continue; // quoted directly too
 			const c = clean(r);
 			const buy = inv(c.rate_sell), sell = inv(c.rate_buy);
-			rates.push({ ...c, pair, rate_buy: buy, rate_sell: sell, rate_mid: inv(c.rate_mid), spread: buy !== null && sell !== null ? buy - sell : null, invertedFrom: r.pair });
+			rates.push({ ...c, pair, coin, local: fiat, rate_buy: buy, rate_sell: sell, rate_mid: inv(c.rate_mid), spread: buy !== null && sell !== null ? buy - sell : null, invertedFrom: r.pair });
 		}
 		// Stablecoin → non-dollar stablecoin (USDC/cNGN): listed, not selectable.
 		const crossRates = d.latest_rates.flatMap((r) => {
-			const t = r.pair.toUpperCase();
-			const base = STABLE_LONGEST.find((s) => t.startsWith(s) && STABLE.has(t.slice(s.length)));
-			const to = base ? t.slice(base.length) : null;
+			const p = split(r.pair);
+			const base = p && STABLE.has(p.base) && STABLE.has(p.quote) ? p.base : null;
+			const to = base ? p!.quote : null;
 			if (!base || !to || to === base || coinFacts(to)?.peg === 'USD') return [];
 			return [{ coin: base, quote: to, rate: clean(r) }];
 		});
@@ -437,16 +435,15 @@ export async function exchange(code: string) {
 			const q = f.quotedAsLocal;
 			if (!q || !q.providers.includes(code)) continue;
 			for (const r of rates) {
-				const { coin, local } = splitTicker(r.pair);
+				const { coin, local } = r;
 				if (local !== q.local || crossRates.some((x) => x.coin === coin && x.quote === f.symbol)) continue;
 				crossRates.push({ coin, quote: f.symbol, rate: { ...r, pair: (coin + f.symbol).toLowerCase() } });
 			}
 		}
 		// BTC → local currency (BTC/NGN), listed like the homepage's BTC table.
 		const btcRates = d.latest_rates.flatMap((r) => {
-			const t = r.pair.toUpperCase();
-			const base = OTHER_COINS.find((c) => t.startsWith(c) && /^[A-Z]{3}$/.test(t.slice(c.length)));
-			return base ? [{ coin: base, quote: t.slice(base.length), rate: clean(r) }] : [];
+			const p = split(r.pair);
+			return p && OTHER_COINS.includes(p.base) && CURRENCIES[p.quote] ? [{ coin: p.base, quote: p.quote, rate: clean(r) }] : [];
 		});
 		return { profile: d.provider, rates, crossRates, btcRates, extras: exchangeExtras(code), icon: iconUrl(d.provider.icon) };
 	} catch (e) {
@@ -470,25 +467,34 @@ export async function coinImages(): Promise<Record<string, string>> {
 	return out;
 }
 
-export function splitTicker(ticker: string) {
-	const t = ticker.toUpperCase();
-	const base = stableBase(t) ?? t.slice(0, 4);
-	return { coin: base, local: t.slice(base.length) };
-}
 
 // ---------- stablecoin market data (CoinGecko) ----------
 
 /** CoinGecko ids filed under stablecoins that aren't stablecoins (see stablecoins.json → excluded). */
 const EXCLUDED = new Set((coinFile.excluded ?? []).map((e) => e.coingeckoId));
 
-function cgMarkets() {
-	return cached(k('cg:stable'), TTL.market, () => cg().stablecoinMarkets())
-		.then((list) => list.filter((m) => !EXCLUDED.has(m.id)))
-		.catch(() => [] as realCg.CgMarket[]);
+/** CoinGecko's stablecoin category, without excluded coins and without coins the identity check holds. */
+async function cgMarkets() {
+	const [list, held] = await Promise.all([
+		cached(k('cg:stable'), TTL.market, () => cg().stablecoinMarkets()).catch(() => [] as realCg.CgMarket[]),
+		heldIds()
+	]);
+	return list.filter((m) => !EXCLUDED.has(m.id) && !held.has(m.id));
+}
+/** A profiled coin's CoinGecko id, or null when it has none or the identity check holds it. */
+async function usableCgId(id: string | null | undefined) {
+	return id && !(await heldIds()).has(id) ? id : null;
 }
 
+/** CoinGecko ids of every coin in the registry (stablecoins and crypto), less those the identity check holds. */
+export async function coingeckoIds(): Promise<Record<string, string>> {
+	const held = await heldIds();
+	return Object.fromEntries(ASSETS.flatMap((a) => (a.ids.coingecko && !held.has(a.ids.coingecko) ? [[a.symbol, a.ids.coingecko]] : [])));
+}
+
+/** A profiled coin's row in CoinGecko's list: by its registry id only, never by symbol (docs/asset-identity.md). */
 function matchMarket(markets: realCg.CgMarket[], f: CoinFacts) {
-	return f.coingeckoId && markets.find((m) => m.id === f.coingeckoId) || markets.find((m) => m.symbol.toUpperCase() === f.symbol) || null;
+	return (f.coingeckoId && markets.find((m) => m.id === f.coingeckoId)) || null;
 }
 
 function pegUsd(peg: string | null, mid: Record<string, number> | undefined) {
@@ -512,10 +518,12 @@ export async function stablecoinDirectory(local: string): Promise<CoinRow[]> {
 		await Promise.all([...quoted].map(async (c) => [c, await exchangeCount(c, local)] as const))
 	);
 	const rows: CoinRow[] = COINS.map((f) => row(f, matchMarket(markets, f)));
+	const registryIds = new Set(ASSETS.map((a) => a.ids.coingecko).filter(Boolean));
 	const known = new Set(rows.map((r) => r.symbol));
 	for (const m of markets) {
 		const sym = m.symbol.toUpperCase();
-		if (known.has(sym) || !m.market_cap) continue;
+		// A coin in the registry is only ever its own row, whatever symbol CoinGecko shows.
+		if (known.has(sym) || registryIds.has(m.id) || !m.market_cap) continue;
 		known.add(sym);
 		rows.push(
 			row(
@@ -788,7 +796,7 @@ export async function refreshOnchainAll() {
 	const done: string[] = [];
 	for (const f of COINS) {
 		const m = matchMarket(markets, f);
-		const id = m?.id ?? f.coingeckoId;
+		const id = m?.id ?? (await usableCgId(f.coingeckoId));
 		if (!id) continue;
 		const detail = await cached(k(`cg:coin:${id}`), TTL.coinDetail, () => cg().coin(id)).catch(() => null);
 		if (await onchain(f, id, detail, m?.current_price ?? null)) done.push(f.symbol);
@@ -861,7 +869,7 @@ async function coinIdFor(symbol: string) {
 	const facts = coinFacts(symbol);
 	const markets = await cgMarkets();
 	const m = facts ? matchMarket(markets, facts) : (markets.find((x) => x.symbol.toUpperCase() === symbol.toUpperCase()) ?? null);
-	return m?.id ?? facts?.coingeckoId ?? null;
+	return m?.id ?? (await usableCgId(facts?.coingeckoId));
 }
 
 /** Price and market-cap series (lines and candles) for one coin and range. */
@@ -904,7 +912,7 @@ export async function stablecoinDetail(symbol: string, local: string, days: numb
 			? { symbol: m.symbol.toUpperCase(), display: m.symbol.toUpperCase(), name: m.name, coingeckoId: m.id, issuer: null, issuerHq: null, issuerRegion: null, peg: null, type: null, launched: null, reserves: null, website: null, transparency: null, verified: false }
 			: null);
 	if (!f) return null;
-	const id = m?.id ?? f.coingeckoId;
+	const id = m?.id ?? (facts ? await usableCgId(facts.coingeckoId) : f.coingeckoId);
 	const [detail, series, mid, cov, news] = await Promise.all([
 		id ? cached(k(`cg:coin:${id}`), TTL.coinDetail, () => cg().coin(id)).catch(() => null) : null,
 		chartData(id, days),

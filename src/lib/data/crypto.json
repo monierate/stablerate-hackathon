@@ -1,0 +1,118 @@
+{
+	"$comment": "The crypto the converter offers (Monierate prices BTC; CoinGecko prices all of them). ids works as in stablecoins.json (docs/asset-identity.md); native coins have no contracts. TON: CoinGecko renamed the-open-network to 'Gram (prev. Toncoin)', symbol GRAM, by 7 Dec 2026, so GRAM is listed as one of its tickers.",
+	"crypto": [
+		{
+			"symbol": "BTC",
+			"name": "Bitcoin",
+			"ids": {
+				"monierate": [
+					"BTC"
+				],
+				"coingecko": "bitcoin",
+				"symbols": [
+					"BTC"
+				],
+				"checked": "2026-12-07"
+			}
+		},
+		{
+			"symbol": "ETH",
+			"name": "Ethereum",
+			"ids": {
+				"monierate": [
+					"ETH"
+				],
+				"coingecko": "ethereum",
+				"symbols": [
+					"ETH"
+				],
+				"checked": "2026-12-07"
+			}
+		},
+		{
+			"symbol": "BNB",
+			"name": "BNB",
+			"ids": {
+				"monierate": [
+					"BNB"
+				],
+				"coingecko": "binancecoin",
+				"symbols": [
+					"BNB"
+				],
+				"checked": "2026-12-07"
+			}
+		},
+		{
+			"symbol": "SOL",
+			"name": "Solana",
+			"ids": {
+				"monierate": [
+					"SOL"
+				],
+				"coingecko": "solana",
+				"symbols": [
+					"SOL"
+				],
+				"checked": "2026-12-07"
+			}
+		},
+		{
+			"symbol": "XRP",
+			"name": "XRP",
+			"ids": {
+				"monierate": [
+					"XRP"
+				],
+				"coingecko": "ripple",
+				"symbols": [
+					"XRP"
+				],
+				"checked": "2026-12-07"
+			}
+		},
+		{
+			"symbol": "TRX",
+			"name": "TRON",
+			"ids": {
+				"monierate": [
+					"TRX"
+				],
+				"coingecko": "tron",
+				"symbols": [
+					"TRX"
+				],
+				"checked": "2026-12-07"
+			}
+		},
+		{
+			"symbol": "TON",
+			"name": "Toncoin",
+			"ids": {
+				"monierate": [
+					"TON"
+				],
+				"coingecko": "the-open-network",
+				"symbols": [
+					"TON",
+					"GRAM"
+				],
+				"checked": "2026-12-07"
+			}
+		},
+		{
+			"symbol": "DOGE",
+			"name": "Dogecoin",
+			"ids": {
+				"monierate": [
+					"DOGE"
+				],
+				"coingecko": "dogecoin",
+				"symbols": [
+					"DOGE"
+				],
+				"checked": "2026-12-07"
+			}
+		}
+	]
+}

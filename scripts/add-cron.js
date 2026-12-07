@@ -26,13 +26,16 @@ export default {
 		// any I/O) at load time, so a token made there fails every deploy (10021).
 		const token = (globalThis.__STABLERATE_CRON_TOKEN ??= crypto.randomUUID());
 		// Same origin and a JSON body type, or SvelteKit's cross-site form check answers 403.
-		const req = new Request('https://stablerate.co/internal/onchain-refresh', {
-			method: 'POST',
-			headers: { 'x-cron-token': token, origin: 'https://stablerate.co', 'content-type': 'application/json' },
-			body: '{}'
-		});
-		const res = await worker.fetch(req, env, ctx);
-		console.log('[cron] on-chain refresh', controller.cron, res.status, await res.text());
+		// The identity check (docs/asset-identity.md) runs at most once a day; the route decides.
+		for (const path of ['/internal/onchain-refresh', '/internal/identity-check']) {
+			const req = new Request('https://stablerate.co' + path, {
+				method: 'POST',
+				headers: { 'x-cron-token': token, origin: 'https://stablerate.co', 'content-type': 'application/json' },
+				body: '{}'
+			});
+			const res = await worker.fetch(req, env, ctx).catch((e) => new Response(String(e), { status: 500 }));
+			console.log('[cron]', path, controller.cron, res.status, (await res.text()).slice(0, 500));
+		}
 	}
 };
 `

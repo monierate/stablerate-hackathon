@@ -1,4 +1,5 @@
 import { coinName, displayCoin } from './coins.ts';
+import cryptoFile from '#lib/data/crypto.json';
 
 /**
  * Local currencies we can show. Which ones actually appear is decided at runtime
@@ -79,7 +80,7 @@ export function currencyMeta(code: string): LocalCurrency {
 		CURRENCIES[code.toUpperCase()] ?? {
 			code: code.toUpperCase(),
 			name: code.toUpperCase(),
-			symbol: code.toUpperCase() + ' ',
+			symbol: displayCoin(code) + ' ', // cNGN 1,592.43 (a coin priced as a currency)
 			country: code.toUpperCase(),
 			flag: '🏳️',
 			region: 'Africa'
@@ -104,17 +105,10 @@ export function flagUrl(code: string): string | null {
 
 // ---------- any currency the converter offers (stablecoins and crypto too) ----------
 
-/** The crypto the converter offers: Monierate prices BTC, CoinGecko prices all of them. */
-export const CRYPTO: Record<string, { name: string; coingeckoId: string }> = {
-	BTC: { name: 'Bitcoin', coingeckoId: 'bitcoin' },
-	ETH: { name: 'Ethereum', coingeckoId: 'ethereum' },
-	BNB: { name: 'BNB', coingeckoId: 'binancecoin' },
-	SOL: { name: 'Solana', coingeckoId: 'solana' },
-	XRP: { name: 'XRP', coingeckoId: 'ripple' },
-	TRX: { name: 'TRON', coingeckoId: 'tron' },
-	TON: { name: 'Toncoin', coingeckoId: 'the-open-network' },
-	DOGE: { name: 'Dogecoin', coingeckoId: 'dogecoin' }
-};
+/** The crypto the converter offers: Monierate prices BTC, CoinGecko prices all of them (src/lib/data/crypto.json). */
+export const CRYPTO: Record<string, { name: string; coingeckoId: string }> = Object.fromEntries(
+	cryptoFile.crypto.map((c) => [c.symbol, { name: c.name, coingeckoId: c.ids.coingecko }])
+);
 export const isCrypto = (code: string) => !!CRYPTO[code.toUpperCase()];
 export const isFiat = (code: string) => !!CURRENCIES[code.toUpperCase()];
 
