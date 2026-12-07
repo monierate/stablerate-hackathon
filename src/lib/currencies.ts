@@ -79,7 +79,7 @@ export function currencyMeta(code: string): LocalCurrency {
 		CURRENCIES[code.toUpperCase()] ?? {
 			code: code.toUpperCase(),
 			name: code.toUpperCase(),
-			symbol: code.toUpperCase() + ' ',
+			symbol: displayCoin(code) + ' ', // cNGN 1,592.43 (a coin priced as a currency)
 			country: code.toUpperCase(),
 			flag: '🏳️',
 			region: 'Africa'

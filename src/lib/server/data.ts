@@ -487,6 +487,15 @@ function cgMarkets() {
 		.catch(() => [] as realCg.CgMarket[]);
 }
 
+/** CoinGecko ids of our profiled stablecoins, matched as the stablecoin pages match them (id, else symbol: cNGN). */
+export async function coingeckoIds(): Promise<Record<string, string>> {
+	const markets = await cgMarkets();
+	return Object.fromEntries(COINS.flatMap((f) => {
+		const id = f.coingeckoId ?? matchMarket(markets, f)?.id;
+		return id ? [[f.symbol, id]] : [];
+	}));
+}
+
 function matchMarket(markets: realCg.CgMarket[], f: CoinFacts) {
 	return f.coingeckoId && markets.find((m) => m.id === f.coingeckoId) || markets.find((m) => m.symbol.toUpperCase() === f.symbol) || null;
 }

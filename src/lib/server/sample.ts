@@ -105,7 +105,8 @@ function candles(seed: string, level: number, start: string, end: string) {
 
 export const monierate = {
 	markets: async (): Promise<MR.MarketCoverage[]> => [
-		{ market: 'mid', available: true, cross_rates: true, currencies: Object.keys(MID) },
+		// Like the live API, cNGN is quoted only on exchanges (USDT → cNGN), not in the dollar rates.
+		{ market: 'mid', available: true, cross_rates: true, currencies: Object.keys(MID).filter((c) => c !== 'CNGN') },
 		{ market: 'parallel', available: true, cross_rates: false, currencies: [...new Set(Object.values(PARALLEL).flat())], pairs: PARALLEL },
 		{ market: 'official', available: false }
 	],
@@ -114,7 +115,7 @@ export const monierate = {
 		timestamp: Date.now(),
 		base,
 		market: 'mid',
-		rates: Object.fromEntries(Object.entries(MID).map(([k, v]) => [k, v / (MID[base] ?? 1)]))
+		rates: Object.fromEntries(Object.entries(MID).filter(([k]) => k !== 'CNGN').map(([k, v]) => [k, v / (MID[base] ?? 1)]))
 	}),
 	pairs: async (): Promise<MR.PairSummary[]> =>
 		Object.entries(PARALLEL).flatMap(([b, qs]) => qs.map((q) => sampleSummary((b + q).toLowerCase()))),

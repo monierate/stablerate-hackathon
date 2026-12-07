@@ -12,7 +12,7 @@
 //   page can show both sources side by side.
 import * as realMr from './monierate.ts';
 import * as realCg from './coingecko.ts';
-import { board, coinImages, coverage, usingSample, COINS } from './data.ts';
+import { board, coinImages, coingeckoIds, coverage, usingSample, COINS } from './data.ts';
 import { cached, TTL } from './cache.ts';
 import { monierate as sampleMr, coingecko as sampleCg } from './sample.ts';
 import { CRYPTO, CURRENCIES } from '#lib/currencies.ts';
@@ -27,9 +27,10 @@ const k = (key: string) => (usingSample() ? 'sample:' : '') + key;
  * crypto we offer (with their logos), and units of each currency per US dollar.
  */
 async function cgRates() {
-	return cached(k('cg:convert:v1'), TTL.rates, async () => {
+	return cached(k('cg:convert:v2'), TTL.rates, async () => {
+		const ids = await coingeckoIds().catch(() => ({}) as Record<string, string>);
 		const wanted: [string, string][] = [
-			...COINS.filter((c) => c.coingeckoId).map((c) => [c.symbol, c.coingeckoId!] as [string, string]),
+			...Object.entries(ids),
 			...Object.entries(CRYPTO).map(([sym, c]) => [sym, c.coingeckoId] as [string, string])
 		];
 		const [markets, fx] = await Promise.all([
@@ -141,16 +142,33 @@ export async function conversion(from: string, to: string, o: ConvertOptions, co
 	const cgOwn = cgRate(g, from, to);
 	const alt = cgOwn ? { rate: cgOwn, updatedAt: g.updatedAt } : null;
 	const onlyCg = (): Conversion => ({ from, to, rate: cgOwn, source: cgOwn ? 'coingecko' : null, updatedAt: cgOwn ? g.updatedAt : null, cgSides: [], alt: null, exchanges: null });
-	const sell = !!c.localsByCoin[from]?.includes(to); // coin → local
-	const buy = !!c.localsByCoin[to]?.includes(from); // local → coin
+	const usd = await usdRates();
+	// Exchanges quote the pair: a stablecoin against a local currency (USDT → NGN),
+	// or against another stablecoin that's priced like a local one (USDT → cNGN).
+	const stable = (x: string) => COINS.some((f) => f.symbol === x);
+	const quotes = (coin: string, local: string) => !!c.localsByCoin[coin]?.includes(local) || (stable(coin) && stable(local) && !!usd.pairs[coin]?.includes(local));
+	const sell = quotes(from, to); // coin → local
+	const buy = !sell && quotes(to, from); // local → coin
 	if (sell || buy) {
 		const coin = sell ? from : to, local = sell ? to : from;
-		const b = await board(coin, local);
-		if (b.providers.length && b.stats.avg) {
+		const b = await board(coin, local).catch(() => null);
+		if (b?.providers.length && b.stats.avg) {
 			return { from, to, rate: sell ? b.stats.avg : 1 / b.stats.avg, source: 'exchanges', updatedAt: b.stats.updatedAt, cgSides: [], alt, exchanges: { coin, local, dir: sell ? 'sell' : 'buy', board: b } };
 		}
 	}
-	const { mid, parallel, pairs, updatedAt } = await usdRates();
+	const { mid, pairs, updatedAt } = usd;
+	const parallel = { ...usd.parallel };
+	// A stablecoin Monierate quotes only against the dollar coins (cNGN: USDT →
+	// cNGN on exchanges) gets its dollar rate from the exchanges' average.
+	await Promise.all(
+		[from, to]
+			.filter((x) => stable(x) && !mid[x] && !parallel[x])
+			.map(async (x) => {
+				const via = ['USDT', 'USDC'].find((d) => pairs[d]?.includes(x));
+				const avg = via ? (await board(via, x).catch(() => null))?.stats.avg : null;
+				if (avg) parallel[x] = avg;
+			})
+	);
 	// A side Monierate doesn't price (DAI, ETH, or anything while it's down)
 	// takes CoinGecko's dollar price, so it counts as the dollar below.
 	const inMr = (x: string) => x === 'USD' || !!mid[x] || !!parallel[x];
@@ -167,7 +185,8 @@ export async function conversion(from: string, to: string, o: ConvertOptions, co
 	// Each side's street rate where it has one (the dollar coins and the euro
 	// don't), its mid-market rate otherwise.
 	const useStreet = street && (mf !== 'USD' && !!parallel[mf] || mt !== 'USD' && !!parallel[mt]);
-	const units = (x: string, m: string) => (inMr(x) ? ((useStreet ? parallel[m] : undefined) ?? mid[m] ?? (m === 'USD' ? 1 : undefined)) : cgUnits(g, x));
+	// (A coin with only an exchange rate, cNGN, uses it on the mid-market too.)
+	const units = (x: string, m: string) => (inMr(x) ? ((useStreet ? parallel[m] : undefined) ?? mid[m] ?? parallel[m] ?? (m === 'USD' ? 1 : undefined)) : cgUnits(g, x));
 	const f = units(from, mf);
 	const t = units(to, mt);
 	if (!f || !t) return onlyCg();
