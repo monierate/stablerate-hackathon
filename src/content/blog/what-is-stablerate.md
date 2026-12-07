@@ -4,10 +4,11 @@ description: Stablerate shows the real-time price of USDT, USDC and other stable
 date: 2026-12-07
 category: Guides
 author: Stablerate Desk
-summary: Stablerate is a free site that shows what USDT, USDC and other stablecoins cost in your local currency right now, on every exchange, fintech, Dex and P2P market, updated every minute. It is built to cover every local market in the world.
+cover: /blog/what-is-stablerate.jpg
+summary: Stablerate is a free site that shows what USDT, USDC and other stablecoins cost in your local currency right now, on every exchange, fintech, Dex and P2P market, updated every 2 minutes. It is built to cover every local market in the world.
 ---
 
-**Stablerate is a website that shows the real-time and executable price of stablecoins such as USDT, USDC and other stablecoins in your local currency, on every exchange, fintech, Dex and P2P market, updated every minutes.** It tells you what each platform charges to buy and pays when you sell, where the best rate is right now, and how the price has moved over time. You don't need to sign up.
+**Stablerate is a website that shows the real-time and executable price of stablecoins such as USDT and USDC in your local currency, on every exchange, fintech, Dex and P2P market, updated every 2 minutes.** It tells you what each platform charges to buy and pays when you sell, where the best rate is right now, and how the price has moved over time. You don't need to sign up.
 
 Stablerate is built to cover every local market in the world. Wherever people swap their own money for dollar or non-dollar stablecoins, the goal is to show them the real local price.
 
