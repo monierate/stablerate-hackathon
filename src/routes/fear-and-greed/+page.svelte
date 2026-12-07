@@ -234,7 +234,7 @@
 				<div class="grid grid-cols-2 gap-2.5 md:gap-3">
 					{#each kpis as k (k.label)}
 						<div class="card fit-box p-3.5 md:p-5">
-							<div class="flex items-center justify-between gap-2"><p class="label text-[9px]! leading-[1.4] text-muted">{k.label}</p><span class="tag hidden md:inline">{k.src}</span></div>
+							<div class="flex items-center justify-between gap-2"><p class="card-title">{k.label}</p><span class="tag hidden md:inline">{k.src}</span></div>
 							<p class="num fit mt-2 tracking-[-0.02em] [--fit-max:22px] md:mt-3 md:[--fit-max:32px]" style="--n: {k.value.length}">{k.value}</p>
 							<p class="mt-1 text-[11px] leading-[1.4] md:mt-1.5 md:text-xs {k.sub.startsWith('▲') ? 'text-up' : k.sub.startsWith('▼') ? 'text-down' : 'text-muted'}">{k.sub}</p>
 							<p class="label mt-2 text-[8px]! text-muted md:hidden">{k.src}</p>

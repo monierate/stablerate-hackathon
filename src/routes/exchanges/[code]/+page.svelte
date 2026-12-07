@@ -231,7 +231,7 @@
 			<div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" data-nosnippet>
 				{#each [['Buy rate', money(buy, local), `${local} per ${coin}`], ['Sell rate', money(sell, local), `${local} per ${coin}`], ['Mid rate', money(mid, local), 'average of both'], ['Spread', money(spread, local), spread && mid ? `${num((spread / mid) * 100, 2)}% buy vs sell` : 'buy minus sell'], ['30D high', money(hi30?.high, local), hi30 ? shortDate(hi30.date) : 'no history yet'], ['30D low', money(lo30?.low, local), lo30 ? shortDate(lo30.date) : 'no history yet']] as [label, value, sub] (label)}
 					<div class="card p-4">
-						<p class="label text-[9px]! text-muted">{label}</p>
+						<p class="card-title">{label}</p>
 						<p class="num mt-2.5 text-[length:clamp(22px,calc(21.124px_+_0.225vw),24px)] tracking-[-0.02em]">{value}</p>
 						<p class="mt-1 text-[11px] text-muted">{sub}</p>
 					</div>

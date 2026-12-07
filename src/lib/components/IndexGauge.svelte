@@ -2,7 +2,7 @@
 	// Stablerate's Fear & Greed gauge (the /fear-and-greed board): a half circle in
 	// the five mood bands, fear in orange and greed in blue (never red/green),
 	// a knob at the score, the score and its mood. Used on /fear-and-greed and in the homepage Highlights;
-	// size 'xs' is the compact one in the /stablecoins highlight tiles (no axis labels; watermark kept).
+	// size 'xs' is the compact one in the /stablecoins highlight tiles (no axis labels). The watermark overlays the middle of the gauge.
 	import { BANDS, MOOD_COLOR, moodOf, toneOf } from '#lib/feargreed.ts';
 	import Watermark from './Watermark.svelte';
 
@@ -27,6 +27,8 @@
 
 <div class="mx-auto w-full {size === 'lg' ? 'max-w-75' : size === 'sm' ? 'max-w-60' : 'max-w-40'}">
 	<div class="relative" role="img" aria-label="Fear and Greed Index: {score} out of 100, {mood}">
+		<!-- The watermark sits in the middle of the gauge, under the score, not in a row of its own. -->
+		<div class="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true"><Watermark size={size === 'xs' ? 14 : 18} /></div>
 		<svg viewBox="0 0 200 112" class="block w-full" aria-hidden="true">
 			{#each segs as s, i (i)}<path d={s.d} fill="none" stroke={s.color} stroke-width="14" />{/each}
 			<circle cx={knob[0]} cy={knob[1]} r="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="3" />
@@ -39,5 +41,4 @@
 	{#if size !== 'xs'}
 		<div class="num mt-1 flex justify-between font-mono text-[9px] tracking-[0.16em] text-muted uppercase" aria-hidden="true"><span>0 · Fear</span><span>Greed · 100</span></div>
 	{/if}
-	<div class="{size === 'xs' ? 'mt-3' : 'mt-4.5'} flex justify-center"><Watermark size={18} /></div>
 </div>

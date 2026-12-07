@@ -135,7 +135,7 @@
 		<Kpi label="Quoted in your market" value={String(quoted)} sub="Tradeable for {data.local} today" />
 		{#if data.fng}
 			<a href="/fear-and-greed{data.fng.market !== data.local ? `?market=${data.fng.market}` : ''}" class="card col-span-2 flex flex-col p-4 transition-colors hover:border-line-strong md:p-5 lg:col-span-1">
-				<span class="flex items-center justify-between gap-2"><span class="label text-[9px]! leading-[1.4] text-muted">Fear &amp; Greed · {data.fng.market}</span><span class="shrink-0 text-[11px] text-accent-fg">See index</span></span>
+				<span class="flex items-center justify-between gap-2"><span class="card-title">Fear &amp; Greed · {data.fng.market}</span><span class="shrink-0 text-[11px] text-accent-fg">See index</span></span>
 				<span class="mt-2 flex flex-1 items-end"><IndexGauge value={data.fng.value} size="xs" /></span>
 			</a>
 		{/if}
