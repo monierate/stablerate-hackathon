@@ -28,11 +28,8 @@ const k = (key: string) => (usingSample() ? 'sample:' : '') + key;
  */
 async function cgRates() {
 	return cached(k('cg:convert:v2'), TTL.rates, async () => {
-		const ids = await coingeckoIds().catch(() => ({}) as Record<string, string>);
-		const wanted: [string, string][] = [
-			...Object.entries(ids),
-			...Object.entries(CRYPTO).map(([sym, c]) => [sym, c.coingeckoId] as [string, string])
-		];
+		// Every coin in the registry (docs/asset-identity.md), less any the identity check holds.
+		const wanted = Object.entries(await coingeckoIds().catch(() => ({}) as Record<string, string>));
 		const [markets, fx] = await Promise.all([
 			cg().marketsById([...new Set(wanted.map(([, id]) => id))]).catch(() => [] as realCg.CgMarket[]),
 			cg().exchangeRates().catch(() => null)

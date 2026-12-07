@@ -110,6 +110,19 @@ export async function cacheGet<T>(key: string): Promise<{ value: T; at: number }
 	}
 }
 
+/** The saved copy in the database, skipping this process's memory (for values another process may have changed). */
+export async function cacheGetStored<T>(key: string): Promise<{ value: T; at: number } | null> {
+	const s = await conn().catch(() => null);
+	if (!s) return (memory.get(key) as { value: T; at: number } | undefined) ?? null;
+	try {
+		const rows = await s`select value, fetched_at from api_cache where key = ${key}`;
+		return rows.length ? { value: rows[0].value as T, at: new Date(rows[0].fetched_at).getTime() } : null;
+	} catch (e) {
+		console.error('[db] cacheGetStored failed', e);
+		return null;
+	}
+}
+
 export async function cacheSet(key: string, value: unknown) {
 	const at = Date.now();
 	memory.set(key, { value, at });

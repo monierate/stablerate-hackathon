@@ -7,6 +7,7 @@
 import type * as MR from './monierate';
 import type * as CG from './coingecko';
 import coins from '#lib/data/stablecoins.json';
+import { ASSETS } from '#lib/identity.ts';
 
 function rng(seed: string) {
 	let h = 2166136261;
@@ -234,7 +235,7 @@ export const coingecko = {
 			const price = c.peg === 'USD' ? 1 + (r() - 0.5) * 0.004 : c.peg === 'EUR' ? 1.16 : c.peg === 'Gold' ? 2650 : c.peg === 'NGN' ? 1 / 1532 : 0.06;
 			const mcap = Math.round(1.6e11 / Math.pow(i + 1, 1.9));
 			return {
-				id: c.coingeckoId ?? c.symbol.toLowerCase(),
+				id: c.ids.coingecko ?? c.symbol.toLowerCase(),
 				symbol: c.symbol.toLowerCase(),
 				name: c.name,
 				image: '',
@@ -268,6 +269,20 @@ export const coingecko = {
 		const btc = 98000;
 		const fiat: Record<string, number> = { ...Object.fromEntries(Object.entries(MID).filter(([c]) => !['USDT', 'USDC', 'CNGN'].includes(c)).map(([c, v]) => [c, c === 'USD' ? 1 : v * 1.003])), INR: 84.2, JPY: 151.3, BRL: 5.61, CAD: 1.38 };
 		return { rates: { btc: { name: 'Bitcoin', unit: 'BTC', value: 1, type: 'crypto' }, ...Object.fromEntries(Object.entries(fiat).map(([c, v]) => [c.toLowerCase(), { name: c, unit: c, value: v * btc, type: 'fiat' as const }])) } };
+	},
+	// The registry's own names, so the sample identity check passes.
+	coinIdentity: async (id: string): Promise<CG.CgIdentity> => {
+		const a = ASSETS.find((x) => x.ids.coingecko === id);
+		if (!a) throw new Error(`coingecko /coins/${id} 404`);
+		const peg = (a.peg === 'Gold' ? 'xau' : (a.peg ?? 'usd')).toLowerCase();
+		return {
+			id,
+			symbol: a.ids.symbols[a.ids.symbols.length - 1].toLowerCase(),
+			name: a.name,
+			links: { homepage: (a.ids.domains ?? []).map((d) => `https://www.${d}/`) },
+			detail_platforms: Object.fromEntries(Object.entries(a.ids.contracts ?? {}).map(([chain, address]) => [chain, { contract_address: address }])),
+			market_data: { current_price: { [peg]: 1.001, usd: a.kind === 'crypto' ? 100 : 1 } }
+		};
 	},
 	coin: async (id: string): Promise<CG.CgCoin> => ({
 		id,

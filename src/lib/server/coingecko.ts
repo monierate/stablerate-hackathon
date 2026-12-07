@@ -109,6 +109,18 @@ export const coin = (id: string) =>
 		developer_data: 'false'
 	});
 
+/** What the identity check compares (docs/asset-identity.md): id, symbol, homepage, contracts and price in every currency. */
+export interface CgIdentity {
+	id: string;
+	symbol: string;
+	name: string;
+	links?: { homepage?: string[] };
+	detail_platforms?: Record<string, { contract_address?: string }>;
+	market_data?: { current_price?: Record<string, number> };
+}
+export const coinIdentity = (id: string) =>
+	get<CgIdentity>(`/coins/${id}`, { localization: 'false', tickers: 'false', market_data: 'true', community_data: 'false', developer_data: 'false', sparkline: 'false' });
+
 /** Daily USD prices (and market caps and volumes) for the last `days` days. */
 export const marketChart = (id: string, days: number) =>
 	get<{ prices: [number, number][]; market_caps: [number, number][]; total_volumes?: [number, number][] }>(`/coins/${id}/market_chart`, {

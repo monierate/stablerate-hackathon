@@ -5,12 +5,12 @@
 	"type": "module",
 	"scripts": {
 		"dev": "vite dev",
-		"build": "vite build && node scripts/add-cron.js",
-		"preview": "vite build && node scripts/add-cron.js && wrangler dev",
+		"build": "node scripts/check-assets.js && vite build && node scripts/add-cron.js",
+		"preview": "node scripts/check-assets.js && vite build && node scripts/add-cron.js && wrangler dev",
 		"prepare": "svelte-kit sync || echo ''",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && node scripts/check-assets.js",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-		"deploy": "vite build && node scripts/add-cron.js && wrangler deploy"
+		"deploy": "node scripts/check-assets.js && vite build && node scripts/add-cron.js && wrangler deploy"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-cloudflare": "^9.0.1",

@@ -55,6 +55,8 @@ A coin is taken off the site by adding its CoinGecko id, symbol and reason to `e
 
 Profiles get an attestation link to the issuer's own reserve or attestation page, opened and checked by hand.
 
+Each profile also has an `ids` block: every name the coin goes by in Monierate and CoinGecko, its official website domains and its token contracts. Data from a source is joined only through these names, never by symbol. `npm run check` (and every build) fails if any name or contract belongs to two coins. A daily check confirms each name still leads to the right coin, and holds a coin's CoinGecko data if not. The report is at `/internal/identity`, and a new problem emails hello@stablerate.co. When adding a coin, fill in `ids` from the review sources and set `checked` to the date. The method is in [docs/asset-identity.md](docs/asset-identity.md).
+
 ## Fear & Greed Index
 
 Stablerate calculates its own Crypto Fear & Greed Index from six inputs: three crypto market inputs from CoinGecko, and three stablecoin and local-market inputs from CoinGecko and Monierate. The inputs, scoring, weights (method v1.2: 20/20/20/15/15/10, one score per market), edge cases and the weights review due on **2027-06-05** are in [docs/fear-greed-index.md](docs/fear-greed-index.md). Change that document before changing the index.
