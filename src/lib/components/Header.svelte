@@ -38,10 +38,9 @@
 	<!-- Below lg the menu is the bottom tab bar (BottomNav). lg+: three columns so the menu sits in the true centre of the bar -->
 	<div class="wrap flex items-center gap-6 py-3 md:py-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
 		<a href="/" aria-label="Stablerate home" class="flex shrink-0 justify-self-start"><span class="flex md:hidden"><Logo size={27} text={19} /></span><span class="hidden md:flex"><Logo size={35} /></span></a>
-		<nav aria-label="Main" class="hidden gap-5 lg:flex xl:gap-7">
+		<nav aria-label="Main" class="hidden items-center gap-6 lg:flex xl:gap-8">
 			{#each nav as n (n.href)}
-				<a href={n.href} aria-current={active(n.href) ? 'page' : undefined} class="label inline-flex items-center gap-1.5 whitespace-nowrap {active(n.href) ? 'text-cta' : 'hover:text-accent-fg'}">
-					{#if active(n.href)}<span class="h-1.25 w-1.25 rounded-full bg-cta"></span>{/if}{n.label}
+				<a href={n.href} aria-current={active(n.href) ? 'page' : undefined} class="nav-link">{n.label}
 				</a>
 			{/each}
 			<SponsoredLink variant="header" />

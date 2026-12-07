@@ -184,8 +184,8 @@
 	{/if}
 	{#if d.homepage || d.coingeckoUrl}
 		<div class="grid gap-2 {d.homepage && d.coingeckoUrl ? 'grid-cols-2' : ''}">
-			{#if d.homepage}<a href={d.homepage} target="_blank" rel="noopener nofollow" class="btn font-sans text-xs! normal-case! tracking-normal!">Official website <Icon name="ext" size={12} /></a>{/if}
-			{#if d.coingeckoUrl}<a href={d.coingeckoUrl} target="_blank" rel="noopener nofollow" class="btn font-sans text-xs! normal-case! tracking-normal!">CoinGecko <Icon name="ext" size={12} /></a>{/if}
+			{#if d.homepage}<a href={d.homepage} target="_blank" rel="noopener nofollow" class="btn">Official website <Icon name="ext" size={12} /></a>{/if}
+			{#if d.coingeckoUrl}<a href={d.coingeckoUrl} target="_blank" rel="noopener nofollow" class="btn">CoinGecko <Icon name="ext" size={12} /></a>{/if}
 		</div>
 	{/if}
 </section>
@@ -211,7 +211,7 @@
 		</div>
 		{#if d.board}
 			<div class="flex gap-2">
-				<a href="/converter/1-{f.symbol.toLowerCase()}-to-{data.local.toLowerCase()}" class="btn font-sans text-[13px]! normal-case! tracking-normal!">Convert {f.display}</a>
+				<a href="/converter/1-{f.symbol.toLowerCase()}-to-{data.local.toLowerCase()}" class="btn">Convert {f.display}</a>
 				<a href={marketPath(f.symbol, data.local)} class="btn btn-cta">{f.display} market <Icon name="arrow" size={12} /></a>
 			</div>
 		{/if}
@@ -232,7 +232,7 @@
 			<section class="card flex flex-1 flex-col p-4 md:p-6" aria-labelledby="pg-h">
 				<div class="mb-4 flex flex-col gap-3">
 					<div><h2 id="pg-h" class="text-[17px] md:text-xl">{view === 'Price' ? 'Peg history' : 'Market cap'}</h2><p class="mt-1 text-[13px] text-muted">{#if view === 'Market cap'}{f.display} market cap in US dollars, from CoinGecko{capCandles ? `, one candle per ${perCandle(capCandleDates)}` : ''}. Hover for {capCandles ? 'each candle' : intraday ? 'values' : 'daily values'}.{:else}{f.display} price in US dollars{useCandles ? `, one candle per ${perCandle(candleDates)}` : ''}.{#if band}{' '}The shaded band is ±0.5% around {usd(d.pegValue, pegDec(d.pegValue))}.{/if} Hover for {useCandles ? 'each candle' : intraday ? 'values' : 'daily values'}.{/if}</p></div>
-					<div class="flex flex-wrap items-center gap-2"><Chips options={['Price', 'Market cap'] as const} value={view} label="Chart" onpick={(v) => (view = v)} small cls="px-2! md:h-8! md:px-2.5!" /><span class="hidden h-5 w-px bg-line-strong sm:block" aria-hidden="true"></span><div role="group" aria-label="Chart type" class="flex gap-1.5">{#each [['Line', 'chart-line', 'Line chart'], ['Bar', 'chart-candle', 'Candlestick chart']] as [k, icon, name] (k)}<button type="button" aria-pressed={style === k} aria-label={name} title={name} class="btn btn-sm w-11! px-0! md:h-8! md:w-9!" onclick={() => (styles[view] = k as 'Line' | 'Bar')}><Icon name={icon} size={16} /></button>{/each}</div><span class="hidden h-5 w-px bg-line-strong sm:block" aria-hidden="true"></span><Chips options={RANGES} value={range} label="Range" onpick={pickRange} small cls="px-2! md:h-8! md:px-2.5!" /></div>
+					<div class="flex flex-wrap items-center gap-2"><Chips options={['Price', 'Market cap'] as const} value={view} label="Chart" onpick={(v) => (view = v)} /><span class="hidden h-5 w-px bg-line-strong sm:block" aria-hidden="true"></span><div role="group" aria-label="Chart type" class="seg">{#each [['Line', 'chart-line', 'Line chart'], ['Bar', 'chart-candle', 'Candlestick chart']] as [k, icon, name] (k)}<button type="button" aria-pressed={style === k} aria-label={name} title={name} class="seg-item w-10! px-0!" onclick={() => (styles[view] = k as 'Line' | 'Bar')}><Icon name={icon} size={16} /></button>{/each}</div><span class="hidden h-5 w-px bg-line-strong sm:block" aria-hidden="true"></span><Chips options={RANGES} value={range} label="Range" onpick={pickRange} /></div>
 				</div>
 				<div class="relative min-h-95 flex-1 transition-opacity {loadingRange ? 'opacity-40' : ''}" aria-busy={!!loadingRange}>{#if view === 'Market cap'}{#if capCandles}<RateChart dates={capCandleDates} fit candles={ch.capCandles} format={(n) => compact(n)} label="{f.display} market cap in US dollars, candlesticks" series={[]} />{:else}<RateChart dates={capDates} fit area format={(n) => compact(n)} label="{f.display} market cap in US dollars" series={[{ label: 'Market cap', color: 'var(--chart-buy)', values: ch.marketCaps.map((m) => m.value) }]} />{/if}{:else if useCandles}<RateChart dates={candleDates} fit candles={ch.candles} band={d.pegValue ? { label: '±0.5% of peg', lo: candleDates.map(() => d.pegValue! * 0.995), hi: candleDates.map(() => d.pegValue! * 1.005) } : undefined} format={(n) => usd(n, dec(n))} label="{f.display} price in US dollars, candlesticks" series={d.pegValue ? [{ label: 'Peg', color: 'var(--chart-ref)', values: candleDates.map(() => d.pegValue), dashed: true }] : []} />{:else}<RateChart {dates} fit {band} format={(n) => usd(n, dec(n))} label="{f.display} price in US dollars" series={[{ label: 'Price', color: 'var(--chart-buy)', values: prices }, ...(d.pegValue ? [{ label: 'Peg', color: 'var(--chart-ref)', values: dates.map(() => d.pegValue), dashed: true }] : [])]} />{/if}</div>
 				{#if view === 'Price' && low && d.pegValue}
@@ -260,7 +260,7 @@
 			{:else}
 				{#if alt}
 					{#if d.altBest.length > 1}
-						<div class="border-t border-line-soft px-4 py-3 md:px-5"><Chips options={d.altBest.map((o) => o.via)} value={alt.via} label="Pay with" onpick={(v) => (via = v)} small /></div>
+						<div class="border-t border-line-soft px-4 py-3 md:px-5"><Chips options={d.altBest.map((o) => o.via)} value={alt.via} label="Pay with" onpick={(v) => (via = v)} /></div>
 					{/if}
 					{#each alt.rows as r, i (r.code)}
 						<a href="/exchanges/{r.code}" class="num flex items-center gap-3 border-t border-line-soft px-4 py-3 hover:bg-surface-2 md:px-5">
@@ -434,7 +434,7 @@
 		<section class="card overflow-hidden" aria-labelledby="wh-h">
 			<div class="flex flex-col gap-3 px-4 pt-4.5 md:px-6">
 				<div><h2 id="wh-h" class="text-lg md:text-xl">Where to buy {f.display}</h2><p class="mt-1 text-[13px] text-muted">Best buy and sell prices in each local currency, and the premium over that country's official rate · {d.markets.length} countries</p></div>
-				<Chips options={REGIONS} value={region} label="Market region" onpick={(v) => (region = v)} small />
+				<Chips options={REGIONS} value={region} label="Market region" onpick={(v) => (region = v)} />
 			</div>
 			{#if markets.length}
 				<Marked rows={(markets).length} top={0} class="mt-3 md:hidden">

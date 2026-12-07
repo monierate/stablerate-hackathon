@@ -138,9 +138,10 @@
 	const triggerCls = $derived(
 		{
 			tall: 'field h-13! w-full justify-between bg-bg! text-left',
-			field: `h-12 w-full justify-between rounded-lg border bg-bg px-3.5 text-left text-[15px] ${invalid ? 'border-down' : 'border-line-strong'}`,
-			compact: 'field h-11! gap-2! px-2.5! md:h-10! md:px-3!',
-			button: 'btn relative bg-surface font-sans text-[13px]! normal-case! tracking-normal!'
+			field: `h-12 w-full justify-between rounded-full border bg-bg px-4 text-left font-[family-name:var(--font-head)] text-[15px] ${invalid ? 'border-down' : 'border-line-strong'}`,
+			// Both are the site's one button style (.btn: an Onest pill, like the selectors).
+			compact: 'btn gap-2! px-3!',
+			button: 'btn relative'
 		}[variant]
 	);
 </script>
@@ -173,7 +174,7 @@
 			{#if variant === 'tall'}
 				<span class="flex min-w-0 flex-col"><span class="text-sm">{current?.label ?? value}</span>{#if current?.sub}<span class="truncate text-[11px] text-muted">{current.sub}</span>{/if}</span>
 			{:else}
-				<span class="truncate {variant === 'compact' ? 'text-[13px]' : ''} {current ? '' : 'text-muted'}">{current?.label ?? value}</span>
+				<span class="truncate {current ? '' : 'text-muted'}">{current?.label ?? value}</span>
 			{/if}
 		</span>
 		<span class="inline-flex shrink-0 text-muted transition-transform {open ? 'rotate-180' : ''}" aria-hidden="true"><Icon name="chev" size={12} /></span>

@@ -58,9 +58,9 @@
 
 {#snippet shareButtons(cls: string)}
 <div class="flex gap-2 {cls}">
-		<a href="https://www.linkedin.com/sharing/share-offsite/?url={share}" target="_blank" rel="noopener" class="btn w-10! px-0! font-sans text-xs! normal-case! tracking-normal!" aria-label="Share on LinkedIn">in</a>
-		<a href="https://x.com/intent/post?url={share}&text={text}" target="_blank" rel="noopener" class="btn w-10! px-0! font-sans text-xs! normal-case! tracking-normal!" aria-label="Share on X">X</a>
-		<button type="button" class="btn w-10! px-0! font-sans text-xs!" aria-label={copied ? 'Link copied' : 'Copy link'} onclick={copy}>{copied ? '✓' : '⧉'}</button>
+		<a href="https://www.linkedin.com/sharing/share-offsite/?url={share}" target="_blank" rel="noopener" class="btn w-10! px-0!" aria-label="Share on LinkedIn">in</a>
+		<a href="https://x.com/intent/post?url={share}&text={text}" target="_blank" rel="noopener" class="btn w-10! px-0!" aria-label="Share on X">X</a>
+		<button type="button" class="btn w-10! px-0! font-sans" aria-label={copied ? 'Link copied' : 'Copy link'} onclick={copy}>{copied ? '✓' : '⧉'}</button>
 	</div>
 {/snippet}
 
@@ -108,7 +108,7 @@
 				<div class="card hidden p-4 lg:block">
 					<p class="text-sm">Compare before you trade</p>
 					<p class="mt-1.5 text-xs leading-normal text-muted">Live {coin} rates from {data.live.count} exchanges.</p>
-					<a href="/{data.coin}-{data.local}" class="btn btn-cta mt-3 h-9! text-[10px]!">Open rates</a>
+					<a href="/{data.coin}-{data.local}" class="btn btn-cta mt-3">Open rates</a>
 				</div>
 			{/if}
 		</aside>

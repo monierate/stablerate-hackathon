@@ -35,7 +35,7 @@
 						<span class="block text-[15px] leading-snug md:text-lg">{ad.text}</span>
 						{#if ad.sub}<span class="mt-0.5 hidden text-sm text-muted md:block">{ad.sub}</span>{/if}
 					</span>
-					{#if ad.cta}<span class="btn btn-sm btn-cta hidden shrink-0 bg-bg font-mono sm:inline-flex">{ad.cta} <Icon name="arrow" size={12} /></span>{/if}
+					{#if ad.cta}<span class="btn btn-sm btn-cta hidden shrink-0 bg-bg sm:inline-flex">{ad.cta} <Icon name="arrow" size={12} /></span>{/if}
 					<span class="tag absolute top-1.5 right-2 border-0! px-0! text-[8px]!">Sponsored · {ad.brand}</span>
 				</div>
 			{/if}

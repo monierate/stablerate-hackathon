@@ -329,9 +329,9 @@
 			</div>
 			<button type="button" class="btn w-11! shrink-0 px-0!" aria-label="Close" onclick={() => dialog?.close()}><Icon name="close" size={16} /></button>
 		</div>
-		<div role="group" aria-label="What the image shows" class="mt-4 flex gap-2">
+		<div role="group" aria-label="What the image shows" class="seg mt-4 w-full!">
 			{#each [['here', 'Where you are'], ['buy', 'Best buy'], ['sell', 'Best sell']] as const as [o, l] (o)}
-				<button type="button" aria-pressed={order === o} class="btn h-11! min-w-0 flex-1 px-2! text-[13px]! tracking-normal! normal-case {order === o ? 'btn-on' : ''}" onclick={() => pickOrder(o)}>{l}</button>
+				<button type="button" aria-pressed={order === o} class="seg-item min-w-0 flex-1 px-2!" onclick={() => pickOrder(o)}>{l}</button>
 			{/each}
 		</div>
 		<div class="mt-4 max-h-[48svh] overflow-y-auto rounded-xl md:max-h-[60svh]">
@@ -344,9 +344,9 @@
 			{/if}
 		</div>
 		<div class="mt-4 flex flex-wrap gap-2">
-			<button type="button" class="btn btn-cta h-11! flex-1 text-[13px]! tracking-normal! normal-case" disabled={!src} onclick={save}><Icon name="download" size={16} />Save image</button>
-			<button type="button" class="btn h-11! flex-1 text-[13px]! tracking-normal! normal-case" onclick={share}><Icon name="share" size={16} />Share</button>
-			<button type="button" class="btn h-11! flex-1 text-[13px]! tracking-normal! normal-case" onclick={copy}><Icon name={copied ? 'check' : 'link'} size={16} /><span aria-live="polite">{copied ? 'Copied' : 'Copy link'}</span></button>
+			<button type="button" class="btn btn-cta h-11! flex-1" disabled={!src} onclick={save}><Icon name="download" size={16} />Save image</button>
+			<button type="button" class="btn h-11! flex-1" onclick={share}><Icon name="share" size={16} />Share</button>
+			<button type="button" class="btn h-11! flex-1" onclick={copy}><Icon name={copied ? 'check' : 'link'} size={16} /><span aria-live="polite">{copied ? 'Copied' : 'Copy link'}</span></button>
 		</div>
 	{/if}
 </dialog>
