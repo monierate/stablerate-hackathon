@@ -31,6 +31,7 @@
 		localWord = local
 	}: { rows: HomeRow[]; local: string; coin: string; coins: string[]; sort?: Sort; id?: string; onpick?: (coin: string) => void; coinWord?: string; localWord?: string } = $props();
 	let sharing = $state(false); // the Share pop-up
+	let shareFrom = $state(0); // the row at the top of the screen when Share was tapped
 
 	// Clicking a column header cycles: high to low, low to high, back to default.
 	type Col = 'buy' | 'sell' | 'spread' | 'updated';
@@ -110,6 +111,38 @@
 		});
 	});
 	const shown = $derived(filtered.slice(0, count));
+	// How the table is ordered right now, for the shared image: the line under its
+	// title, the column it shows in full colour, and whether it is a best-price
+	// ranking (then its first rows may be called the "Best" rates).
+	const view = $derived.by((): { note: string; lead: 'buy' | 'sell' | null; best: boolean } => {
+		if (col) {
+			const hl = col.dir === 'hl';
+			if (col.key === 'buy') return { note: hl ? 'Highest buy price first' : 'Lowest buy price first', lead: 'buy', best: !hl };
+			if (col.key === 'sell') return { note: hl ? 'Highest sell price first' : 'Lowest sell price first', lead: 'sell', best: hl };
+			if (col.key === 'spread') return { note: hl ? 'Widest spread first' : 'Smallest spread first', lead: null, best: false };
+			return { note: hl ? 'Most recently updated first' : 'Least recently updated first', lead: null, best: false };
+		}
+		if (sort === 'buy') return { note: 'Lowest buy price first', lead: 'buy', best: true };
+		if (sort === 'sell') return { note: 'Highest sell price first', lead: 'sell', best: true };
+		if (sort === 'spread') return { note: 'Smallest spread first', lead: null, best: false };
+		return { note: 'A to Z', lead: null, best: false };
+	});
+	// The first row at least half in sight under the pinned bar: where the shared image starts.
+	let bar = $state<HTMLElement>();
+	function firstInSight() {
+		const trs = body?.querySelectorAll('tbody tr');
+		if (!trs?.length || !bar) return 0;
+		const edge = bar.getBoundingClientRect().bottom;
+		for (let i = 0; i < trs.length; i++) {
+			const b = trs[i].getBoundingClientRect();
+			if (b.top + b.height / 2 > edge) return i;
+		}
+		return trs.length - 1;
+	}
+	function openShare() {
+		shareFrom = firstInSight();
+		sharing = true;
+	}
 	$effect(() => {
 		// Back to the first batch whenever the filters change.
 		query; sort; col; rows;
@@ -189,14 +222,14 @@
 
 <section {id} aria-label="Rates table" class="scroll-mt-6" data-nosnippet>
 	<!-- Pinned under the site's top bar while the rows scroll: coin bar, then the column headings -->
-	<div class="sticky z-20 -mt-3 bg-bg pt-3 md:-mt-4 md:pt-4" style="top: var(--pin-h, 0px)">
+	<div bind:this={bar} class="sticky z-20 -mt-3 bg-bg pt-3 md:-mt-4 md:pt-4" style="top: var(--pin-h, 0px)">
 		<!-- Filter bar (desktop) -->
 		<div class="hidden flex-wrap items-center justify-between gap-4 pb-4 md:flex">
 			<div role="group" aria-label="Stablecoin" class="flex flex-wrap items-center gap-2">
 				{@render coinChips('')}
 			</div>
 			<div class="flex items-center gap-2">
-				<button type="button" class="btn btn-sm text-[13px]! tracking-normal! normal-case" onclick={() => (sharing = true)}><Icon name="share" size={15} />Share</button>
+				<button type="button" class="btn btn-sm text-[13px]! tracking-normal! normal-case" onclick={openShare}><Icon name="share" size={15} />Share</button>
 				<label class="field h-9! w-56">
 					<span class="text-muted"><Icon name="search" size={14} /></span>
 					<input type="search" bind:value={query} placeholder="Search platforms" aria-label="Search platforms" class="text-[13px]!" />
@@ -209,7 +242,7 @@
 			<div role="group" aria-label="Stablecoin" class="noscroll flex min-w-0 flex-1 gap-2 overflow-x-auto">
 				{@render coinChips('h-11!')}
 			</div>
-			<button type="button" aria-label="Share this list as an image" class="btn h-11! w-11! shrink-0 px-0!" onclick={() => (sharing = true)}><Icon name="share" size={16} /></button>
+			<button type="button" aria-label="Share this list as an image" class="btn h-11! w-11! shrink-0 px-0!" onclick={openShare}><Icon name="share" size={16} /></button>
 			<button type="button" aria-label="Search platforms" aria-expanded={panel} aria-controls="{id}-panel" class="btn h-11! w-11! shrink-0 px-0! {panel ? 'btn-on' : ''}" onclick={() => (panel = !panel)}>
 				<Icon name="search" size={16} />
 			</button>
@@ -282,5 +315,5 @@
 		{/if}
 		<div class="pb-6 md:pb-8"></div>
 	{/if}
-	<ShareDialog bind:open={sharing} rows={filtered} {local} {coinWord} {localWord} link="{SITE}{coinHref(coin)}" />
+	<ShareDialog bind:open={sharing} rows={filtered} from={shareFrom} {view} {local} {coinWord} {localWord} link="{SITE}{coinHref(coin)}" />
 </section>
