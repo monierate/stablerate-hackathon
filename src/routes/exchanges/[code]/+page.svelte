@@ -267,8 +267,8 @@
 						<span class="field bg-bg!"><input bind:value={text} inputmode="decimal" class="num" aria-label="Amount in {side === 'buy' ? local : coin}" /><span class="label text-[11px]!">{side === 'buy' ? local : coin}</span></span></label>
 					<label class="flex flex-col gap-1.5"><span class="label text-[9px]! text-muted">You get</span>
 						<span class="field bg-bg!"><input value={quick === null ? '—' : num(quick, side === 'buy' ? 4 : 2)} readonly class="num" aria-label="Amount in {side === 'buy' ? coin : local}" /><span class="label text-[11px]!">{side === 'buy' ? coin : local}</span></span></label>
-					<p class="text-xs text-muted">1 {coin} = {money(side === 'buy' ? buy : sell, local)} · {side} rate · fees not included</p>
-					{#if site}<a href={site} target="_blank" rel="noopener" class="btn btn-cta h-11!">{side === 'buy' ? 'Buy' : 'Sell'} on {p.name} <Icon name="ext" size={12} /></a>{/if}
+					<p class="mb-2 text-xs text-muted">1 {coin} = {money(side === 'buy' ? buy : sell, local)} · {side} rate · fees not included</p>
+					{#if site}<a href={site} target="_blank" rel="noopener" class="btn btn-cta mt-auto h-11! w-full">{side === 'buy' ? 'Buy' : 'Sell'} on {p.name} <Icon name="ext" size={12} /></a>{/if}
 				</section>
 			</div>
 
