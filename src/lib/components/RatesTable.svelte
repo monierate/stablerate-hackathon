@@ -175,15 +175,17 @@
 	const marks = $derived(Math.max(1, Math.round(shown.length / 6)));
 </script>
 
-{#snippet coinChips(cls: string)}
+{#snippet coinChips()}
+	<div class="seg">
 	{#if coins.length > 1}
 		{#each coins as c (c)}
 			{@const on = c === coin}
-			<a href={coinHref(c)} data-sveltekit-reset="false" data-sveltekit-preload-data={onpick ? 'off' : undefined} aria-current={on ? 'true' : undefined} onclick={(e) => { if (onpick && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); onpick(c); } }} class="btn btn-sm shrink-0 font-mono md:text-[11px]! {cls} {on ? 'btn-on' : ''}">{displayCoin(c)}</a>
+			<a href={coinHref(c)} data-sveltekit-reset="false" data-sveltekit-preload-data={onpick ? 'off' : undefined} aria-current={on ? 'true' : undefined} onclick={(e) => { if (onpick && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); onpick(c); } }} class="seg-item shrink-0">{displayCoin(c)}</a>
 		{/each}
 	{:else}
-		<span class="btn btn-sm btn-on font-mono md:text-[11px]! {cls}">{displayCoin(coin)}</span>
+		<span class="seg-item" aria-current="true">{displayCoin(coin)}</span>
 	{/if}
+	</div>
 {/snippet}
 
 {#snippet arrows(key: Col)}
@@ -225,22 +227,22 @@
 	<div bind:this={bar} class="sticky z-20 -mt-3 bg-bg pt-3 md:-mt-4 md:pt-4" style="top: var(--pin-h, 0px)">
 		<!-- Filter bar (desktop) -->
 		<div class="hidden flex-wrap items-center justify-between gap-4 pb-4 md:flex">
-			<div role="group" aria-label="Stablecoin" class="flex flex-wrap items-center gap-2">
-				{@render coinChips('')}
+			<div role="group" aria-label="Stablecoin" class="noscroll min-w-0 overflow-x-auto">
+				{@render coinChips()}
 			</div>
 			<div class="flex items-center gap-2">
-				<button type="button" class="btn btn-sm text-[13px]! tracking-normal! normal-case" onclick={openShare}><Icon name="share" size={15} />Share</button>
+				<button type="button" class="btn btn-sm" onclick={openShare}><Icon name="share" size={15} />Share</button>
 				<label class="field h-9! w-56">
 					<span class="text-muted"><Icon name="search" size={14} /></span>
-					<input type="search" bind:value={query} placeholder="Search platforms" aria-label="Search platforms" class="text-[13px]!" />
+					<input type="search" bind:value={query} placeholder="Search platforms" aria-label="Search platforms" class="text-[14px]!" />
 				</label>
 			</div>
 		</div>
 
 		<!-- Coin buttons and exchange search (mobile) -->
 		<div class="flex items-center gap-2 md:hidden">
-			<div role="group" aria-label="Stablecoin" class="noscroll flex min-w-0 flex-1 gap-2 overflow-x-auto">
-				{@render coinChips('h-11!')}
+			<div role="group" aria-label="Stablecoin" class="noscroll min-w-0 flex-1 overflow-x-auto">
+				{@render coinChips()}
 			</div>
 			<button type="button" aria-label="Share this list as an image" class="btn h-11! w-11! shrink-0 px-0!" onclick={openShare}><Icon name="share" size={16} /></button>
 			<button type="button" aria-label="Search platforms" aria-expanded={panel} aria-controls="{id}-panel" class="btn h-11! w-11! shrink-0 px-0! {panel ? 'btn-on' : ''}" onclick={() => (panel = !panel)}>
@@ -275,7 +277,7 @@
 					{#each shown as r, i (r.coin + r.code)}
 						<tr class="group border-t border-line-soft hover:bg-surface-2 {i === 0 && ready ? 'border-t-0' : ''}">
 							<td class="hidden py-3.5 pl-5 md:table-cell">
-								<a href={PRO} target="_blank" rel="noopener" aria-label="Set a price alert for {r.name} on Monierate Pro" title="Set a price alert" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line text-muted hover:text-fg">
+								<a href={PRO} target="_blank" rel="noopener" aria-label="Set a price alert for {r.name} on Monierate Pro" title="Set a price alert" class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-muted hover:text-fg">
 									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
 								</a>
 							</td>

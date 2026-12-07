@@ -143,14 +143,14 @@
 
 	<div class="flex flex-col gap-3 border-y border-line-mid py-4">
 		<div class="flex flex-wrap items-center gap-3">
-			<Chips options={PEGS} value={peg} label="Peg" onpick={(v) => (peg = v)} small cls="h-8.5!" />
+			<Chips options={PEGS} value={peg} label="Peg" onpick={(v) => (peg = v)} />
 			<span class="hidden h-6 w-px bg-line md:block"></span>
-			<Chips options={TYPES} value={type} label="Type" onpick={(v) => (type = v)} small cls="h-8.5!" />
+			<Chips options={TYPES} value={type} label="Type" onpick={(v) => (type = v)} />
 		</div>
 		<div class="flex flex-wrap items-center justify-between gap-3">
 			<div class="flex min-w-0 flex-wrap items-center gap-2.5">
 				<span class="label text-[10px]! text-muted">Issuer based in</span>
-				<Chips options={REGIONS} value={region} label="Issuer based in" onpick={(v) => (region = v)} small cls="h-8.5!" />
+				<Chips options={REGIONS} value={region} label="Issuer based in" onpick={(v) => (region = v)} />
 			</div>
 			<div class="flex flex-wrap items-center gap-4">
 				<button type="button" role="switch" aria-checked={localOnly} onclick={() => (localOnly = !localOnly)} class="flex min-h-11 items-center gap-2.5 text-[13px]">

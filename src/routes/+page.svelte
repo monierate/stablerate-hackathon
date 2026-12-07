@@ -133,7 +133,7 @@
 			{#each cards as c (c.title)}
 				<article class="card px-4 pt-4 pb-1 md:px-5 md:pt-5 md:pb-2">
 					<div class="mb-1.5 flex items-center justify-between md:mb-2">
-						<h2 class="label flex items-center gap-2 text-[10px]! md:text-[11px]!"><span class="h-1.5 w-1.5 rounded-[1px] bg-accent"></span>{c.title}</h2>
+						<h2 class="card-title flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-[1px] bg-accent"></span>{c.title}</h2>
 						{#if c.sort}
 							<button type="button" class="py-2 text-xs text-accent-fg hover:underline md:py-0" onclick={() => seeAll(c.sort!)}>See all</button>
 						{/if}
@@ -158,7 +158,7 @@
 			{#if data.fng}
 				<article class="card flex flex-col px-4 pt-4 pb-3 md:px-5 md:pt-5">
 					<div class="mb-3 flex items-center justify-between">
-						<h2 class="label flex items-center gap-2 text-[10px]! md:text-[11px]!"><span class="h-1.5 w-1.5 rounded-[1px] bg-accent"></span>Fear &amp; Greed</h2>
+						<h2 class="card-title flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-[1px] bg-accent"></span>Fear &amp; Greed</h2>
 						<a href="/fear-and-greed{data.fng.market !== data.local ? `?market=${data.fng.market}` : ''}" class="py-2 text-xs text-accent-fg hover:underline md:py-0">See all</a>
 					</div>
 					<div class="flex flex-1 items-center"><IndexGauge value={data.fng.value} size="sm" /></div>
@@ -182,7 +182,7 @@
 	<section aria-labelledby="faq-h" class="border-y border-line-mid">
 		<div class="flex items-center justify-between py-2.5 md:py-4">
 			<h2 id="faq-h" class="text-sm tracking-normal md:text-[15px]">Frequently asked questions</h2>
-			<button type="button" aria-expanded={faqOpen} aria-controls="faq-list" class="btn btn-sm h-11! font-mono md:h-9! md:text-[11px]!" onclick={() => (faqOpen = !faqOpen)}>{faqOpen ? 'Hide −' : 'Show +'}</button>
+			<button type="button" aria-expanded={faqOpen} aria-controls="faq-list" class="btn btn-sm h-11!" onclick={() => (faqOpen = !faqOpen)}>{faqOpen ? 'Hide −' : 'Show +'}</button>
 		</div>
 		{#if faqOpen}
 			<div id="faq-list" class="pb-2">
@@ -222,7 +222,7 @@
 						<div class="flex flex-1 flex-col gap-2.5 p-4 md:gap-3 md:p-5">
 							<p class="label text-[9px]! text-muted md:text-[10px]!">{p.category} · {longDate(p.date)}</p>
 							<h3 class="flex-1 text-lg leading-[1.35] tracking-[-0.01em]">{p.title}</h3>
-							<a href="/blog/{p.slug}" class="btn btn-cta btn-sm h-auto! self-start font-mono px-4! py-3.5 md:px-3.5! md:py-2.5 md:text-[11px]!" aria-label="Read: {p.title}">Read</a>
+							<a href="/blog/{p.slug}" class="btn btn-cta btn-sm h-auto! self-start px-4! py-3.5 md:px-3.5! md:py-2.5" aria-label="Read: {p.title}">Read</a>
 						</div>
 					</article>
 				{/each}

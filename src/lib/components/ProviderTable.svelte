@@ -36,7 +36,7 @@
 		<Dropdown variant="compact" align="right" label="Sort" value={sort} groups={[{ items: sorts.map((x) => ({ value: x, label: `Sort: ${x}` })) }]} onpick={(v) => (sort = v as typeof sort)} />
 	</div>
 	{#if kinds.length > 2}
-		<div class="px-4 pt-3 md:px-6"><Chips options={kinds} value={kind} label="Exchange type" onpick={(v) => (kind = v)} small /></div>
+		<div class="px-4 pt-3 md:px-6"><Chips options={kinds} value={kind} label="Exchange type" onpick={(v) => (kind = v)} /></div>
 	{/if}
 
 	{#if !shown.length}

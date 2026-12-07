@@ -7,7 +7,7 @@ The approved mockups live on the design canvas: https://claude.ai/artifact/TgbYy
 ## Principles
 
 - **Data first.** Numbers are the product. Prices use tabular figures, align right in tables, and never wrap.
-- **Flat.** No shadows, no gradients on surfaces, no filled buttons. Depth comes from a 1px border and a slightly lighter surface.
+- **Flat.** No shadows (the one exception is the faint shadow under a selected pill), no gradients on surfaces. Buttons and selectors sit on `surface` with a 1px `line` border, never a solid colour fill. Depth comes from a 1px border and a slightly lighter surface.
 - **Two accents, two jobs.** Cobalt marks what is selected, linked or highlighted. Orange is only for the one outlined call to action in a view, and for the active nav item.
 - **Up and down are blue and orange,** never green and red, so they stay distinguishable for colour-blind readers. Always pair them with ▲/▼ or a sign.
 - **Dark and light are both first-class.** Every colour is a token with a value in each theme. Never hard-code a hex in a component.
@@ -46,7 +46,12 @@ The chart colours were checked for colour-blind separation and contrast against 
 ### Type
 
 - **Sans:** Inter (stand-in for Monument), weights 400 and 500 only. Stylistic sets `ss01`, `ss02` on.
-- **Mono:** JetBrains Mono 400, used for labels, eyebrows, table headers, tags and buttons. Always uppercase with wide tracking: use the `.label` utility (`text-[11px] uppercase tracking-[0.16em] font-mono`).
+- **Mono:** JetBrains Mono 400, used for labels, eyebrows, table headers and tags. Always uppercase with wide tracking: use the `.label` utility (`text-[11px] uppercase tracking-[0.16em] font-mono`).
+- **Head:** Onest 600 (`--font-head`), for three things only:
+  - Main menu links: `.nav-link`, 16px, `muted`; the current page and hover in `accent-fg`.
+  - Card titles that name a card's contents (the homepage highlights, Quick convert, Top headlines, …): `.card-title`, 16px, sentence case.
+  - Selector pills: `.seg` / `.seg-item`, 14px (see `Chips`).
+  - Every button, dropdown button and input box: `.btn` / `.field`, 14–15px, sentence case (see `Button`).
 - Headings are weight 400 with tight tracking (`tracking-[-0.03em]`). One or two words in a heading may be set in `text-accent` for emphasis — never a whole heading.
 - Numbers: add `tabular-nums` (the `.num` utility).
 
@@ -58,12 +63,15 @@ The chart colours were checked for colour-blind separation and contrast against 
 | Body | 15px | 14px |
 | Small / meta | 12–13px | 12px |
 | Label (mono) | 9–11px | 9–10px |
+| Menu link, highlight card title (Onest 600) | 16px | 16px |
+| Selector pill (Onest) | 14px | 14px |
+| Button, dropdown button (Onest 500) | 14px | 14px |
 
 ### Space, radius, layout
 
 - Page max width `1400px`, horizontal padding `32px` desktop / `16px` mobile.
 - Vertical rhythm between sections: `48px` desktop, `24–32px` mobile. Card padding `24px` (`16px` on mobile).
-- Radius: cards `16px`, buttons and inputs `8px`, tags `6px`, avatars full.
+- Radius: cards `16px`, tags `6px`; buttons, dropdown buttons, input boxes, search boxes, selector tracks and pills are full pills (`999px`); a multi-line text box `16px`; avatars full.
 - Breakpoint: the layout switches at Tailwind's `md` (768px); grids widen again at `lg` (1024px).
 
 ## Components
@@ -79,10 +87,10 @@ All live in `src/lib/components/`. Reuse them; don't restyle them inline.
 | Stablecoins table (pinning) | /stablecoins uses the same pinning as `RatesTable`: the "All stablecoins" title and the column headings pin under the notification bar (`--pin-h`) while the rows scroll, and let go after the last row. The pinned headings are a measured copy slid sideways with the rows. Phones get the full table too (no short list): it slides sideways with the Stablecoin column held on the left. |
 | `BottomNav` | App-style tab bar below `lg` (canvas page "Mobile menu", Option A): Rates · Convert · Markets · Stables · More, Tabler icons at 22px, 11px labels, active tab in `--cta`. More opens a sheet above the bar with Blog, API, List your platform (and Advertise when `SHOW_ADVERTISE_PAGE` is on) and the sponsored menu link; More is lit while the sheet is open or on one of those pages. Escape, the scrim or navigating closes it. A spacer keeps the footer clear of the bar. |
 | `Footer` | Brand name with "Stablecoin exchange rates for every local currency." under it (no data credit), then Product / Company / Legal columns. |
-| `Button` | Outlined, 40px (44px on touch). Variants: default (`border-line-strong`), `cta` (orange outline), `on` (selected: accent border + `accent-soft` fill). Never filled. |
-| `Dropdown` | The only dropdown on the site: a button that opens a list under it, in the site's style. Search box on long lists, groups, round flags and coin logos, ↑/↓ + Enter, Esc or click outside to close. Looks: `tall` (converter From / To), `field` (forms, submits via a hidden input), `compact` (header currency, charts market), `button` (exchange pair). Never use the browser's native `<select>` menu. The open list always stays on screen: it measures itself when it opens (and on resize) and slides sideways to keep 8px from both edges, and it is never wider than the screen minus 16px. |
+| `Button` | The one button style on the site (`.btn`), drawn like a selector track so the two sit level in a row: a pill (`999px`), 1px `border-line` on `bg-surface`, Onest 500 14px in sentence case, 44px tall (40px from `md`), 16px side padding, 16px icon before the text; icon-only buttons are circles (`w-11 md:w-10 px-0`). Hover: `border-line-strong` + `surface-2`. Every button uses it as is: Table, Export CSV, Share, Save image, Copy link, Convert, Official website, Visit website, app-store links, the theme toggle, the converter's swap button, and the dropdown buttons. Don't override its font, case, size or height on a page (`btn-sm` is kept only as an alias). Variants: `cta` (orange border and text), `on` / `aria-pressed` (selected: `surface-2`, weight 600, faint shadow). A row of options to pick one from is not a row of buttons: use `Chips`. |
+| `Dropdown` | The only dropdown on the site: a button that opens a list under it, in the site's style. Search box on long lists, groups, round flags and coin logos, ↑/↓ + Enter, Esc or click outside to close. Looks: `tall` (converter From / To, a 52px pill box with the name and a second line), `field` (forms, a 48px pill box, submits via a hidden input); and two drawn as `Button` with the chevron after the value: `compact` (header currency, market pickers, sort) and `button` (exchange pair). The open list keeps 12px corners. Never use the browser's native `<select>` menu. The open list always stays on screen: it measures itself when it opens (and on resize) and slides sideways to keep 8px from both edges, and it is never wider than the screen minus 16px. |
 | `ProUnlock` | "Stablerate Pro" block under a cut-off table (exchange Daily OHLC, market page Table view): fades the last rows, links to pro.monierate.com. Free tables show 10 rows at most; full history and CSV export are Pro only, never a download on Stablerate. |
-| `Chips` | Single-select row of `Button`s with `aria-pressed`; scrolls horizontally on mobile. Used for coin, range, peg, type and region filters. Give it both `href` (the shareable link) and `onpick` (the in-place switch); see [Switching views](#switching-views). |
+| `Chips` | Single-select row of pills in one rounded track (`.seg` / `.seg-item`): track `border-line`, `bg-surface`, 4px padding, 4px gap; pills Onest 14px `muted`, 30px tall on desktop and 34px on phones, so the track is 40px / 44px, the same as a `Button`; the selected pill is `surface-2`, `fg`, weight 600, with a faint shadow. Links mark the selected pill with `aria-current="true"`, buttons with `aria-pressed`. Hand-built rows (blog categories, Buy / Sell, chart type, share-image order, ad length) use the same two classes. Scrolls horizontally on mobile. Used for coin, range, peg, type and region filters. Give it both `href` (the shareable link) and `onpick` (the in-place switch); see [Switching views](#switching-views). |
 | `Card` | `bg-surface border border-line rounded-2xl`. |
 | `Kpi` | Label (mono), value (large, tabular), optional sub-line. Laid out in a 2-col (mobile) / 3–6-col (desktop) grid. |
 | `Tag` | Small mono label in a 1px border. Use for categories, "Sample data", peg. |

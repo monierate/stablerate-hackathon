@@ -53,7 +53,7 @@
 			</div>
 			{#if data.headlines.length}
 				<aside aria-labelledby="th-h" class="card p-4 md:rounded-none md:border-0 md:border-l md:border-line-mid md:bg-transparent md:p-0 md:pl-6">
-					<h2 id="th-h" class="label text-[10px]! md:text-[11px]!">Top headlines</h2>
+					<h2 id="th-h" class="card-title">Top headlines</h2>
 					<ul class="mt-2 md:mt-3">
 						{#each data.headlines as h (h.slug)}
 							<li class="border-t border-line-soft"><a href="/blog/{h.slug}" class="flex gap-3 py-3.5 text-sm leading-[1.4] hover:text-accent-fg md:py-4 md:text-[15px]"><span aria-hidden="true" class="mt-1.75 h-1.5 w-1.5 shrink-0 bg-accent md:mt-2"></span>{h.title}</a></li>
@@ -68,11 +68,11 @@
 		<div>
 			<div class="mb-3 flex flex-col gap-3.5 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-4">
 				<h2 id="ln-h" class="text-[length:clamp(32px,calc(24.989px_+_1.798vw),48px)] tracking-[-0.03em]">Latest</h2>
-				<div role="group" aria-label="Category" class="noscroll -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
+				<div role="group" aria-label="Category" class="noscroll -mx-4 min-w-0 overflow-x-auto px-4 md:mx-0 md:px-0"><div class="seg">
 					{#each ['All', ...data.cats] as c (c)}
-						<a href={catHref(c)} data-sveltekit-reset="false" aria-current={c === data.cat ? 'true' : undefined} class="btn btn-sm shrink-0 text-[10px]! max-md:h-11! {c === data.cat ? 'btn-on' : ''}">{c}</a>
+						<a href={catHref(c)} data-sveltekit-reset="false" aria-current={c === data.cat ? 'true' : undefined} class="seg-item shrink-0">{c}</a>
 					{/each}
-				</div>
+				</div></div>
 			</div>
 			{#each data.latest as p (p.slug)}
 				<a href="/blog/{p.slug}" class="group flex items-center gap-3.5 border-t border-line-soft py-4.5 hover:bg-surface-2 md:gap-6">
@@ -89,8 +89,8 @@
 			<div class="flex items-center justify-between border-t border-line-soft pt-4 md:pt-6">
 				<span class="text-[13px] text-muted">Page {data.page} of {data.pages}</span>
 				<div class="flex gap-2">
-					{#if data.page > 1}<a href={pageHref(data.page - 1)} class="btn btn-sm text-[10px]! md:text-[11px]!">Previous</a>{/if}
-					{#if data.page < data.pages}<a href={pageHref(data.page + 1)} class="btn btn-sm text-[10px]! md:text-[11px]!">Next <Icon name="arrow" size={12} /></a>{/if}
+					{#if data.page > 1}<a href={pageHref(data.page - 1)} class="btn btn-sm">Previous</a>{/if}
+					{#if data.page < data.pages}<a href={pageHref(data.page + 1)} class="btn btn-sm">Next <Icon name="arrow" size={12} /></a>{/if}
 				</div>
 			</div>
 		</div>

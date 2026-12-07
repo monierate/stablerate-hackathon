@@ -207,7 +207,7 @@
 	</div>
 
 	<div class="flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-3 md:border-y md:border-line-mid md:py-3.5">
-		<Chips options={data.ranges} value={range} label="Time range" href={(r) => q({ range: r })} onpick={pickRange} small tight />
+		<Chips options={data.ranges} value={range} label="Time range" href={(r) => q({ range: r })} onpick={pickRange} />
 		{#if fg?.markets.length}
 			<div class="flex items-center gap-2.5">
 				<span class="label text-[10px]! text-muted">Local market</span>

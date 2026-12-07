@@ -9,10 +9,7 @@
 		label,
 		href,
 		onpick,
-		format = (v: T) => v as string,
-		small = false,
-		tight = false,
-		cls = ''
+		format = (v: T) => v as string
 	}: {
 		options: readonly T[];
 		value: T;
@@ -20,22 +17,20 @@
 		href?: (v: T) => string;
 		onpick?: (v: T) => void;
 		format?: (v: T) => string;
-		small?: boolean;
-		tight?: boolean; // 10px side padding, as the boards' range buttons
-		cls?: string; // extra classes for each chip (e.g. a board's exact height)
 	} = $props();
+	// Drawn as the homepage stablecoin selector: pills in one rounded track (.seg, app.css).
 </script>
 
-<div role="group" aria-label={label} class="noscroll -mx-4 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:px-0">
+<div role="group" aria-label={label} class="noscroll -mx-4 min-w-0 overflow-x-auto px-4 md:mx-0 md:px-0"><div class="seg">
 	{#each options as o (o)}
 		{#if href}
 			<a href={href(o)} data-sveltekit-reset="false" data-sveltekit-preload-data={onpick ? 'off' : undefined} onclick={(e) => {
 				if (!onpick || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
 				e.preventDefault();
 				onpick(o);
-			}} aria-current={o === value ? 'true' : undefined} class="btn shrink-0 {small ? 'btn-sm' : ''} {tight ? 'px-2.5!' : ''} {cls} {o === value ? 'btn-on' : ''}">{format(o)}</a>
+			}} aria-current={o === value ? 'true' : undefined} class="seg-item shrink-0">{format(o)}</a>
 		{:else}
-			<button type="button" aria-pressed={o === value} class="btn shrink-0 {small ? 'btn-sm' : ''} {tight ? 'px-2.5!' : ''} {cls}" onclick={() => onpick?.(o)}>{format(o)}</button>
+			<button type="button" aria-pressed={o === value} class="seg-item shrink-0" onclick={() => onpick?.(o)}>{format(o)}</button>
 		{/if}
 	{/each}
-</div>
+</div></div>

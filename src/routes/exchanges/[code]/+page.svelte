@@ -246,9 +246,9 @@
 							<span class="inline-flex items-center gap-1.5"><span class="h-0.5 w-3.5 bg-(--chart-buy)"></span>{p.name}</span>
 							{#if hasOfficial}<span class="inline-flex items-center gap-1.5"><span class="w-3.5 border-t-2 border-dashed border-(--chart-ref)"></span>{b?.reference.label ?? 'Official rate'}</span>{/if}
 						</div>
-						<div role="group" aria-label="Time range" class="flex gap-1.5">
+						<div role="group" aria-label="Time range" class="seg">
 							{#each Object.keys(RANGE_DAYS) as r (r)}
-								<a href="?cur={c.local}&range={r}" data-coin={c.coin} data-sveltekit-preload-data="off" onclick={(e) => inPlace(e, () => pickRange(r))} aria-current={range === r ? 'true' : undefined} class="btn h-11! px-2! text-[10px]! md:h-8! md:px-2.5! {range === r ? 'btn-on' : ''}">{r}</a>
+								<a href="?cur={c.local}&range={r}" data-coin={c.coin} data-sveltekit-preload-data="off" onclick={(e) => inPlace(e, () => pickRange(r))} aria-current={range === r ? 'true' : undefined} class="seg-item">{r}</a>
 							{/each}
 						</div>
 					</div>
@@ -257,10 +257,10 @@
 
 				<section class="card flex flex-col gap-3.5 p-5" aria-labelledby="qc-h">
 					<div class="flex items-center justify-between">
-						<h2 id="qc-h" class="label text-[10px]!">Quick convert</h2>
-						<div role="group" aria-label="Side" class="flex gap-1 rounded-lg border border-line p-0.75">
-							<button type="button" aria-pressed={side === 'buy'} class="btn h-8! font-sans text-xs! normal-case! tracking-normal! {side === 'buy' ? '' : 'border-transparent!'}" onclick={() => (side = 'buy')}>Buy</button>
-							<button type="button" aria-pressed={side === 'sell'} class="btn h-8! font-sans text-xs! normal-case! tracking-normal! {side === 'sell' ? '' : 'border-transparent!'}" onclick={() => (side = 'sell')}>Sell</button>
+						<h2 id="qc-h" class="card-title">Quick convert</h2>
+						<div role="group" aria-label="Side" class="seg">
+							<button type="button" aria-pressed={side === 'buy'} class="seg-item" onclick={() => (side = 'buy')}>Buy</button>
+							<button type="button" aria-pressed={side === 'sell'} class="seg-item" onclick={() => (side = 'sell')}>Sell</button>
 						</div>
 					</div>
 					<label class="flex flex-col gap-1.5"><span class="label text-[9px]! text-muted">You pay</span>
@@ -344,7 +344,7 @@
 			<div class="card flex flex-col gap-4 p-5">
 				<div class="flex items-center justify-between gap-3">
 					<span class="flex items-center gap-2.5"><ProviderIcon src={data.ex.icon} name={p.name} size={36} /><span class="text-[17px]">{p.name}</span></span>
-					{#if site}<a href={site} target="_blank" rel="noopener" class="btn h-9! font-sans text-xs! normal-case! tracking-normal!">Visit website <Icon name="ext" size={12} /></a>{/if}
+					{#if site}<a href={site} target="_blank" rel="noopener" class="btn">Visit website <Icon name="ext" size={12} /></a>{/if}
 				</div>
 				{#if quickBlurb}<p class="text-sm leading-[1.6] text-muted">{quickBlurb}</p>{/if}
 				<div class="rounded-lg border border-line-mid text-[13px]">
@@ -363,7 +363,7 @@
 				{/if}
 				{#if apps.length}
 					<div><p class="label mb-2 text-[9px]! text-muted">Download app</p>
-						<div class="flex gap-2">{#each apps as a (a.url)}<a href={a.url} target="_blank" rel="noopener" class="btn flex-1 font-sans text-xs! normal-case! tracking-normal!">{storeName(a.url)}</a>{/each}</div></div>
+						<div class="flex gap-2">{#each apps as a (a.url)}<a href={a.url} target="_blank" rel="noopener" class="btn flex-1">{storeName(a.url)}</a>{/each}</div></div>
 				{/if}
 			</div>
 
@@ -388,7 +388,7 @@
 					</Marked>
 				</div>
 				{#if payMethods.length}
-					<div class="card p-5"><h3 class="mb-3.5 text-lg">Payment methods</h3><div class="flex flex-wrap gap-2">{#each payMethods as m (m)}<span class="btn h-8! cursor-default font-sans text-xs! normal-case! tracking-normal!">{m}</span>{/each}</div></div>
+					<div class="card p-5"><h3 class="mb-3.5 text-lg">Payment methods</h3><div class="flex flex-wrap gap-2">{#each payMethods as m (m)}<span class="btn cursor-default">{m}</span>{/each}</div></div>
 				{/if}
 				{#if data.news.length || press.length}
 					<div class="card overflow-hidden">

@@ -34,7 +34,7 @@
 					<p class="text-xs text-muted">{SLOTS[slot].size} · sample ad, not live</p>
 				</div>
 				<div class="flex items-center gap-2">
-					<Chips options={['Desktop', 'Mobile'] as const} value={device} label="Device" onpick={(v) => (device = v)} small />
+					<Chips options={['Desktop', 'Mobile'] as const} value={device} label="Device" onpick={(v) => (device = v)} />
 					<button type="button" class="btn btn-sm w-9! px-0!" aria-label="Close preview" onclick={() => dialog?.close()}><Icon name="close" size={16} /></button>
 				</div>
 			</div>

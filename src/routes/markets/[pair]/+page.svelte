@@ -147,9 +147,9 @@
 
 	<div class="flex flex-wrap items-center justify-between gap-3 border-y border-line-mid py-3.5">
 		<div class="flex flex-wrap items-center gap-4">
-			{#if coins.length > 1}<Chips options={coins} value={data.coin} label="Stablecoin" format={displayCoin} href={(c) => q({ coin: c })} onpick={(c) => pick(c, data.range)} small />
+			{#if coins.length > 1}<Chips options={coins} value={data.coin} label="Stablecoin" format={displayCoin} href={(c) => q({ coin: c })} onpick={(c) => pick(c, data.range)} />
 			<span class="hidden h-6 w-px bg-line-strong md:block" aria-hidden="true"></span>{/if}
-			<Chips options={data.ranges} value={data.range} label="Time range" href={(r) => q({ range: r })} onpick={(r) => pick(data.coin, r)} small tight />
+			<Chips options={data.ranges} value={data.range} label="Time range" href={(r) => q({ range: r })} onpick={(r) => pick(data.coin, r)} />
 		</div>
 		<div class="flex gap-1.5">
 			<Dropdown variant="compact" align="right" label="Market" value={data.local} search={page.coverage.locals.length > 8} searchPlaceholder="Search country or currency" groups={[{ items: page.coverage.locals.map((l) => ({ value: l, label: l, sub: currencyMeta(l).country, icon: l })) }]} onpick={(l) => pick(data.coin, data.range, l)} />

@@ -75,7 +75,7 @@
 				</section>
 			{/each}
 			<section aria-labelledby="pf-h" class="flex flex-col gap-4 pt-4 max-lg:order-last">
-				<h2 id="pf-h" class="label text-[10px]! text-muted">Platform features</h2>
+				<h2 id="pf-h" class="card-title text-muted">Platform features</h2>
 				<div class="grid gap-4 md:grid-cols-2">
 					<div class="card flex flex-col gap-4 p-5">
 						<div><h3 class="text-lg">Platform rate listing</h3><p class="mt-1 text-sm text-muted">Get your exchange platform listed and featured.</p></div>
@@ -119,11 +119,11 @@
 					<div>
 						<p class="mb-2 text-[13px]" id="months-l">How long</p>
 						<input type="hidden" name="months" value={months} />
-						<div role="group" aria-labelledby="months-l" class="noscroll flex gap-1.5 overflow-x-auto">
+						<div role="group" aria-labelledby="months-l" class="noscroll overflow-x-auto"><div class="seg">
 							{#each [['1', '1 month'], ['2', '2 months'], ['3', '3 months'], ['6', '6 months'], ['12', '12 months']] as [val, label] (val)}
-								<button type="button" aria-pressed={months === val} class="btn btn-sm shrink-0 text-[10px]! {months === val ? 'btn-on' : ''}" onclick={() => (months = val)}>{label}</button>
+								<button type="button" aria-pressed={months === val} class="seg-item shrink-0" onclick={() => (months = val)}>{label}</button>
 							{/each}
-						</div>
+						</div></div>
 					</div>
 					<div class="rounded-lg border border-line bg-surface-2 p-4" aria-live="polite">
 						<p class="label text-[9px]! text-muted">Estimated cost</p>
