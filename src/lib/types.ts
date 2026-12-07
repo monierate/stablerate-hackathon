@@ -132,6 +132,8 @@ export interface Post {
 	cover: string | null;
 	featured: boolean;
 	summary: string | null;
+	/** Last substantial revision (front matter `updated`), for dateModified. */
+	updated: string | null;
 	readingMinutes: number;
 }
 

@@ -14,6 +14,7 @@ import type { Post, PostFull } from '#lib/types.ts';
  * cover: /blog/how-to-read-rates.jpg   (optional, put the file in static/blog/)
  * featured: true                       (optional)
  * summary: One or two sentences for the "In short" box at the top (optional)
+ * updated: 2026-12-07                 (optional, when the post was last revised)
  * ---
  *
  * A section headed "## Frequently asked questions", with each question as a ###
@@ -76,6 +77,7 @@ function parse(path: string, raw: string): PostFull {
 		cover: meta.cover || null,
 		featured: meta.featured === 'true',
 		summary: meta.summary || null,
+		updated: meta.updated || null,
 		readingMinutes: Math.max(1, Math.round(words / 220)),
 		html,
 		toc,

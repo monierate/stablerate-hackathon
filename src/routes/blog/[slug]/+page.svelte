@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { marketPath } from '#lib/markets.ts';
 	import Seo from '#lib/components/Seo.svelte';
-	import { ORGANIZATION, canonical } from '#lib/seo.ts';
+	import { ORGANIZATION, SITE_NAME, abs, canonical } from '#lib/seo.ts';
 	// Article, as on the Article / Article-mobile boards.
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import { longDate, money } from '#lib/format.ts';
@@ -53,8 +53,9 @@
 	image={p.cover ?? undefined}
 	type="article"
 	published={p.date}
+	modified={p.updated ?? undefined}
 	faq={p.faq}
-	jsonld={[{ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.description, datePublished: p.date, author: { '@type': 'Person', name: p.author }, publisher: ORGANIZATION, mainEntityOfPage: canonical(`/blog/${p.slug}`), ...(p.cover ? { image: p.cover } : {}) }]}
+	jsonld={[{ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated ?? p.date, author: p.author === 'Stablerate Desk' ? { '@type': 'Organization', name: SITE_NAME, url: ORGANIZATION.url } : { '@type': 'Person', name: p.author }, publisher: ORGANIZATION, mainEntityOfPage: canonical(`/blog/${p.slug}`), ...(p.cover ? { image: abs(p.cover) } : {}) }]}
 />
 
 {#snippet shareButtons(cls: string)}
