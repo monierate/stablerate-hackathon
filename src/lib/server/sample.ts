@@ -285,7 +285,7 @@ export const coingecko = {
 			name: a.name,
 			links: { homepage: (a.ids.domains ?? []).map((d) => `https://www.${d}/`) },
 			detail_platforms: Object.fromEntries(Object.entries(a.ids.contracts ?? {}).map(([chain, address]) => [chain, { contract_address: address }])),
-			market_data: { current_price: { [peg]: 1.001, usd: a.kind === 'crypto' ? 100 : 1 } }
+			market_data: { current_price: { [peg]: 1.001, usd: a.kind === 'crypto' ? 100 : a.peg && a.peg !== 'Gold' && MID[a.peg] ? 1 / MID[a.peg] : 1 } }
 		};
 	},
 	coin: async (id: string): Promise<CG.CgCoin> => ({

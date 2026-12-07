@@ -11,6 +11,7 @@ import * as realMr from './monierate.ts';
 import { coingecko as sampleCg, monierate as sampleMr } from './sample.ts';
 import { usingSample } from './data.ts';
 import { cached } from './cache.ts';
+import { usdRates } from './convert.ts';
 import { cacheGetStored, cacheSet } from './db.ts';
 import { sendMail } from './mail.ts';
 import { ASSETS, fromMonierate, splitMonieratePair, type Asset } from '#lib/identity.ts';
@@ -61,7 +62,10 @@ const sameAddress = (a: string, b: string) => (a.startsWith('0x') ? a.toLowerCas
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** One coin against its CoinGecko listing. */
-function checkCoinGecko(a: Asset, c: realCg.CgIdentity): Finding[] {
+/** Units of a currency per US dollar on Monierate: the street (parallel) rate where it has one, else mid-market. */
+type LocalRate = (code: string) => { units: number; basis: 'street' | 'mid-market' } | null;
+
+function checkCoinGecko(a: Asset, c: realCg.CgIdentity, localRate: LocalRate): Finding[] {
 	const out: Finding[] = [];
 	const fail = (message: string) => out.push({ symbol: a.symbol, source: 'coingecko', level: 'fail', message });
 	const warn = (message: string) => out.push({ symbol: a.symbol, source: 'coingecko', level: 'warn', message });
@@ -76,12 +80,18 @@ function checkCoinGecko(a: Asset, c: realCg.CgIdentity): Finding[] {
 		if (!theirs) warn(`CoinGecko no longer lists ${a.symbol}'s ${chain} contract (${address}).`);
 		else if (!sameAddress(address, theirs)) fail(`CoinGecko lists a different ${chain} contract for ${id}: ${theirs}, not ${address}.`);
 	}
-	// Off peg is news, not a wrong match: reported, nothing held.
+	// Off peg is news, not a wrong match: reported, nothing held. A coin pegged
+	// to a local currency (cNGN, ZARP, BRZ, XSGD) is measured where it trades:
+	// CoinGecko's dollar price at Monierate's rate for that currency (street
+	// where there is one). CoinGecko's own naira price uses a rate near the
+	// official one, which would flag cNGN whenever the street rate drifts away.
 	if (a.kind === 'stablecoin' && a.peg) {
-		const peg = a.peg === 'Gold' ? 'xau' : a.peg.toLowerCase();
-		const price = c.market_data?.current_price?.[peg];
+		const prices = c.market_data?.current_price ?? {};
+		const local = a.peg !== 'USD' && a.peg !== 'Gold' ? localRate(a.peg) : null;
+		const price = local && prices.usd ? prices.usd * local.units : prices[a.peg === 'Gold' ? 'xau' : a.peg.toLowerCase()];
+		const basis = local ? `CoinGecko's dollar price at Monierate's ${local.basis} rate` : 'CoinGecko';
 		const band = a.peg === 'Gold' ? 0.1 : 0.05;
-		if (price && Math.abs(price - 1) > band) warn(`Off peg: CoinGecko prices 1 ${a.symbol} at ${price.toFixed(4)} ${a.peg === 'Gold' ? 'oz of gold' : a.peg}.`);
+		if (price && Math.abs(price - 1) > band) warn(`Off peg: 1 ${a.symbol} ≈ ${price.toFixed(4)} ${a.peg === 'Gold' ? 'oz of gold' : a.peg} (${basis}).`);
 	}
 	return out;
 }
@@ -134,6 +144,8 @@ export async function runIdentityCheck({ force = false } = {}): Promise<Identity
 	let checked = 0, passed = 0;
 	// The free plan allows about 30 calls a minute; paid plans many more.
 	const gap = usingSample() ? 0 : realCg.paidPlan() ? 300 : 2500;
+	const usd = await usdRates().catch(() => null);
+	const localRate: LocalRate = (code) => (usd?.parallel[code] ? { units: usd.parallel[code], basis: 'street' } : usd?.mid[code] ? { units: usd.mid[code], basis: 'mid-market' } : null);
 	for (const a of ASSETS) {
 		const id = a.ids.coingecko;
 		if (!id) continue;
@@ -146,7 +158,7 @@ export async function runIdentityCheck({ force = false } = {}): Promise<Identity
 				held.add(id);
 			} else findings.push({ symbol: a.symbol, source: 'coingecko', level: 'warn', message: `Couldn't reach CoinGecko for ${id} (${c.message}); checked again tomorrow.` });
 		} else {
-			const f = checkCoinGecko(a, c);
+			const f = checkCoinGecko(a, c, localRate);
 			findings.push(...f);
 			if (f.some((x) => x.level === 'fail')) held.add(id);
 			else passed++;

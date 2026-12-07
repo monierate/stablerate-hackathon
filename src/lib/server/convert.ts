@@ -95,7 +95,7 @@ export const allCodes = (o: ConvertOptions) => [...o.coins, ...o.locals, ...o.ot
  * Units of each currency per US dollar, on the mid and the parallel market, and
  * which pairs Monierate has a parallel (street) market for.
  */
-async function usdRates() {
+export async function usdRates() {
 	return cached(k('mr:convert:usd:v2'), TTL.rates, async () => {
 		const [mid, par, markets] = await Promise.all([
 			mr().latest('USD', 'mid').catch(() => null),
