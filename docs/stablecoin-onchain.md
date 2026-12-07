@@ -54,7 +54,7 @@ How the cron is wired:
 
 - The Cloudflare adapter only builds a `fetch` handler. `scripts/add-cron.js` runs after `vite build` and wraps it in `cron.js` with a `scheduled()` handler.
 - `scheduled()` posts to `/internal/onchain-refresh` (which calls `refreshOnchainAll()` in `data.ts`) through the same Worker.
-- The request carries a token that exists only inside the running Worker; anyone else gets a 404.
+- The request carries a token that exists only inside the running Worker; anyone else gets a 404. The token is made on the first scheduled run, not when the Worker loads: Cloudflare refuses random values at load time and rejects the deploy (error 10021).
 - The build command must stay `npm run build`, not a bare `vite build`, or the cron handler is left out.
 
 Cron runs show in the Worker's logs as `[cron] on-chain refresh`.
