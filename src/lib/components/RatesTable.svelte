@@ -234,7 +234,7 @@
 				<button type="button" class="btn btn-sm" onclick={openShare}><Icon name="share" size={15} />Share</button>
 				<label class="field h-9! w-56">
 					<span class="text-muted"><Icon name="search" size={14} /></span>
-					<input type="search" bind:value={query} placeholder="Search platforms" aria-label="Search platforms" class="text-[14px]!" />
+					<input type="search" bind:value={query} placeholder="Search platforms" aria-label="Search platforms" />
 				</label>
 			</div>
 		</div>

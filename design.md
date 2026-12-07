@@ -52,6 +52,7 @@ The chart colours were checked for colour-blind separation and contrast against 
   - Card titles that name a card's contents (the homepage highlights, Quick convert, Top headlines, …) and the label on every figure card (`Kpi`; the exchange, stablecoin, on-chain and Fear & Greed figure cards): `.card-title`, 16px, sentence case, `fg`.
   - Selector pills: `.seg` / `.seg-item`, 14px (see `Chips`).
   - Every button, dropdown button and input box: `.btn` / `.field`, 14–15px, sentence case (see `Button`).
+- **Search boxes** are the exception inside a `.field`: their text and placeholder are Inter 400 at 13px, so the placeholder fits and reads at a glance.
 - Headings are weight 400 with tight tracking (`tracking-[-0.03em]`). One or two words in a heading may be set in `text-accent` for emphasis — never a whole heading.
 - Numbers: add `tabular-nums` (the `.num` utility).
 

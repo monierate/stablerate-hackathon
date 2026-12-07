@@ -245,6 +245,12 @@
 		width: 100%;
 		min-width: 0;
 	}
+	/* Search boxes: regular body type, a step smaller, so the placeholder fits and reads at a glance. */
+	.field input[type='search'] {
+		font-family: var(--font-sans);
+		font-size: 13px;
+		font-weight: 400;
+	}
 	.field:focus-within {
 		border-color: var(--accent);
 	}

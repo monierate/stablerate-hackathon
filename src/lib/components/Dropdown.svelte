@@ -197,7 +197,6 @@
 							aria-expanded="true"
 							aria-controls="{uid}-list"
 							aria-activedescendant={flat[active] ? optId(flat[active]) : undefined}
-							class="text-[14px]!"
 							onkeydown={onKey}
 						/>
 					</label>
