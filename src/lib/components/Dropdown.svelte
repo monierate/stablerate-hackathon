@@ -31,6 +31,7 @@
 		align = 'left',
 		invalid = false,
 		loading = false,
+		onpreview,
 		onpick
 	}: {
 		value: string;
@@ -47,6 +48,7 @@
 		align?: 'left' | 'right';
 		invalid?: boolean;
 		loading?: boolean; // the pick is loading: a spinner takes the icon's place
+		onpreview?: (value: string) => void; // an option is about to be picked (hovered, pressed, keyed to): load it ahead
 		onpick?: (value: string) => void;
 	} = $props();
 
@@ -127,6 +129,14 @@
 	$effect(() => {
 		query; // back to the first match whenever the search changes
 		active = 0;
+	});
+	// An option that stays under the pointer or keyboard for a moment is likely
+	// to be picked: let the owner start loading it.
+	$effect(() => {
+		const v = open ? flat[active] : undefined;
+		if (!v || v === value || !onpreview) return;
+		const t = setTimeout(() => onpreview(v), 80);
+		return () => clearTimeout(t);
 	});
 	$effect(() => {
 		if (!open) return;
@@ -228,6 +238,7 @@
 								tabindex="-1"
 								class="flex min-h-11 cursor-pointer items-center gap-3 px-3.5 py-2 {i === active ? 'bg-surface-2' : ''}"
 								onpointerenter={() => (active = i)}
+								onpointerdown={() => it.value !== value && onpreview?.(it.value)}
 								onclick={() => pick(it.value)}
 								onkeydown={onKey}
 							>

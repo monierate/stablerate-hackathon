@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import { currencyMeta } from '#lib/currencies.ts';
 	import { track } from '#lib/loading.svelte.ts';
+	import { currencySwitch } from '#lib/site-currency.svelte.ts';
 	import Dropdown from './Dropdown.svelte';
 
 	let { locals, value }: { locals: string[]; value: string } = $props();
@@ -21,6 +22,9 @@
 
 	async function load(code: string) {
 		document.cookie = `cur=${code}; path=/; max-age=31536000; samesite=lax`;
+		// The homepage and market pages switch in place (no reload).
+		const here = currencySwitch();
+		if (here) return here.pick(code);
 		const url = new URL(page.url.href);
 		// On a coin/currency page (/USDT-NGN), go to the same coin in the new currency.
 		const pair = /^\/([A-Za-z0-9]{2,10})-[A-Za-z]{3}$/.exec(url.pathname);
@@ -38,4 +42,4 @@
 </script>
 
 <!-- The visitor's currency: the site's dropdown, searchable, with round flags. -->
-<Dropdown variant="compact" align="right" label="Local currency" {value} search={locals.length > 8} searchPlaceholder="Search country or currency" loading={busy} groups={[{ items: locals.map((code) => ({ value: code, label: code, sub: currencyMeta(code).country, icon: code })) }]} onpick={pick} />
+<Dropdown variant="compact" align="right" label="Local currency" {value} search={locals.length > 8} searchPlaceholder="Search country or currency" loading={busy} onpreview={(code) => currencySwitch()?.preload?.(code)} groups={[{ items: locals.map((code) => ({ value: code, label: code, sub: currencyMeta(code).country, icon: code })) }]} onpick={pick} />

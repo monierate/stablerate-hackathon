@@ -10,6 +10,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import { savePref, setQuery } from '#lib/inplace.ts';
 	import { loading } from '#lib/loading.svelte.ts';
+	import { siteCurrency } from '#lib/site-currency.svelte.ts';
 
 	let { data, children } = $props();
 
@@ -28,6 +29,8 @@
 		document.documentElement.style.setProperty('--pin-h', `${pinH}px`);
 	});
 	afterNavigate(({ to }) => {
+		// Fresh layout data names the visitor's currency again.
+		siteCurrency.clear();
 		if (to?.url.searchParams.has('coin')) setQuery({ coin: null });
 	});
 </script>
@@ -51,7 +54,7 @@
 	<StickyAd />
 	{#if SHOW_NOTIFICATION_BAR}<NotificationBar />{/if}
 </div>
-<Header locals={data.coverage.locals} local={data.local} ticker={data.ticker} exchanges={data.exchangeCount} />
+<Header locals={data.coverage.locals} local={siteCurrency.local ?? data.local} ticker={data.ticker} exchanges={siteCurrency.exchanges === undefined ? data.exchangeCount : siteCurrency.exchanges} />
 <!-- While a new currency's rates load the page fades and ignores clicks, then snaps back -->
 <div id="main" aria-busy={loading.busy || undefined} class="transition-opacity duration-150 {loading.busy ? 'pointer-events-none opacity-50' : ''}">
 	{@render children()}

@@ -17,6 +17,8 @@
 	import { currencyMeta } from '#lib/currencies.ts';
 	import { money, pct, num, longDate, shortDate, change, usd } from '#lib/format.ts';
 	import { loader, setUrl } from '#lib/inplace.ts';
+	import { siteCurrency, switchCurrencyHere } from '#lib/site-currency.svelte.ts';
+	import { loading as siteLoading } from '#lib/loading.svelte.ts';
 	import { marketPath } from '#lib/markets.ts';
 	import { spreadPct } from '#lib/spread.ts';
 	import type { MarketData } from '#lib/server/markets.ts';
@@ -55,6 +57,18 @@
 		if (v) view = v;
 		else location.href = marketPath(c, l, r); // fall back to a normal load
 	}
+	// The header currency picker moves this page to the same coin in the new
+	// market, in place (the market's own picker still leaves the site currency alone).
+	const coinFor = (l: string) => (coinsIn(l).includes(view.coin) ? view.coin : (coinsIn(l)[0] ?? view.coin));
+	$effect(() =>
+		switchCurrencyHere({
+			pick: async (l) => {
+				await pick(view.coin, view.range, l);
+				if (view.local === l) siteCurrency.set(l);
+			},
+			preload: (l) => void marketData.get(key(l, coinFor(l), view.range))
+		})
+	);
 	// After the page settles (and after each switch): the other ranges, then the
 	// other coins, then the other markets, around what's on screen.
 	$effect(() => {
@@ -158,7 +172,7 @@
 		</div>
 	</div>
 
-	<div class="flex flex-col gap-6 transition-opacity {loading ? 'opacity-40' : ''}" aria-busy={!!loading}>
+	<div class="flex flex-col gap-6 transition-opacity {loading && !siteLoading.busy ? 'opacity-40' : ''}" aria-busy={!!loading}>
 	<section class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" aria-label="Key figures" data-nosnippet>
 		<Kpi label="Market rate" value={money(b.stats.avg, data.local)} sub={rangeChange !== null ? `${change(rangeChange)} in ${data.range}` : undefined} tone={rangeChange === null ? undefined : rangeChange >= 0 ? 'up' : 'down'} />
 		<Kpi label="Premium vs {b.reference.short}" value={pct(b.premium)} sub="{b.reference.short === 'official' ? 'Official' : 'Mid-market'} {money(b.reference.rate, data.local)}" />
