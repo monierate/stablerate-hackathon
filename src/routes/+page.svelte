@@ -11,42 +11,75 @@
 	import { money, change, longDate } from '#lib/format.ts';
 	import type { HomeRow } from '#lib/types.ts';
 	import { loader, savePref, setUrl } from '#lib/inplace.ts';
+	import { siteCurrency, switchCurrencyHere } from '#lib/site-currency.svelte.ts';
 	import { page } from '$app/state';
 	import Seo from '#lib/components/Seo.svelte';
 	import { ORGANIZATION, SITE, canonical } from '#lib/seo.ts';
 
 	let { data } = $props();
 
-	// The coin buttons switch the table in place: each coin's rates come from
-	// /data/home (the others preloaded), and the address moves to /COIN-LOCAL
-	// without a new history entry. A new currency or link resets this to what the server sent.
-	type View = { coin: string; board: typeof data.board; rows: typeof data.rows };
-	let view = $derived<View>({ coin: data.coin, board: data.board, rows: data.rows });
+	// The coin buttons and the header currency picker switch the page in place:
+	// each coin and currency comes from /data/home (the other coins preloaded
+	// after each switch, a currency as soon as it's hovered in the picker), and
+	// the address moves to /COIN-LOCAL without a new history entry. A link
+	// resets this to what the server sent.
+	type View = { coin: string; local: string; board: typeof data.board; rows: typeof data.rows; fng: typeof data.fng; exchanges?: number | null };
+	const fromServer = (): View => ({ coin: data.coin, local: data.local, board: data.board, rows: data.rows, fng: data.fng });
+	let view = $derived<View>(fromServer());
+	const key = (local: string, coin: string) => `${local}|${coin}`;
 	const homeData = $derived.by(() => {
-		const l = loader<View>((c) => `/data/home?coin=${c}&cur=${data.local}`);
-		l.seed(data.coin, { coin: data.coin, board: data.board, rows: data.rows });
+		const l = loader<View>((k) => {
+			const [cur, c] = k.split('|');
+			return `/data/home?coin=${c}&cur=${cur}`;
+		});
+		l.seed(key(data.local, data.coin), fromServer());
 		return l;
 	});
+	/** Stablecoins first, then BTC where it's quoted in this currency. */
+	const coinsIn = (l: string) => [...(data.coverage.coinsByLocal[l] ?? []), ...(data.coverage.otherCoinsByLocal?.[l] ?? [])];
+	/** The coin to show in currency `l`: the same one if it's quoted there, else its first. */
+	const coinFor = (l: string) => (coinsIn(l).includes(view.coin) ? view.coin : (coinsIn(l)[0] ?? view.coin));
+
+	let pending: string | null = null; // the latest pick; an older one that lands later is dropped
 	let loadingCoin = $state<string | null>(null);
+	/** Loads coin `c` in currency `l` and shows it; false if a newer pick came first. */
+	async function show(c: string, l: string) {
+		const k = (pending = key(l, c));
+		const v = await homeData.get(k);
+		if (pending !== k) return false;
+		pending = null;
+		if (v) {
+			view = v;
+			// The header's currency and exchange count follow the pair on screen.
+			siteCurrency.set(v.local, v.exchanges);
+		} else location.href = `/${c}-${l}`; // fall back to a normal load
+		return !!v;
+	}
 	async function pickCoin(c: string) {
 		if (c === view.coin) return;
-		setUrl(`/${c}-${data.local}`);
+		setUrl(`/${c}-${view.local}`);
 		// BTC is only offered in this table, so it isn't saved as the visitor's coin.
 		if (stables.includes(c)) savePref('coin', c);
 		loadingCoin = c;
-		const v = await homeData.get(c);
-		if (loadingCoin !== c) return; // another coin was picked meanwhile
-		loadingCoin = null;
-		if (v) view = v;
-		else location.href = `/${c}-${data.local}`; // fall back to a normal load
+		await show(c, view.local);
+		if (loadingCoin === c) loadingCoin = null;
 	}
-	$effect(() => homeData.preload(coins.filter((c) => c !== data.coin)));
+	// The header picker (which saves the currency and shows the loading state).
+	// '/' shows the visitor's own pair, so it stays '/'; /COIN-LOCAL moves to the new pair.
+	async function pickCurrency(l: string) {
+		if (l === view.local) return;
+		const c = coinFor(l);
+		if (page.url.pathname !== '/') setUrl(`/${c}-${l}`);
+		loadingCoin = null;
+		await show(c, l);
+	}
+	$effect(() => switchCurrencyHere({ pick: pickCurrency, preload: (l) => void homeData.get(key(l, coinFor(l))) }));
+	$effect(() => homeData.preload(coins.filter((c) => c !== view.coin).map((c) => key(view.local, c))));
 	const b = $derived(view.board);
-	const meta = $derived(currencyMeta(data.local));
+	const meta = $derived(currencyMeta(view.local));
 	const coin = $derived(displayCoin(view.coin));
-	const stables = $derived(data.coverage.coinsByLocal[data.local] ?? [data.coin]);
-	// Stablecoins first, then BTC where it's quoted in this currency.
-	const coins = $derived([...stables, ...(data.coverage.otherCoinsByLocal?.[data.local] ?? [])]);
+	const stables = $derived(data.coverage.coinsByLocal[view.local] ?? [view.coin]);
+	const coins = $derived(coinsIn(view.local));
 	const isStable = $derived(stables.includes(view.coin));
 	const coinWord = $derived(coin);
 	const localWord = $derived.by(() => {
@@ -88,7 +121,7 @@
 
 	let faqOpen = $state(false);
 	const faq = $derived([
-		{ q: `What is today's ${coin} to ${meta.name} rate?`, a: b.stats.avg ? `Across ${b.providers.length} exchanges, ${coin} is trading at an average of ${money(b.stats.avg, data.local)}. The cheapest place to buy right now is ${b.bestBuy?.name ?? '—'} at ${money(b.bestBuy?.buy, data.local)}, and the best place to sell is ${b.bestSell?.name ?? '—'} at ${money(b.bestSell?.sell, data.local)}.` : `No exchange is quoting ${coin} in ${meta.name} right now.` },
+		{ q: `What is today's ${coin} to ${meta.name} rate?`, a: b.stats.avg ? `Across ${b.providers.length} exchanges, ${coin} is trading at an average of ${money(b.stats.avg, view.local)}. The cheapest place to buy right now is ${b.bestBuy?.name ?? '—'} at ${money(b.bestBuy?.buy, view.local)}, and the best place to sell is ${b.bestSell?.name ?? '—'} at ${money(b.bestSell?.sell, view.local)}.` : `No exchange is quoting ${coin} in ${meta.name} right now.` },
 		{ q: 'What is the difference between the buy and sell price?', a: `The buy price is what you pay for one ${coin}; the sell price is what you receive when you sell one. The gap between them is the spread, which is roughly what a round trip costs you on that exchange.` },
 		// Comparing with the dollar rate only makes sense for dollar stablecoins.
 		...(isStable ? [{ q: `Why is ${coin} more expensive than the ${b.reference.short} rate?`, a: `The ${b.reference.label.replace(/^O/, 'o').replace(/^M/, 'm')} is a reference for the dollar. The ${coin} price reflects what traders actually pay, which rises when dollars are hard to get locally.` }] : []),
@@ -98,9 +131,9 @@
 </script>
 
 <Seo
-	title="{coinWord} to {localWord} rate today: live {coinWord}/{data.local} prices · Stablerate"
+	title="{coinWord} to {localWord} rate today: live {coinWord}/{view.local} prices · Stablerate"
 	description="Real-time {coinWord} to {meta.name} rates from exchanges and P2P markets in {meta.country}, updated every 2 minutes. Compare buy and sell prices and find the best place to trade."
-	canonical={canonical(page.url.pathname === '/' ? '/' : `/${view.coin}-${data.local}`)}
+	canonical={canonical(page.url.pathname === '/' ? '/' : `/${view.coin}-${view.local}`)}
 	image="/og-images/home.jpg"
 	jsonld={[ORGANIZATION, { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Stablerate', url: SITE }]}
 />
@@ -140,10 +173,10 @@
 					</div>
 					<div class="relative">
 					{#each c.rows as { r, value, chg } (r.coin + r.code)}
-						<a href="/exchanges/{r.code}?cur={data.local}" data-coin={r.coin} class="num flex items-center gap-2.5 border-t border-line-soft py-2.5 text-[13px] hover:text-accent-fg">
+						<a href="/exchanges/{r.code}?cur={view.local}" data-coin={r.coin} class="num flex items-center gap-2.5 border-t border-line-soft py-2.5 text-[13px] hover:text-accent-fg">
 							<ProviderIcon src={r.icon} name={r.name} size={22} />
 							<span class="min-w-0 flex-1 leading-snug">{r.name}</span>
-							<span>{money(value, data.local)}</span>
+							<span>{money(value, view.local)}</span>
 							<span class="min-w-13 text-right text-[11px] {tone(chg)}">{chg === null ? '—' : change(chg)}</span>
 						</a>
 					{:else}
@@ -155,15 +188,15 @@
 					</div>
 				</article>
 			{/each}
-			{#if data.fng}
+			{#if view.fng}
 				<article class="card flex flex-col px-4 pt-4 pb-3 md:px-5 md:pt-5">
 					<div class="mb-3 flex items-center justify-between">
 						<h2 class="card-title flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-[1px] bg-accent"></span>Fear &amp; Greed</h2>
-						<a href="/fear-and-greed{data.fng.market !== data.local ? `?market=${data.fng.market}` : ''}" class="py-2 text-xs text-accent-fg hover:underline md:py-0">See all</a>
+						<a href="/fear-and-greed{view.fng.market !== view.local ? `?market=${view.fng.market}` : ''}" class="py-2 text-xs text-accent-fg hover:underline md:py-0">See all</a>
 					</div>
-					<div class="flex flex-1 items-center"><IndexGauge value={data.fng.value} size="sm" /></div>
+					<div class="flex flex-1 items-center"><IndexGauge value={view.fng.value} size="sm" /></div>
 					<dl class="num mt-3 grid grid-cols-3 border-t border-line-soft pt-2.5 text-center text-[11px]">
-						{#each [['Yesterday', data.fng.yesterday], ['Last week', data.fng.week], ['Last month', data.fng.month]] as [label, v] (label)}
+						{#each [['Yesterday', view.fng.yesterday], ['Last week', view.fng.week], ['Last month', view.fng.month]] as [label, v] (label)}
 							<div><dt class="text-muted">{label}</dt><dd class="mt-0.5 text-[13px]">{v ?? '—'}</dd></div>
 						{/each}
 					</dl>
@@ -174,7 +207,7 @@
 
 	<div class="mt-8 md:mt-12">
 		<div class="transition-opacity {loadingCoin ? 'opacity-40' : ''}" aria-busy={!!loadingCoin}>
-			<RatesTable rows={view.rows} local={data.local} coin={view.coin} {coins} onpick={pickCoin} bind:sort {coinWord} {localWord} />
+			<RatesTable rows={view.rows} local={view.local} coin={view.coin} {coins} onpick={pickCoin} bind:sort {coinWord} {localWord} />
 		</div>
 	</div>
 
