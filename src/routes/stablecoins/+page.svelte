@@ -123,9 +123,9 @@
 
 <Breadcrumbs items={[['Home', '/'], ['Stablecoins']]} />
 <main class="wrap flex flex-col gap-6 pt-2 md:gap-8 md:pt-4">
-	<div class="flex flex-wrap items-end justify-between gap-6">
+	<div>
 		<h1 class="text-[length:clamp(34px,calc(20.854px_+_3.371vw),64px)] leading-[1.06] tracking-[-0.03em] md:leading-[1.02]">Every <span class="text-accent">stablecoin</span> in the world</h1>
-		<p class="max-w-md text-sm leading-relaxed text-muted md:text-[15px]">What each one is pegged to, who issues it, how close it is to its peg, and whether you can trade it for your local currency.</p>
+		<p class="mt-3.5 max-w-140 text-sm leading-relaxed text-muted md:mt-5 md:text-base">What each one is pegged to, who issues it, how close it is to its peg, and whether you can trade it for your local currency.</p>
 	</div>
 
 	<section class="grid grid-cols-2 gap-3 {data.fng ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}" aria-label="Totals">

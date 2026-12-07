@@ -26,11 +26,11 @@
 {/snippet}
 
 <main class="wrap flex flex-col gap-8 pt-8 md:gap-12 md:pt-12">
-	<div class="flex flex-wrap items-end justify-between gap-6">
+	<div>
 		<div>
 			<h1 class="text-[length:clamp(36px,calc(23.73px_+_3.146vw),64px)] leading-[1.05] tracking-[-0.03em] md:leading-[1.02]">The <span class="text-accent">Stablerate</span> journal</h1>
+			<p class="mt-3.5 max-w-140 text-sm leading-relaxed text-muted md:mt-5 md:text-base">News, research and guides on stablecoin prices in local markets.</p>
 		</div>
-		<p class="max-w-95 text-sm leading-normal text-muted md:text-[15px]">News, research and guides on stablecoin prices in local markets.</p>
 	</div>
 
 	{#if data.featured}
