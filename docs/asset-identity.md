@@ -98,7 +98,7 @@ CoinGecko's stablecoin category also holds coins we don't profile; the Stablecoi
   - its symbol is the coin's symbol or one of its `symbols`;
   - its homepage is on the same domain as our `website` (`cngn.co`);
   - every contract we hold appears in CoinGecko's list for that chain;
-  - its price is near the peg (±5% for currency pegs, ±10% for gold). A miss here is reported as **"off peg"**, not as a wrong match: a depeg is news, not an identity error.
+  - its price is near the peg (±5% for currency pegs, ±10% for gold). A miss here is reported as **"off peg"**, not as a wrong match: a depeg is news, not an identity error. A coin pegged to a local currency (cNGN, ZARP, BRZ, XSGD, EURC) is measured where it trades: CoinGecko's dollar price at Monierate's rate for that currency (the street rate where Monierate has one, else mid-market). CoinGecko's own naira price uses a rate near the official one, and flagged cNGN at 0.937 NGN on the first live run (7 Dec 2026), when the street rate was about 8% above it.
 - **A vanished id:** a CoinGecko id that answers 404 (renamed or delisted) fails, so the coin is held. If CoinGecko is just unreachable, nothing is held and the check runs again the next day.
 
 Warnings (off peg, a chain CoinGecko no longer lists, a code Monierate added) hold nothing.
