@@ -164,7 +164,7 @@
 		align-items: center;
 		justify-content: center;
 		gap: 8px;
-		height: 44px;
+		height: 2.75rem; /* 44px; rem like the Tailwind sizes beside it, so a button and a field next to it scale together with the browser's text size */
 		padding: 0 14px;
 		border-radius: 8px;
 		border: 1px solid var(--line-strong);
@@ -181,19 +181,19 @@
 	}
 	@media (min-width: 768px) {
 		.btn {
-			height: 40px;
+			height: 2.5rem; /* 40px */
 		}
 	}
 	.btn:hover {
 		border-color: var(--muted);
 	}
 	.btn-sm {
-		height: 44px; /* mobile boards: every button is 44px tall */
+		height: 2.75rem; /* 44px: mobile boards: every button is 44px tall */
 		font-size: 10px;
 	}
 	@media (min-width: 768px) {
 		.btn-sm {
-			height: 36px;
+			height: 2.25rem; /* 36px */
 		}
 	}
 	.btn-cta {
@@ -226,7 +226,7 @@
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		height: 44px;
+		height: 2.75rem; /* 44px */
 		padding: 0 12px;
 		border: 1px solid var(--line-strong);
 		border-radius: 8px;
