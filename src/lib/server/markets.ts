@@ -1,4 +1,4 @@
-import { acrossMarkets, board, pairHistory, pegSnapshot, referenceHistory, spreadTrend, volatility } from './data.ts';
+import { acrossMarkets, board, isLocalCoin, pairHistory, pegSnapshot, referenceHistory, spreadTrend, volatility } from './data.ts';
 
 // Monierate's daily history starts on 2025-10-28; "All" goes back to then.
 const START = Date.parse('2025-10-28T00:00:00Z');
@@ -18,16 +18,12 @@ export async function marketData(coin: string, local: string, coins: string[], r
 		spreadTrend(coin, local, days),
 		volatility(coin, local, 30),
 		acrossMarkets(coin),
-		pegSnapshot(coins),
+		// Peg health is for the dollar stablecoins (cNGN is priced in USDT here).
+		pegSnapshot(coins.filter((c) => !isLocalCoin(c, local))),
 		Promise.all(coins.map((c) => board(c, local)))
 	]);
-	// 30-day change of each coin, for "Stablecoins compared".
-	const coin30 = await Promise.all(
-		coins.map(async (c) => {
-			const m = (await acrossMarkets(c).catch(() => [])).find((x) => x.local === local);
-			return [c, m?.change30d ?? null] as const;
-		})
-	);
-	return { coin, local, range, board: b, history, refHistory, spread, vol, markets, peg, compare, coin30: Object.fromEntries(coin30) };
+	// 30-day change of each coin, for "Stablecoins compared" (Monierate's figure for the pair).
+	const coin30 = Object.fromEntries(compare.map((c) => [c.coin, c.stats.change30d]));
+	return { coin, local, range, board: b, history, refHistory, spread, vol, markets, peg, compare, coin30 };
 }
 export type MarketData = Awaited<ReturnType<typeof marketData>>;

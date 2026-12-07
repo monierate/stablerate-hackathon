@@ -7,7 +7,8 @@ import { marketData, marketRange } from '#lib/server/markets.ts';
 export async function GET({ url }) {
 	const coin = url.searchParams.get('coin')?.toUpperCase() ?? '';
 	const local = url.searchParams.get('cur')?.toUpperCase() ?? '';
-	const coins = (await coverage()).coinsByLocal[local] ?? [];
+	const cov = await coverage();
+	const coins = [...(cov.coinsByLocal[local] ?? []), ...(cov.localCoinsByLocal?.[local] ?? [])];
 	if (!coins.includes(coin)) error(404, 'Not offered');
 	const data = await marketData(coin, local, coins, marketRange(url.searchParams.get('range')));
 	return json(data, { headers: { 'cache-control': 'public, max-age=60' } });
