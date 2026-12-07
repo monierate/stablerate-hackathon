@@ -22,6 +22,7 @@
 	let {
 		rows,
 		local,
+		unit = local,
 		coin,
 		coins,
 		sort = $bindable('buy'),
@@ -29,7 +30,7 @@
 		onpick,
 		coinWord = displayCoin(coin),
 		localWord = local
-	}: { rows: HomeRow[]; local: string; coin: string; coins: string[]; sort?: Sort; id?: string; onpick?: (coin: string) => void; coinWord?: string; localWord?: string } = $props();
+	}: { rows: HomeRow[]; local: string; unit?: string; coin: string; coins: string[]; sort?: Sort; id?: string; onpick?: (coin: string) => void; coinWord?: string; localWord?: string } = $props();
 	let sharing = $state(false); // the Share pop-up
 	let shareFrom = $state(0); // the row at the top of the screen when Share was tapped
 
@@ -288,9 +289,9 @@
 									<span class="max-w-30 truncate md:max-w-none">{r.name}</span>
 								</a>
 							</td>
-							<td class="px-3 py-3 text-right md:py-3.5 whitespace-nowrap">{money(r.buy, local)}{#if r.buyChange !== null}<span class="ml-1.5 text-[11px] {tone(r.buyChange)}">{change(r.buyChange)}</span>{/if}</td>
-							<td class="px-3 py-3 text-right md:py-3.5 whitespace-nowrap">{money(r.sell, local)}{#if r.sellChange !== null}<span class="ml-1.5 text-[11px] {tone(r.sellChange)}">{change(r.sellChange)}</span>{/if}</td>
-							<td class="px-3 py-3 text-right md:py-3.5 text-muted">{money(r.spread, local)}</td>
+							<td class="px-3 py-3 text-right md:py-3.5 whitespace-nowrap">{money(r.buy, unit)}{#if r.buyChange !== null}<span class="ml-1.5 text-[11px] {tone(r.buyChange)}">{change(r.buyChange)}</span>{/if}</td>
+							<td class="px-3 py-3 text-right md:py-3.5 whitespace-nowrap">{money(r.sell, unit)}{#if r.sellChange !== null}<span class="ml-1.5 text-[11px] {tone(r.sellChange)}">{change(r.sellChange)}</span>{/if}</td>
+							<td class="px-3 py-3 text-right md:py-3.5 text-muted">{money(r.spread, unit)}</td>
 							<td class="px-3 py-3 text-right md:py-3.5 whitespace-nowrap text-muted">{ago(r.updated, now)}</td>
 							<td class="py-2 pr-3.5 pl-3 text-right md:pr-5">
 								{#if r.week.length > 1}
@@ -317,5 +318,5 @@
 		{/if}
 		<div class="pb-6 md:pb-8"></div>
 	{/if}
-	<ShareDialog bind:open={sharing} rows={filtered} from={shareFrom} {view} {local} {coinWord} {localWord} link="{SITE}{coinHref(coin)}" />
+	<ShareDialog bind:open={sharing} rows={filtered} from={shareFrom} {view} local={unit} {coinWord} {localWord} link="{SITE}{coinHref(coin)}" />
 </section>

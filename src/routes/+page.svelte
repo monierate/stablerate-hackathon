@@ -77,12 +77,18 @@
 	$effect(() => homeData.preload(coins.filter((c) => c !== view.coin).map((c) => key(view.local, c))));
 	const b = $derived(view.board);
 	const meta = $derived(currencyMeta(view.local));
-	const coin = $derived(displayCoin(view.coin));
+	// What the prices buy and are counted in: the coin in the currency, or USDT
+	// in cNGN on a local stablecoin's table (Monierate has no cNGN/NGN pair).
+	const coin = $derived(displayCoin(b.base ?? view.coin));
+	const unit = $derived(b.unit ?? view.local);
+	const inLocal = $derived(unit === view.local);
+	const unitName = $derived(inLocal ? meta.name : displayCoin(unit));
 	const stables = $derived(data.coverage.coinsByLocal[view.local] ?? [view.coin]);
 	const coins = $derived(coinsIn(view.local));
-	const isStable = $derived(stables.includes(view.coin));
+	const isStable = $derived(stables.includes(view.coin) || !inLocal);
 	const coinWord = $derived(coin);
 	const localWord = $derived.by(() => {
+		if (!inLocal) return unitName;
 		const w = meta.name.split(' ').pop() ?? meta.name;
 		return w[0].toUpperCase() + w.slice(1);
 	});
@@ -121,7 +127,7 @@
 
 	let faqOpen = $state(false);
 	const faq = $derived([
-		{ q: `What is today's ${coin} to ${meta.name} rate?`, a: b.stats.avg ? `Across ${b.providers.length} exchanges, ${coin} is trading at an average of ${money(b.stats.avg, view.local)}. The cheapest place to buy right now is ${b.bestBuy?.name ?? '—'} at ${money(b.bestBuy?.buy, view.local)}, and the best place to sell is ${b.bestSell?.name ?? '—'} at ${money(b.bestSell?.sell, view.local)}.` : `No exchange is quoting ${coin} in ${meta.name} right now.` },
+		{ q: `What is today's ${coin} to ${unitName} rate?`, a: b.stats.avg ? `Across ${b.providers.length} exchanges, ${coin} is trading at an average of ${money(b.stats.avg, unit)}. The cheapest place to buy right now is ${b.bestBuy?.name ?? '—'} at ${money(b.bestBuy?.buy, unit)}, and the best place to sell is ${b.bestSell?.name ?? '—'} at ${money(b.bestSell?.sell, unit)}.` : `No exchange is quoting ${coin} in ${unitName} right now.` },
 		{ q: 'What is the difference between the buy and sell price?', a: `The buy price is what you pay for one ${coin}; the sell price is what you receive when you sell one. The gap between them is the spread, which is roughly what a round trip costs you on that exchange.` },
 		// Comparing with the dollar rate only makes sense for dollar stablecoins.
 		...(isStable ? [{ q: `Why is ${coin} more expensive than the ${b.reference.short} rate?`, a: `The ${b.reference.label.replace(/^O/, 'o').replace(/^M/, 'm')} is a reference for the dollar. The ${coin} price reflects what traders actually pay, which rises when dollars are hard to get locally.` }] : []),
@@ -131,8 +137,8 @@
 </script>
 
 <Seo
-	title="{coinWord} to {localWord} rate today: live {coinWord}/{view.local} prices · Stablerate"
-	description="Real-time {coinWord} to {meta.name} rates from exchanges and P2P markets in {meta.country}, updated every 2 minutes. Compare buy and sell prices and find the best place to trade."
+	title="{coinWord} to {localWord} rate today: live {coinWord}/{displayCoin(unit)} prices · Stablerate"
+	description="Real-time {coinWord} to {unitName} rates from exchanges and P2P markets in {meta.country}, updated every 2 minutes. Compare buy and sell prices and find the best place to trade."
 	canonical={canonical(page.url.pathname === '/' ? '/' : `/${view.coin}-${view.local}`)}
 	image="/og-images/home.jpg"
 	jsonld={[ORGANIZATION, { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Stablerate', url: SITE }]}
@@ -176,7 +182,7 @@
 						<a href="/exchanges/{r.code}?cur={view.local}" data-coin={r.coin} class="num flex items-center gap-2.5 border-t border-line-soft py-2.5 text-[13px] hover:text-accent-fg">
 							<ProviderIcon src={r.icon} name={r.name} size={22} />
 							<span class="min-w-0 flex-1 leading-snug">{r.name}</span>
-							<span>{money(value, view.local)}</span>
+							<span>{money(value, unit)}</span>
 							<span class="min-w-13 text-right text-[11px] {tone(chg)}">{chg === null ? '—' : change(chg)}</span>
 						</a>
 					{:else}
@@ -207,7 +213,7 @@
 
 	<div class="mt-8 md:mt-12">
 		<div class="transition-opacity {loadingCoin ? 'opacity-40' : ''}" aria-busy={!!loadingCoin}>
-			<RatesTable rows={view.rows} local={view.local} coin={view.coin} {coins} onpick={pickCoin} bind:sort {coinWord} {localWord} />
+			<RatesTable rows={view.rows} local={view.local} {unit} coin={view.coin} {coins} onpick={pickCoin} bind:sort {coinWord} {localWord} />
 		</div>
 	</div>
 

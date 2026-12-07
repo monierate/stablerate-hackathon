@@ -63,10 +63,19 @@ const OTHER_COINS = ['BTC'];
 /** Monierate's pair code for two of our symbols (USDT + CNGN → usdtcngn), through the registry's Monierate codes. */
 const tickerOf = (coin: string, local: string) => (monierateCode(coin) + monierateCode(local)).toLowerCase();
 
+/**
+ * A local-currency stablecoin offered in that currency's homepage table (cNGN
+ * under NGN). Monierate has no cNGN/NGN pair, so its table is each exchange's
+ * USDT → cNGN quote: how many cNGN one USDT costs.
+ */
+export const isLocalCoin = (coin: string, local: string) => STABLE.has(coin) && coinFacts(coin)?.peg === local;
+/** The Monierate pair behind a homepage table: USDT/cNGN for cNGN under NGN, else the coin against the currency. */
+const tableTicker = (coin: string, local: string) => (isLocalCoin(coin, local) ? tickerOf('USDT', coin) : tickerOf(coin, local));
+
 // ---------- coverage ----------
 
 export function coverage(): Promise<Coverage> {
-	return cached(k('mr:coverage:v2'), TTL.coverage, async () => {
+	return cached(k('mr:coverage:v3'), TTL.coverage, async () => {
 		const markets = await mr().markets();
 		const parallel = markets.find((m) => m.market === 'parallel' && m.available);
 		const pairs = parallel?.pairs ?? {};
@@ -91,6 +100,13 @@ export function coverage(): Promise<Coverage> {
 			return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
 		});
 		for (const l of locals) coinsByLocal[l].sort((a, b) => a === 'USDT' ? -1 : b === 'USDT' ? 1 : a.localeCompare(b));
+		// A stablecoin pegged to a local currency (cNGN), where Monierate quotes
+		// USDT → it, goes in that currency's table after the dollar stablecoins.
+		for (const c of pairs.USDT ?? []) {
+			const peg = coinFacts(c)?.peg;
+			if (!STABLE.has(c) || !peg || !coinsByLocal[peg] || peg === 'USD') continue;
+			otherCoinsByLocal[peg] = [c, ...(otherCoinsByLocal[peg] ?? []).filter((x) => x !== c)];
+		}
 		return { locals, coinsByLocal, localsByCoin, otherCoinsByLocal };
 	});
 }
@@ -168,7 +184,7 @@ function toRow(p: realMr.PairProvider): ProviderRow {
 }
 
 export async function board(coin: string, local: string): Promise<Board> {
-	const ticker = tickerOf(coin, local);
+	const ticker = tableTicker(coin, local);
 	const [list, sum, ref] = await Promise.all([
 		pairProviders(ticker).catch(() => []),
 		summary(ticker),
@@ -193,6 +209,8 @@ export async function board(coin: string, local: string): Promise<Board> {
 		coin,
 		local,
 		ticker,
+		base: isLocalCoin(coin, local) ? 'USDT' : coin,
+		unit: isLocalCoin(coin, local) ? coin : local,
 		stats: {
 			buy,
 			sell,
@@ -237,7 +255,7 @@ export async function acrossMarkets(coin: string): Promise<MarketRow[]> {
 
 /** Number of exchanges quoting a pair (accepts a copy up to 30 minutes old). */
 export async function exchangeCount(coin: string, local: string) {
-	const l = await pairProviders(tickerOf(coin, local), 1800).catch(() => null);
+	const l = await pairProviders(tableTicker(coin, local), 1800).catch(() => null);
 	return l ? l.filter((p) => p.provider_id !== 'cbn' && (p.rate_buy || p.rate_sell)).length : null;
 }
 

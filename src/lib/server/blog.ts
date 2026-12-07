@@ -15,7 +15,32 @@ import type { Post, PostFull } from '#lib/types.ts';
  * featured: true                       (optional)
  * summary: One or two sentences for the "In short" box at the top (optional)
  * ---
+ *
+ * A section headed "## Frequently asked questions", with each question as a ###
+ * heading and its answer below, is also sent to search engines as FAQ
+ * structured data. Keep live figures out of those answers.
  */
+
+// Markdown to plain text, for structured data.
+const plain = (md: string) =>
+	md
+		.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+		.replace(/[*_`]/g, '')
+		.replace(/\s+/g, ' ')
+		.trim();
+
+function faqOf(body: string) {
+	const sec = body.match(/^## Frequently asked questions[ \t]*\r?\n([\s\S]*?)(?=^## |(?![\s\S]))/im);
+	if (!sec) return [];
+	return sec[1]
+		.split(/^### /m)
+		.slice(1)
+		.map((chunk) => {
+			const [q, ...rest] = chunk.split(/\r?\n/);
+			return { q: plain(q), a: plain(rest.join('\n')) };
+		})
+		.filter((f) => f.q && f.a);
+}
 
 const files = import.meta.glob('/src/content/blog/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
@@ -53,7 +78,8 @@ function parse(path: string, raw: string): PostFull {
 		summary: meta.summary || null,
 		readingMinutes: Math.max(1, Math.round(words / 220)),
 		html,
-		toc
+		toc,
+		faq: faqOf(body)
 	};
 }
 
@@ -61,7 +87,7 @@ const all: PostFull[] = Object.entries(files)
 	.map(([p, raw]) => parse(p, raw))
 	.sort((a, b) => b.date.localeCompare(a.date));
 
-const strip = ({ html: _h, toc: _t, ...p }: PostFull): Post => p;
+const strip = ({ html: _h, toc: _t, faq: _f, ...p }: PostFull): Post => p;
 
 export const posts = (): Post[] => all.map(strip);
 export const post = (slug: string): PostFull | null => all.find((p) => p.slug === slug) ?? null;

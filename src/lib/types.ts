@@ -7,7 +7,7 @@ export interface Coverage {
 	coinsByLocal: Record<string, string[]>;
 	/** Local currencies quoted for each stablecoin. */
 	localsByCoin: Record<string, string[]>;
-	/** Other coins (BTC) quoted in each local currency; shown only in the homepage rates table. */
+	/** Other coins shown only in each currency's homepage rates table: its own stablecoin (cNGN, as USDT → cNGN quotes), then BTC. */
 	otherCoinsByLocal?: Record<string, string[]>;
 }
 
@@ -53,6 +53,9 @@ export interface Board {
 	coin: string;
 	local: string;
 	ticker: string;
+	/** What the table's prices buy and are counted in: the coin and the currency, or USDT and cNGN for a local stablecoin's table. */
+	base: string;
+	unit: string;
 	stats: PairStats;
 	providers: ProviderRow[];
 	reference: Reference;
@@ -133,4 +136,6 @@ export interface Post {
 export interface PostFull extends Post {
 	html: string;
 	toc: { id: string; text: string }[];
+	/** Questions under a "## Frequently asked questions" heading (each a ### line), for FAQ structured data. */
+	faq: { q: string; a: string }[];
 }
