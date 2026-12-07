@@ -8,7 +8,7 @@
 	// Plans and figures from monierate.com/api and coingecko.com/en/api (checked 2 Dec 2026).
 	const providers = [
 		{
-			id: 'mr', name: 'Monierate', i: 'M', tag: 'Currency and stablecoin rates',
+			id: 'mr', name: 'Monierate', logo: '/logos/monierate.png', tag: 'Currency and stablecoin rates',
 			lede: 'Live and historical exchange rates for local currencies and stablecoins, collected from more than 90 banks, fintechs and crypto exchanges.',
 			powers: 'Powers Today’s rates, the converter, exchange pages and market pages on Stablerate.',
 			offers: [
@@ -24,7 +24,7 @@
 			links: [['About the API', 'https://monierate.com/api'], ['Docs', 'https://docs.monierate.com']]
 		},
 		{
-			id: 'cg', name: 'CoinGecko', i: 'CG', tag: 'On-chain and digital asset data',
+			id: 'cg', name: 'CoinGecko', logo: '/logos/coingecko.png', tag: 'On-chain and digital asset data',
 			lede: 'Prices, market caps, supply and history for crypto assets, including every major stablecoin, plus on-chain trading data from decentralised exchanges.',
 			powers: 'Powers market cap, supply, chains and USD peg history on Stablerate’s stablecoin pages.',
 			offers: [
@@ -39,14 +39,6 @@
 			cta: ['Get an API key', 'https://www.coingecko.com/en/api/pricing'],
 			links: [['On-chain DEX API', 'https://www.coingecko.com/en/api/dex'], ['Docs', 'https://docs.coingecko.com']]
 		}
-	];
-	const map = [
-		['Today’s rates and exchange pages', 'Buy and sell prices for each exchange', 'Monierate'],
-		['Converter', 'Live rate for each pair and exchange', 'Monierate'],
-		['Charts', 'Rate history, official rate, spread and volatility', 'Monierate'],
-		['Stablecoins directory', 'Market cap, supply, chains', 'CoinGecko'],
-		['Stablecoin detail', 'USD peg history', 'CoinGecko'],
-		['Stablecoin detail', 'Local prices in each country', 'Monierate']
 	];
 	const faq = [
 		{ q: 'Does Stablerate have its own API?', a: 'Not yet. Stablerate shows data from Monierate and CoinGecko, so the quickest way to get the same data is a key from each provider.' },
@@ -70,9 +62,13 @@
 	<div class="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
 		{#each providers as p (p.id)}
 			<article class="card flex flex-col gap-6 p-5 md:p-8" aria-labelledby="{p.id}-h">
-				<div class="flex flex-wrap items-start justify-between gap-3">
-					<div class="flex items-center gap-3"><span class="inline-flex h-11 w-11 items-center justify-center rounded-full text-sm {p.id === 'mr' ? 'bg-accent' : 'bg-[#2b2f33]'} font-medium text-white">{p.i}</span><h2 id="{p.id}-h" class="text-[length:clamp(26px,calc(23.371px_+_0.674vw),32px)] tracking-[-0.02em]">{p.name}</h2></div>
-					<span class="tag border-accent! text-accent-fg!">{p.tag}</span>
+				<!-- Logo, then the name with its label under it (not beside it) -->
+				<div class="flex items-center gap-3.5">
+					<img src={p.logo} alt="" width="48" height="48" class="h-11 w-11 shrink-0 md:h-12 md:w-12 {p.id === 'mr' ? 'rounded-xl' : 'rounded-full'}" />
+					<div class="flex min-w-0 flex-col items-start gap-1.5">
+						<h2 id="{p.id}-h" class="text-[length:clamp(26px,calc(23.371px_+_0.674vw),32px)] leading-[1.1] tracking-[-0.02em]">{p.name}</h2>
+						<span class="tag border-accent! text-accent-fg!">{p.tag}</span>
+					</div>
 				</div>
 				<div><p class="text-[17px] leading-snug md:text-[19px]">{p.lede}</p><p class="mt-2.5 text-[13px] text-muted">{p.powers}</p></div>
 				<div>
@@ -97,28 +93,6 @@
 			</article>
 		{/each}
 	</div>
-
-	<section aria-labelledby="ch-h">
-		<h2 id="ch-h" class="mb-5 text-[length:clamp(26px,calc(21.618px_+_1.124vw),36px)] tracking-[-0.02em]">Which one <span class="text-accent">do you need?</span></h2>
-		<div class="grid gap-4 md:grid-cols-2">
-			<div class="card p-6"><p class="text-[17px]">Choose Monierate if you need local prices</p><p class="mt-2.5 text-sm leading-relaxed text-muted">What people actually pay for a stablecoin in naira, cedi, shilling or rand, at each exchange, and how that compares with the official rate.</p></div>
-			<div class="card p-6"><p class="text-[17px]">Choose CoinGecko if you need global market data</p><p class="mt-2.5 text-sm leading-relaxed text-muted">A stablecoin’s US dollar price, market cap, supply, the chains it runs on, and liquidity on decentralised exchanges.</p></div>
-		</div>
-		<p class="mt-3.5 text-sm text-muted">Building something like Stablerate? You will likely need both.</p>
-	</section>
-
-	<section class="card overflow-hidden" aria-labelledby="map-h">
-		<h2 id="map-h" class="px-4 pt-5 text-lg md:px-6 md:text-[22px]">Where each number on Stablerate comes from</h2>
-		<ul class="mt-3 md:hidden">
-			{#each map as [a, b, c], i (i)}<li class="flex items-center justify-between gap-3 border-t border-line-soft px-4 py-3"><span class="min-w-0"><span class="block text-sm">{a}</span><span class="text-xs text-muted">{b}</span></span><span class="tag shrink-0">{c}</span></li>{/each}
-		</ul>
-		<div class="mt-3 hidden overflow-x-auto md:block">
-			<table class="w-full min-w-140 text-sm">
-				<thead><tr class="label text-[9px]! text-muted"><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Page</th><th scope="col" class="px-3 py-2.5 text-left font-normal">Data</th><th scope="col" class="px-4 py-2.5 text-left font-normal md:px-6">Provider</th></tr></thead>
-				<tbody>{#each map as [a, b, c], i (i)}<tr class="border-t border-line-soft"><td class="px-4 py-3.5 md:px-6">{a}</td><td class="px-3 py-3.5 text-muted">{b}</td><td class="px-4 py-3.5 md:px-6"><span class="tag">{c}</span></td></tr>{/each}</tbody>
-			</table>
-		</div>
-	</section>
 
 	<Faq items={faq} />
 	<p class="text-xs leading-relaxed text-muted">Plans, prices and limits are set by each provider and may change; check their pricing pages before you sign up. Figures shown as of December 2026.</p>
