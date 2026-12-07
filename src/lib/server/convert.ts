@@ -140,17 +140,31 @@ export async function conversion(from: string, to: string, o: ConvertOptions, co
 	const alt = cgOwn ? { rate: cgOwn, updatedAt: g.updatedAt } : null;
 	const onlyCg = (): Conversion => ({ from, to, rate: cgOwn, source: cgOwn ? 'coingecko' : null, updatedAt: cgOwn ? g.updatedAt : null, cgSides: [], alt: null, exchanges: null });
 	const usd = await usdRates();
+	// Safety net: Monierate's rate and CoinGecko's never sit more than 2.5× apart
+	// for the same pair (street premiums stay well inside that). Further apart
+	// means a pair read the wrong way round or a wrong match: don't show it.
+	const sane = (r: Conversion): Conversion => {
+		if (r.rate && r.alt && (r.rate / r.alt.rate > 2.5 || r.alt.rate / r.rate > 2.5)) {
+			console.warn(`[convert] ${from}→${to}: ${r.source} rate ${r.rate} vs CoinGecko ${r.alt.rate}; using CoinGecko's`);
+			return onlyCg();
+		}
+		return r;
+	};
 	// Exchanges quote the pair: a stablecoin against a local currency (USDT → NGN),
-	// or against another stablecoin that's priced like a local one (USDT → cNGN).
-	const stable = (x: string) => COINS.some((f) => f.symbol === x);
-	const quotes = (coin: string, local: string) => !!c.localsByCoin[coin]?.includes(local) || (stable(coin) && stable(local) && !!usd.pairs[coin]?.includes(local));
+	// or a dollar coin against a stablecoin that's priced like a local one
+	// (USDT → cNGN). Monierate also lists cngnusdt, but with the same naira-per-
+	// USDT number, so a pair between two stablecoins is only ever read from the
+	// dollar coin's side and turned round for the other direction.
+	const facts = (x: string) => COINS.find((f) => f.symbol === x);
+	const quotes = (coin: string, local: string) =>
+		!!c.localsByCoin[coin]?.includes(local) || (facts(coin)?.peg === 'USD' && !!facts(local) && facts(local)!.peg !== 'USD' && !!usd.pairs[coin]?.includes(local));
 	const sell = quotes(from, to); // coin → local
 	const buy = !sell && quotes(to, from); // local → coin
 	if (sell || buy) {
 		const coin = sell ? from : to, local = sell ? to : from;
 		const b = await board(coin, local).catch(() => null);
 		if (b?.providers.length && b.stats.avg) {
-			return { from, to, rate: sell ? b.stats.avg : 1 / b.stats.avg, source: 'exchanges', updatedAt: b.stats.updatedAt, cgSides: [], alt, exchanges: { coin, local, dir: sell ? 'sell' : 'buy', board: b } };
+			return sane({ from, to, rate: sell ? b.stats.avg : 1 / b.stats.avg, source: 'exchanges', updatedAt: b.stats.updatedAt, cgSides: [], alt, exchanges: { coin, local, dir: sell ? 'sell' : 'buy', board: b } });
 		}
 	}
 	const { mid, pairs, updatedAt } = usd;
@@ -159,7 +173,7 @@ export async function conversion(from: string, to: string, o: ConvertOptions, co
 	// cNGN on exchanges) gets its dollar rate from the exchanges' average.
 	await Promise.all(
 		[from, to]
-			.filter((x) => stable(x) && !mid[x] && !parallel[x])
+			.filter((x) => !!facts(x) && !mid[x] && !parallel[x])
 			.map(async (x) => {
 				const via = ['USDT', 'USDC'].find((d) => pairs[d]?.includes(x));
 				const avg = via ? (await board(via, x).catch(() => null))?.stats.avg : null;
@@ -187,7 +201,7 @@ export async function conversion(from: string, to: string, o: ConvertOptions, co
 	const f = units(from, mf);
 	const t = units(to, mt);
 	if (!f || !t) return onlyCg();
-	return { from, to, rate: t / f, source: useStreet ? 'parallel' : 'mid', updatedAt, cgSides, alt, exchanges: null };
+	return sane({ from, to, rate: t / f, source: useStreet ? 'parallel' : 'mid', updatedAt, cgSides, alt, exchanges: null });
 }
 
 /** The other conversions people look for, starting from a pair's own currencies. */

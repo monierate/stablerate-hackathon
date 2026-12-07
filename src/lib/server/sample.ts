@@ -30,6 +30,8 @@ const PREMIUM: Record<string, number> = { NGN: 0.041, GHS: 0.018, KES: 0.006, TZ
 const PARALLEL: Record<string, string[]> = {
 	USDT: ['CNGN', 'CNY', 'EUR', 'GHS', 'KES', 'NGN', 'TZS', 'XAF', 'XOF', 'ZAR'],
 	USDC: ['CNGN', 'GHS', 'KES', 'NGN', 'ZAR'],
+	// Like the live API: cngnusdt is listed too, carrying the same naira-per-USDT number as usdtcngn.
+	CNGN: ['USDC', 'USDT'],
 	BTC: ['KES', 'NGN', 'ZAR']
 };
 
@@ -56,6 +58,8 @@ const PROVIDERS: [string, string, string][] = [
 function split(ticker: string) {
 	const t = ticker.toUpperCase();
 	for (const b of ['USDT', 'USDC']) if (t.startsWith(b)) return [b, t.slice(b.length)];
+	// Live Monierate prices cngnusdt like usdtcngn (naira per USDT), not USDT per cNGN.
+	if (t.startsWith('CNGN')) return [t.slice(4), 'CNGN'];
 	return [t.slice(0, 3), t.slice(3)];
 }
 
