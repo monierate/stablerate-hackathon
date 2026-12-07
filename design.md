@@ -49,7 +49,7 @@ The chart colours were checked for colour-blind separation and contrast against 
 - **Mono:** JetBrains Mono 400, used for labels, eyebrows, table headers and tags. Always uppercase with wide tracking: use the `.label` utility (`text-[11px] uppercase tracking-[0.16em] font-mono`).
 - **Head:** Onest 600 (`--font-head`), for three things only:
   - Main menu links: `.nav-link`, 16px, `muted`; the current page and hover in `accent-fg`.
-  - Card titles that name a card's contents (the homepage highlights, Quick convert, Top headlines, …): `.card-title`, 16px, sentence case.
+  - Card titles that name a card's contents (the homepage highlights, Quick convert, Top headlines, …) and the label on every figure card (`Kpi`; the exchange, stablecoin, on-chain and Fear & Greed figure cards): `.card-title`, 16px, sentence case, `fg`.
   - Selector pills: `.seg` / `.seg-item`, 14px (see `Chips`).
   - Every button, dropdown button and input box: `.btn` / `.field`, 14–15px, sentence case (see `Button`).
 - Headings are weight 400 with tight tracking (`tracking-[-0.03em]`). One or two words in a heading may be set in `text-accent` for emphasis — never a whole heading.

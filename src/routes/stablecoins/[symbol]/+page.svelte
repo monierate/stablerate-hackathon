@@ -220,7 +220,7 @@
 	<section class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" aria-label="Key figures" data-nosnippet>
 		{#each [['Price', d.price !== null ? usd(d.price, dec(d.price)) : '—', d.pegValue && d.deviation !== null ? `${pct(d.deviation)} from ${usd(d.pegValue, pegDec(d.pegValue))}` : 'CoinGecko', ''], ['Peg health', d.pegValue ? (onPeg ? 'On peg' : 'Off peg') : '—', d.pegValue ? (offDays === 0 ? (intraday ? `Within ±0.5% over ${span}` : `Within ±0.5% for ${rangeDays} days`) : intraday ? `Off by 0.5%+ at times in ${span}` : `Off by 0.5%+ on ${offDays} of ${rangeDays} days`) : 'No fixed USD target', d.pegValue ? (onPeg && offDays === 0 ? 'text-up' : 'text-down') : ''], ['Market cap', compact(d.marketCap), 'CoinGecko', ''], ['Circulating supply', compact(d.supply, ''), 'Across all chains', ''], ['Local markets', `${d.markets.length} ${d.markets.length === 1 ? 'country' : 'countries'}`, 'Quoted for local currency', ''], ['Exchanges', String(d.exchangesWorldwide || '—'), `Quoting ${f.display} worldwide`, '']] as [label, value, sub, tone] (label)}
 			<div class="card p-4">
-				<p class="label text-[9px]! text-muted">{label}</p>
+				<p class="card-title">{label}</p>
 				<p class="num mt-2.5 text-[length:clamp(20px,calc(18.247px_+_0.449vw),24px)] tracking-[-0.02em]">{value}</p>
 				<p class="mt-1 text-[11px] {tone || 'text-muted'}">{sub}</p>
 			</div>
@@ -347,7 +347,7 @@
 			{/snippet}
 			{#snippet stat(label: string, value: string, tone: string, toneCls: string, sub: string, bar: number | null | undefined, cls: string)}
 				<div class="flex min-w-0 flex-col gap-2 px-4 py-3.5 md:px-6 md:py-4.5 {cls}">
-					<p class="label text-[9px]! text-muted">{label}</p>
+					<p class="card-title">{label}</p>
 					<p class="num flex flex-wrap items-baseline gap-2.5 text-xl tracking-[-0.02em] md:text-2xl">{value}{#if tone}<span class="text-xs tracking-normal {toneCls}">{tone}</span>{/if}</p>
 					{#if bar !== undefined}{@render split(bar, 'h-1.5')}{/if}
 					<p class="text-[11px] text-muted">{sub}</p>
