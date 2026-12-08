@@ -245,8 +245,8 @@
 			<div role="group" aria-label="Stablecoin" class="noscroll min-w-0 flex-1 overflow-x-auto">
 				{@render coinChips()}
 			</div>
-			<button type="button" aria-label="Share this list as an image" class="btn h-11! w-11! shrink-0 px-0!" onclick={openShare}><Icon name="share" size={16} /></button>
-			<button type="button" aria-label="Search platforms" aria-expanded={panel} aria-controls="{id}-panel" class="btn h-11! w-11! shrink-0 px-0! {panel ? 'btn-on' : ''}" onclick={() => (panel = !panel)}>
+			<button type="button" aria-label="Share this list as an image" class="btn w-10! shrink-0 px-0!" onclick={openShare}><Icon name="share" size={16} /></button>
+			<button type="button" aria-label="Search platforms" aria-expanded={panel} aria-controls="{id}-panel" class="btn w-10! shrink-0 px-0! {panel ? 'btn-on' : ''}" onclick={() => (panel = !panel)}>
 				<Icon name="search" size={16} />
 			</button>
 		</div>

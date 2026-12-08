@@ -152,7 +152,7 @@
 			tall: 'field h-13! w-full justify-between bg-bg! text-left',
 			field: `h-12 w-full justify-between rounded-full border bg-bg px-4 text-left font-[family-name:var(--font-head)] text-[15px] ${invalid ? 'border-down' : 'border-line-strong'}`,
 			// Both are the site's one button style (.btn: an Onest pill, like the selectors).
-			compact: 'btn gap-2! px-3!',
+			compact: 'btn gap-1.5! px-2.5! md:gap-2! md:px-3!',
 			button: 'btn relative'
 		}[variant]
 	);

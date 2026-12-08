@@ -327,7 +327,7 @@
 				<h2 id="share-h" class="text-[17px] tracking-[-0.01em] md:text-xl">Share this list</h2>
 				<p class="mt-1 text-[13px] text-muted">{order === 'here' ? 'An image of the list from where you are, with our logo and link.' : `An image of the list ranked by best ${order} price, with our logo and link.`}</p>
 			</div>
-			<button type="button" class="btn w-11! shrink-0 px-0!" aria-label="Close" onclick={() => dialog?.close()}><Icon name="close" size={16} /></button>
+			<button type="button" class="btn w-10! shrink-0 px-0!" aria-label="Close" onclick={() => dialog?.close()}><Icon name="close" size={16} /></button>
 		</div>
 		<div role="group" aria-label="What the image shows" class="seg mt-4 w-full!">
 			{#each [['here', 'Where you are'], ['buy', 'Best buy'], ['sell', 'Best sell']] as const as [o, l] (o)}

@@ -79,7 +79,8 @@
 			<span class="field h-13! bg-bg!"><input bind:value={text} inputmode="decimal" aria-label="Amount" class="num text-lg!" /></span>
 		</label>
 		<Dropdown variant="tall" label="From" showLabel value={f} {groups} images={options.images} search searchPlaceholder="Search currency or coin" onpick={(c) => onpair(c, c === t ? f : t)} />
-		<button type="button" class="btn h-11! w-11! self-center px-0! md:self-auto" aria-label="Swap currencies" onclick={() => onpair(t, f)}><Icon name="swap" size={16} /></button>
+		<!-- On md the row aligns to the bottom; mb-1 lifts the 44px button to the middle of the 52px fields. -->
+		<button type="button" class="btn h-11! w-11! self-center px-0! md:mb-1 md:self-end" aria-label="Swap currencies" onclick={() => onpair(t, f)}><Icon name="swap" size={16} /></button>
 		<Dropdown variant="tall" label="To" showLabel value={t} {groups} images={options.images} search searchPlaceholder="Search currency or coin" onpick={(c) => onpair(c === f ? t : f, c)} />
 	</div>
 	<div data-nosnippet class="mt-7 transition-opacity {loading ? 'opacity-40' : ''}" aria-busy={loading} aria-live="polite">

@@ -161,23 +161,25 @@
 		}
 	}
 	/*
-	 * Buttons are pills (7 Dec 2026), drawn like the selector track (.seg): Onest 14px,
-	 * sentence case, 1px border-line on surface, fully rounded, 44px tall (40px from md),
-	 * the same height as a .seg track so a selector and a button sit level in a row.
+	 * Buttons are pills (7 Dec 2026), drawn like the selector track (.seg): Onest, sentence
+	 * case, 1px border-line on surface, fully rounded, 40px tall at every width, the same
+	 * height as a .seg track so a selector and a button sit level in a row. On phones the
+	 * text is 13px with tighter padding (8 Dec 2026), so controls share a row instead of
+	 * stacking; 14px from md. A button that must keep 44px beside a .field says h-11!.
 	 */
 	.btn {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: 8px;
-		height: 2.75rem; /* 44px; rem like the Tailwind sizes beside it, so a button and a field next to it scale together with the browser's text size */
-		padding: 0 16px;
+		gap: 6px;
+		height: 2.5rem; /* 40px; rem like the Tailwind sizes beside it, so a button and a field next to it scale together with the browser's text size */
+		padding: 0 12px;
 		border-radius: 999px;
 		border: 1px solid var(--line);
 		background: var(--surface);
 		color: var(--fg);
 		font-family: var(--font-head);
-		font-size: 14px;
+		font-size: 13px;
 		font-weight: 500;
 		white-space: nowrap;
 		cursor: pointer;
@@ -185,7 +187,9 @@
 	}
 	@media (min-width: 768px) {
 		.btn {
-			height: 2.5rem; /* 40px */
+			gap: 8px;
+			padding: 0 16px;
+			font-size: 14px;
 		}
 	}
 	.btn:hover {
@@ -435,9 +439,9 @@
 	.seg {
 		display: flex;
 		flex-wrap: nowrap;
-		gap: 4px;
+		gap: 2px;
 		width: max-content;
-		padding: 4px;
+		padding: 3px;
 		border: 1px solid var(--line);
 		border-radius: 999px;
 		background: var(--surface);
@@ -446,19 +450,25 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		height: 34px; /* 44px tall with the track's padding and border, the mobile tap size; same as .btn */
-		padding: 0 14px;
+		height: 32px; /* 40px tall with the track's padding and border on phones; same as .btn */
+		padding: 0 10px;
 		border-radius: 999px;
 		font-family: var(--font-head);
-		font-size: 14px;
+		font-size: 13px;
 		font-weight: 500;
 		color: var(--muted);
 		white-space: nowrap;
 		transition: color 0.15s, background-color 0.15s;
 	}
 	@media (min-width: 768px) {
+		.seg {
+			gap: 4px;
+			padding: 4px;
+		}
 		.seg-item {
-			height: 30px;
+			height: 30px; /* 40px with the track, as on phones */
+			padding: 0 14px;
+			font-size: 14px;
 		}
 	}
 	button.seg-item {

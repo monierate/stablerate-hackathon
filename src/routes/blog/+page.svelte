@@ -22,7 +22,7 @@
 <Seo title="Stablecoin news, research and guides · Stablerate" description="News, research and guides on stablecoin prices in local markets: USDT and USDC rates, spreads, P2P markets and on-ramps across Africa and beyond." canonical={canonical('/blog')} />
 
 {#snippet cover(p: Post, cls: string)}
-	{#if p.cover}<img src={p.cover} alt="" loading="lazy" class="w-full object-cover {cls}" />{:else}<div class="dots {cls}" aria-hidden="true"></div>{/if}
+	{#if p.cover}<img src={p.cover} alt="" loading="lazy" class="object-cover {cls}" />{:else}<div class="dots {cls}" aria-hidden="true"></div>{/if}
 {/snippet}
 
 <main class="wrap flex flex-col gap-8 pt-8 md:gap-12 md:pt-12">
@@ -36,7 +36,7 @@
 	{#if data.featured}
 		<section aria-label="Featured" class="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,1.1fr)_minmax(0,1fr)] md:gap-6">
 			<a href="/blog/{data.featured.slug}" class="group flex flex-col gap-3 md:gap-4">
-				{@render cover(data.featured, 'h-55 rounded-2xl md:h-105')}
+				{@render cover(data.featured, 'h-55 w-full rounded-2xl md:h-105')}
 				<span class="label text-[9px]! text-accent-fg md:text-[10px]!">{data.featured.category}</span>
 				<span class="text-[length:clamp(24px,calc(18.742px_+_1.348vw),36px)] leading-[1.2] tracking-[-0.02em] group-hover:text-accent-fg md:leading-[1.12] md:tracking-[-0.03em]">{data.featured.title}</span>
 				<span class="text-xs text-muted md:text-[13px]">{data.featured.author} · {when(data.featured)} · {data.featured.readingMinutes} min read</span>
@@ -44,7 +44,7 @@
 			<div class="hidden flex-col gap-6 md:flex">
 				{#each data.side as p (p.slug)}
 					<a href="/blog/{p.slug}" class="group flex flex-col gap-2.5">
-						{@render cover(p, 'h-42.5 rounded-xl')}
+						{@render cover(p, 'h-42.5 w-full rounded-xl')}
 						<span class="label text-[9px]! text-accent-fg">{p.category}</span>
 						<span class="text-[19px] leading-[1.3] tracking-[-0.01em] group-hover:text-accent-fg">{p.title}</span>
 						<span class="text-xs text-muted">{p.author} · {when(p)}</span>
