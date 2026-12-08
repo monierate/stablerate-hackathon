@@ -150,6 +150,7 @@ Build it with `src/lib/inplace.ts`: `loader()` (fetch once, `seed` with the serv
 - Say where numbers come from: rates from Monierate, market caps and supply from CoinGecko.
 - Every page with prices carries "For information only, not financial advice."
 - Missing data shows "—" and, where useful, an `Empty` message. Never invent a number.
+- Blog covers and other editorial banners follow [docs/banner-guide.md](docs/banner-guide.md): a cut-out photo on the light "Ice morning" gradient, with at most four words in block labels. They are made with `scripts/banners/`. They are the one place a gradient is allowed.
 
 ## Data sources (for reference when designing)
 
