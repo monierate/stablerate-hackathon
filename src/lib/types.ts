@@ -95,6 +95,12 @@ export interface CoinFacts {
 	 * and USDC/NGN quotes are also their USDT/cNGN and USDC/cNGN quotes.
 	 */
 	quotedAsLocal?: { local: string; providers: string[] };
+	/**
+	 * For a coin CoinGecko doesn't list: its supply, read by hand from the
+	 * token contract (in units of the coin), the day it was read and where.
+	 * Shown only when CoinGecko has no figure; market cap is then supply × peg value.
+	 */
+	manualSupply?: { amount: number; asOf: string; source: string };
 }
 
 export interface CoinRow extends CoinFacts {

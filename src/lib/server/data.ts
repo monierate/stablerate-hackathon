@@ -8,6 +8,7 @@ import { SAMPLE_DATA, MONIERATE_API_KEY, COINGECKO_PLAN } from '$app/env/private
 import { dev } from '$app/env';
 import * as realMr from './monierate';
 import * as realCg from './coingecko';
+import { contractSupplies, type ContractSupply } from './supply.ts';
 import { monierate as sampleMr, coingecko as sampleCg } from './sample';
 import { cached, TTL } from './cache';
 import { cacheGet, cacheSet, candlesGet, candlesPut, snapshotPut, snapshotsAgo, snapshotsPrune, viewsByProvider, type Candle } from './db';
@@ -46,8 +47,22 @@ export const COINS: CoinFacts[] = coinFile.coins.map((c) => ({
 	website: c.website,
 	transparency: c.transparency,
 	verified: c.verified,
-	quotedAsLocal: (c as { quotedAsLocal?: CoinFacts['quotedAsLocal'] }).quotedAsLocal
+	quotedAsLocal: (c as { quotedAsLocal?: CoinFacts['quotedAsLocal'] }).quotedAsLocal,
+	manualSupply: (c as { manualSupply?: CoinFacts['manualSupply'] }).manualSupply
 }));
+
+/**
+ * Supply and market cap: CoinGecko's; else the daily reading of the coin's
+ * token contracts (src/lib/server/supply.ts); else the registry's hand-read
+ * manualSupply. The last two are valued at the peg.
+ */
+function supplyAndCap(f: CoinFacts, m: realCg.CgMarket | null, pegValue: number | null, read: Record<string, ContractSupply>) {
+	const own = m?.circulating_supply == null ? read[f.symbol]?.amount ?? f.manualSupply?.amount ?? null : null;
+	return {
+		supply: m?.circulating_supply ?? own,
+		marketCap: m?.market_cap ?? (own != null && pegValue ? own * pegValue : null)
+	};
+}
 const STABLE = new Set(COINS.map((c) => c.symbol));
 const EXCHANGES = exchangeFile.exchanges as Record<string, { kind: string; paymentMethods: string[]; faq: { q: string; a: string }[] }>;
 
@@ -527,11 +542,12 @@ function pegUsd(peg: string | null, mid: Record<string, number> | undefined) {
 
 /** All stablecoins: maintained ones first, then the rest of CoinGecko's category. */
 export async function stablecoinDirectory(local: string): Promise<CoinRow[]> {
-	const [markets, mid, cov, sums] = await Promise.all([
+	const [markets, mid, cov, sums, read] = await Promise.all([
 		cgMarkets(),
 		midRates().catch(() => null),
 		coverage(),
-		summaries().catch(() => [])
+		summaries().catch(() => []),
+		contractSupplies().catch(() => ({}))
 	]);
 	const quoted = new Set(cov.coinsByLocal[local] ?? []);
 	const counts = Object.fromEntries(
@@ -564,8 +580,7 @@ export async function stablecoinDirectory(local: string): Promise<CoinRow[]> {
 			price,
 			pegValue: pv,
 			deviation: price && pv ? (price / pv - 1) * 100 : null,
-			marketCap: m?.market_cap ?? null,
-			supply: m?.circulating_supply ?? null,
+			...supplyAndCap(f, m, pv, read),
 			change24h: m?.price_change_percentage_24h ?? null,
 			spark: (m?.sparkline_in_7d?.price ?? []).filter((_, i) => i % 6 === 0),
 			localPrice: quoted.has(f.symbol) ? s?.price?.average ?? null : null,
@@ -933,12 +948,13 @@ export async function stablecoinDetail(symbol: string, local: string, days: numb
 			: null);
 	if (!f) return null;
 	const id = m?.id ?? (facts ? await usableCgId(facts.coingeckoId) : f.coingeckoId);
-	const [detail, series, mid, cov, news] = await Promise.all([
+	const [detail, series, mid, cov, news, read] = await Promise.all([
 		id ? cached(k(`cg:coin:${id}`), TTL.coinDetail, () => cg().coin(id)).catch(() => null) : null,
 		chartData(id, days),
 		midRates().catch(() => null),
 		coverage(),
-		id ? cached(k(`cg:news:${id}`), TTL.news, () => cg().news(id)).catch(() => [] as realCg.CgNews[]) : ([] as realCg.CgNews[])
+		id ? cached(k(`cg:news:${id}`), TTL.news, () => cg().news(id)).catch(() => [] as realCg.CgNews[]) : ([] as realCg.CgNews[]),
+		contractSupplies().catch(() => ({}))
 	]);
 	const pv = pegUsd(f.peg, mid?.rates);
 	const chains = Object.keys(detail?.detail_platforms ?? {})
@@ -951,8 +967,7 @@ export async function stablecoinDetail(symbol: string, local: string, days: numb
 		price: m?.current_price ?? null,
 		pegValue: pv,
 		deviation: m?.current_price && pv ? (m.current_price / pv - 1) * 100 : null,
-		marketCap: m?.market_cap ?? null,
-		supply: m?.circulating_supply ?? null,
+		...supplyAndCap(f, m, pv, read),
 		rank: m?.market_cap_rank ?? null,
 		change24h: m?.price_change_percentage_24h ?? null,
 		chains,
