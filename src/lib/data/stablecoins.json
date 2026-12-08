@@ -200,6 +200,181 @@
 			"coingeckoId": "par-stablecoin",
 			"symbol": "PAR",
 			"reason": "Off peg: Mimo's euro coin trades about 8% above the euro (Dec 2026)."
+		},
+		{
+			"coingeckoId": "mountain-protocol-usdm",
+			"symbol": "USDM",
+			"reason": "Discontinued: Mountain Protocol wound USDM down; its primary market closed on 22 Aug 2025 (mountainprotocol.com)."
+		},
+		{
+			"coingeckoId": "level-usd",
+			"symbol": "LVLUSD",
+			"reason": "Being sunset: Level's site announces the team is joining another protocol and sunsetting the product (Dec 2026)."
+		},
+		{
+			"coingeckoId": "dtrinity-usd",
+			"symbol": "DUSD",
+			"reason": "Being sunset: dTRINITY's site says it will be sunsetted over the coming months (Dec 2026)."
+		},
+		{
+			"coingeckoId": "anzen-usdz",
+			"symbol": "USDZ",
+			"reason": "Not operating: issuer website is dead (anzen.finance doesn't respond; checked twice, 2026-12-08)."
+		},
+		{
+			"coingeckoId": "eusd-new",
+			"symbol": "EUSD",
+			"reason": "Not operating: issuer website is dead (lybra.finance doesn't respond; checked twice, 2026-12-08)."
+		},
+		{
+			"coingeckoId": "eusd-27a558b0-8b5b-4225-a614-63539da936f4",
+			"symbol": "EUSD",
+			"reason": "Not operating: issuer website is dead (lybra.finance doesn't respond; checked twice, 2026-12-08)."
+		},
+		{
+			"coingeckoId": "powercity-pxdc",
+			"symbol": "PXDC",
+			"reason": "Not operating: issuer website is dead (earn.powercity.io doesn't respond; checked twice, 2026-12-08)."
+		},
+		{
+			"coingeckoId": "hex-dollar-coin",
+			"symbol": "HEXDC",
+			"reason": "Not operating: issuer website is dead (flex.powercity.io doesn't respond; checked twice, 2026-12-08)."
+		},
+		{
+			"coingeckoId": "grai",
+			"symbol": "GRAI",
+			"reason": "Not operating: issuer website is dead (gravitaprotocol.com doesn't respond; checked twice, 2026-12-08)."
+		},
+		{
+			"coingeckoId": "hydt-protocol-hydt",
+			"symbol": "HYDT",
+			"reason": "Not operating: issuer website is dead (hydtprotocol.com doesn't respond; checked twice, 2026-12-08)."
+		},
+		{
+			"coingeckoId": "defi-money",
+			"symbol": "MONEY",
+			"reason": "Not operating: issuer website is dead (defi.money's hosting deployment is disabled; checked twice, 2026-12-08)."
+		},
+		{
+			"coingeckoId": "good-game-us-dollar",
+			"symbol": "GGUSD",
+			"reason": "Not operating: issuer website is dead (its page on fsl.com has been removed (404); checked twice, 2026-12-08)."
+		},
+		{
+			"coingeckoId": "yusd-stablecoin",
+			"symbol": "YUSD",
+			"reason": "Not operating: issuer website is dead (yeti.finance is an empty page and CoinGecko's price stopped updating; checked twice, 2026-12-08)."
+		},
+		{
+			"coingeckoId": "rome-stablecoin",
+			"symbol": "ROME",
+			"reason": "Stale: CoinGecko's price had not updated for 334 days and nothing traded (checked 2026-12-08). Re-review if it trades again."
+		},
+		{
+			"coingeckoId": "vcred",
+			"symbol": "VCRED",
+			"reason": "Stale: CoinGecko's price had not updated for 92 days and nothing traded (checked 2026-12-08). Re-review if it trades again."
+		},
+		{
+			"coingeckoId": "nova-usd",
+			"symbol": "USDN",
+			"reason": "Stale: CoinGecko's price had not updated for 25 days and nothing traded (checked 2026-12-08). Re-review if it trades again."
+		},
+		{
+			"coingeckoId": "usd-2",
+			"symbol": "USD+",
+			"reason": "Stale: CoinGecko's price had not updated for 19 days and nothing traded (checked 2026-12-08). Re-review if it trades again."
+		},
+		{
+			"coingeckoId": "usx-2",
+			"symbol": "USX",
+			"reason": "Stale: CoinGecko's price had not updated for 18 days and nothing traded (checked 2026-12-08). Re-review if it trades again."
+		},
+		{
+			"coingeckoId": "strato-usdst",
+			"symbol": "USDST",
+			"reason": "Stale: CoinGecko's price had not updated for 14 days and nothing traded (checked 2026-12-08). Re-review if it trades again."
+		},
+		{
+			"coingeckoId": "hex-trust-usdx",
+			"symbol": "USDX",
+			"reason": "Off peg: trades about 4.6% under the dollar with almost no trading (Dec 2026)."
+		},
+		{
+			"coingeckoId": "bai-stablecoin",
+			"symbol": "BAI",
+			"reason": "Off peg: trades about 6% above the dollar with almost no trading (Dec 2026)."
+		},
+		{
+			"coingeckoId": "meta-usd",
+			"symbol": "MUSD",
+			"reason": "Off peg: trades about 4% above the dollar with almost no trading (Dec 2026)."
+		},
+		{
+			"coingeckoId": "magic-internet-money-avalanche",
+			"symbol": "MIM",
+			"reason": "Collapsed: this bridged MIM copy trades around $0.015."
+		},
+		{
+			"coingeckoId": "magic-internet-money-fantom",
+			"symbol": "MIM",
+			"reason": "Collapsed: this bridged MIM copy trades around $0.013."
+		},
+		{
+			"coingeckoId": "basis-cash",
+			"symbol": "BAC",
+			"reason": "Failed algorithmic coin: trades under $0.001."
+		},
+		{
+			"coingeckoId": "uxd-stablecoin",
+			"symbol": "UXD",
+			"reason": "Shutting down: UXD Protocol announced it would sunset the stablecoin in Aug 2024."
+		},
+		{
+			"coingeckoId": "forest-road-usdfr",
+			"symbol": "USDFR",
+			"reason": "Not a stablecoin: a token for tokenised credit facilities (Forest Road Vault)."
+		},
+		{
+			"coingeckoId": "nest-alpha-vault-lp",
+			"symbol": "INALPHA",
+			"reason": "Not a stablecoin: a vault LP share."
+		},
+		{
+			"coingeckoId": "cygnus-finance-global-usd",
+			"symbol": "CGUSD",
+			"reason": "Not a stablecoin: a rebasing, interest-bearing T-bill token; also off peg and untraded, and no longer featured on the issuer's site (Dec 2026)."
+		},
+		{
+			"coingeckoId": "usdtplus",
+			"symbol": "USDT+",
+			"reason": "Not a stablecoin: a yield-bearing rebasing wrapper of USDT."
+		},
+		{
+			"coingeckoId": "high-yield-usd-base",
+			"symbol": "HYUSD",
+			"reason": "Not a stablecoin: a yield-bearing 'savings flatcoin' priced well above $1."
+		},
+		{
+			"coingeckoId": "wrapped-emusd",
+			"symbol": "WEMUSD",
+			"reason": "Not a stablecoin: the wrapped, yield-bearing version of emUSD."
+		},
+		{
+			"coingeckoId": "brix-emusd",
+			"symbol": "EMUSD",
+			"reason": "Not operating: no trading, and Brix's site no longer features emUSD (it now offers iTRY) (Dec 2026)."
+		},
+		{
+			"coingeckoId": "bread-3",
+			"symbol": "BREAD",
+			"reason": "Inactive: tiny (about $0.35M) with almost no trading (Dec 2026)."
+		},
+		{
+			"coingeckoId": "autonomous-secure-dollar",
+			"symbol": "USSD",
+			"reason": "Inactive: tiny (about $0.07M) with almost no trading and no issuer information (Dec 2026)."
 		}
 	],
 	"coins": [
