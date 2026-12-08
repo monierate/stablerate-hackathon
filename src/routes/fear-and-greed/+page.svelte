@@ -206,11 +206,14 @@
 		</div>
 	</div>
 
-	<div class="flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-3 md:border-y md:border-line-mid md:py-3.5">
+	<!-- The range and market bar stays pinned under the site's top bar while the sections it
+	     changes are on screen; this wrapper ends after the last of them, the local premium table. -->
+	<div class="flex flex-col gap-4 md:gap-6">
+	<div class="fg-bar sticky z-20 -my-2.5 flex flex-wrap items-center justify-between gap-2 bg-bg py-2.5 md:my-0 md:gap-3 md:border-y md:border-line-mid md:py-3.5" style="top: var(--pin-h, 0px)">
 		<Chips options={data.ranges} value={range} label="Time range" href={(r) => q({ range: r })} onpick={pickRange} />
 		{#if fg?.markets.length}
 			<div class="flex items-center gap-2.5">
-				<span class="label text-[10px]! text-muted">Local market</span>
+				<span class="label hidden text-[10px]! text-muted md:inline">Local market</span>
 				<Dropdown variant="compact" align="right" label="Local market" value={market ?? ''} search={fg.markets.length > 8} searchPlaceholder="Search country or currency" groups={[{ items: fg.markets.map((m) => ({ value: m.local, label: `USDT/${m.local}`, sub: currencyMeta(m.local).country, icon: m.local })) }]} onpick={pickMarket} />
 			</div>
 		{/if}
@@ -340,6 +343,7 @@
 			</section>
 		{/if}
 	{/if}
+	</div>
 
 	<div class="grid grid-cols-[minmax(0,1fr)] items-start gap-4 md:gap-6 lg:grid-cols-2">
 		<section class="card p-4 md:p-6" aria-labelledby="hr-h">
@@ -375,3 +379,14 @@
 	<Faq items={FAQ} title="Questions" />
 	<p class="text-xs leading-relaxed text-muted">Fear &amp; Greed Index calculated by Stablerate once a day from CoinGecko market data and Monierate local rates. For information only, not financial advice.</p>
 </main>
+
+<style>
+	/* Phones: the range chips drop their edge-to-edge scroll bleed here, so they and the market
+	   picker share one row and the pinned bar stays short. */
+	@media (max-width: 47.999rem) {
+		.fg-bar :global(.noscroll) {
+			margin-inline: 0;
+			padding-inline: 0;
+		}
+	}
+</style>
