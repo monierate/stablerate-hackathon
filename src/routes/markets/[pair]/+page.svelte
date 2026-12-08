@@ -166,13 +166,18 @@
 		</div>
 	</div>
 
-	<div class="flex flex-wrap items-center justify-between gap-3 border-y border-line-mid py-3.5">
-		<div class="flex flex-wrap items-center gap-4">
+	<!-- The coin, range and market bar stays pinned under the site's top bar while the sections it
+	     changes are on screen; this wrapper ends after the last of them, the stablecoin comparison.
+	     On phones only its first row (coin and range) pins: the bar box steps aside (display:
+	     contents) so that row can stick by itself, and the market/Table/Export row scrolls away. -->
+	<div class="flex flex-col gap-6">
+	<div class="contents md:sticky md:z-20 md:flex md:flex-wrap md:items-center md:justify-between md:gap-3 md:border-y md:border-line-mid md:bg-bg md:py-3.5" style="top: var(--pin-h, 0px)">
+		<div class="sticky z-20 -mb-6 flex flex-wrap items-center gap-4 border-t border-line-mid bg-bg pt-3.5 pb-3 md:static md:mb-0 md:border-0 md:p-0" style="top: var(--pin-h, 0px)">
 			{#if coins.length > 1}<Chips options={coins} value={data.coin} label="Stablecoin" format={displayCoin} href={(c) => q({ coin: c })} onpick={(c) => pick(c, data.range)} />
 			<span class="hidden h-6 w-px bg-line-strong md:block" aria-hidden="true"></span>{/if}
 			<Chips options={data.ranges} value={data.range} label="Time range" href={(r) => q({ range: r })} onpick={(r) => pick(data.coin, r)} />
 		</div>
-		<div class="flex gap-1.5">
+		<div class="flex gap-1.5 border-b border-line-mid pb-3.5 md:border-0 md:pb-0">
 			<Dropdown variant="compact" align="right" label="Market" value={data.local} search={page.coverage.locals.length > 8} searchPlaceholder="Search country or currency" groups={[{ items: page.coverage.locals.map((l) => ({ value: l, label: l, sub: currencyMeta(l).country, icon: l })) }]} onpick={(l) => pick(data.coin, data.range, l)} />
 			<button type="button" class="btn btn-sm gap-1.5!" onclick={() => (tableView = !tableView)}><Icon name={tableView ? 'chart-line' : 'table'} size={14} />{tableView ? 'Chart' : 'Table'}</button>
 			<a href={PRO} target="_blank" rel="noopener" class="btn btn-sm gap-1.5!">Export CSV <span class="tag px-1! py-0! text-[8px]! border-accent! text-accent-fg!">Pro</span></a>
@@ -350,6 +355,7 @@
 		</section>
 	{/if}
 
+	</div>
 	</div>
 
 	<p class="text-xs leading-relaxed text-muted">Rates, history, spreads and volatility from Monierate; peg prices from CoinGecko. Daily candles cover completed days (UTC). For information only, not financial advice.</p>
