@@ -18,6 +18,8 @@ export interface ProviderRow {
 	name: string;
 	icon: string | null;
 	kind: string;
+	/** Quotes come from a P2P market: kind 'P2P', or an exchange marked p2pQuotes in exchanges.json (Gate). */
+	p2p: boolean;
 	buy: number | null;
 	sell: number | null;
 	mid: number | null;

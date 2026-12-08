@@ -1,5 +1,5 @@
 {
-	"$comment": "Maintained by the Stablerate team. Monierate's provider profile (name, bio, about, links, social handles) is used first; these fields add what Monierate doesn't provide. Keyed by Monierate provider code. kind is one of: Exchange, P2P, Fintech, Remittance, Bank, Official. Empty arrays are hidden on the page. faq: five informational questions (what it is, what it does, who runs it, what it supports, licensing), taken only from the platform's own website, never rates; with none, the page shows Monierate's description as \"What is X?\". Optional: platforms (e.g. \"Web, iOS, Android\") and kyc (\"Yes\"/\"No\") show in the profile facts when set.",
+	"$comment": "Maintained by the Stablerate team. Monierate's provider profile (name, bio, about, links, social handles) is used first; these fields add what Monierate doesn't provide. Keyed by Monierate provider code. kind is one of: Exchange, P2P, Fintech, Remittance, Bank, Official. Empty arrays are hidden on the page. faq: five informational questions (what it is, what it does, who runs it, what it supports, licensing), taken only from the platform's own website, never rates; with none, the page shows Monierate's description as \"What is X?\". Optional: p2pQuotes (true) marks an exchange whose local-currency quotes come from its own P2P market although Monierate lists it as one provider (Gate), so it counts as P2P in the homepage's Best P2P rate card while keeping its kind; platforms (e.g. \"Web, iOS, Android\") and kyc (\"Yes\"/\"No\") show in the profile facts when set.",
 	"exchanges": {
 		"accrue": {
 			"kind": "Remittance",
@@ -512,6 +512,7 @@
 		},
 		"gate": {
 			"kind": "Exchange",
+			"p2pQuotes": true,
 			"paymentMethods": [],
 			"faq": [
 				{
