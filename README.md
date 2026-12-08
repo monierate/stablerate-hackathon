@@ -55,6 +55,10 @@ A coin is taken off the site by adding its CoinGecko id, symbol and reason to `e
 
 Profiles get an attestation link to the issuer's own reserve or attestation page, opened and checked by hand.
 
+For a profiled coin CoinGecko doesn't list, the hourly cron reads its supply once a day from the contracts in `ids.contracts` (`src/lib/server/supply.ts`; chains it can read are listed there) and the site values it at the peg. `manualSupply` is the fallback until the first reading.
+
+Taken out and not to be re-added: **NGNm** (Mento Nigerian Naira, Celo `0xE2702Bd97ee33c88c8f6f92DA3B733608aa76F71`), discontinued by Mento (removed 2026-12-08), though DeFiLlama may still list it.
+
 Each profile also has an `ids` block: every name the coin goes by in Monierate and CoinGecko, its official website domains and its token contracts. Data from a source is joined only through these names, never by symbol. `npm run check` (and every build) fails if any name or contract belongs to two coins. A daily check confirms each name still leads to the right coin, and holds a coin's CoinGecko data if not. The report is at `/internal/identity`, and a new problem emails hello@stablerate.co. When adding a coin, fill in `ids` from the review sources and set `checked` to the date. The method is in [docs/asset-identity.md](docs/asset-identity.md).
 
 ## Fear & Greed Index

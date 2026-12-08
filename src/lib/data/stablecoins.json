@@ -1,5 +1,5 @@
 {
-	"$comment": "Maintained by the Stablerate team. Facts come from CoinGecko and are checked against each issuer's own website. Set verified to true once checked. issuerRegion drives the 'Issuer based in' filter: Africa, Europe, Asia, Middle East, Latin America, North America, No single HQ, or null if unknown. ids holds every name the coin goes by in each source (docs/asset-identity.md): Monierate codes, the CoinGecko id (never matched by symbol), other tickers, official website domains and token contracts. Data from a source is joined only through these ids; the daily identity check confirms them. 'excluded' lists CoinGecko ids that CoinGecko files under stablecoins but that are not stablecoins; they are removed everywhere on the site. How to review coins (sources and exclusion rules): README.md → Reviewing stablecoins.",
+	"$comment": "Maintained by the Stablerate team. Facts come from CoinGecko and are checked against each issuer's own website. Set verified to true once checked. For a coin CoinGecko doesn't list, the site reads its supply daily from the contracts in ids.contracts (src/lib/server/supply.ts) and shows market cap = supply × peg value. manualSupply (optional: amount, asOf, source) is the fallback until the first reading or if every reading fails. issuerRegion drives the 'Issuer based in' filter: Africa, Europe, Asia, Middle East, Latin America, North America, Oceania, No single HQ, or null if unknown. ids holds every name the coin goes by in each source (docs/asset-identity.md): Monierate codes, the CoinGecko id (never matched by symbol), other tickers, official website domains and token contracts. Data from a source is joined only through these ids; the daily identity check confirms them. 'excluded' lists CoinGecko ids that CoinGecko files under stablecoins but that are not stablecoins; they are removed everywhere on the site. How to review coins (sources and exclusion rules): README.md → Reviewing stablecoins.",
 	"excluded": [
 		{
 			"coingeckoId": "bfusd",
@@ -155,6 +155,51 @@
 			"coingeckoId": "chain-key-usdt",
 			"symbol": "CKUSDT",
 			"reason": "Wrapped copy of USDT on the Internet Computer."
+		},
+		{
+			"coingeckoId": "ageur",
+			"symbol": "EURA",
+			"reason": "Being wound down: Angle governance (AIP-112) voted an orderly shutdown; redemption to EURC ends March 2027 and the peg is expected to go."
+		},
+		{
+			"coingeckoId": "jpy-coin",
+			"symbol": "JPYC",
+			"reason": "Old JPYC Prepaid token: new issuance ended June 2025 and it can't be redeemed for cash. Replaced by JPYC (jpycoin)."
+		},
+		{
+			"coingeckoId": "jpyc",
+			"symbol": "JPYC",
+			"reason": "Old JPYC Prepaid token (v1): superseded, not redeemable for cash. Replaced by JPYC (jpycoin)."
+		},
+		{
+			"coingeckoId": "monerium-eur-money",
+			"symbol": "EURE",
+			"reason": "Monerium's old EURe contract, marked [OLD] by CoinGecko; replaced by monerium-eur-money-2."
+		},
+		{
+			"coingeckoId": "hedera-swiss-franc",
+			"symbol": "HCHF",
+			"reason": "Inactive: its website has been offline since July 2026 and it trades well off the franc."
+		},
+		{
+			"coingeckoId": "gyen",
+			"symbol": "GYEN",
+			"reason": "Discontinued: GMO-Z.com Trust stopped new issuance as part of a wind-down (redemption deadline 11 Nov 2026)."
+		},
+		{
+			"coingeckoId": "argon-2",
+			"symbol": "ARGN",
+			"reason": "Not holding a peg: trades around $0.40."
+		},
+		{
+			"coingeckoId": "etherfuse-gilts",
+			"symbol": "GILTS",
+			"reason": "Not a stablecoin: a tokenised UK government bond."
+		},
+		{
+			"coingeckoId": "par-stablecoin",
+			"symbol": "PAR",
+			"reason": "Off peg: Mimo's euro coin trades about 8% above the euro (Dec 2026)."
 		}
 	],
 	"coins": [
@@ -1076,6 +1121,242 @@
 			}
 		},
 		{
+			"symbol": "ZARU",
+			"name": "ZAR Universal",
+			"issuer": "BlockTower South Africa (Pty) Ltd",
+			"issuerHq": "South Africa",
+			"issuerRegion": "Africa",
+			"peg": "ZAR",
+			"type": "Fiat-backed",
+			"launched": 2026,
+			"reserves": "Rand and rand reserve securities (such as floating rate notes) in a ring-fenced custodial account at Standard Bank of South Africa; monthly Proof of Reserves reports by Moore Johannesburg",
+			"website": "https://zaru.network",
+			"transparency": "https://zaru.network",
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"ZARU"
+				],
+				"coingecko": "zar-universal",
+				"symbols": [
+					"ZARU"
+				],
+				"domains": [
+					"zaru.network",
+					"blocktower.tech"
+				],
+				"contracts": {
+					"solana": "2WvREMqcoxtGuKTyyuzVMH7xDkeH8mY6phduvUofPRXN",
+					"ethereum": "0xe205b4e7ac03e3f7b2060c3edf2171aa7126c0d5",
+					"base": "0xe205b4e7ac03e3f7b2060c3edf2171aa7126c0d5",
+					"arc": "0xe205b4e7ac03e3f7b2060c3edf2171aa7126c0d5"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "ZARSC",
+			"display": "ZARsc",
+			"name": "ZAR Supercoin",
+			"issuer": "Super Money SA (Pty) Ltd (Super Group)",
+			"issuerHq": "South Africa",
+			"issuerRegion": "Africa",
+			"peg": "ZAR",
+			"type": "Fiat-backed",
+			"launched": 2025,
+			"reserves": "Rand held 1:1 in segregated accounts at Absa Bank; monthly Proof of Reserves reports by Moore",
+			"website": "https://www.supercoin.co.za",
+			"transparency": "https://www.supercoin.co.za/proof-of-reserves-reports",
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"ZARSC"
+				],
+				"coingecko": "zar-supercoin",
+				"symbols": [
+					"ZARSC"
+				],
+				"domains": [
+					"supercoin.co.za"
+				],
+				"contracts": {
+					"solana": "5ekaHEqpRUXH4RoZVRMErdJE74bibWAzihMtPcjKyceQ"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "KESM",
+			"display": "KESm",
+			"name": "Mento Kenyan Shilling",
+			"issuer": "Mento Protocol Foundation (Mento Labs)",
+			"issuerHq": "Cayman Islands",
+			"issuerRegion": "Latin America",
+			"peg": "KES",
+			"type": "Crypto-backed",
+			"launched": 2024,
+			"reserves": "Backed by the Mento Reserve, a pool of onchain assets that Mento publishes live at reserve.mento.org (not a CDP coin; Mento's CDPs back only GBPm, JPYm and CHFm).",
+			"website": "https://mento.org",
+			"transparency": "https://reserve.mento.org",
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"KESM"
+				],
+				"coingecko": "celo-kenyan-shilling",
+				"symbols": [
+					"KESM",
+					"CKES"
+				],
+				"domains": [
+					"mento.org"
+				],
+				"contracts": {
+					"celo": "0x456a3d042c0dbd3db53d5489e98dfb038553b0d0"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "ZARM",
+			"display": "ZARm",
+			"name": "Mento South African Rand",
+			"issuer": "Mento Protocol Foundation (Mento Labs)",
+			"issuerHq": "Cayman Islands",
+			"issuerRegion": "Latin America",
+			"peg": "ZAR",
+			"type": "Crypto-backed",
+			"launched": 2025,
+			"reserves": "Backed by the Mento Reserve, a pool of onchain assets that Mento publishes live at reserve.mento.org (not a CDP coin; Mento's CDPs back only GBPm, JPYm and CHFm).",
+			"website": "https://mento.org",
+			"transparency": "https://reserve.mento.org",
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"ZARM"
+				],
+				"coingecko": "celo-south-african-rand",
+				"symbols": [
+					"ZARM",
+					"CZAR"
+				],
+				"domains": [
+					"mento.org"
+				],
+				"contracts": {
+					"celo": "0x4c35853a3b4e647fd266f4de678dcc8fec410bf6"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "GHSM",
+			"display": "GHSm",
+			"name": "Mento Ghanaian Cedi",
+			"issuer": "Mento Protocol Foundation (Mento Labs)",
+			"issuerHq": "Cayman Islands",
+			"issuerRegion": "Latin America",
+			"peg": "GHS",
+			"type": "Crypto-backed",
+			"launched": 2025,
+			"reserves": "Backed by the Mento Reserve, a pool of onchain assets that Mento publishes live at reserve.mento.org (not a CDP coin; Mento's CDPs back only GBPm, JPYm and CHFm).",
+			"website": "https://mento.org",
+			"transparency": "https://reserve.mento.org",
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"GHSM"
+				],
+				"coingecko": "cghs",
+				"symbols": [
+					"GHSM",
+					"CGHS"
+				],
+				"domains": [
+					"mento.org"
+				],
+				"contracts": {
+					"celo": "0xfaea5f3404bba20d3cc2f8c4b0a888f55a3c7313"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "XOFM",
+			"display": "XOFm",
+			"name": "Mento West African CFA franc",
+			"issuer": "Mento Protocol Foundation (Mento Labs)",
+			"issuerHq": "Cayman Islands",
+			"issuerRegion": "Latin America",
+			"peg": "XOF",
+			"type": "Crypto-backed",
+			"launched": 2023,
+			"reserves": "Backed by the Mento Reserve, a pool of onchain assets that Mento publishes live at reserve.mento.org (not a CDP coin; Mento's CDPs back only GBPm, JPYm and CHFm).",
+			"website": "https://mento.org",
+			"transparency": "https://reserve.mento.org",
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"XOFM"
+				],
+				"coingecko": null,
+				"coingeckoReason": "Not listed on CoinGecko (searched by name and ticker, and DeFiLlama's id for it returns 'coin not found'; checked 2026-12-08). Supply is read daily from its contract.",
+				"symbols": [
+					"XOFM",
+					"EXOF"
+				],
+				"domains": [
+					"mento.org"
+				],
+				"contracts": {
+					"celo": "0x73f93dcc49cb8a239e2032663e9475dd5ef29a08"
+				},
+				"checked": "2026-12-08"
+			},
+			"manualSupply": {
+				"amount": 5366598,
+				"asOf": "2026-12-08",
+				"source": "totalSupply() of the Celo token contract (celoscan.io/token/0x73f93dcc49cb8a239e2032663e9475dd5ef29a08)"
+			}
+		},
+		{
+			"symbol": "NTZS",
+			"display": "nTZS",
+			"name": "Digital Tanzanian Shilling",
+			"issuer": "NEDA Labs Limited",
+			"issuerHq": "Tanzania",
+			"issuerRegion": "Africa",
+			"peg": "TZS",
+			"type": "Fiat-backed",
+			"launched": 2026,
+			"reserves": "One Tanzanian shilling (or equivalent liquid asset) per token, held by NEDA Labs in a segregated reserve account; issued in the Bank of Tanzania sandbox; redeemable 1:1 via mobile money",
+			"website": "https://www.ntzs.co.tz",
+			"transparency": null,
+			"verified": true,
+			"manualSupply": {
+				"amount": 47062049,
+				"asOf": "2026-12-08",
+				"source": "totalSupply() of the Base token contract (basescan.org/token/0xf476ba983de2f1ad532380630e2cf1d1b8b10688)"
+			},
+			"ids": {
+				"monierate": [
+					"NTZS"
+				],
+				"coingecko": null,
+				"coingeckoReason": "Not listed on CoinGecko or DeFiLlama (searched by name and ticker; checked 2026-12-08). Supply is read daily from its contract.",
+				"symbols": [
+					"NTZS"
+				],
+				"domains": [
+					"ntzs.co.tz"
+				],
+				"contracts": {
+					"base": "0xf476ba983de2f1ad532380630e2cf1d1b8b10688"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
 			"symbol": "XSGD",
 			"name": "StraitsX SGD",
 			"issuer": "StraitsX",
@@ -1155,6 +1436,1900 @@
 					"optimistic-ethereum": "0xe9185ee218cae427af7b9764a011bb89fea761b4"
 				},
 				"checked": "2026-12-07"
+			}
+		},
+		{
+			"symbol": "EURCV",
+			"name": "EUR CoinVertible",
+			"issuer": "Societe Generale-Forge",
+			"issuerHq": "France",
+			"issuerRegion": "Europe",
+			"peg": "EUR",
+			"type": "Fiat-backed",
+			"launched": 2023,
+			"reserves": "Euro cash, 100% backed; reserves tracked daily on the Societe Generale-Forge website; ACPR-licensed",
+			"website": "https://www.sgforge.com/product/coinvertible/",
+			"transparency": "https://www.sgforge.com/product/coinvertible/",
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"EURCV"
+				],
+				"coingecko": "societe-generale-forge-eurcv",
+				"symbols": [
+					"EURCV"
+				],
+				"domains": [
+					"sgforge.com"
+				],
+				"contracts": {
+					"ethereum": "0x5f7827fdeb7c20b443265fc2f40845b715385ff2",
+					"canton-network": "EURCV",
+					"solana": "DghpMkatCiUsofbTmid3M3kAbDTPqDwKiYHnudXeGG52",
+					"stellar": "CANKBYNNAYKEZXLB655F2UPNTAZFK5HILZUXL7ZTFR3NF6LKDSVY7KFH",
+					"xrp": "4555524356000000000000000000000000000000.rUNaS5sqRuxZz6V7rBGhoSaZiVYA3ut4UL"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "EURE",
+			"display": "EURe",
+			"name": "Monerium EUR emoney",
+			"issuer": "Monerium EMI ehf.",
+			"issuerHq": "Iceland",
+			"issuerRegion": "Europe",
+			"peg": "EUR",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Euro e-money issued by Monerium, an authorised e-money institution in the EEA (per CoinGecko; Monerium's site could not be read)",
+			"website": "https://monerium.com/tokens/",
+			"transparency": null,
+			"verified": false,
+			"ids": {
+				"monierate": [
+					"EURE"
+				],
+				"coingecko": "monerium-eur-money-2",
+				"symbols": [
+					"EURE"
+				],
+				"domains": [
+					"monerium.com"
+				],
+				"contracts": {
+					"ethereum": "0x39b8b6385416f4ca36a20319f70d28621895279d",
+					"osmosis": "ibc/92AE2F53284505223A1BB80D132F859A00E190C6A738772F0B3EF65E20BA484F",
+					"terra-2": "ibc/8D52B251B447B7160421ACFBD50F6B0ABE5F98D2C404B03701130F12044439A1",
+					"arbitrum-one": "0x0c06ccf38114ddfc35e07427b9424adcca9f44f8",
+					"polygon-pos": "0xe0aea583266584dafbb3f9c3211d5588c73fea8d",
+					"scroll": "0xd7bb130a48595fcdf9480e36c1ae97ff2938ac21",
+					"xdai": "0x420ca0f9b9b604ce0fd9c18ef134c705e5fa3430",
+					"linea": "0x3ff47c5bf409c86533fe1f4907524d304062428d"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "EURI",
+			"name": "Eurite",
+			"issuer": "Banking Circle S.A.",
+			"issuerHq": "Luxembourg",
+			"issuerRegion": "Europe",
+			"peg": "EUR",
+			"type": "Fiat-backed",
+			"launched": 2024,
+			"reserves": "Euro held by Banking Circle, a bank issuing EURI under MiCA in the EEA",
+			"website": "https://www.eurite.com/",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"EURI"
+				],
+				"coingecko": "eurite",
+				"symbols": [
+					"EURI"
+				],
+				"domains": [
+					"eurite.com"
+				],
+				"contracts": {
+					"binance-smart-chain": "0x9d1a7a3191102e9f900faa10540837ba84dcbae7",
+					"ethereum": "0x9d1a7a3191102e9f900faa10540837ba84dcbae7"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "EUROP",
+			"display": "EURØP",
+			"name": "EURØP",
+			"issuer": "Schuman Financial (Salvus SAS)",
+			"issuerHq": "France",
+			"issuerRegion": "Europe",
+			"peg": "EUR",
+			"type": "Fiat-backed",
+			"launched": 2025,
+			"reserves": "Euro cash in government-supervised EU banks such as Société Générale; KPMG issues quarterly attestations; ACPR-regulated",
+			"website": "https://schuman.io/europ/",
+			"transparency": "https://schuman.io/europ/",
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"EUROP"
+				],
+				"coingecko": "schuman-europ",
+				"symbols": [
+					"EUROP"
+				],
+				"domains": [
+					"schuman.io"
+				],
+				"contracts": {
+					"ethereum": "0x888883b5f5d21fb10dfeb70e8f9722b9fb0e5e51",
+					"polygon-pos": "0x888883b5f5d21fb10dfeb70e8f9722b9fb0e5e51",
+					"solana": "euro5sNHrZC2wu2RoLvy6xxoVMc3Qnd1vjxoWf4MftA",
+					"plasma": "0x98658bd74ef231158cadc21d8aba733a4e947e6a",
+					"avalanche": "0x8835a2f66a7aaccb297cb985831a616b75e2e16c",
+					"xrp": "4555524F50000000000000000000000000000000.rMkEuRii9w9uBMQDnWV5AA43gvYZR9JxVK"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "EURS",
+			"name": "STASIS EURO",
+			"issuer": "STASIS",
+			"issuerHq": null,
+			"issuerRegion": null,
+			"peg": "EUR",
+			"type": "Fiat-backed",
+			"launched": 2018,
+			"reserves": "Euro collateral held by STASIS (per CoinGecko; STASIS's site does not state the issuing entity)",
+			"website": "https://stasis.net/",
+			"transparency": null,
+			"verified": false,
+			"ids": {
+				"monierate": [
+					"EURS"
+				],
+				"coingecko": "stasis-eurs",
+				"symbols": [
+					"EURS"
+				],
+				"domains": [
+					"stasis.net"
+				],
+				"contracts": {
+					"ethereum": "0xdb25f211ab05b1c97d595516f45794528a807ad8",
+					"polygon-pos": "0xe111178a87a3bff0c8d18decba5798827539ae99"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "EURQ",
+			"name": "Quantoz EURQ",
+			"issuer": "Quantoz Payments B.V.",
+			"issuerHq": "Netherlands",
+			"issuerRegion": "Europe",
+			"peg": "EUR",
+			"type": "Fiat-backed",
+			"launched": 2024,
+			"reserves": "Euro held by Quantoz Payments, an e-money institution supervised by the Dutch Central Bank (MiCA e-money token)",
+			"website": "https://quantozpay.com",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"EURQ"
+				],
+				"coingecko": "quantoz-eurq",
+				"symbols": [
+					"EURQ"
+				],
+				"domains": [
+					"quantozpay.com"
+				],
+				"contracts": {
+					"ethereum": "0x8df723295214ea6f21026eeeb4382d475f146f9f",
+					"polygon-pos": "0xd571edb2ef29df10fcd6200fd6d0ed2389983db3",
+					"xrp": "4555525100000000000000000000000000000000.rDk1xiArDMjDqnrR2yWypwQAKg4mKnQYvs",
+					"algorand": "2768422954"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "JEUR",
+			"display": "jEUR",
+			"name": "Jarvis Synthetic Euro",
+			"issuer": "Jarvis Network",
+			"issuerHq": "No single HQ",
+			"issuerRegion": "No single HQ",
+			"peg": "EUR",
+			"type": "Synthetic",
+			"launched": 2021,
+			"reserves": "Multi-collateral synthetic tracking the euro, built on UMA and Chainlink (some credit lines shut down by governance in 2024)",
+			"website": "https://jarvis.network/",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"JEUR"
+				],
+				"coingecko": "jarvis-synthetic-euro",
+				"symbols": [
+					"JEUR"
+				],
+				"domains": [
+					"jarvis.network"
+				],
+				"contracts": {
+					"ethereum": "0x0f17bc9a994b87b5225cfb6a2cd4d667adb4f20b",
+					"polygon-pos": "0x4e3decbb3645551b8a19f0ea1678079fcb33fb4c",
+					"binance-smart-chain": "0x23b8683ff98f9e4781552dfe6f12aa32814924e8",
+					"xdai": "0x9fb1d52596c44603198fb0aee434fac3a679f702",
+					"base": "0x4154550f4db74dc38d1fe98e1f3f28ed6dad627d"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "EURM",
+			"display": "EURm",
+			"name": "Mento Euro",
+			"issuer": "Mento Protocol Foundation (Mento Labs)",
+			"issuerHq": "Cayman Islands",
+			"issuerRegion": "Latin America",
+			"peg": "EUR",
+			"type": "Crypto-backed",
+			"launched": 2021,
+			"reserves": "Backed by the Mento Reserve, a pool of onchain assets that Mento publishes live at reserve.mento.org",
+			"website": "https://mento.org",
+			"transparency": "https://reserve.mento.org",
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"EURM"
+				],
+				"coingecko": "celo-euro",
+				"symbols": [
+					"EURM"
+				],
+				"domains": [
+					"mento.org"
+				],
+				"contracts": {
+					"celo": "0xd8763cba276a3738e6de85b4b3bf5fded6d6ca73"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "EURW",
+			"name": "Newrails Euro",
+			"issuer": "Newrails",
+			"issuerHq": "Lithuania",
+			"issuerRegion": "Europe",
+			"peg": "EUR",
+			"type": "Fiat-backed",
+			"launched": 2026,
+			"reserves": "Euro reserves 1:1, held in the European regulated financial system; issued by a Bank of Lithuania-licensed e-money institution under MiCA",
+			"website": "https://www.newrails.xyz/en/platform/eurw",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"EURW"
+				],
+				"coingecko": "newrails-euro",
+				"symbols": [
+					"EURW"
+				],
+				"domains": [
+					"newrails.xyz"
+				],
+				"contracts": {
+					"monad": "0x1111b3ded9f1fe1801ad4ebef8e2788183a24111"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "EURAU",
+			"name": "AllUnity EUR",
+			"issuer": "AllUnity GmbH",
+			"issuerHq": "Germany",
+			"issuerRegion": "Europe",
+			"peg": "EUR",
+			"type": "Fiat-backed",
+			"launched": 2025,
+			"reserves": "Euro in segregated reserves under a multi-bank model; BaFin-licensed e-money institution, MiCAR-compliant",
+			"website": "https://allunity.com/eurau/",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"EURAU"
+				],
+				"coingecko": "allunity-eur",
+				"symbols": [
+					"EURAU"
+				],
+				"domains": [
+					"allunity.com"
+				],
+				"contracts": {
+					"ethereum": "0x4933a85b5b5466fbaf179f72d3de273c287ec2c2",
+					"binance-smart-chain": "0x4933a85b5b5466fbaf179f72d3de273c287ec2c2",
+					"arbitrum-one": "0x4933a85b5b5466fbaf179f72d3de273c287ec2c2",
+					"base": "0x4933a85b5b5466fbaf179f72d3de273c287ec2c2",
+					"polygon-pos": "0x4933a85b5b5466fbaf179f72d3de273c287ec2c2",
+					"optimistic-ethereum": "0x4933a85b5b5466fbaf179f72d3de273c287ec2c2",
+					"solana": "9pCWprxbZMW2rYSMhPTeoyLMV2sN2WJqshdT7DQVt6hS",
+					"tempo": "0x20c0000000000000000000009a4a4b17e0dc6651",
+					"stellar": "CB44W727WSLHPXJ47A6DHF5D34RKWSOZAMEDXO3CF5TEEEQ2ZX4V3VRI",
+					"arc": "0x4933a85b5b5466fbaf179f72d3de273c287ec2c2"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "EUR0",
+			"name": "Usual EUR",
+			"issuer": "Usual",
+			"issuerHq": "No single HQ",
+			"issuerRegion": "No single HQ",
+			"peg": "EUR",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Backed by euTBL, Spiko's tokenised euro Treasury bills fund (per CoinGecko)",
+			"website": "https://usual.money/",
+			"transparency": null,
+			"verified": false,
+			"ids": {
+				"monierate": [
+					"EUR0"
+				],
+				"coingecko": "usual-eur",
+				"symbols": [
+					"EUR0"
+				],
+				"domains": [
+					"usual.money"
+				],
+				"contracts": {
+					"ethereum": "0x3c89cd1884e7bef73ca3ef08d2ef6ec338fd8e49"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "EUROT",
+			"name": "EURO Token",
+			"issuer": "Token Teknoloji A.Ş.",
+			"issuerHq": "Türkiye",
+			"issuerRegion": "Europe",
+			"peg": "EUR",
+			"type": "Fiat-backed",
+			"launched": 2023,
+			"reserves": "Euro held 1:1 in the issuer's reserves",
+			"website": "https://www.token.com.tr/en/reserve-tokens/euro-token-eurot/",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"EUROT"
+				],
+				"coingecko": "token-teknoloji-a-s-euro",
+				"symbols": [
+					"EUROT"
+				],
+				"domains": [
+					"token.com.tr"
+				],
+				"contracts": {
+					"avalanche": "0x14eb40fb7900185c01adc6a5b8ac506d8a600e3c",
+					"polygon-pos": "0x14eb40fb7900185c01adc6a5b8ac506d8a600e3c"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "CHFAU",
+			"name": "AllUnity CHF",
+			"issuer": "AllUnity GmbH",
+			"issuerHq": "Germany",
+			"issuerRegion": "Europe",
+			"peg": "CHF",
+			"type": "Fiat-backed",
+			"launched": 2026,
+			"reserves": "Swiss francs, fully reserved; BaFin-licensed e-money institution, MiCAR-compliant",
+			"website": "https://allunity.com/chfau/",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"CHFAU"
+				],
+				"coingecko": "allunity-chf",
+				"symbols": [
+					"CHFAU"
+				],
+				"domains": [
+					"allunity.com"
+				],
+				"contracts": {
+					"ethereum": "0xbd4dfc058eb95b8de5ceaf39966a1a70f5556f78",
+					"polygon-pos": "0xbd4dfc058eb95b8de5ceaf39966a1a70f5556f78",
+					"tempo": "0x20c00000000000000000000042109aef2f8b28e1",
+					"base": "0xbd4dfc058eb95b8de5ceaf39966a1a70f5556f78",
+					"solana": "3GJfXJvPcjuAu6VQZmcs9pAXQau8nz3z88CCpBztgQSv",
+					"arc": "0xc6df1b92a6ae61a27059c41e541a91ce8dcb1605"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "ZCHF",
+			"name": "Frankencoin",
+			"issuer": "Frankencoin",
+			"issuerHq": "No single HQ",
+			"issuerRegion": "No single HQ",
+			"peg": "CHF",
+			"type": "Crypto-backed",
+			"launched": 2023,
+			"reserves": "Over-collateralised positions, valued by auctions instead of an oracle",
+			"website": "https://www.frankencoin.com",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"ZCHF"
+				],
+				"coingecko": "frankencoin",
+				"symbols": [
+					"ZCHF"
+				],
+				"domains": [
+					"frankencoin.com"
+				],
+				"contracts": {
+					"ethereum": "0xb58e61c3098d85632df34eecfb899a1ed80921cb",
+					"base": "0xd4dd9e2f021bb459d5a5f6c24c12fe09c5d45553",
+					"sonic": "0xd4dd9e2f021bb459d5a5f6c24c12fe09c5d45553",
+					"polygon-pos": "0xd4dd9e2f021bb459d5a5f6c24c12fe09c5d45553",
+					"optimistic-ethereum": "0xd4dd9e2f021bb459d5a5f6c24c12fe09c5d45553",
+					"arbitrum-one": "0xd4dd9e2f021bb459d5a5f6c24c12fe09c5d45553",
+					"avalanche": "0xd4dd9e2f021bb459d5a5f6c24c12fe09c5d45553",
+					"xdai": "0xd4dd9e2f021bb459d5a5f6c24c12fe09c5d45553"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "VCHF",
+			"name": "VNX Swiss Franc",
+			"issuer": "VNX Global Ltd.",
+			"issuerHq": "Bermuda",
+			"issuerRegion": "North America",
+			"peg": "CHF",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Swiss francs 1:1; Class M digital asset business licence from the Bermuda Monetary Authority",
+			"website": "https://vnx.io/swiss-franc",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"VCHF"
+				],
+				"coingecko": "vnx-swiss-franc",
+				"symbols": [
+					"VCHF"
+				],
+				"domains": [
+					"vnx.io"
+				],
+				"contracts": {
+					"ethereum": "0x79d4f0232a66c4c91b89c76362016a1707cfbf4f",
+					"tezos": "KT1LssxZqfQtRFv1CRkzX9E9gzap9iFrtWmq",
+					"celo": "0xc5ebea9984c485ec5d58ca5a2d376620d93af871",
+					"base": "0x1fca74d9ef54a6ac80ffe7d3b14e76c4330fd5d8",
+					"internet-computer": "ly36x-wiaaa-aaaai-aqj7q-cai",
+					"solana": "AhhdRu5YZdjVkKR3wbnUDaymVQL2ucjMQ63sZ3LFHsch",
+					"stellar": "VCHF-GDXLSLCOPPHTWOQXLLKSVN4VN3G67WD2ENU7UMVAROEYVJLSPSEWXIZN"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "TGBP",
+			"display": "tGBP",
+			"name": "Tokenised GBP",
+			"issuer": "BCP Technologies Ltd.",
+			"issuerHq": "United Kingdom",
+			"issuerRegion": "Europe",
+			"peg": "GBP",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Pounds and short-term UK Treasury bills, reported monthly; FCA-registered firm",
+			"website": "https://www.tokenisedgbp.com",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"TGBP"
+				],
+				"coingecko": "tokenised-gbp",
+				"symbols": [
+					"TGBP"
+				],
+				"domains": [
+					"tokenisedgbp.com"
+				],
+				"contracts": {
+					"ethereum": "0x27f6c8289550fce67f6b50bed1f519966afe5287",
+					"solana": "2zMqyX4AYCk6mgy5UZ2S7zUaLxwERhK5WjqDzkPPbSpW",
+					"base": "0x27f6c8289550fce67f6b50bed1f519966afe5287",
+					"binance-smart-chain": "0x27f6c8289550fce67f6b50bed1f519966afe5287",
+					"polygon-pos": "0x27f6c8289550fce67f6b50bed1f519966afe5287",
+					"arbitrum-one": "0x27f6c8289550fce67f6b50bed1f519966afe5287",
+					"avalanche": "0x27f6c8289550fce67f6b50bed1f519966afe5287",
+					"xdai": "0x1f34490f8e8e776ffc547b39b864364035eaf44f"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "GBPA",
+			"name": "Agant GBP",
+			"issuer": "Agant Finance Limited",
+			"issuerHq": "United Kingdom",
+			"issuerRegion": "Europe",
+			"peg": "GBP",
+			"type": "Fiat-backed",
+			"launched": 2026,
+			"reserves": "Pound sterling, fully backed and attested, bankruptcy remote; FCA-registered cryptoasset firm",
+			"website": "https://www.agant.io/gbpa",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"GBPA"
+				],
+				"coingecko": "agant-gbp",
+				"symbols": [
+					"GBPA"
+				],
+				"domains": [
+					"agant.io"
+				],
+				"contracts": {
+					"ethereum": "0xbbe6aab0ed76e90aea0d1cd978ec231c8adcdf8b",
+					"arc": "0xbbe6aab0ed76e90aea0d1cd978ec231c8adcdf8b",
+					"base": "0xbbe6aab0ed76e90aea0d1cd978ec231c8adcdf8b",
+					"solana": "DYoCmA91VE8REbWNw3kM736PN7vv97qc2jr5wmUbuNtZ",
+					"tempo": "0x20c0000000000000000000000a6da882d075a4c3"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "GBPE",
+			"display": "GBPe",
+			"name": "Monerium GBP emoney",
+			"issuer": "Monerium EMI ehf.",
+			"issuerHq": "Iceland",
+			"issuerRegion": "Europe",
+			"peg": "GBP",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Pound e-money from Monerium, an EEA e-money institution; Monerium offers no GBP bank accounts, so it can't be minted by bank transfer (Monerium's site could not be read)",
+			"website": "https://monerium.com/tokens/",
+			"transparency": null,
+			"verified": false,
+			"ids": {
+				"monierate": [
+					"GBPE"
+				],
+				"coingecko": "monerium-gbp-emoney",
+				"symbols": [
+					"GBPE"
+				],
+				"domains": [
+					"monerium.com"
+				],
+				"contracts": {
+					"xdai": "0x8e34bfec4f6eb781f9743d9b4af99cd23f9b7053"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "VGBP",
+			"name": "VNX British Pound",
+			"issuer": "VNX Global Ltd.",
+			"issuerHq": "Bermuda",
+			"issuerRegion": "North America",
+			"peg": "GBP",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Pound sterling 1:1; Class M digital asset business licence from the Bermuda Monetary Authority",
+			"website": "https://vnx.io/british-pound",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"VGBP"
+				],
+				"coingecko": "vnx-british-pound",
+				"symbols": [
+					"VGBP"
+				],
+				"domains": [
+					"vnx.io"
+				],
+				"contracts": {
+					"solana": "5H4voZhzySsVvwVYDAKku8MZGuYBC7cXaBKDPW4YHWW1",
+					"base": "0xaeb4bb7debd1e5e82266f7c3b5cff56b3a7bf411",
+					"celo": "0x7ae4265ecfc1f31bc0e112dfcfe3d78e01f4bb7f"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "GBPM",
+			"display": "GBPm",
+			"name": "Mento British Pound",
+			"issuer": "Mento Protocol Foundation (Mento Labs)",
+			"issuerHq": "Cayman Islands",
+			"issuerRegion": "Latin America",
+			"peg": "GBP",
+			"type": "Crypto-backed",
+			"launched": 2025,
+			"reserves": "Minted against USDm collateral in over-collateralised positions (Mento CDP, Liquity v2 fork); positions listed at reserve.mento.org",
+			"website": "https://mento.org",
+			"transparency": "https://reserve.mento.org",
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"GBPM"
+				],
+				"coingecko": "celo-british-pound",
+				"symbols": [
+					"GBPM"
+				],
+				"domains": [
+					"mento.org"
+				],
+				"contracts": {
+					"celo": "0xccf663b1ff11028f0b19058d0f7b674004a40746"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "TRYB",
+			"name": "BiLira",
+			"issuer": "BiLira",
+			"issuerHq": "Türkiye",
+			"issuerRegion": "Europe",
+			"peg": "TRY",
+			"type": "Fiat-backed",
+			"launched": 2019,
+			"reserves": "Turkish lira, redeemable 1:1 (per CoinGecko; BiLira's site could not be read)",
+			"website": "https://app.bilira.co/",
+			"transparency": null,
+			"verified": false,
+			"ids": {
+				"monierate": [
+					"TRYB"
+				],
+				"coingecko": "bilira",
+				"symbols": [
+					"TRYB"
+				],
+				"domains": [
+					"app.bilira.co"
+				],
+				"contracts": {
+					"ethereum": "0x2c537e5624e4af88a7ae4060c022609376c8d0eb",
+					"base": "0xfb8718a69aed7726afb3f04d2bd4bfde1bdcb294",
+					"codex": "0x92932acf15928c2007912bb9f90094a5b6fe7160",
+					"plasma": "0x90729a45948c3078890bc80f2a4e7870a2ea4c5e",
+					"world-chain": "0x2c537e5624e4af88a7ae4060c022609376c8d0eb",
+					"polygon-pos": "0x4fb71290ac171e1d144f7221d882becac7196eb5",
+					"binance-smart-chain": "0xc1fdbed7dac39cae2ccc0748f7a80dc446f6a594",
+					"solana": "A94X2fRy3wydNShU4dRaDyap2UuoeWJGWyATtyp61WZf",
+					"avalanche": "0x564a341df6c126f90cf3ecb92120fd7190acb401",
+					"arc": "0xfb0705023603dc86325b83d9ff6b0da7921fec17"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "JPYSC",
+			"name": "JPYSC",
+			"issuer": "SBI Shinsei Trust & Banking",
+			"issuerHq": "Japan",
+			"issuerRegion": "Asia",
+			"peg": "JPY",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Yen held in trust by a trust bank, under Japan's Electronic Payment Instruments framework (per CoinGecko; the issuer's page refused automated reads)",
+			"website": "https://www.shinseitrust.com/stablecoin/jpysc.html",
+			"transparency": null,
+			"verified": false,
+			"ids": {
+				"monierate": [
+					"JPYSC"
+				],
+				"coingecko": "jpysc",
+				"symbols": [
+					"JPYSC"
+				],
+				"domains": [
+					"shinseitrust.com"
+				],
+				"contracts": {
+					"ethereum": "0x6781d5631bfe47432b089e64e3eab3b6edd26177"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "JPYC",
+			"name": "JPY Coin",
+			"issuer": "JPYC Inc.",
+			"issuerHq": "Japan",
+			"issuerRegion": "Asia",
+			"peg": "JPY",
+			"type": "Fiat-backed",
+			"launched": 2025,
+			"reserves": "Yen deposits and government bonds; electronic payment instrument redeemable 1:1 via JPYC EX (the older JPYC Prepaid tokens are excluded)",
+			"website": "https://jpyc.co.jp/",
+			"transparency": null,
+			"verified": false,
+			"ids": {
+				"monierate": [
+					"JPYC"
+				],
+				"coingecko": "jpycoin",
+				"symbols": [
+					"JPYC"
+				],
+				"domains": [
+					"jpyc.co.jp"
+				],
+				"contracts": {
+					"ethereum": "0xe7c3d8c9a439fede00d2600032d5db0be71c3c29",
+					"klay-token": "0xe7c3d8c9a439fede00d2600032d5db0be71c3c29",
+					"polygon-pos": "0xe7c3d8c9a439fede00d2600032d5db0be71c3c29",
+					"avalanche": "0xe7c3d8c9a439fede00d2600032d5db0be71c3c29"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "CJPY",
+			"display": "cJPY",
+			"name": "Convertible JPY Token",
+			"issuer": "Yamato Protocol (DeFiGeek Community Japan)",
+			"issuerHq": "No single HQ",
+			"issuerRegion": "No single HQ",
+			"peg": "JPY",
+			"type": "Crypto-backed",
+			"launched": null,
+			"reserves": "ETH over-collateralised debt positions on Yamato Protocol",
+			"website": "https://app.yamato.fi/",
+			"transparency": null,
+			"verified": false,
+			"ids": {
+				"monierate": [
+					"CJPY"
+				],
+				"coingecko": "convertible-jpy-token",
+				"symbols": [
+					"CJPY"
+				],
+				"domains": [
+					"app.yamato.fi"
+				],
+				"contracts": {
+					"ethereum": "0x1cfa5641c01406ab8ac350ded7d735ec41298372"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "JPYT",
+			"name": "Dephaser JPY",
+			"issuer": "DePhaser",
+			"issuerHq": null,
+			"issuerRegion": null,
+			"peg": "JPY",
+			"type": "Crypto-backed",
+			"launched": 2024,
+			"reserves": "Locked USDT held by DePhaser smart contracts",
+			"website": "https://dephaser.com/",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"JPYT"
+				],
+				"coingecko": "dephaser-jpy",
+				"symbols": [
+					"JPYT"
+				],
+				"domains": [
+					"dephaser.com"
+				],
+				"contracts": {
+					"optimistic-ethereum": "0xc47da4cb96ce65a96844a01bfae509f9d5454534",
+					"base": "0xc47da4cb96ce65a96844a01bfae509f9d5454534"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "KRWQ",
+			"name": "KRWQ",
+			"issuer": "IQ (with Frax)",
+			"issuerHq": null,
+			"issuerRegion": null,
+			"peg": "KRW",
+			"type": "Fiat-backed",
+			"launched": 2025,
+			"reserves": "Korean Treasury bonds and approved stablecoins (per its launch announcement); not offered to Korean residents",
+			"website": "https://www.krwq.cash/",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"KRWQ"
+				],
+				"coingecko": "krwt",
+				"symbols": [
+					"KRWQ"
+				],
+				"domains": [
+					"krwq.cash"
+				],
+				"contracts": {
+					"ethereum": "0xc00db6b41473d065027f5ed6fada20fde75f142e",
+					"base": "0x370923d39f139c64813f173a1bf0b4f9ba36a24f"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "IDRT",
+			"name": "Rupiah Token",
+			"issuer": "Rupiah Token",
+			"issuerHq": "Indonesia",
+			"issuerRegion": "Asia",
+			"peg": "IDR",
+			"type": "Fiat-backed",
+			"launched": 2019,
+			"reserves": "Rupiah held 1:1 in an Indonesian bank account",
+			"website": "https://rupiahtoken.com",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"IDRT"
+				],
+				"coingecko": "rupiah-token",
+				"symbols": [
+					"IDRT"
+				],
+				"domains": [
+					"rupiahtoken.com"
+				],
+				"contracts": {
+					"ethereum": "0x998ffe1e43facffb941dc337dd0468d52ba5b48a",
+					"harmony-shard-0": "0xcefbea899cfccdc653b171d063481b622086be3f",
+					"polygon-pos": "0x554cd6bdd03214b10aafa3e0d4d42de0c5d2937b",
+					"binance-smart-chain": "0x66207e39bb77e6b99aab56795c7c340c08520d83"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "IDRX",
+			"name": "IDRX",
+			"issuer": "PT IDRX Indo Inovasi",
+			"issuerHq": "Indonesia",
+			"issuerRegion": "Asia",
+			"peg": "IDR",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Rupiah reserves and government bonds",
+			"website": "https://idrx.co/",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"IDRX"
+				],
+				"coingecko": "idrx",
+				"symbols": [
+					"IDRX"
+				],
+				"domains": [
+					"idrx.co"
+				],
+				"contracts": {
+					"polygon-pos": "0x649a2da7b28e0d54c13d5eff95d3a660652742cc",
+					"base": "0x18bc5bcc660cf2b9ce3cd51a404afe1a0cbd3c22",
+					"binance-smart-chain": "0x649a2da7b28e0d54c13d5eff95d3a660652742cc",
+					"klay-token": "0x18bc5bcc660cf2b9ce3cd51a404afe1a0cbd3c22",
+					"world-chain": "0x18bc5bcc660cf2b9ce3cd51a404afe1a0cbd3c22",
+					"solana": "idrxZcP8xiKkYk6XGD4uz1dxEYCWSgKDHqgjsBbwDur",
+					"xdai": "0x18bc5bcc660cf2b9ce3cd51a404afe1a0cbd3c22",
+					"celo": "0x18bc5bcc660cf2b9ce3cd51a404afe1a0cbd3c22"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "MYRC",
+			"name": "Blox MYRC",
+			"issuer": "Blox",
+			"issuerHq": "Malaysia",
+			"issuerRegion": "Asia",
+			"peg": "MYR",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Malaysian ringgit 1:1 (per CoinGecko)",
+			"website": "https://www.blox.my",
+			"transparency": null,
+			"verified": false,
+			"ids": {
+				"monierate": [
+					"MYRC"
+				],
+				"coingecko": "blox-myrc",
+				"symbols": [
+					"MYRC"
+				],
+				"domains": [
+					"blox.my"
+				],
+				"contracts": {
+					"arbitrum-one": "0x3ed03e95dd894235090b3d4a49e0c3239edce59e",
+					"base": "0x3ed03e95dd894235090b3d4a49e0c3239edce59e",
+					"solana": "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "AXCNH",
+			"display": "AxCNH",
+			"name": "AxCNH",
+			"issuer": "AnchorX",
+			"issuerHq": "Kazakhstan",
+			"issuerRegion": "Asia",
+			"peg": "CNH",
+			"type": "Fiat-backed",
+			"launched": 2025,
+			"reserves": "Offshore yuan (CNH) in segregated custody accounts; licensed by the Astana Financial Services Authority (per CoinGecko; AnchorX's site could not be read)",
+			"website": "https://www.anchorx.org/",
+			"transparency": null,
+			"verified": false,
+			"ids": {
+				"monierate": [
+					"AXCNH"
+				],
+				"coingecko": "axcnh",
+				"symbols": [
+					"AXCNH"
+				],
+				"domains": [
+					"anchorx.org"
+				],
+				"contracts": {
+					"conflux": "0x70bfd7f7eadf9b9827541272589a6b2bb760ae2e",
+					"ethereum": "0x2925ac3be7d585874b88ea51ed50add376ad8239"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "KGST",
+			"name": "Kyrgyz Som Stablecoin",
+			"issuer": "KGSToken LLC",
+			"issuerHq": "Kyrgyzstan",
+			"issuerRegion": "Asia",
+			"peg": "KGS",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Kyrgyz som held in licensed Kyrgyz banks",
+			"website": "https://www.kgstoken.kg/",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"KGST"
+				],
+				"coingecko": "kyrgyz-som-stablecoin",
+				"symbols": [
+					"KGST"
+				],
+				"domains": [
+					"kgstoken.kg"
+				],
+				"contracts": {
+					"binance-smart-chain": "0x94be0bba8e1e303fe998c9360b57b826f1a4f828",
+					"tron": "TN3cfcFhLrdNZhMdHZVZ4z2XFWb7uB9CXg"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "THBT",
+			"name": "Thai Baht TrueMoney",
+			"issuer": "TrueMoney Co. Ltd.",
+			"issuerHq": "Thailand",
+			"issuerRegion": "Asia",
+			"peg": "THB",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Thai baht reserves; issued in the Bank of Thailand's Enhanced Regulatory Sandbox",
+			"website": "https://www.truemoney.com/thai-baht-truemoney",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"THBT"
+				],
+				"coingecko": "thai-baht-truemoney",
+				"symbols": [
+					"THBT"
+				],
+				"domains": [
+					"truemoney.com"
+				],
+				"contracts": {
+					"base": "0xdc200537d99d8b4f0c89d59a68e29b67057d2c5f"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "PHPM",
+			"display": "PHPm",
+			"name": "Mento Philippine Peso",
+			"issuer": "Mento Protocol Foundation (Mento Labs)",
+			"issuerHq": "Cayman Islands",
+			"issuerRegion": "Latin America",
+			"peg": "PHP",
+			"type": "Crypto-backed",
+			"launched": null,
+			"reserves": "Backed by the Mento Reserve, a pool of onchain assets that Mento publishes live at reserve.mento.org",
+			"website": "https://mento.org",
+			"transparency": "https://reserve.mento.org",
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"PHPM"
+				],
+				"coingecko": "puso",
+				"symbols": [
+					"PHPM"
+				],
+				"domains": [
+					"mento.org"
+				],
+				"contracts": {
+					"celo": "0x105d4a9306d2e55a71d2eb95b81553ae1dc20d7b"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "AUDD",
+			"name": "Australian Digital Dollar",
+			"issuer": "AUDC Pty Ltd",
+			"issuerHq": "Australia",
+			"issuerRegion": "Oceania",
+			"peg": "AUD",
+			"type": "Fiat-backed",
+			"launched": 2022,
+			"reserves": "Australian dollar cash and cash equivalents on bare trust for holders; AFSL 700123",
+			"website": "https://www.audd.digital/",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"AUDD"
+				],
+				"coingecko": "novatti-australian-digital-dollar",
+				"symbols": [
+					"AUDD"
+				],
+				"domains": [
+					"audd.digital"
+				],
+				"contracts": {
+					"ethereum": "0x4cce605ed955295432958d8951d0b176c10720d5",
+					"base": "0x449b3317a6d1efb1bc3ba0700c9eaa4ffff4ae65",
+					"hedera-hashgraph": "0x39ceba2b467fa987546000eb5d1373acf1f3a2e1",
+					"xdc-network": "0x9fe4e6321eeb7c4bc537570f015e4734b15002b8",
+					"solana": "AUDDttiEpCydTm7joUMbYddm72jAWXZnCpPZtDoxqBSw",
+					"redbelly-network": "0x54a210e824b0f89da988e4b5586440ab354f0e46",
+					"stellar": "AUDD-GDC7X2MXTYSAKUUGAIQ7J7RPEIM7GXSAIWFYWWH4GLNFECQVJJLB2EEU",
+					"xrp": "4155444400000000000000000000000000000000.rUN5Zxt3K1AnMRJgEWywDJT8QDMMeLH5ok"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "AUDF",
+			"name": "Forte AUD",
+			"issuer": "Forte Tech Solutions Pty Ltd",
+			"issuerHq": "Australia",
+			"issuerRegion": "Oceania",
+			"peg": "AUD",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Australian dollars 1:1",
+			"website": "https://www.forteaud.com/",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"AUDF"
+				],
+				"coingecko": "forte-aud",
+				"symbols": [
+					"AUDF"
+				],
+				"domains": [
+					"forteaud.com"
+				],
+				"contracts": {
+					"ethereum": "0xd2a530170d71a9cfe1651fb468e2b98f7ed7456b",
+					"base": "0xd2a530170d71a9cfe1651fb468e2b98f7ed7456b",
+					"polygon-pos": "0xd2a530170d71a9cfe1651fb468e2b98f7ed7456b",
+					"avalanche": "0xd2a530170d71a9cfe1651fb468e2b98f7ed7456b"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "AUDM",
+			"name": "Macropod AUD",
+			"issuer": "Macropod",
+			"issuerHq": "Australia",
+			"issuerRegion": "Oceania",
+			"peg": "AUD",
+			"type": "Fiat-backed",
+			"launched": 2025,
+			"reserves": "Australian dollars in segregated trust accounts at a major Australian bank; attested",
+			"website": "https://www.macropod.com/",
+			"transparency": "https://www.macropod.com/",
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"AUDM"
+				],
+				"coingecko": "macropod",
+				"symbols": [
+					"AUDM"
+				],
+				"domains": [
+					"macropod.com"
+				],
+				"contracts": {
+					"ethereum": "0x081599e4936d12c46bd48913b2329115cd26cbdd",
+					"solana": "CiYXBwHPrdNkMtxR8YEWKv78K6bQjFoEWhPQrZqEmubi",
+					"redbelly-network": "0x081599e4936d12c46bd48913b2329115cd26cbdd",
+					"base": "0xeded6ae915b129b67a4ad49901518f2736427063"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "AUDX",
+			"name": "Aussie Dollar Token",
+			"issuer": "Tau Pty Ltd (AUDX Token)",
+			"issuerHq": "Australia",
+			"issuerRegion": "Oceania",
+			"peg": "AUD",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Australian dollars 1:1 in regulated financial institutions (per CoinGecko; AUDX's site could not be read)",
+			"website": "https://www.audxtoken.com/",
+			"transparency": null,
+			"verified": false,
+			"ids": {
+				"monierate": [
+					"AUDX"
+				],
+				"coingecko": "aussie-dollar-token",
+				"symbols": [
+					"AUDX"
+				],
+				"domains": [
+					"audxtoken.com"
+				],
+				"contracts": {
+					"ethereum": "0xd687759f35bb747a29246a4b9495c8f52c49e00c",
+					"polygon-pos": "0xd687759f35bb747a29246a4b9495c8f52c49e00c",
+					"conflux": "0x47a365e29697c700c75d58936b3d93a8a20a43c9",
+					"solana": "AUDXrwm6dhhAw4aaXPemvS5ZJR7am2KUZ2axLL9TVff4",
+					"xdc-network": "0xd687759f35bb747a29246a4b9495c8f52c49e00c",
+					"arbitrum-one": "0xd687759f35bb747a29246a4b9495c8f52c49e00c",
+					"base": "0xd687759f35bb747a29246a4b9495c8f52c49e00c",
+					"binance-smart-chain": "0xd687759f35bb747a29246a4b9495c8f52c49e00c",
+					"hyperevm": "0xd687759f35bb747a29246a4b9495c8f52c49e00c",
+					"redbelly-network": "0xd687759f35bb747a29246a4b9495c8f52c49e00c",
+					"morph-l2": "0xd687759f35bb747a29246a4b9495c8f52c49e00c"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "CADD",
+			"name": "CAD Digital",
+			"issuer": "Tetra Trust Company",
+			"issuerHq": "Canada",
+			"issuerRegion": "North America",
+			"peg": "CAD",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Canadian-dollar reserve assets held in trust at Canadian Schedule 1 banks; attestations by Baker Tilly",
+			"website": "https://tetradg.com/cadd-stablecoin/",
+			"transparency": "https://tetradg.com/cadd-stablecoin/",
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"CADD"
+				],
+				"coingecko": "cad-digital",
+				"symbols": [
+					"CADD"
+				],
+				"domains": [
+					"tetradg.com"
+				],
+				"contracts": {
+					"ethereum": "0x16f93ebc5320c89efc8701577efe49d14a276a06",
+					"base": "0x16f93ebc5320c89efc8701577efe49d14a276a06",
+					"solana": "Az9eyxEaiZD9AX4j5nP19Cm79eyfNriTuddMSQmLNEBm",
+					"tempo": "0x20c000000000000000000000d65b4808c85dbb81"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "QCAD",
+			"name": "Stablecorp QCAD",
+			"issuer": "Stablecorp Digital Currencies Inc.",
+			"issuerHq": "Canada",
+			"issuerRegion": "North America",
+			"peg": "CAD",
+			"type": "Fiat-backed",
+			"launched": 2023,
+			"reserves": "Canadian dollars in a dedicated trust at regulated Canadian institutions (Odyssey Trust); monthly attestations, annual audit",
+			"website": "https://stablecorp.ca/",
+			"transparency": "https://stablecorp.ca/",
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"QCAD"
+				],
+				"coingecko": "stablecorp-qcad",
+				"symbols": [
+					"QCAD"
+				],
+				"domains": [
+					"stablecorp.ca"
+				],
+				"contracts": {
+					"ethereum": "0x3fa142dd3f384414e05e71ad0939274edc82ec0a",
+					"base": "0xa15705e6fc8b3e08e7253f3758de1a754baa0761",
+					"arc": "0xd70c2fa4232e054b373efaea98e4138511c2a309"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "CADC",
+			"name": "CAD Coin",
+			"issuer": "PAYTRIE AB Inc.",
+			"issuerHq": "Canada",
+			"issuerRegion": "North America",
+			"peg": "CAD",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Fully reserved, redeemable 1:1 for Canadian dollars; FINTRAC-registered MSB (per CoinGecko; Paytrie's site could not be read)",
+			"website": "https://paytrie.com/cadc",
+			"transparency": null,
+			"verified": false,
+			"ids": {
+				"monierate": [
+					"CADC"
+				],
+				"coingecko": "cad-coin",
+				"symbols": [
+					"CADC"
+				],
+				"domains": [
+					"paytrie.com"
+				],
+				"contracts": {
+					"ethereum": "0x49a6f6aeab68ea001beaa4815186eb22fbdccf2a",
+					"base": "0x5e63E9C06c3F2c779EF29a8071F94F5a724eB5e4",
+					"solana": "52spLAAFjKMwhNJ3TL2PUAUGYGgXsbvipP4whRtBp82S",
+					"polygon-pos": "0x74d9423a2886618522f7c992edf647ea707a38eb"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "CADM",
+			"display": "CADm",
+			"name": "Mento Canadian Dollar",
+			"issuer": "Mento Protocol Foundation (Mento Labs)",
+			"issuerHq": "Cayman Islands",
+			"issuerRegion": "Latin America",
+			"peg": "CAD",
+			"type": "Crypto-backed",
+			"launched": 2025,
+			"reserves": "Backed by the Mento Reserve, a pool of onchain assets that Mento publishes live at reserve.mento.org",
+			"website": "https://mento.org",
+			"transparency": "https://reserve.mento.org",
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"CADM"
+				],
+				"coingecko": "celo-canadian-dollar",
+				"symbols": [
+					"CADM"
+				],
+				"domains": [
+					"mento.org"
+				],
+				"contracts": {
+					"celo": "0xff4ab19391af240c311c54200a492233052b6325"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "BRLV",
+			"name": "Crown BRLV",
+			"issuer": "Crown",
+			"issuerHq": "Brazil",
+			"issuerRegion": "Latin America",
+			"peg": "BRL",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Brazilian government bonds 1:1; operating under a temporary authorisation from the Banco Central do Brasil",
+			"website": "https://crown-brlv.com",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"BRLV"
+				],
+				"coingecko": "crown-brlv",
+				"symbols": [
+					"BRLV"
+				],
+				"domains": [
+					"crown-brlv.com"
+				],
+				"contracts": {
+					"base": "0xd2047ebdb205ee6862b69ae9fb3501652cc97d36",
+					"ethereum": "0xd7ca0e2c36d647446b782d1b72308e598373e2f5"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "BRLA",
+			"name": "BRLA Digital BRLA",
+			"issuer": "BRLA Digital",
+			"issuerHq": "Brazil",
+			"issuerRegion": "Latin America",
+			"peg": "BRL",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Brazilian reais; audited (per CoinGecko; BRLA's site could not be read)",
+			"website": "https://brla.digital/",
+			"transparency": null,
+			"verified": false,
+			"ids": {
+				"monierate": [
+					"BRLA"
+				],
+				"coingecko": "brla-digital-brla",
+				"symbols": [
+					"BRLA"
+				],
+				"domains": [
+					"brla.digital"
+				],
+				"contracts": {
+					"polygon-pos": "0xe6a537a407488807f0bbeb0038b79004f19dddfb",
+					"celo": "0xfecb3f7c54e2caae9dc6ac9060a822d47e053760",
+					"moonbeam": "0xfeb25f3fddad13f82c4d6dbc1481516f62236429",
+					"xdai": "0xfecb3f7c54e2caae9dc6ac9060a822d47e053760"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "BRL1",
+			"name": "BRL1",
+			"issuer": "Juno (Bitso group)",
+			"issuerHq": null,
+			"issuerRegion": null,
+			"peg": "BRL",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Brazilian reais (issuer per Bitso's Juno documentation)",
+			"website": "https://brl1.io/en/",
+			"transparency": null,
+			"verified": false,
+			"ids": {
+				"monierate": [
+					"BRL1"
+				],
+				"coingecko": "brl1",
+				"symbols": [
+					"BRL1"
+				],
+				"domains": [
+					"brl1.io"
+				],
+				"contracts": {
+					"polygon-pos": "0x5c067c80c00ecd2345b05e83a3e758ef799c40b5"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "BRS",
+			"name": "Nora Brazilian Real Stablecoin",
+			"issuer": "Nora Finance, Inc.",
+			"issuerHq": null,
+			"issuerRegion": null,
+			"peg": "BRL",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Reais held by approved issuing partners; reserves attested in real time by Fact Finance",
+			"website": "https://nora.finance",
+			"transparency": "https://nora.finance",
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"BRS"
+				],
+				"coingecko": "nora-brazil-real",
+				"symbols": [
+					"BRS"
+				],
+				"domains": [
+					"nora.finance"
+				],
+				"contracts": {
+					"ethereum": "0x0000006238e3c7797ae71827da303560bae1b125",
+					"solana": "BRSxQRUaGswjLs7ewcH7uXj3r7SgmfKSSLLXyCKHZtUo",
+					"base": "0x0000006238e3c7797ae71827da303560bae1b125",
+					"polygon-pos": "0x0000006238e3c7797ae71827da303560bae1b125"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "BRLM",
+			"display": "BRLm",
+			"name": "Mento Brazilian Real",
+			"issuer": "Mento Protocol Foundation (Mento Labs)",
+			"issuerHq": "Cayman Islands",
+			"issuerRegion": "Latin America",
+			"peg": "BRL",
+			"type": "Crypto-backed",
+			"launched": 2021,
+			"reserves": "Backed by the Mento Reserve, a pool of onchain assets that Mento publishes live at reserve.mento.org",
+			"website": "https://mento.org",
+			"transparency": "https://reserve.mento.org",
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"BRLM"
+				],
+				"coingecko": "celo-real-creal",
+				"symbols": [
+					"BRLM"
+				],
+				"domains": [
+					"mento.org"
+				],
+				"contracts": {
+					"celo": "0xe8537a3d056da446677b9e9d6c5db704eaab4787"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "WARS",
+			"display": "wARS",
+			"name": "Ripio Argentine Peso",
+			"issuer": "Ripio (subsidiary)",
+			"issuerHq": "Argentina",
+			"issuerRegion": "Latin America",
+			"peg": "ARS",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Argentine pesos held 1:1 by a Ripio subsidiary (fully collateralised, per CoinGecko; Ripio's site could not be read)",
+			"website": "https://www.ripio.com/es/criptos/stablecoins-locales",
+			"transparency": null,
+			"verified": false,
+			"ids": {
+				"monierate": [
+					"WARS"
+				],
+				"coingecko": "argentine-peso",
+				"symbols": [
+					"WARS"
+				],
+				"domains": [
+					"ripio.com"
+				],
+				"contracts": {
+					"ethereum": "0x0dc4f92879b7670e5f4e4e6e3c801d229129d90d",
+					"celo": "0x0dc4f92879b7670e5f4e4e6e3c801d229129d90d",
+					"hyperevm": "0x0dc4f92879b7670e5f4e4e6e3c801d229129d90d",
+					"base": "0x0dc4f92879b7670e5f4e4e6e3c801d229129d90d",
+					"world-chain": "0x0dc4f92879b7670e5f4e4e6e3c801d229129d90d",
+					"binance-smart-chain": "0x0dc4f92879b7670e5f4e4e6e3c801d229129d90d",
+					"polygon-pos": "0x0dc4f92879b7670e5f4e4e6e3c801d229129d90d",
+					"xdai": "0x0dc4f92879b7670e5f4e4e6e3c801d229129d90d",
+					"arc": "0x0dc4f92879b7670e5f4e4e6e3c801d229129d90d",
+					"tempo": "0x20c0000000000000000000009ebea3d43a08bad1"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "WBRL",
+			"display": "wBRL",
+			"name": "Ripio Brazilian Real",
+			"issuer": "Ripio (subsidiary)",
+			"issuerHq": "Argentina",
+			"issuerRegion": "Latin America",
+			"peg": "BRL",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Brazilian reais held 1:1 by a Ripio subsidiary (fully collateralised, per CoinGecko; Ripio's site could not be read)",
+			"website": "https://www.ripio.com/es/criptos/stablecoins-locales",
+			"transparency": null,
+			"verified": false,
+			"ids": {
+				"monierate": [
+					"WBRL"
+				],
+				"coingecko": "brazilian-real",
+				"symbols": [
+					"WBRL"
+				],
+				"domains": [
+					"ripio.com"
+				],
+				"contracts": {
+					"world-chain": "0xd76f5faf6888e24d9f04bf92a0c8b921fe4390e0",
+					"ethereum": "0xd76f5faf6888e24d9f04bf92a0c8b921fe4390e0",
+					"binance-smart-chain": "0xd76f5faf6888e24d9f04bf92a0c8b921fe4390e0",
+					"polygon-pos": "0xd76f5faf6888e24d9f04bf92a0c8b921fe4390e0",
+					"base": "0xd76f5faf6888e24d9f04bf92a0c8b921fe4390e0",
+					"celo": "0xd76f5faf6888e24d9f04bf92a0c8b921fe4390e0",
+					"xdai": "0xd76f5faf6888e24d9f04bf92a0c8b921fe4390e0",
+					"hyperevm": "0xd76f5faf6888e24d9f04bf92a0c8b921fe4390e0",
+					"arc": "0xd76f5faf6888e24d9f04bf92a0c8b921fe4390e0",
+					"tempo": "0x20c000000000000000000000300f15a4e574af99"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "WMXN",
+			"display": "wMXN",
+			"name": "Ripio Mexican Peso",
+			"issuer": "Ripio (subsidiary)",
+			"issuerHq": "Argentina",
+			"issuerRegion": "Latin America",
+			"peg": "MXN",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Mexican pesos held 1:1 by a Ripio subsidiary (fully collateralised, per CoinGecko; Ripio's site could not be read)",
+			"website": "https://www.ripio.com/es/criptos/stablecoins-locales",
+			"transparency": null,
+			"verified": false,
+			"ids": {
+				"monierate": [
+					"WMXN"
+				],
+				"coingecko": "mexican-peso",
+				"symbols": [
+					"WMXN"
+				],
+				"domains": [
+					"ripio.com"
+				],
+				"contracts": {
+					"world-chain": "0x337e7456b420bd3481e7fa61fa9850343d610d34",
+					"polygon-pos": "0x337e7456b420bd3481e7fa61fa9850343d610d34",
+					"celo": "0x337e7456b420bd3481e7fa61fa9850343d610d34",
+					"ethereum": "0x337e7456b420bd3481e7fa61fa9850343d610d34",
+					"hyperevm": "0x337e7456b420bd3481e7fa61fa9850343d610d34",
+					"base": "0x337e7456b420bd3481e7fa61fa9850343d610d34",
+					"binance-smart-chain": "0x337e7456b420bd3481e7fa61fa9850343d610d34",
+					"xdai": "0x337e7456b420bd3481e7fa61fa9850343d610d34",
+					"arc": "0x337e7456b420bd3481e7fa61fa9850343d610d34",
+					"tempo": "0x20c00000000000000000000032449be232fd987e"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "WCOP",
+			"display": "wCOP",
+			"name": "Ripio Colombian Peso",
+			"issuer": "Ripio (subsidiary)",
+			"issuerHq": "Argentina",
+			"issuerRegion": "Latin America",
+			"peg": "COP",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Colombian pesos held 1:1 by a Ripio subsidiary (fully collateralised, per CoinGecko; Ripio's site could not be read)",
+			"website": "https://www.ripio.com/es/criptos/stablecoins-locales",
+			"transparency": null,
+			"verified": false,
+			"ids": {
+				"monierate": [
+					"WCOP"
+				],
+				"coingecko": "colombian-peso",
+				"symbols": [
+					"WCOP"
+				],
+				"domains": [
+					"ripio.com"
+				],
+				"contracts": {
+					"world-chain": "0x8a1d45e102e886510e891d2ec656a708991e2d76",
+					"tempo": "0x20c000000000000000000000e96cb1de9791e2e8",
+					"arc": "0x8a1d45e102e886510e891d2ec656a708991e2d76",
+					"celo": "0x8a1d45e102e886510e891d2ec656a708991e2d76",
+					"ethereum": "0x8a1d45e102e886510e891d2ec656a708991e2d76",
+					"hyperevm": "0x8a1d45e102e886510e891d2ec656a708991e2d76",
+					"base": "0x8a1d45e102e886510e891d2ec656a708991e2d76",
+					"polygon-pos": "0x8a1d45e102e886510e891d2ec656a708991e2d76",
+					"binance-smart-chain": "0x8a1d45e102e886510e891d2ec656a708991e2d76",
+					"xdai": "0x8a1d45e102e886510e891d2ec656a708991e2d76"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "WCLP",
+			"display": "wCLP",
+			"name": "Ripio Chilean Peso",
+			"issuer": "Ripio (subsidiary)",
+			"issuerHq": "Argentina",
+			"issuerRegion": "Latin America",
+			"peg": "CLP",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Chilean pesos held 1:1 by a Ripio subsidiary (fully collateralised, per CoinGecko; Ripio's site could not be read)",
+			"website": "https://www.ripio.com/es/criptos/stablecoins-locales",
+			"transparency": null,
+			"verified": false,
+			"ids": {
+				"monierate": [
+					"WCLP"
+				],
+				"coingecko": "chilean-peso",
+				"symbols": [
+					"WCLP"
+				],
+				"domains": [
+					"ripio.com"
+				],
+				"contracts": {
+					"world-chain": "0x61d450a098b6a7f69fc4b98ce68198fe59768651",
+					"hyperevm": "0x61d450a098b6a7f69fc4b98ce68198fe59768651",
+					"celo": "0x61d450a098b6a7f69fc4b98ce68198fe59768651",
+					"base": "0x61d450a098b6a7f69fc4b98ce68198fe59768651",
+					"ethereum": "0x61d450a098b6a7f69fc4b98ce68198fe59768651",
+					"polygon-pos": "0x61d450a098b6a7f69fc4b98ce68198fe59768651",
+					"binance-smart-chain": "0x61d450a098b6a7f69fc4b98ce68198fe59768651",
+					"xdai": "0x61d450a098b6a7f69fc4b98ce68198fe59768651",
+					"arc": "0x61d450a098b6a7f69fc4b98ce68198fe59768651",
+					"tempo": "0x20c000000000000000000000f6af9c68e4c4b6e5"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "WPEN",
+			"display": "wPEN",
+			"name": "Ripio Peruvian Sol",
+			"issuer": "Ripio (subsidiary)",
+			"issuerHq": "Argentina",
+			"issuerRegion": "Latin America",
+			"peg": "PEN",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Peruvian soles held 1:1 by a Ripio subsidiary (fully collateralised, per CoinGecko; Ripio's site could not be read)",
+			"website": "https://www.ripio.com/es/criptos/stablecoins-locales",
+			"transparency": null,
+			"verified": false,
+			"ids": {
+				"monierate": [
+					"WPEN"
+				],
+				"coingecko": "peruvian-sol",
+				"symbols": [
+					"WPEN"
+				],
+				"domains": [
+					"ripio.com"
+				],
+				"contracts": {
+					"world-chain": "0x4f34c8b3b5fb6d98da888f0fea543d4d9c9f2ebe",
+					"base": "0x4f34c8b3b5fb6d98da888f0fea543d4d9c9f2ebe",
+					"ethereum": "0x4f34c8b3b5fb6d98da888f0fea543d4d9c9f2ebe",
+					"xdai": "0x4f34c8b3b5fb6d98da888f0fea543d4d9c9f2ebe",
+					"celo": "0x4f34c8b3b5fb6d98da888f0fea543d4d9c9f2ebe",
+					"hyperevm": "0x4f34c8b3b5fb6d98da888f0fea543d4d9c9f2ebe",
+					"polygon-pos": "0x4f34c8b3b5fb6d98da888f0fea543d4d9c9f2ebe",
+					"binance-smart-chain": "0x4f34c8b3b5fb6d98da888f0fea543d4d9c9f2ebe",
+					"arc": "0x4f34c8b3b5fb6d98da888f0fea543d4d9c9f2ebe",
+					"tempo": "0x20c0000000000000000000003f814455136426e3"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "ARSE",
+			"display": "ARSe",
+			"name": "ARSe Digital",
+			"issuer": "Stable S.A. (Entropia)",
+			"issuerHq": "Argentina",
+			"issuerRegion": "Latin America",
+			"peg": "ARS",
+			"type": "Fiat-backed",
+			"launched": 2025,
+			"reserves": "Argentine pesos 1:1",
+			"website": "https://arse.digital/",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"ARSE"
+				],
+				"coingecko": "arse-digital",
+				"symbols": [
+					"ARSE"
+				],
+				"domains": [
+					"arse.digital"
+				],
+				"contracts": {
+					"polygon-pos": "0x2278485e81b735e0f79fdca936f901d0727e6603"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "MXNB",
+			"name": "MXNB",
+			"issuer": "Juno (Bitso group)",
+			"issuerHq": "Mexico",
+			"issuerRegion": "Latin America",
+			"peg": "MXN",
+			"type": "Fiat-backed",
+			"launched": 2025,
+			"reserves": "Mexican pesos 1:1; monthly attestations by a Big Four auditor (per Bitso)",
+			"website": "https://mxnb.mx/",
+			"transparency": null,
+			"verified": false,
+			"ids": {
+				"monierate": [
+					"MXNB"
+				],
+				"coingecko": "mxnb",
+				"symbols": [
+					"MXNB"
+				],
+				"domains": [
+					"mxnb.mx"
+				],
+				"contracts": {
+					"ethereum": "0xf197ffc28c23e0309b5559e7a166f2c6164c80aa",
+					"arbitrum-one": "0xf197ffc28c23e0309b5559e7a166f2c6164c80aa",
+					"avalanche": "0xf197ffc28c23e0309b5559e7a166f2c6164c80aa",
+					"base": "0xf197ffc28c23e0309b5559e7a166f2c6164c80aa",
+					"polygon-pos": "0xf197ffc28c23e0309b5559e7a166f2c6164c80aa",
+					"arc": "0xf197ffc28c23e0309b5559e7a166f2c6164c80aa"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "MXNE",
+			"display": "MXNe",
+			"name": "Real MXN",
+			"issuer": "Brale Inc. (with Etherfuse)",
+			"issuerHq": "United States",
+			"issuerRegion": "North America",
+			"peg": "MXN",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Mexican pesos",
+			"website": "https://brale.xyz/stablecoins/MXNe",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"MXNE"
+				],
+				"coingecko": "real-mxn",
+				"symbols": [
+					"MXNE"
+				],
+				"domains": [
+					"brale.xyz"
+				],
+				"contracts": {
+					"base": "0x269cae7dc59803e5c596c95756faeebb6030e0af",
+					"solana": "6zYgzrT7X2wi9a9NeMtUvUWLLmf2a8vBsbYkocYdB9wa",
+					"stellar": "MXNe-GCQCNWT22JDLENQAVIE6DRJGHWAQ6EX2H5ABGPV55EJUPPZM5UA7KHZR"
+				},
+				"checked": "2026-12-08"
+			}
+		},
+		{
+			"symbol": "EMXN",
+			"display": "eMXN",
+			"name": "Telcoin MXN",
+			"issuer": "Telcoin",
+			"issuerHq": "Singapore",
+			"issuerRegion": "Asia",
+			"peg": "MXN",
+			"type": "Fiat-backed",
+			"launched": null,
+			"reserves": "Mexican peso reserves; external attestations planned",
+			"website": "https://www.telco.in/en/digital-cash",
+			"transparency": null,
+			"verified": true,
+			"ids": {
+				"monierate": [
+					"EMXN"
+				],
+				"coingecko": "telcoin-mxn",
+				"symbols": [
+					"EMXN"
+				],
+				"domains": [
+					"telco.in"
+				],
+				"contracts": {
+					"polygon-pos": "0x68727e573d21a49c767c3c86a92d9f24bd933c99"
+				},
+				"checked": "2026-12-08"
 			}
 		}
 	]
