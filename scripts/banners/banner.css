@@ -1,0 +1,119 @@
+/* Stablerate banner system. Rules and reasons: docs/banner-guide.md.
+   One canvas, 1200 x 630. Everything that matters sits inside the safe zone (x 215–985). */
+@import url('https://fonts.googleapis.com/css2?family=Onest:wght@800&family=Inter:wght@500&family=JetBrains+Mono:wght@500&display=block');
+
+:root {
+	--ink: #0d0d0f;
+	--cobalt: #1f58f2;
+	--mark: #172bed;
+	--orange: #ff4105;
+	--red: #f23645; /* the site's candle-down colour */
+	--green: #089981; /* the site's candle-up colour */
+	--ice: #d8eaff;
+}
+
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1200px; height: 630px; overflow: hidden; }
+
+/* The "Ice morning" gradient: white light at the subject, ice-blue edges, a faint warm sunrise at the bottom right. */
+.b {
+	position: relative;
+	width: 1200px;
+	height: 630px;
+	overflow: hidden;
+	font-family: Onest, Inter, sans-serif;
+	background:
+		radial-gradient(46% 70% at var(--glow-x, 60%) 42%, #ffffff 0%, rgb(255 255 255 / 0.85) 30%, rgb(255 255 255 / 0) 72%),
+		radial-gradient(42% 58% at 100% 100%, rgb(255 214 196 / 0.55) 0%, rgb(255 214 196 / 0) 70%),
+		radial-gradient(38% 50% at 0% 0%, rgb(200 220 255 / 0.7) 0%, rgb(200 220 255 / 0) 70%),
+		linear-gradient(160deg, #f3f7ff 0%, #e5eeff 48%, #d3e3ff 100%);
+}
+
+/* Logo badge, top left. Always present, always this size. */
+.logo {
+	position: absolute;
+	left: 36px;
+	top: 32px;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	z-index: 20;
+	font: 500 25px/1 Inter, sans-serif;
+	letter-spacing: -0.03em;
+	color: var(--ink);
+}
+.logo svg { width: 25px; height: 34px; fill: var(--mark); }
+
+/* Subjects: photo cut-outs, anchored to the bottom edge. Size and x are set per banner. */
+.cut {
+	position: absolute;
+	bottom: 0;
+	z-index: 5;
+	filter: drop-shadow(0 24px 40px rgb(23 43 237 / 0.16)) drop-shadow(0 2px 6px rgb(13 13 15 / 0.14));
+}
+.cut.float { bottom: auto; }
+/* A cut-out whose photo was cropped at the side or bottom: fade that edge into the gradient instead of showing a hard line. */
+.fade-b { mask-image: linear-gradient(to top, transparent 0, #000 22%); }
+.fade-l { mask-image: linear-gradient(to right, transparent 0, #000 14%); }
+.fade-r { mask-image: linear-gradient(to left, transparent 0, #000 14%); }
+.fade-bl { mask-image: linear-gradient(to top, transparent 0, #000 22%), linear-gradient(to right, transparent 0, #000 14%); mask-composite: intersect; }
+/* Soft white halo behind a subject, so it lifts off the gradient. */
+.halo {
+	position: absolute;
+	z-index: 1;
+	border-radius: 50%;
+	background: radial-gradient(closest-side, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0));
+}
+
+/* Labels: the only words on a banner. Heavy, uppercase, in a solid block. */
+.tags { position: absolute; z-index: 10; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.tags.center { align-items: center; }
+.tags.end { align-items: flex-end; }
+.tag {
+	display: inline-block;
+	padding: 0.1em 0.2em 0.04em;
+	font: 800 var(--size, 76px) / 0.98 Onest, sans-serif;
+	letter-spacing: -0.025em;
+	text-transform: uppercase;
+	white-space: nowrap;
+	color: #fff;
+	background: var(--cobalt);
+	box-shadow: 0 10px 24px rgb(23 43 237 / 0.22);
+}
+.tag.red { background: var(--red); box-shadow: 0 10px 24px rgb(242 54 69 / 0.24); }
+.tag.green { background: var(--green); box-shadow: 0 10px 24px rgb(8 153 129 / 0.24); }
+.tag.ink { background: var(--ink); box-shadow: 0 10px 24px rgb(13 13 15 / 0.22); }
+.tag.white { background: #fff; color: var(--ink); box-shadow: 0 10px 24px rgb(13 13 15 / 0.12); }
+.tag.sm { --size: 44px; }
+.tag.md { --size: 60px; }
+.tag.lg { --size: 88px; }
+
+/* Props: coin icons, flags, small cards. */
+.prop { position: absolute; z-index: 6; filter: drop-shadow(0 14px 22px rgb(13 13 15 / 0.2)); }
+.coin { border-radius: 50%; }
+.flag { border-radius: 50%; border: 5px solid #fff; object-fit: cover; }
+
+/* A small white card for one line of code or a UI fragment (never a live figure). */
+.card {
+	position: absolute;
+	z-index: 8;
+	padding: 14px 18px;
+	border-radius: 14px;
+	background: #fff;
+	box-shadow: 0 18px 40px rgb(23 43 237 / 0.16);
+	font: 500 26px/1.45 'JetBrains Mono', monospace;
+	color: var(--ink);
+	white-space: nowrap;
+}
+.card b { font-weight: 500; color: var(--cobalt); }
+.card i { font-style: normal; color: var(--orange); }
+
+/* Safe-zone overlay for checking a layout: add class "guides" to .b */
+.guides::after {
+	content: '';
+	position: absolute;
+	inset: 0 215px;
+	z-index: 99;
+	border-left: 2px dashed rgb(255 0 0 / 0.6);
+	border-right: 2px dashed rgb(255 0 0 / 0.6);
+}
