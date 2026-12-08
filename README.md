@@ -46,6 +46,16 @@ The directory lists our profiles in `src/lib/data/stablecoins.json` plus everyth
 | [CoinMarketCap](https://coinmarketcap.com/view/stablecoin/) | Market capitalization and exchange listings |
 | [Sharpe Terminal](https://www.sharpe.ai/stablecoins) | Peg deviation |
 
+Only reviewed coins appear on the site: those with a full profile in `coins`, and those in `listed` (CoinGecko id, symbol, name, peg and review date, for coins without a full profile). A coin CoinGecko adds to its category stays off the site until someone reviews it and adds it to one of the two.
+
+A coin is listed only if it is operating. It must:
+
+- hold its peg within 2% (Mezo USD and Alchemix alUSD were kept at 2.6 to 2.8% under by decision, 2026-12-08);
+- have a live price: CoinGecko updating it within the last 7 days;
+- have a working issuer website with no shutdown, sunset, wind-down or withdrawal-only notice;
+- be a stablecoin itself, not a yield-bearing, rebasing, wrapped, bridged, bond, vault or investment token, nor a legacy duplicate of a listed coin;
+- not be tiny and untraded (well under $1M with almost no trading).
+
 A coin is taken off the site by adding its CoinGecko id, symbol and reason to `excluded` in `stablecoins.json` (it then disappears from the directory, comparisons and its own page). Exclude coins that:
 
 - aren't stablecoins (exchange-only balances, yield-bearing or savings tokens, liquidity-pool shares, floating "stable assets");

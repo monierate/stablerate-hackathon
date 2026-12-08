@@ -1,5 +1,5 @@
 {
-	"$comment": "Maintained by the Stablerate team. Facts come from CoinGecko and are checked against each issuer's own website. Set verified to true once checked. For a coin CoinGecko doesn't list, the site reads its supply daily from the contracts in ids.contracts (src/lib/server/supply.ts) and shows market cap = supply × peg value. manualSupply (optional: amount, asOf, source) is the fallback until the first reading or if every reading fails. issuerRegion drives the 'Issuer based in' filter: Africa, Europe, Asia, Middle East, Latin America, North America, Oceania, No single HQ, or null if unknown. ids holds every name the coin goes by in each source (docs/asset-identity.md): Monierate codes, the CoinGecko id (never matched by symbol), other tickers, official website domains and token contracts. Data from a source is joined only through these ids; the daily identity check confirms them. 'excluded' lists CoinGecko ids that CoinGecko files under stablecoins but that are not stablecoins; they are removed everywhere on the site. How to review coins (sources and exclusion rules): README.md → Reviewing stablecoins.",
+	"$comment": "Maintained by the Stablerate team. Facts come from CoinGecko and are checked against each issuer's own website. Set verified to true once checked. For a coin CoinGecko doesn't list, the site reads its supply daily from the contracts in ids.contracts (src/lib/server/supply.ts) and shows market cap = supply × peg value. manualSupply (optional: amount, asOf, source) is the fallback until the first reading or if every reading fails. issuerRegion drives the 'Issuer based in' filter: Africa, Europe, Asia, Middle East, Latin America, North America, Oceania, No single HQ, or null if unknown. ids holds every name the coin goes by in each source (docs/asset-identity.md): Monierate codes, the CoinGecko id (never matched by symbol), other tickers, official website domains and token contracts. Data from a source is joined only through these ids; the daily identity check confirms them. 'excluded' lists CoinGecko ids that CoinGecko files under stablecoins but that are not stablecoins; they are removed everywhere on the site. How to review coins (sources and exclusion rules): README.md → Reviewing stablecoins. 'listed' is the reviewed list of CoinGecko stablecoins without a full profile (coingeckoId, symbol, name, peg, checked): only coins in 'coins' or 'listed' appear on the site, so a coin CoinGecko adds stays off until someone reviews it.",
 	"excluded": [
 		{
 			"coingeckoId": "bfusd",
@@ -375,6 +375,151 @@
 			"coingeckoId": "autonomous-secure-dollar",
 			"symbol": "USSD",
 			"reason": "Inactive: tiny (about $0.07M) with almost no trading and no issuer information (Dec 2026)."
+		},
+		{
+			"coingeckoId": "nxusd",
+			"symbol": "NXUSD",
+			"reason": "Off peg and stale: about 2% above $1 with no trading; Nereus, its protocol, was exploited in 2022."
+		},
+		{
+			"coingeckoId": "fusd-by-the-fedz",
+			"symbol": "FUSD",
+			"reason": "Off peg: trades about 6% under $1 (Dec 2026)."
+		},
+		{
+			"coingeckoId": "metal-dollar",
+			"symbol": "XMD",
+			"reason": "Off peg: trades about 4% under $1, and its site's page is gone (Dec 2026)."
+		},
+		{
+			"coingeckoId": "liquid-loans-usdl",
+			"symbol": "USDL",
+			"reason": "Off peg: trades about 5% above $1 (Dec 2026)."
+		},
+		{
+			"coingeckoId": "web-3-dollar",
+			"symbol": "USD3",
+			"reason": "Off peg: trades about 14% above $1 (Dec 2026)."
+		},
+		{
+			"coingeckoId": "zephyr-protocol-stable-dollar",
+			"symbol": "ZSD",
+			"reason": "Off peg: trades about 10% under $1 (Dec 2026)."
+		},
+		{
+			"coingeckoId": "superreturn-ssuperusd",
+			"symbol": "SSUPERUSD",
+			"reason": "Not a stablecoin: a staked yield token priced about 10% above $1."
+		},
+		{
+			"coingeckoId": "aexys-dollar",
+			"symbol": "AXD",
+			"reason": "Off peg (about 2% above $1) and its website returns an error (Dec 2026)."
+		},
+		{
+			"coingeckoId": "hyperstable",
+			"symbol": "USH",
+			"reason": "Off peg: trades about 3% above $1 (Dec 2026)."
+		},
+		{
+			"coingeckoId": "classic-usd",
+			"symbol": "USC",
+			"reason": "Off peg: trades about 33% under $1."
+		},
+		{
+			"coingeckoId": "bookusd",
+			"symbol": "BUD",
+			"reason": "Off peg: trades about 5% above $1 with no trading (Dec 2026)."
+		},
+		{
+			"coingeckoId": "usad",
+			"symbol": "USAD",
+			"reason": "Off peg: trades about 3% under $1 (Dec 2026)."
+		},
+		{
+			"coingeckoId": "tangent-usg",
+			"symbol": "USG",
+			"reason": "Deprecated: Tangent's app marks its markets deprecated, with $0 TVL (Dec 2026)."
+		},
+		{
+			"coingeckoId": "musd",
+			"symbol": "MUSD",
+			"reason": "Discontinued: mStable's site only offers a legacy withdrawal for mUSD (Dec 2026)."
+		},
+		{
+			"coingeckoId": "ylds",
+			"symbol": "YLDS",
+			"reason": "Not a stablecoin: an interest-accruing registered security (Figure Certificate Corp)."
+		},
+		{
+			"coingeckoId": "openeden-open-dollar",
+			"symbol": "USDO",
+			"reason": "Not a stablecoin: a rebasing, yield-bearing T-bill token."
+		},
+		{
+			"coingeckoId": "usdm1",
+			"symbol": "USDM1",
+			"reason": "Not a stablecoin: an onchain sovereign bond (Republic of the Marshall Islands)."
+		},
+		{
+			"coingeckoId": "gusd",
+			"symbol": "GUSD",
+			"reason": "Not a stablecoin: Gate's GUSD is a principal-protected investment product."
+		},
+		{
+			"coingeckoId": "unity-2",
+			"symbol": "UTY",
+			"reason": "Not a stablecoin: a yield product (YieldPoint), with stale pricing."
+		},
+		{
+			"coingeckoId": "soulpeg-usd",
+			"symbol": "SPUSD",
+			"reason": "Not a stablecoin: a wrapper for a non-transferable sUSDC deposit token."
+		},
+		{
+			"coingeckoId": "aiusd",
+			"symbol": "AIUSD",
+			"reason": "Not a stablecoin: a platform fee and accounting token (BridgeAxis)."
+		},
+		{
+			"coingeckoId": "origin-dollar",
+			"symbol": "OUSD",
+			"reason": "Not a stablecoin: Origin Dollar is a yield-bearing token."
+		},
+		{
+			"coingeckoId": "overnight-fi-usd-base",
+			"symbol": "USD+",
+			"reason": "Not a stablecoin: a yield-bearing rebasing token (Overnight USD+)."
+		},
+		{
+			"coingeckoId": "overnight-fi-usd-arbitrum-one",
+			"symbol": "XUSD",
+			"reason": "Not a stablecoin: a yield-bearing rebasing token (Overnight xUSD)."
+		},
+		{
+			"coingeckoId": "xdai",
+			"symbol": "XDAI",
+			"reason": "Not a separate stablecoin: Gnosis Chain's gas token, backed by bridged DAI."
+		},
+		{
+			"coingeckoId": "frax",
+			"symbol": "FRAX",
+			"reason": "Legacy: the old FRAX, replaced by frxUSD (already listed as FRXUSD)."
+		},
+		{
+			"coingeckoId": "byusd",
+			"symbol": "BYUSD",
+			"reason": "Inactive: tiny, no website listed, almost no trading (Dec 2026)."
+		},
+		{
+			"coingeckoId": "solid-2",
+			"symbol": "SOLID",
+			"reason": "Inactive: tiny, with almost no trading (Dec 2026)."
+		},
+		{
+			"coingeckoId": "silvertimes-token",
+			"symbol": "STT",
+			"reason": "Not listed: small, new silver-backed token with no independent reserve reports found (Dec 2026)."
 		}
 	],
 	"coins": [
@@ -3506,6 +3651,701 @@
 				},
 				"checked": "2026-12-08"
 			}
+		}
+	],
+	"listed": [
+		{
+			"coingeckoId": "aegis-yusd",
+			"symbol": "YUSD",
+			"name": "Aegis YUSD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "agora-dollar",
+			"symbol": "AUSD",
+			"name": "AUSD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "alchemix-alusdb",
+			"symbol": "ALUSDB",
+			"name": "Alchemix alUSDb",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "alchemix-usd",
+			"symbol": "ALUSD",
+			"name": "Alchemix USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "alto-dusd",
+			"symbol": "DUSD",
+			"name": "Alto DUSD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "anzens-usda",
+			"symbol": "USDA",
+			"name": "Anzens USDA",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "astherus-usdf",
+			"symbol": "USDF",
+			"name": "Aster USDF",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "avant-usd",
+			"symbol": "AVUSD",
+			"name": "Avant USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "axis-usd",
+			"symbol": "USDX",
+			"name": "Axis USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "bitcoin-usd-btcfi",
+			"symbol": "BTCUSD",
+			"name": "Bitcoin USD (BTCFi)",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "bob",
+			"symbol": "BOB",
+			"name": "BOB",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "bucket-protocol-buck-stablecoin",
+			"symbol": "BUCK",
+			"name": "Bucket Protocol BUCK Stablecoin",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "cap-usd",
+			"symbol": "CUSD",
+			"name": "Cap USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "cash-4",
+			"symbol": "CASH",
+			"name": "CASH",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "celo-dollar",
+			"symbol": "USDM",
+			"name": "Mento Dollar",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "citrea-usd",
+			"symbol": "CTUSD",
+			"name": "Citrea USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "crvusd",
+			"symbol": "CRVUSD",
+			"name": "crvUSD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "diversified-usd",
+			"symbol": "DFIUSD",
+			"name": "Diversified USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "djed",
+			"symbol": "DJED",
+			"name": "Djed",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "dola-usd",
+			"symbol": "DOLA",
+			"name": "DOLA",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "dollar-on-chain",
+			"symbol": "DOC",
+			"name": "Dollar On Chain",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "electronic-usd",
+			"symbol": "EUSD",
+			"name": "Electronic USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "enosys-loans-cdp",
+			"symbol": "CDP",
+			"name": "Enosys Loans CDP",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "esui-dollar",
+			"symbol": "SUIUSDE",
+			"name": "eSui Dollar",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "eusd-2",
+			"symbol": "EUSD",
+			"name": "eUSD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "f-x-protocol-fxusd",
+			"symbol": "FXUSD",
+			"name": "f(x) Protocol fxUSD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "felix-feusd",
+			"symbol": "FEUSD",
+			"name": "Felix feUSD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "fidelity-digital-dollar",
+			"symbol": "FIDD",
+			"name": "Fidelity Digital Dollar",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "flying-tulip-usd",
+			"symbol": "FTUSD",
+			"name": "Flying Tulip USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "freedom-dollar",
+			"symbol": "FUSD",
+			"name": "Freedom Dollar",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "gemini-dollar",
+			"symbol": "GUSD",
+			"name": "Gemini Dollar",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "glo-dollar",
+			"symbol": "USDGLO",
+			"name": "Glo Dollar",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "helio-protocol-hay",
+			"symbol": "LISUSD",
+			"name": "Lista USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "hermetica-usdh",
+			"symbol": "USDH",
+			"name": "Hermetica USDh",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "honey-3",
+			"symbol": "BUSD",
+			"name": "Bera USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "hydrated-dollar",
+			"symbol": "HOLLAR",
+			"name": "Hydrated Dollar",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "hylo-usd",
+			"symbol": "HYUSD",
+			"name": "Hylo USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "inverse-usd",
+			"symbol": "INVUSD",
+			"name": "Inverse USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "iusd",
+			"symbol": "IUSD",
+			"name": "Indigo Protocol iUSD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "jupusd",
+			"symbol": "JUPUSD",
+			"name": "JupUSD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "last-usd",
+			"symbol": "USDXL",
+			"name": "Last USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "leverup-usd",
+			"symbol": "LVUSD",
+			"name": "LeverUp USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "liquity-bold-2",
+			"symbol": "BOLD",
+			"name": "BOLD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "liquity-usd",
+			"symbol": "LUSD",
+			"name": "Liquity USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "mantra-usd",
+			"symbol": "MANTRAUSD",
+			"name": "MANTRA USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "megausd",
+			"symbol": "USDM",
+			"name": "MegaUSD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "metamask-usd",
+			"symbol": "MUSD",
+			"name": "MetaMask USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "mezo-usd",
+			"symbol": "MUSD",
+			"name": "Mezo USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "mimatic",
+			"symbol": "MIMATIC",
+			"name": "MAI",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "monetrix-usd",
+			"symbol": "USDM",
+			"name": "Monetrix USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "move-dollar",
+			"symbol": "MOD",
+			"name": "Move Dollar",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "nectar",
+			"symbol": "NECT",
+			"name": "Nectar",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "noon-usn",
+			"symbol": "USN",
+			"name": "Noon USN",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "ondo-u-s-dollar-token",
+			"symbol": "USDON",
+			"name": "Ondo U.S. Dollar Token",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "opus-cash",
+			"symbol": "CASH",
+			"name": "Opus CASH",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "own-eusd",
+			"symbol": "EUSD",
+			"name": "Own eUSD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "parallel-usdp",
+			"symbol": "USDP",
+			"name": "Parallel USDp",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "pathusd",
+			"symbol": "PATHUSD",
+			"name": "pathUSD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "paxos-standard",
+			"symbol": "USDP",
+			"name": "Pax Dollar",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "plume-usd",
+			"symbol": "PUSD",
+			"name": "Plume USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "polymarket-usd",
+			"symbol": "PUSD",
+			"name": "Polymarket USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "prisma-mkusd",
+			"symbol": "MKUSD",
+			"name": "Prisma mkUSD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "quantoz-usdq",
+			"symbol": "USDQ",
+			"name": "Quantoz USDQ",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "realfi-usdrf",
+			"symbol": "USDRF",
+			"name": "RealFi USDrf",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "reservoir-rusd",
+			"symbol": "RUSD",
+			"name": "Reservoir rUSD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "resupply-usd",
+			"symbol": "REUSD",
+			"name": "Resupply USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "rif-us-dollar",
+			"symbol": "USDRIF",
+			"name": "RIF US Dollar",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "ring-usd",
+			"symbol": "USDR",
+			"name": "Ring USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "saturn-dollar",
+			"symbol": "USDAT",
+			"name": "Saturn Dollar",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "sigma-bnb-usd",
+			"symbol": "BNBUSD",
+			"name": "Sigma bnb USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "sofiusd",
+			"symbol": "SOFID",
+			"name": "SoFiUSD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "solomon-usdv",
+			"symbol": "USDV",
+			"name": "Solomon USDv",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "spark-token",
+			"symbol": "SPUSD",
+			"name": "SPARK Token",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "sperax-usd",
+			"symbol": "USDS",
+			"name": "Sperax USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "stable-coin-2",
+			"symbol": "SBC",
+			"name": "Stable Coin",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "stable-mint-usd",
+			"symbol": "USDSM",
+			"name": "Stable Mint USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "standx-dusd",
+			"symbol": "DUSD",
+			"name": "StandX DUSD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "startale-usd",
+			"symbol": "USDSC",
+			"name": "Startale USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "stbl-usst",
+			"symbol": "USST",
+			"name": "STBL USST",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "stoneyield-usd",
+			"symbol": "STUSD",
+			"name": "StoneYield USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "straitsx-xusd",
+			"symbol": "XUSD",
+			"name": "StraitsX XUSD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "threshold-usd",
+			"symbol": "THUSD",
+			"name": "Threshold USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "tori-trusd",
+			"symbol": "TRUSD",
+			"name": "Tori trUSD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "unity-usd",
+			"symbol": "UUSD",
+			"name": "Unity USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "universal-usd",
+			"symbol": "USDU",
+			"name": "Universal USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "us-sonic-dollar",
+			"symbol": "USSD",
+			"name": "US Sonic Dollar",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "usa",
+			"symbol": "USAT",
+			"name": "USAT",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "usd-coinvertible",
+			"symbol": "USDCV",
+			"name": "USD CoinVertible",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "usd-infra",
+			"symbol": "USD.INFRA",
+			"name": "USD.infra",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "usdfc",
+			"symbol": "USDFC",
+			"name": "USDFC",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "usdh-2",
+			"symbol": "USDH",
+			"name": "USDH",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "usdm-2",
+			"symbol": "USDM",
+			"name": "USDM",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "usdpt-western-union",
+			"symbol": "USDPT",
+			"name": "USDPT | Western Union",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "usdsui",
+			"symbol": "USDSUI",
+			"name": "USDsui",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "usdtb",
+			"symbol": "USDTB",
+			"name": "USDtb",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "usdx-3",
+			"symbol": "USDX",
+			"name": "USDX",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "usx",
+			"symbol": "USX",
+			"name": "USX",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "vai",
+			"symbol": "VAI",
+			"name": "Vai",
+			"peg": "USD",
+			"checked": "2026-12-08"
+		},
+		{
+			"coingeckoId": "yuzu-usd",
+			"symbol": "YZUSD",
+			"name": "Yuzu USD",
+			"peg": "USD",
+			"checked": "2026-12-08"
 		}
 	]
 }
