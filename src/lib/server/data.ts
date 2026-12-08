@@ -64,7 +64,7 @@ function supplyAndCap(f: CoinFacts, m: realCg.CgMarket | null, pegValue: number 
 	};
 }
 const STABLE = new Set(COINS.map((c) => c.symbol));
-const EXCHANGES = exchangeFile.exchanges as Record<string, { kind: string; paymentMethods: string[]; faq: { q: string; a: string }[] }>;
+const EXCHANGES = exchangeFile.exchanges as Record<string, { kind: string; p2pQuotes?: boolean; paymentMethods: string[]; faq: { q: string; a: string }[] }>;
 
 export const coinFacts = (symbol: string) => COINS.find((c) => c.symbol === symbol.toUpperCase()) ?? null;
 export const displaySymbol = (symbol: string) => coinFacts(symbol)?.display ?? symbol.toUpperCase();
@@ -190,6 +190,7 @@ function toRow(p: realMr.PairProvider): ProviderRow {
 		name: p.name ?? p.provider_id.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
 		icon: iconUrl(p.icon),
 		kind: exchangeExtras(p.provider_id).kind,
+		p2p: exchangeExtras(p.provider_id).kind === 'P2P' || !!exchangeExtras(p.provider_id).p2pQuotes,
 		buy,
 		sell,
 		mid: quote(p.rate_mid),
