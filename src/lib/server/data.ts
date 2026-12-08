@@ -507,14 +507,22 @@ export async function coinImages(): Promise<Record<string, string>> {
 
 /** CoinGecko ids filed under stablecoins that aren't stablecoins (see stablecoins.json → excluded). */
 const EXCLUDED = new Set((coinFile.excluded ?? []).map((e) => e.coingeckoId));
+/** Reviewed CoinGecko stablecoins without a full profile, with their peg (stablecoins.json → listed). */
+const LISTED = new Map((coinFile.listed ?? []).map((l) => [l.coingeckoId, l]));
+/** The only CoinGecko coins the site shows: full profiles plus the reviewed list. */
+const ALLOWED = new Set([...coinFile.coins.map((c) => c.ids.coingecko).filter(Boolean), ...LISTED.keys()]);
 
-/** CoinGecko's stablecoin category, without excluded coins and without coins the identity check holds. */
+/**
+ * CoinGecko's stablecoin category, cut to the coins we have reviewed (a coin
+ * CoinGecko adds stays off the site until it is profiled or listed), without
+ * excluded coins and without coins the identity check holds.
+ */
 async function cgMarkets() {
 	const [list, held] = await Promise.all([
 		cached(k('cg:stable'), TTL.market, () => cg().stablecoinMarkets()).catch(() => [] as realCg.CgMarket[]),
 		heldIds()
 	]);
-	return list.filter((m) => !EXCLUDED.has(m.id) && !held.has(m.id));
+	return list.filter((m) => ALLOWED.has(m.id) && !EXCLUDED.has(m.id) && !held.has(m.id));
 }
 /** A profiled coin's CoinGecko id, or null when it has none or the identity check holds it. */
 async function usableCgId(id: string | null | undefined) {
@@ -563,7 +571,7 @@ export async function stablecoinDirectory(local: string): Promise<CoinRow[]> {
 		known.add(sym);
 		rows.push(
 			row(
-				{ symbol: sym, display: m.symbol.toUpperCase(), name: m.name, coingeckoId: m.id, issuer: null, issuerHq: null, issuerRegion: null, peg: null, type: null, launched: null, reserves: null, website: null, transparency: null, verified: false },
+				{ symbol: sym, display: m.symbol.toUpperCase(), name: m.name, coingeckoId: m.id, issuer: null, issuerHq: null, issuerRegion: null, peg: LISTED.get(m.id)?.peg ?? null, type: null, launched: null, reserves: null, website: null, transparency: null, verified: false },
 				m
 			)
 		);
@@ -944,7 +952,7 @@ export async function stablecoinDetail(symbol: string, local: string, days: numb
 	const f: CoinFacts | null =
 		facts ??
 		(m
-			? { symbol: m.symbol.toUpperCase(), display: m.symbol.toUpperCase(), name: m.name, coingeckoId: m.id, issuer: null, issuerHq: null, issuerRegion: null, peg: null, type: null, launched: null, reserves: null, website: null, transparency: null, verified: false }
+			? { symbol: m.symbol.toUpperCase(), display: m.symbol.toUpperCase(), name: m.name, coingeckoId: m.id, issuer: null, issuerHq: null, issuerRegion: null, peg: LISTED.get(m.id)?.peg ?? null, type: null, launched: null, reserves: null, website: null, transparency: null, verified: false }
 			: null);
 	if (!f) return null;
 	const id = m?.id ?? (facts ? await usableCgId(facts.coingeckoId) : f.coingeckoId);

@@ -7,7 +7,8 @@
 // Monierate pair code we could meet splits into our names exactly one way.
 import fs from 'node:fs';
 
-const stable = JSON.parse(fs.readFileSync('src/lib/data/stablecoins.json', 'utf8')).coins;
+const stableFile = JSON.parse(fs.readFileSync('src/lib/data/stablecoins.json', 'utf8'));
+const stable = stableFile.coins;
 const crypto = JSON.parse(fs.readFileSync('src/lib/data/crypto.json', 'utf8')).crypto;
 // ISO codes of the currencies we know (the CURRENCIES table in currencies.ts).
 const currencies = [...fs.readFileSync('src/lib/currencies.ts', 'utf8').matchAll(/^\t([A-Z]{3}): \{ code: '([A-Z]{3})'/gm)].map((m) => m[1]);
@@ -59,6 +60,23 @@ for (const a of assets) {
 		claim('contract', `${chain}:${address.startsWith('0x') ? address.toLowerCase() : address}`, who);
 	}
 }
+
+// The reviewed list (stablecoins.json → listed): CoinGecko coins shown without
+// a full profile. Each id once, never also profiled or excluded, with a peg and
+// the date it was reviewed.
+const excludedIds = new Set((stableFile.excluded ?? []).map((e) => e.coingeckoId));
+const listedSeen = new Set();
+for (const l of stableFile.listed ?? []) {
+	const who = `listed ${l.coingeckoId}`;
+	if (!/^[a-z0-9-]+$/.test(l.coingeckoId ?? '')) bad(who, "coingeckoId isn't a CoinGecko id");
+	if (listedSeen.has(l.coingeckoId)) bad(who, 'listed twice');
+	listedSeen.add(l.coingeckoId);
+	if (seen.coingecko.has(l.coingeckoId)) bad(who, `also profiled as ${seen.coingecko.get(l.coingeckoId)}`);
+	if (excludedIds.has(l.coingeckoId)) bad(who, 'also excluded');
+	if (!l.peg) bad(who, 'needs a peg');
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(l.checked ?? '')) bad(who, 'checked must be the review date (YYYY-MM-DD)');
+}
+for (const id of excludedIds) if (seen.coingecko.has(id)) bad(`excluded ${id}`, `also profiled as ${seen.coingecko.get(id)}`);
 
 // Every pair code we could meet (coin + currency, coin + coin, currency + coin)
 // must split into our names exactly one way: usdgongn is USDGO + NGN, never USDG + ONGN.
