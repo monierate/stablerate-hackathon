@@ -138,6 +138,8 @@ export interface Post {
 	category: string;
 	author: string;
 	cover: string | null;
+	/** Alt text for the cover (front matter `coverAlt`, else the title). */
+	coverAlt: string;
 	featured: boolean;
 	summary: string | null;
 	/** Last substantial revision (front matter `updated`), for dateModified. */

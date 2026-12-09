@@ -6,7 +6,7 @@
 
 <a href="/blog/{post.slug}" class="group flex flex-col gap-3">
 	{#if post.cover}
-		<img src={post.cover} alt="" class="w-full rounded-xl object-cover {large ? 'aspect-[16/9]' : 'aspect-[16/10]'}" loading="lazy" />
+		<img src={post.cover} alt={post.coverAlt} class="w-full rounded-xl object-cover {large ? 'aspect-[16/9]' : 'aspect-[16/10]'}" loading="lazy" />
 	{:else}
 		<div class="dots rounded-xl {large ? 'aspect-[16/9]' : 'aspect-[16/10]'}" aria-hidden="true"></div>
 	{/if}

@@ -22,7 +22,7 @@
 <Seo title="Stablecoin news, research and guides · Stablerate" description="News, research and guides on stablecoin prices in local markets: USDT and USDC rates, spreads, P2P markets and on-ramps across Africa and beyond." canonical={canonical('/blog')} />
 
 {#snippet cover(p: Post, cls: string)}
-	{#if p.cover}<img src={p.cover} alt="" loading="lazy" class="object-cover {cls}" />{:else}<div class="dots {cls}" aria-hidden="true"></div>{/if}
+	{#if p.cover}<img src={p.cover} alt={p.coverAlt} loading="lazy" class="object-cover {cls}" />{:else}<div class="dots {cls}" aria-hidden="true"></div>{/if}
 {/snippet}
 
 <main class="wrap flex flex-col gap-8 pt-8 md:gap-12 md:pt-12">

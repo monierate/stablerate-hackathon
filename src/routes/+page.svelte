@@ -254,7 +254,7 @@
 				{#each data.posts as p, i (p.slug)}
 					<article class="flex flex-col overflow-hidden rounded-2xl border border-line bg-bg {i === 3 ? 'max-md:hidden' : ''}">
 						{#if p.cover}
-							<img src={p.cover} alt="" loading="lazy" class="h-45 w-full object-cover md:h-42" />
+							<img src={p.cover} alt={p.coverAlt} loading="lazy" class="h-45 w-full object-cover md:h-42" />
 						{:else}
 							<div class="dots h-45 md:h-42" aria-hidden="true"></div>
 						{/if}

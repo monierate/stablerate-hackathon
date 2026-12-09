@@ -12,6 +12,7 @@ import type { Post, PostFull } from '#lib/types.ts';
  * category: Guides
  * author: Stablerate Desk
  * cover: /blog/how-to-read-rates.jpg   (optional, put the file in static/blog/)
+ * coverAlt: Alt text for the cover      (optional, defaults to the title)
  * featured: true                       (optional)
  * summary: One or two sentences for the "In short" box at the top (optional)
  * updated: 2026-12-07                 (optional, when the post was last revised)
@@ -75,6 +76,7 @@ function parse(path: string, raw: string): PostFull {
 		category: meta.category ?? 'News',
 		author: meta.author ?? 'Stablerate Desk',
 		cover: meta.cover || null,
+		coverAlt: meta.coverAlt || meta.title || slug,
 		featured: meta.featured === 'true',
 		summary: meta.summary || null,
 		updated: meta.updated || null,
