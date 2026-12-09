@@ -5,6 +5,7 @@ date: 2026-12-07
 category: Guides
 author: Stablerate Desk
 cover: /blog/how-stablerate-gets-its-rates.jpg
+coverAlt: Puzzled man with raised eyebrows beside the words Same coin, new price?
 summary: Stablerate's local rates are the live buy and sell quotes of exchanges, P2P markets, fintech apps and remittance services, collected by Monierate and refreshed every 2 minutes. Prices differ between platforms because each one sets its own, based on its customers, payment methods, fees and risk.
 ---
 

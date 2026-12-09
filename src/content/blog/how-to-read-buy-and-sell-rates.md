@@ -6,6 +6,7 @@ updated: 2026-12-07
 category: Guides
 author: Stablerate Desk
 cover: /blog/how-to-read-buy-and-sell-rates.jpg
+coverAlt: Smiling woman holding a phone, with Buy and Sell labels on either side
 featured: true
 summary: Every platform shows two prices. You pay the buy price, you receive the sell price, and the gap between them, the spread, is roughly what a round trip costs you. When buying, lower is better; when selling, higher is better.
 ---
