@@ -5,6 +5,7 @@ date: 2026-12-08
 category: Guides
 author: Stablerate Desk
 cover: /blog/where-to-buy-and-sell-usdt-in-kenya.jpg
+coverAlt: Man holding a phone beside the Kenya flag, a USDT logo and the words Where to buy USDT, Kenya
 summary: No single platform always has the best USDT price in Kenya. Prices shift through the day. Compare them all on Stablerate before you trade.
 ---
 

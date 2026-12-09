@@ -5,6 +5,7 @@ date: 2026-12-07
 category: Guides
 author: Stablerate Desk
 cover: /blog/what-is-the-fear-and-greed-index.jpg
+coverAlt: A worried man holding his head labelled Fear, next to an excited man labelled Greed
 summary: The Crypto Fear & Greed Index is a daily score from 0 (extreme fear) to 100 (extreme greed), calculated by Stablerate for each local market from six inputs. Three come from the global crypto market, and three from stablecoins and local dollar markets, so each country gets its own reading.
 ---
 

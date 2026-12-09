@@ -6,6 +6,7 @@ updated: 2026-12-07
 category: Stablecoins
 author: Stablerate Desk
 cover: /blog/what-is-a-stablecoin.jpg
+coverAlt: Smiling man holding banknotes and pointing at a USDT logo, beside the words Stable? It depends
 summary: A stablecoin is a token built to hold a steady value, usually one US dollar. Its price in your local currency still moves, because it tracks what a dollar actually costs where you are.
 ---
 

@@ -5,6 +5,7 @@ date: 2026-12-07
 category: Guides
 author: Stablerate Desk
 cover: /blog/stablecoin-price-api.jpg
+coverAlt: Smiling man with crossed arms beside an API request for USDT/NGN providers and the words Rates API, real-time
 summary: The stablecoin prices on Stablerate come from two APIs. Monierate gives real-time USDT, USDC and other stablecoin rates against local currencies, per exchange, with history. CoinGecko gives global data such as US dollar price, market cap and supply. Both can be started free.
 ---
 

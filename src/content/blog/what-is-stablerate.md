@@ -5,6 +5,7 @@ date: 2026-12-07
 category: Guides
 author: Stablerate Desk
 cover: /blog/what-is-stablerate.jpg
+coverAlt: Smiling man pointing at his phone, with USDT and USDC logos and the words Every rate, one place
 summary: Stablerate is a free site that shows what USDT, USDC and other stablecoins cost in your local currency right now, on every exchange, fintech, Dex and P2P market, updated every 2 minutes. It is built to cover every local market in the world.
 ---
 
