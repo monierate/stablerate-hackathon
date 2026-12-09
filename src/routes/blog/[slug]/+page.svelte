@@ -92,7 +92,7 @@
 	</header>
 
 	<div class="mx-auto mt-6 max-w-275 md:mt-10">
-		{#if p.cover}<img src={p.cover} alt="" class="h-55 w-full rounded-2xl object-cover md:h-110" />{:else}<div class="dots h-55 rounded-2xl md:h-110" aria-hidden="true"></div>{/if}
+		{#if p.cover}<img src={p.cover} alt={p.coverAlt} class="h-55 w-full rounded-2xl object-cover md:h-110" />{:else}<div class="dots h-55 rounded-2xl md:h-110" aria-hidden="true"></div>{/if}
 	</div>
 
 	<div class="mt-8 grid gap-8 md:mt-12 lg:grid-cols-[240px_minmax(0,680px)_1fr] lg:gap-12">
