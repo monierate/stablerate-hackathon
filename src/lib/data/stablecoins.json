@@ -520,6 +520,21 @@
 			"coingeckoId": "silvertimes-token",
 			"symbol": "STT",
 			"reason": "Not listed: small, new silver-backed token with no independent reserve reports found (Dec 2026)."
+		},
+		{
+			"coingeckoId": "ring-usd",
+			"symbol": "USDR",
+			"reason": "Backing not disclosed: Ring Protocol publishes no reserve assets or allocations for USDR (Pharos, checked 2026-12-10)."
+		},
+		{
+			"coingeckoId": "spark-token",
+			"symbol": "SPUSD",
+			"reason": "Backing not disclosed: the issuer says reserves are held in secure accounts, with no published attestation (checked 2026-12-10)."
+		},
+		{
+			"coingeckoId": "unity-usd",
+			"symbol": "UUSD",
+			"reason": "Backing not disclosed: Anything Labs markets UUSD as reserve-backed but publishes no collateral composition or attestation (Pharos, checked 2026-12-10)."
 		}
 	],
 	"coins": [
@@ -3659,693 +3674,1056 @@
 			"symbol": "YUSD",
 			"name": "Aegis YUSD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Synthetic",
+			"reserves": "Bitcoin in institutional custody, hedged with short perpetual futures",
+			"backingSource": "https://pharos.watch/stablecoin/yusd-aegis/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "agora-dollar",
 			"symbol": "AUSD",
 			"name": "AUSD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "Cash, short-term US Treasury bills and overnight Treasury repos, managed by VanEck",
+			"backingSource": "https://pharos.watch/stablecoin/ausd-agora/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "alchemix-alusdb",
 			"symbol": "ALUSDB",
 			"name": "Alchemix alUSDb",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Loans against USDC deposited in Alchemix yield vaults on Base",
+			"backingSource": "https://pharos.watch/stablecoin/alusdb-alchemix/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "alchemix-usd",
 			"symbol": "ALUSD",
 			"name": "Alchemix USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Self-repaying loans against USDC deposited in Alchemix yield vaults",
+			"backingSource": "https://pharos.watch/stablecoin/alusd-alchemix/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "alto-dusd",
 			"symbol": "DUSD",
 			"name": "Alto DUSD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised loans against frxUSD, ETH, staked ETH and sUSDe, plus a capped USDC swap facility",
+			"backingSource": "https://pharos.watch/stablecoin/dusd-alto/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "anzens-usda",
 			"symbol": "USDA",
 			"name": "Anzens USDA",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "US government securities fund shares and US dollars held with BitGo Trust",
+			"backingSource": "https://pharos.watch/stablecoin/usda-anzens/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "astherus-usdf",
 			"symbol": "USDF",
 			"name": "Aster USDF",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Synthetic",
+			"reserves": "USDT held by the custodian Ceffu and run in hedged trades (spot crypto with matching short futures)",
+			"backingSource": "https://pharos.watch/stablecoin/usdf-astherus/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "avant-usd",
 			"symbol": "AVUSD",
 			"name": "Avant USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Synthetic",
+			"reserves": "USDC deployed in a market-neutral portfolio of basis trades, lending and liquidity strategies",
+			"backingSource": "https://pharos.watch/stablecoin/avusd-avant/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "axis-usd",
 			"symbol": "USDX",
 			"name": "Axis USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Synthetic",
+			"reserves": "Assets held on trading venues with matching market-neutral hedges",
+			"backingSource": "https://pharos.watch/stablecoin/usdx-axis/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "bitcoin-usd-btcfi",
 			"symbol": "BTCUSD",
 			"name": "Bitcoin USD (BTCFi)",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised loans against Bitcoin (WBTC, BTCB, cbBTC and native BTC)",
+			"backingSource": "https://pharos.watch/stablecoin/btcusd-btcfi/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "bob",
 			"symbol": "BOB",
 			"name": "BOB",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "USDC held 1:1 by a reserve multisig",
+			"backingSource": "https://tradingstrategy.ai/vaults/stablecoins/bob",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "bucket-protocol-buck-stablecoin",
 			"symbol": "BUCK",
 			"name": "Bucket Protocol BUCK Stablecoin",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised loans against SUI, BTC, ETH and staked tokens, plus USDC and USDT swaps",
+			"backingSource": "https://pharos.watch/stablecoin/buck-bucket-protocol/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "cap-usd",
 			"symbol": "CUSD",
 			"name": "Cap USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "USDC reserves, partly lent to vetted borrowers whose loans are guaranteed by restakers",
+			"backingSource": "https://pharos.watch/stablecoin/cusd-cap/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "cash-4",
 			"symbol": "CASH",
 			"name": "CASH",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "Short-term US Treasury bills, Treasury repos, government money market funds and bank deposits",
+			"backingSource": "https://pharos.watch/stablecoin/cash-phantom/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "celo-dollar",
 			"symbol": "USDM",
 			"name": "Mento Dollar",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Backed by the Mento Reserve, a pool of onchain assets that Mento publishes live at reserve.mento.org",
+			"backingSource": "https://pharos.watch/stablecoin/cusd-celo/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "citrea-usd",
 			"symbol": "CTUSD",
 			"name": "Citrea USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "Cash and short-term US Treasury bills, held through M0's M token",
+			"backingSource": "https://pharos.watch/stablecoin/ctusd-citrea/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "crvusd",
 			"symbol": "CRVUSD",
 			"name": "crvUSD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised loans against BTC and ETH tokens (WBTC, cbBTC, wstETH and others)",
+			"backingSource": "https://pharos.watch/stablecoin/crvusd-curve/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "diversified-usd",
 			"symbol": "DFIUSD",
 			"name": "Diversified USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "A basket of other stablecoins, rebalanced by the protocol",
+			"backingSource": "https://www.coingecko.com/en/coins/diversified-usd",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "djed",
 			"symbol": "DJED",
 			"name": "Djed",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "ADA reserves held by the Djed protocol, over-collateralised",
+			"backingSource": "https://pharos.watch/stablecoin/djed-coti/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "dola-usd",
 			"symbol": "DOLA",
 			"name": "DOLA",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised loans on Inverse Finance, mostly against stablecoin LP tokens",
+			"backingSource": "https://pharos.watch/stablecoin/dola-inverse-finance/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "dollar-on-chain",
 			"symbol": "DOC",
 			"name": "Dollar On Chain",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "rBTC (Bitcoin on Rootstock) locked in Money On Chain contracts",
+			"backingSource": "https://pharos.watch/stablecoin/doc-money-on-chain/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "electronic-usd",
 			"symbol": "EUSD",
 			"name": "Electronic USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "A basket of USDC, USDT and PYUSD in yield-bearing lending vaults, with RSR stakers taking first loss",
+			"backingSource": "https://pharos.watch/stablecoin/eusd-electronic-usd/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "enosys-loans-cdp",
 			"symbol": "CDP",
 			"name": "Enosys Loans CDP",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised loans against FXRP, FLR and staked FLR on Flare",
+			"backingSource": "https://pharos.watch/stablecoin/cdp-enosys/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "esui-dollar",
 			"symbol": "SUIUSDE",
 			"name": "eSui Dollar",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Synthetic",
+			"reserves": "Ethena's USDe and USDC: crypto hedged with short futures",
+			"backingSource": "https://pharos.watch/stablecoin/suiusde-sui/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "eusd-2",
 			"symbol": "EUSD",
 			"name": "eUSD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "Cash and cash equivalents held by Telcoin Digital Asset Bank",
+			"backingSource": "https://pharos.watch/stablecoin/eusd-telcoin/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "f-x-protocol-fxusd",
 			"symbol": "FXUSD",
 			"name": "f(x) Protocol fxUSD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised loans against WBTC and staked ETH",
+			"backingSource": "https://pharos.watch/stablecoin/fxusd-f-x-protocol/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "felix-feusd",
 			"symbol": "FEUSD",
 			"name": "Felix feUSD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised loans against HYPE, staked HYPE and bridged BTC",
+			"backingSource": "https://pharos.watch/stablecoin/feusd-felix/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "fidelity-digital-dollar",
 			"symbol": "FIDD",
 			"name": "Fidelity Digital Dollar",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "Cash, US Treasury securities and cash equivalents held at BNY Mellon",
+			"backingSource": "https://pharos.watch/stablecoin/fidd-fidelity/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "flying-tulip-usd",
 			"symbol": "FTUSD",
 			"name": "Flying Tulip USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Stablecoins (USDC, USDT, USDe, crvUSD) lent out and run in borrow-and-stake strategies",
+			"backingSource": "https://pharos.watch/stablecoin/ftusd-flying-tulip/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "freedom-dollar",
 			"symbol": "FUSD",
 			"name": "Freedom Dollar",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "ZANO staked in a public reserve wallet",
+			"backingSource": "https://pharos.watch/stablecoin/fusd-freedom-dollar/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "gemini-dollar",
 			"symbol": "GUSD",
 			"name": "Gemini Dollar",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "Cash at State Street and Western Alliance Bank; may also hold short Treasury bills",
+			"backingSource": "https://pharos.watch/stablecoin/gusd-gemini/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "glo-dollar",
 			"symbol": "USDGLO",
 			"name": "Glo Dollar",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "Cash, cash equivalents and US government debt held by Brale",
+			"backingSource": "https://pharos.watch/stablecoin/usdglo-glo/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "helio-protocol-hay",
 			"symbol": "LISUSD",
 			"name": "Lista USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised loans against BNB, ETH, BTCB and staked tokens, plus USDT and USDC swaps",
+			"backingSource": "https://pharos.watch/stablecoin/lisusd-lista/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "hermetica-usdh",
 			"symbol": "USDH",
 			"name": "Hermetica USDh",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Hybrid",
+			"reserves": "Preferred shares and assets held with Clear Street and Copper, plus a USDC reserve fund",
+			"backingSource": "https://pharos.watch/stablecoin/usdh-hermetica/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "honey-3",
 			"symbol": "BUSD",
 			"name": "Bera USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "A 1:1 basket of USDC, USDT0, BYUSD and USDe",
+			"backingSource": "https://pharos.watch/stablecoin/honey-berachain/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "hydrated-dollar",
 			"symbol": "HOLLAR",
 			"name": "Hydrated Dollar",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised loans against DOT, ETH, BTC and stablecoins on Hydration",
+			"backingSource": "https://pharos.watch/stablecoin/hollar-hydrated/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "hylo-usd",
 			"symbol": "HYUSD",
 			"name": "Hylo USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Pools of staked SOL, cbBTC, HYPE, ZEC and USDC, with a leveraged tranche taking price swings first",
+			"backingSource": "https://pharos.watch/stablecoin/hyusd-hylo/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "inverse-usd",
 			"symbol": "INVUSD",
 			"name": "Inverse USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Loans against staked INV, plus a USDS reserve for swaps",
+			"backingSource": "https://pharos.watch/stablecoin/invusd-inverse-finance/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "iusd",
 			"symbol": "IUSD",
 			"name": "Indigo Protocol iUSD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised loans against ADA and Cardano tokens",
+			"backingSource": "https://pharos.watch/stablecoin/iusd-indigo-protocol/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "jupusd",
 			"symbol": "JUPUSD",
 			"name": "JupUSD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "Ethena's USDtb (backed by BlackRock's BUIDL Treasury fund) and USDC",
+			"backingSource": "https://pharos.watch/stablecoin/jupusd-jupiter/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "last-usd",
 			"symbol": "USDXL",
 			"name": "Last USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised loans on HypurrFi, plus USDT0 reserves",
+			"backingSource": "https://pharos.watch/stablecoin/usdxl-last/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "leverup-usd",
 			"symbol": "LVUSD",
 			"name": "LeverUp USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "USDC",
+			"backingSource": "https://pharos.watch/stablecoin/lvusd-leverup/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "liquity-bold-2",
 			"symbol": "BOLD",
 			"name": "BOLD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised loans against ETH, wstETH and rETH",
+			"backingSource": "https://pharos.watch/stablecoin/bold-liquity/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "liquity-usd",
 			"symbol": "LUSD",
 			"name": "Liquity USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised loans against ETH only (110% minimum)",
+			"backingSource": "https://pharos.watch/stablecoin/lusd-liquity/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "mantra-usd",
 			"symbol": "MANTRAUSD",
 			"name": "MANTRA USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "M0's M token, backed by short-term US Treasury bills",
+			"backingSource": "https://pharos.watch/stablecoin/mantrausd-mantra/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "megausd",
 			"symbol": "USDM",
 			"name": "MegaUSD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "USDC and Ethena's USDtb (backed by BlackRock's BUIDL Treasury fund)",
+			"backingSource": "https://pharos.watch/stablecoin/usdm-mega/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "metamask-usd",
 			"symbol": "MUSD",
 			"name": "MetaMask USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "Cash and short-term US Treasury bills, issued by Bridge (Stripe) on M0",
+			"backingSource": "https://pharos.watch/stablecoin/musd-metamask/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "mezo-usd",
 			"symbol": "MUSD",
 			"name": "Mezo USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised loans against Bitcoin only (110% minimum)",
+			"backingSource": "https://pharos.watch/stablecoin/meusd-mezo/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "mimatic",
 			"symbol": "MIMATIC",
 			"name": "MAI",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised loans against crypto tokens",
+			"backingSource": "https://www.coingecko.com/en/coins/mimatic",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "monetrix-usd",
 			"symbol": "USDM",
 			"name": "Monetrix USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Synthetic",
+			"reserves": "USDC run in hedged trades on Hyperliquid (spot assets with matching short perpetuals)",
+			"backingSource": "https://pharos.watch/stablecoin/usdm-monetrix/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "move-dollar",
 			"symbol": "MOD",
 			"name": "Move Dollar",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised loans against staked APT, LP tokens and other onchain assets",
+			"backingSource": "https://www.coingecko.com/en/coins/move-dollar",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "nectar",
 			"symbol": "NECT",
 			"name": "Nectar",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised loans against Berachain assets (iBGT, BERA, BTC and ETH tokens, LP tokens)",
+			"backingSource": "https://pharos.watch/stablecoin/nect-beraborrow/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "noon-usn",
 			"symbol": "USN",
 			"name": "Noon USN",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Hybrid",
+			"reserves": "USDC and USDT redeployed into private credit, funding-rate trades and CLOs",
+			"backingSource": "https://pharos.watch/stablecoin/usn-noon/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "ondo-u-s-dollar-token",
 			"symbol": "USDON",
 			"name": "Ondo U.S. Dollar Token",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "US dollar cash held by Ondo at a brokerage",
+			"backingSource": "https://pharos.watch/stablecoin/usdon-ondo/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "opus-cash",
 			"symbol": "CASH",
 			"name": "Opus CASH",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised loans against Starknet assets, including yield-bearing tokens",
+			"backingSource": "https://www.coingecko.com/en/coins/opus-cash",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "own-eusd",
 			"symbol": "EUSD",
 			"name": "Own eUSD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Paxos USDG, LP vaults and over-collateralised loans against ETH and tokenised stocks",
+			"backingSource": "https://pharos.watch/stablecoin/eusd-own/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "parallel-usdp",
 			"symbol": "USDP",
 			"name": "Parallel USDp",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "A basket of other stablecoins and their yield-bearing versions (frxUSD, USDe, USDS, USDC)",
+			"backingSource": "https://pharos.watch/stablecoin/usdp-parallel/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "pathusd",
 			"symbol": "PATHUSD",
 			"name": "pathUSD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "Cash, short-dated US Treasuries, Treasury repos and money market funds, managed by Bridge",
+			"backingSource": "https://pharos.watch/stablecoin/pathusd-bridge/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "paxos-standard",
 			"symbol": "USDP",
 			"name": "Pax Dollar",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "Cash and US Treasury-backed repos in segregated accounts",
+			"backingSource": "https://pharos.watch/stablecoin/usdp-paxos/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "plume-usd",
 			"symbol": "PUSD",
 			"name": "Plume USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "USDC held 1:1 in a vault",
+			"backingSource": "https://pharos.watch/stablecoin/pusd-plume/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "polymarket-usd",
 			"symbol": "PUSD",
 			"name": "Polymarket USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "USDC held 1:1 on Polygon",
+			"backingSource": "https://pharos.watch/stablecoin/pusd-polymarket/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "prisma-mkusd",
 			"symbol": "MKUSD",
 			"name": "Prisma mkUSD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised loans against liquid staked ETH",
+			"backingSource": "https://www.coingecko.com/en/coins/prisma-mkusd",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "quantoz-usdq",
 			"symbol": "USDQ",
 			"name": "Quantoz USDQ",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "US dollar cash deposits and US Treasuries held by Stichting Quantoz",
+			"backingSource": "https://pharos.watch/stablecoin/usdq-quantoz/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "realfi-usdrf",
 			"symbol": "USDRF",
 			"name": "RealFi USDrf",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Hybrid",
+			"reserves": "Treasury bills and money market funds, plus corporate bonds, CLOs and private credit",
+			"backingSource": "https://pharos.watch/stablecoin/usdrf-realfi/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "reservoir-rusd",
 			"symbol": "RUSD",
 			"name": "Reservoir rUSD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Hybrid",
+			"reserves": "Stablecoin reserves, real-world assets, DeFi lending and credit strategies",
+			"backingSource": "https://pharos.watch/stablecoin/rusd-reservoir/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "resupply-usd",
 			"symbol": "REUSD",
 			"name": "Resupply USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Loans against crvUSD and frxUSD lending vault shares",
+			"backingSource": "https://pharos.watch/stablecoin/reusd-resupply/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "rif-us-dollar",
 			"symbol": "USDRIF",
 			"name": "RIF US Dollar",
 			"peg": "USD",
-			"checked": "2026-12-08"
-		},
-		{
-			"coingeckoId": "ring-usd",
-			"symbol": "USDR",
-			"name": "Ring USD",
-			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised positions in RIF tokens and Dollar on Chain",
+			"backingSource": "https://pharos.watch/stablecoin/usdrif-rif/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "saturn-dollar",
 			"symbol": "USDAT",
 			"name": "Saturn Dollar",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "PayPal's PYUSD, held through M0's PYUSDx",
+			"backingSource": "https://pharos.watch/stablecoin/usdat-saturn/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "sigma-bnb-usd",
 			"symbol": "BNBUSD",
 			"name": "Sigma bnb USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Loans against BNB and staked BNB, plus a USDT reserve",
+			"backingSource": "https://pharos.watch/stablecoin/bnbusd-sigma-money/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "sofiusd",
 			"symbol": "SOFID",
 			"name": "SoFiUSD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "US dollar cash at SoFi Bank's Federal Reserve account and a BitGo fiduciary account",
+			"backingSource": "https://pharos.watch/stablecoin/sofid-sofi/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "solomon-usdv",
 			"symbol": "USDV",
 			"name": "Solomon USDv",
 			"peg": "USD",
-			"checked": "2026-12-08"
-		},
-		{
-			"coingeckoId": "spark-token",
-			"symbol": "SPUSD",
-			"name": "SPARK Token",
-			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "USDC and USDG reserves",
+			"backingSource": "https://pharos.watch/stablecoin/usdv-solomon-v2/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "sperax-usd",
 			"symbol": "USDS",
 			"name": "Sperax USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Stablecoins (USDC, USDT) deployed into DeFi yield strategies",
+			"backingSource": "https://defillama.com/stablecoin/sperax-usd",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "stable-coin-2",
 			"symbol": "SBC",
 			"name": "Stable Coin",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "Cash, cash equivalents and short-duration US Treasuries held by Brale",
+			"backingSource": "https://pharos.watch/stablecoin/sbc-brale/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "stable-mint-usd",
 			"symbol": "USDSM",
 			"name": "Stable Mint USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "US dollar cash deposits and liquid financial assets (banks and weights not disclosed)",
+			"backingSource": "https://pharos.watch/stablecoin/usdsm-stable-mint/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "standx-dusd",
 			"symbol": "DUSD",
 			"name": "StandX DUSD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Synthetic",
+			"reserves": "USDT and USDC run in hedged trades (spot crypto with matching short futures)",
+			"backingSource": "https://pharos.watch/stablecoin/dusd-standx/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "startale-usd",
 			"symbol": "USDSC",
 			"name": "Startale USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "Short-term US Treasury bills, through M0's M token",
+			"backingSource": "https://pharos.watch/stablecoin/usdsc-startale/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "stbl-usst",
 			"symbol": "USST",
 			"name": "STBL USST",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "Tokenised US Treasury and money market funds (such as BlackRock BUIDL, Ondo USDY and Franklin BENJI)",
+			"backingSource": "https://www.coingecko.com/en/coins/stbl-usst",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "stoneyield-usd",
 			"symbol": "STUSD",
 			"name": "StoneYield USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "USDC in yield strategies on Venus",
+			"backingSource": "https://pharos.watch/stablecoin/stusd-stoneyield/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "straitsx-xusd",
 			"symbol": "XUSD",
 			"name": "StraitsX XUSD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "US dollar cash and other MAS-permitted assets held on trust at Singapore banks",
+			"backingSource": "https://pharos.watch/stablecoin/xusd-straitsx/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "threshold-usd",
 			"symbol": "THUSD",
 			"name": "Threshold USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised loans against tBTC",
+			"backingSource": "https://www.coingecko.com/en/coins/threshold-usd",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "tori-trusd",
 			"symbol": "TRUSD",
 			"name": "Tori trUSD",
 			"peg": "USD",
-			"checked": "2026-12-08"
-		},
-		{
-			"coingeckoId": "unity-usd",
-			"symbol": "UUSD",
-			"name": "Unity USD",
-			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Synthetic",
+			"reserves": "Market-neutral trading: money markets, equity arbitrage and derivatives, plus some USDC and USDT",
+			"backingSource": "https://pharos.watch/stablecoin/trusd-tori/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "universal-usd",
 			"symbol": "USDU",
 			"name": "Universal USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "US dollar deposits at UAE banks",
+			"backingSource": "https://pharos.watch/stablecoin/usdu-universal/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "us-sonic-dollar",
 			"symbol": "USSD",
 			"name": "US Sonic Dollar",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "Frax's frxUSD held 1:1 (itself backed by tokenised Treasuries and stablecoins)",
+			"backingSource": "https://pharos.watch/stablecoin/ussd-sonic-labs/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "usa",
 			"symbol": "USAT",
 			"name": "USAT",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "Cash and Treasury-backed repos, issued by Anchorage Digital Bank and held at Cantor Fitzgerald",
+			"backingSource": "https://pharos.watch/stablecoin/usat-tether/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "usd-coinvertible",
 			"symbol": "USDCV",
 			"name": "USD CoinVertible",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "US dollar cash at BNY and Societe Generale in segregated accounts",
+			"backingSource": "https://pharos.watch/stablecoin/usdcv-societe-generale-forge/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "usd-infra",
 			"symbol": "USD.INFRA",
 			"name": "USD.infra",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "M0's M token, backed by short-term US Treasury bills",
+			"backingSource": "https://defillama.com/stablecoin/usd-infra",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "usdfc",
 			"symbol": "USDFC",
 			"name": "USDFC",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised loans against FIL (110% minimum)",
+			"backingSource": "https://pharos.watch/stablecoin/usdfc-secured-finance/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "usdh-2",
 			"symbol": "USDH",
 			"name": "USDH",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "Tokenised Treasuries, USDC, government money market funds and cash, issued by Bridge (Stripe)",
+			"backingSource": "https://pharos.watch/stablecoin/usdh-native-markets/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "usdm-2",
 			"symbol": "USDM",
 			"name": "USDM",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "Bank deposits and US dollar money market funds, held separately by its two issuers, Moneta and NBX",
+			"backingSource": "https://pharos.watch/stablecoin/usdm-moneta/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "usdpt-western-union",
 			"symbol": "USDPT",
 			"name": "USDPT | Western Union",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "Bank deposits and money market funds, issued by Anchorage Digital Bank",
+			"backingSource": "https://pharos.watch/stablecoin/usdpt-western-union/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "usdsui",
 			"symbol": "USDSUI",
 			"name": "USDsui",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "Short-dated US Treasuries, Treasury repos, money market funds and cash, issued by Bridge (Stripe)",
+			"backingSource": "https://pharos.watch/stablecoin/usdsui-sui/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "usdtb",
 			"symbol": "USDTB",
 			"name": "USDtb",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "BlackRock's BUIDL Treasury fund and cash",
+			"backingSource": "https://pharos.watch/stablecoin/usdtb-ethena/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "usdx-3",
 			"symbol": "USDX",
 			"name": "USDX",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Fiat-backed",
+			"reserves": "US dollar cash held 1:1 at Bank BNI (Indonesia)",
+			"backingSource": "https://www.coingecko.com/en/coins/usdx-3",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "usx",
 			"symbol": "USX",
 			"name": "USX",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Hybrid",
+			"reserves": "Cash, tokenised Treasuries and hedged delta-neutral positions",
+			"backingSource": "https://pharos.watch/stablecoin/usx-solstice/",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "vai",
 			"symbol": "VAI",
 			"name": "Vai",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Loans against collateral supplied on Venus Protocol",
+			"backingSource": "https://www.coingecko.com/en/coins/vai",
+			"backingChecked": "2026-12-10"
 		},
 		{
 			"coingeckoId": "yuzu-usd",
 			"symbol": "YZUSD",
 			"name": "Yuzu USD",
 			"peg": "USD",
-			"checked": "2026-12-08"
+			"checked": "2026-12-08",
+			"type": "Crypto-backed",
+			"reserves": "Over-collateralised DeFi yield strategies on Plasma",
+			"backingSource": "https://pharos.watch/stablecoin/yzusd-yuzu/",
+			"backingChecked": "2026-12-10"
 		}
 	]
 }

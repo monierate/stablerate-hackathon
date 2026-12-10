@@ -63,7 +63,8 @@ for (const a of assets) {
 
 // The reviewed list (stablecoins.json → listed): CoinGecko coins shown without
 // a full profile. Each id once, never also profiled or excluded, with a peg and
-// the date it was reviewed.
+// the date it was reviewed, and (when known) its backing.
+const BACKING_TYPES = ['Fiat-backed', 'Crypto-backed', 'Synthetic', 'Hybrid', 'Commodity'];
 const excludedIds = new Set((stableFile.excluded ?? []).map((e) => e.coingeckoId));
 const listedSeen = new Set();
 for (const l of stableFile.listed ?? []) {
@@ -75,6 +76,13 @@ for (const l of stableFile.listed ?? []) {
 	if (excludedIds.has(l.coingeckoId)) bad(who, 'also excluded');
 	if (!l.peg) bad(who, 'needs a peg');
 	if (!/^\d{4}-\d{2}-\d{2}$/.test(l.checked ?? '')) bad(who, 'checked must be the review date (YYYY-MM-DD)');
+	// Backing: a type from the site's list, what the reserves are, and where that was checked.
+	if (l.type !== undefined) {
+		if (!BACKING_TYPES.includes(l.type)) bad(who, `type must be one of ${BACKING_TYPES.join(', ')}`);
+		if (!l.reserves) bad(who, 'a type needs reserves (what backs it)');
+		if (!/^https:\/\//.test(l.backingSource ?? '')) bad(who, 'a type needs backingSource (the page it was checked on)');
+		if (!/^\d{4}-\d{2}-\d{2}$/.test(l.backingChecked ?? '')) bad(who, 'backingChecked must be the date the backing was checked (YYYY-MM-DD)');
+	}
 }
 for (const id of excludedIds) if (seen.coingecko.has(id)) bad(`excluded ${id}`, `also profiled as ${seen.coingecko.get(id)}`);
 
