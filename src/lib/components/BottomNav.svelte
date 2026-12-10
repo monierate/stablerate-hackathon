@@ -6,6 +6,7 @@
 	import Icon from './Icon.svelte';
 	import SponsoredLink from './SponsoredLink.svelte';
 	import { SHOW_ADVERTISE_PAGE } from '#lib/ads.ts';
+	import { pwa, watchInstall, promptInstall, installHelp } from '#lib/install.svelte.ts';
 
 	const tabs = [
 		{ href: '/', label: 'Rates', icon: 'list-details' },
@@ -30,11 +31,27 @@
 	let barH = $state(0);
 	let moreBtn = $state<HTMLButtonElement>();
 	let sheet = $state<HTMLElement>();
+	let help = $state<{ installed: boolean; heading: string; steps: string } | null>(null);
 
 	$effect(() => {
 		path;
 		open = false;
 	});
+	$effect(() => {
+		if (!open) help = null;
+	});
+	// Install app row: the browser's prompt, or the steps under the row (#lib/install.svelte.ts).
+	// Not shown inside the installed app (display-mode: standalone).
+	let standalone = $state(false);
+	$effect(() => {
+		standalone = matchMedia('(display-mode: standalone)').matches;
+		watchInstall();
+	});
+	const showInstall = $derived(!pwa.installed && !standalone);
+	async function install() {
+		if (await promptInstall()) return;
+		help = help ? null : await installHelp();
+	}
 
 	async function toggle() {
 		open = !open;
@@ -66,10 +83,20 @@
 		<p class="label mb-1 text-[10px]! text-muted">More</p>
 		<nav aria-label="More">
 			{#each more as m, i (m.href)}
-				<a href={m.href} aria-current={under(m.href) ? 'page' : undefined} class="flex min-h-13 items-center gap-3.5 text-base {i < more.length - 1 ? 'border-b border-line-soft' : ''} {under(m.href) ? 'text-cta' : ''}">
+				<a href={m.href} aria-current={under(m.href) ? 'page' : undefined} class="flex min-h-13 items-center gap-3.5 text-base {i < more.length - 1 || showInstall ? 'border-b border-line-soft' : ''} {under(m.href) ? 'text-cta' : ''}">
 					<Icon name={m.icon} size={20} />{m.label}
 				</a>
 			{/each}
+			{#if showInstall}
+				<div>
+					<button type="button" class="flex min-h-13 w-full cursor-pointer items-center gap-3.5 text-left text-base" aria-expanded={!!help} onclick={install}>
+						<Icon name="download" size={20} />Install app
+					</button>
+					{#if help}
+						<p class="-mt-2 pb-3 pl-[34px] text-[13px] text-muted">{help.installed ? `${help.heading}. ${help.steps}` : help.steps}</p>
+					{/if}
+				</div>
+			{/if}
 			<SponsoredLink variant="menu" />
 		</nav>
 	</div>
