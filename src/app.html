@@ -40,6 +40,8 @@
 			window.addEventListener('beforeinstallprompt', function (e) {
 				e.preventDefault();
 				window.__installPrompt = e;
+				// Offered again, so the app isn't installed (any more).
+				try { localStorage.removeItem('pwa'); } catch (x) {}
 			});
 		</script>
 		<!-- Google tag (gtag.js) -->

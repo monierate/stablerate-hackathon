@@ -10,6 +10,7 @@
 	"background_color": "#000000",
 	"theme_color": "#000000",
 	"categories": ["finance"],
+	"related_applications": [{ "platform": "webapp", "url": "/site.webmanifest" }],
 	"lang": "en",
 	"dir": "ltr",
 	"icons": [
