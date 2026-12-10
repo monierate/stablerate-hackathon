@@ -144,8 +144,10 @@ async function summary(ticker: string) {
  * every quote list, so no rates table, best buy/sell, exchange count, "best
  * via" list or sitemap includes them, and their exchange page is a 404.
  * Monierate's own market composite (the average rate) still counts them.
+ * NoOnes (closed 2026-08-22) and CoinEx (winding down, withdrawals until
+ * 2026-12-22) were removed on 2026-12-11; see docs/networks-review.md.
  */
-export const HIDDEN_PROVIDERS = new Set(['blockradar']);
+export const HIDDEN_PROVIDERS = new Set(['blockradar', 'noones', 'coinex']);
 const shown = <T extends { provider_id: string }>(list: T[]) => list.filter((p) => !HIDDEN_PROVIDERS.has(p.provider_id));
 
 /** A pair's per-exchange quotes, hidden platforms left out. `ttl` lets secondary views accept older copies. */
