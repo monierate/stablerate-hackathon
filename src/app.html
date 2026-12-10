@@ -7,6 +7,14 @@
 		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
 		<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
 		<link rel="manifest" href="/site.webmanifest" />
+		<!-- Installed app (PWA): name under the home-screen icon and the window/status bar colour.
+		     theme-color is set to the page background by the theme script below and by ThemeToggle. -->
+		<meta name="theme-color" content="#000000" />
+		<meta name="application-name" content="Stablerate" />
+		<meta name="apple-mobile-web-app-title" content="Stablerate" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
@@ -22,8 +30,17 @@
 						t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 					}
 					document.documentElement.setAttribute('data-theme', t);
+					document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'light' ? '#ffffff' : '#000000');
 				} catch (e) {}
 			})();
+		</script>
+		<script>
+			// Keep the browser's install prompt for the header's install button
+			// (InstallButton.svelte); it can fire before the page has started.
+			window.addEventListener('beforeinstallprompt', function (e) {
+				e.preventDefault();
+				window.__installPrompt = e;
+			});
 		</script>
 		<!-- Google tag (gtag.js) -->
 		<script async src="https://www.googletagmanager.com/gtag/js?id=G-2DHMGBZ72H"></script>

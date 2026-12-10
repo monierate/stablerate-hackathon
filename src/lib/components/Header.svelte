@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import Logo from './Logo.svelte';
 	import ThemeToggle from './ThemeToggle.svelte';
+	import InstallButton from './InstallButton.svelte';
 	import CountryPicker from './CountryPicker.svelte';
 	import SponsoredLink from './SponsoredLink.svelte';
 	import { money, change } from '#lib/format.ts';
@@ -36,7 +37,7 @@
 
 <header class="border-b border-line-mid">
 	<!-- Below lg the menu is the bottom tab bar (BottomNav). lg+: three columns so the menu sits in the true centre of the bar -->
-	<div class="wrap flex items-center gap-6 py-3 md:py-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
+	<div class="wrap flex items-center gap-3 py-3 md:gap-6 md:py-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
 		<a href="/" aria-label="Stablerate home" class="flex shrink-0 justify-self-start"><span class="flex md:hidden"><Logo size={27} text={19} /></span><span class="hidden md:flex"><Logo size={35} /></span></a>
 		<nav aria-label="Main" class="hidden items-center gap-6 lg:flex xl:gap-8">
 			{#each nav as n (n.href)}
@@ -47,6 +48,7 @@
 		</nav>
 		<div class="ml-auto flex items-center gap-2 justify-self-end md:gap-3">
 			<CountryPicker {locals} value={local} />
+			<InstallButton />
 			<ThemeToggle />
 		</div>
 	</div>

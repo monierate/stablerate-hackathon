@@ -9,6 +9,8 @@
 	function toggle() {
 		theme = theme === 'dark' ? 'light' : 'dark';
 		document.documentElement.setAttribute('data-theme', theme);
+		// The installed app's title/status bar follows the page background (--bg).
+		document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#ffffff' : '#000000');
 		try {
 			localStorage.setItem('theme', theme);
 		} catch {}
