@@ -510,6 +510,15 @@ export async function coinImages(): Promise<Record<string, string>> {
 const EXCLUDED = new Set((coinFile.excluded ?? []).map((e) => e.coingeckoId));
 /** Reviewed CoinGecko stablecoins without a full profile, with their peg (stablecoins.json → listed). */
 const LISTED = new Map((coinFile.listed ?? []).map((l) => [l.coingeckoId, l]));
+/**
+ * Facts for a coin on the reviewed list: CoinGecko's name and symbol, plus the
+ * peg and backing (type and reserves) recorded in stablecoins.json → listed.
+ */
+function listedFacts(m: realCg.CgMarket): CoinFacts {
+	const l = LISTED.get(m.id) as { peg?: string; type?: string; reserves?: string } | undefined;
+	const sym = m.symbol.toUpperCase();
+	return { symbol: sym, display: sym, name: m.name, coingeckoId: m.id, issuer: null, issuerHq: null, issuerRegion: null, peg: l?.peg ?? null, type: l?.type ?? null, launched: null, reserves: l?.reserves ?? null, website: null, transparency: null, verified: false };
+}
 /** The only CoinGecko coins the site shows: full profiles plus the reviewed list. */
 const ALLOWED = new Set([...coinFile.coins.map((c) => c.ids.coingecko).filter(Boolean), ...LISTED.keys()]);
 
@@ -572,7 +581,7 @@ export async function stablecoinDirectory(local: string): Promise<CoinRow[]> {
 		known.add(sym);
 		rows.push(
 			row(
-				{ symbol: sym, display: m.symbol.toUpperCase(), name: m.name, coingeckoId: m.id, issuer: null, issuerHq: null, issuerRegion: null, peg: LISTED.get(m.id)?.peg ?? null, type: null, launched: null, reserves: null, website: null, transparency: null, verified: false },
+				listedFacts(m),
 				m
 			)
 		);
@@ -953,7 +962,7 @@ export async function stablecoinDetail(symbol: string, local: string, days: numb
 	const f: CoinFacts | null =
 		facts ??
 		(m
-			? { symbol: m.symbol.toUpperCase(), display: m.symbol.toUpperCase(), name: m.name, coingeckoId: m.id, issuer: null, issuerHq: null, issuerRegion: null, peg: LISTED.get(m.id)?.peg ?? null, type: null, launched: null, reserves: null, website: null, transparency: null, verified: false }
+			? listedFacts(m)
 			: null);
 	if (!f) return null;
 	const id = m?.id ?? (facts ? await usableCgId(facts.coingeckoId) : f.coingeckoId);

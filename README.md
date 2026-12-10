@@ -48,6 +48,8 @@ The directory lists our profiles in `src/lib/data/stablecoins.json` plus everyth
 
 Only reviewed coins appear on the site: those with a full profile in `coins`, and those in `listed` (CoinGecko id, symbol, name, peg and review date, for coins without a full profile). A coin CoinGecko adds to its category stays off the site until someone reviews it and adds it to one of the two.
 
+Listed coins also carry their backing: `type` (Fiat-backed, Crypto-backed, Synthetic, Hybrid or Commodity), `reserves` (what backs it, in a short phrase that reads as its own sentence) and `backingSource` and `backingChecked` (the page and the date it was checked; usually the coin's Pharos page). The types follow Pharos: real-world-asset coins whose reserves are cash, Treasuries, money market funds or tokenised Treasury funds are Fiat-backed; crypto-collateralised coins are Crypto-backed, including coins backed by other stablecoins; delta-neutral hedged coins are Synthetic; a real mix (credit or bonds with crypto or hedged trading) is Hybrid. A coin whose issuer does not disclose its backing is not listed: it goes in `excluded` with the reason.
+
 A coin is listed only if it is operating. It must:
 
 - hold its peg within 2% (Mezo USD and Alchemix alUSD were kept at 2.6 to 2.8% under by decision, 2026-12-08);

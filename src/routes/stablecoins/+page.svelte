@@ -87,6 +87,7 @@
 		['Fiat-backed', 'Held 1:1 by cash and short-term government bonds at a regulated issuer. Examples: USDT, USDC, PYUSD.'],
 		['Crypto-backed', 'Locked crypto collateral worth more than the coins issued, managed by smart contracts. Examples: DAI, USDS.'],
 		['Synthetic', 'Holds its value through hedged trading positions rather than cash reserves. Example: USDe.'],
+		['Hybrid', 'Backed by a mix, such as government bonds or loans alongside crypto or hedged trading positions. Examples: USX, rUSD.'],
 		['Commodity', 'Each token represents a fixed amount of a physical asset, usually gold. Examples: XAUT, PAXG.']
 	];
 	const faq = $derived([

@@ -134,9 +134,12 @@
 			['Reserves', f.reserves]
 		].filter(([, v]) => v) as [string, string][]
 	);
+	// The reserves line reads as its own sentence: lowercasing it would break names like USDC or M0.
+	const backing = $derived(f.reserves?.replace(/\.$/, '') ?? null);
 	const describe = $derived(
 		`${f.display} is ${f.peg === 'USD' ? 'a dollar stablecoin' : 'a stablecoin'}${f.issuer ? ` issued by ${f.issuer}` : ''}.` +
-			(f.peg && f.peg !== 'Gold' ? ` Each token is meant to be redeemable for one ${f.peg === 'USD' ? 'US dollar' : f.peg}${f.reserves ? `, backed by ${f.reserves.charAt(0).toLowerCase() + f.reserves.slice(1)}` : ''}.` : '')
+			(f.peg && f.peg !== 'Gold' ? ` Each token is meant to be redeemable for one ${f.peg === 'USD' ? 'US dollar' : f.peg}.` : '') +
+			(backing ? ` Backing: ${backing}.` : '')
 	);
 	// Coins Monierate only quotes against other coins (cNGN): one list per pair, picked with chips.
 	let via = $state<string | null>(null);
@@ -147,7 +150,7 @@
 		{ q: `Is ${f.display} always worth ${f.peg === 'USD' ? '$1' : 'its peg'}?`, a: d.pegValue ? `${f.display} aims to trade at ${usd(d.pegValue, pegDec(d.pegValue))}${offDays === 0 && rangeDays ? ` and has stayed within 0.5% of that over ${span}` : intraday ? `, and moved more than 0.5% away from it at times in ${span}` : `, and moved more than 0.5% away from it on ${offDays} of ${span}`}. Its price can still move, especially during market stress.` : `${f.display} does not have a fixed US dollar target.` },
 		{ q: `Where is the cheapest place to buy ${f.display} in ${meta.country}?`, a: d.board?.bestBuy ? `Right now ${d.board.bestBuy.name} has the lowest buy price, at ${money(d.board.bestBuy.buy, data.local)}. ${d.board.providers.length} exchanges quote ${f.display} for ${meta.name}.` : `Monierate doesn't track any exchange quoting ${f.display} for ${meta.name} yet.` },
 		{ q: `Which blockchain should I use to send ${f.display}?`, a: d.chains.length ? `${f.display} is available on ${d.chains.slice(0, 6).join(', ')}${d.chains.length > 6 ? ' and more' : ''}. Use the network your exchange and the receiver both support; fees and speed differ by network.` : `Use the network your exchange and the receiver both support.` },
-		{ q: `What backs ${f.display}?`, a: f.reserves ? `${f.issuer ?? 'The issuer'} reports ${f.reserves.charAt(0).toLowerCase() + f.reserves.slice(1)}. Read the issuer's own reports for the latest figures.` : `Read the issuer's own disclosures for what backs ${f.display}.` },
+		{ q: `What backs ${f.display}?`, a: backing ? `${backing}. Read ${f.issuer ? `${f.issuer}'s` : "the issuer's"} own reports for the latest figures.` : `Read the issuer's own disclosures for what backs ${f.display}.` },
 		{ q: `Why is ${f.display} more expensive in ${meta.name.split(' ').pop()} than the ${d.board?.reference.short ?? 'official'} rate?`, a: `The ${d.board?.reference.label.replace(/^O/, 'o').replace(/^M/, 'm') ?? 'official rate'} is a reference for the dollar. ${f.display} prices reflect what traders actually pay, which rises when dollars are hard to get locally.` }
 	]);
 	// Supply and demand on-chain: shown only when DEX trades were counted.
