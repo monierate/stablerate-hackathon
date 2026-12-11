@@ -4,6 +4,7 @@ import { marketPath } from '#lib/markets.ts';
 import { currencyMeta, DEFAULT_CURRENCY } from '#lib/currencies.ts';
 import { displayCoin } from '#lib/coins.ts';
 import { posts } from '#lib/server/blog.ts';
+import { NETWORKS, networkPath } from '#lib/networks.ts';
 
 // /llms.txt (llmstxt.org): a plain-language guide for AI assistants and answer
 // engines. It says what Stablerate is and where each live price lives, so
@@ -46,6 +47,7 @@ Developers can get the same real-time stablecoin price data by API: [Stablerate 
 - [Stablecoin markets and research](${canonical('/markets')}): price history, premium over the official or mid-market rate, spreads, volatility and exchange comparison for each market.
 - [Crypto Fear & Greed Index](${canonical('/fear-and-greed')}): Stablerate's own daily 0–100 score of crypto market mood, from Bitcoin volatility, market momentum and volume, stablecoin dominance (CoinGecko) and local USDT premiums and spreads (Monierate), with its history and what each mood has meant for stablecoins. Updated once a day on the site; the method is published on the page.
 - [Every stablecoin](${canonical('/stablecoins')}): live price, peg health, issuer, market cap and where to buy each stablecoin.
+- [Stablecoins by network](${canonical(networkPath('solana'))}): for one blockchain (${NETWORKS.map((n) => n.name).join(', ')}), how much of each stablecoin lives there and how its supply is moving, its top DEX pools, what a dollar stablecoin costs in a local currency on that chain's DEXs next to exchange prices, and which exchanges and apps support the network. Real-time, on the site; pages like ${canonical(networkPath('ethereum'))}.
 
 ## Stablecoins
 

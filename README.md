@@ -27,6 +27,7 @@ Stablerate existed before the hackathon as a table of local exchange rates. Ever
 | 7 Dec | Converter prices any stablecoin and major crypto through CoinGecko as well as Monierate |
 | 7 Dec | Asset identity check: every coin joined to CoinGecko by id and contract, never by symbol, checked daily ([method](docs/asset-identity.md)) |
 | 8–10 Dec | Reviewed stablecoin list (only operating coins with disclosed backing) and installable app |
+| 11 Dec | Networks page ([/networks/solana](https://stablerate.co/networks/solana)): stablecoins on one blockchain, Solana first ([method](docs/networks.md)) |
 
 ### How Coingecko API is used
 
@@ -40,8 +41,8 @@ CoinGecko data drives the stablecoin directory, every stablecoin page, the Fear 
 | `/global/market_cap_chart` | Fear & Greed inputs: momentum, stablecoin dominance |
 | `/exchange_rates` | Converting CoinGecko prices for the converter |
 | `/news` | Coin news on stablecoin pages |
-| `/onchain/networks/{network}/tokens/{address}/pools` | Top DEX pools, 24h DEX buys and sells |
-| `/onchain/networks/{network}/tokens/{address}` | Supply per chain |
+| `/onchain/networks/{network}/tokens/{address}/pools` | Top DEX pools, 24h DEX buys and sells, local stablecoin prices on each network (Networks page) |
+| `/onchain/networks/{network}/tokens/{address}` | Supply per chain, and each network's stablecoin supply (Networks page) |
 | `/onchain/networks/{network}/tokens/{address}/holders_chart` | Holder counts (paid plan) |
 
 The insight comes from joining CoinGecko with local data from Monierate. CoinGecko's dollar price shows whether a coin is holding its peg. Monierate's local quotes show whether a market pays a premium for it. The Fear & Greed Index combines both into one score per country.
@@ -54,6 +55,15 @@ Solana is one of the chains read through CoinGecko's on-chain API (network `sola
 - 24-hour buying and selling on Solana DEXs and how many wallets traded;
 - supply on Solana, with its 30-day change, saved daily by the hourly job;
 - holder counts.
+
+The [Networks page](https://stablerate.co/networks/solana) puts Solana first and shows it on one page:
+
+- every stablecoin's supply on Solana, its change, and the share of the coin's total supply that lives there;
+- 24-hour buy share and price in pools for each coin, and the most liquid stablecoin pools;
+- **Exchanges vs Solana:** what 1 USDC costs in a local currency through a local stablecoin pool on Solana (cNGN, ZARP, BRZ and others), next to the cheapest exchange price from Monierate;
+- the exchanges and apps that support stablecoins on Solana, checked by hand on each platform's own pages ([review](docs/networks-review.md)).
+
+The same page switches to Ethereum, Tron, BNB Chain, Base, Arbitrum, Polygon, Avalanche and Optimism.
 
 SOL is also priced in the converter against every local currency.
 
@@ -138,6 +148,10 @@ Each profile also has an `ids` block: every name the coin goes by in Monierate a
 Stablerate calculates its own Crypto Fear & Greed Index from six inputs: three crypto market inputs from CoinGecko, and three stablecoin and local-market inputs from CoinGecko and Monierate. The inputs, scoring, weights (method v1.2: 20/20/20/15/15/10, one score per market), edge cases and the weights review due on **2027-06-05** are in [docs/fear-greed-index.md](docs/fear-greed-index.md). Change that document before changing the index.
 
 **Planned, not built:** a per-market USDT Supply & Demand Index, designed on the canvas (page "Supply & Demand") and written up in [docs/supply-demand-index.md](docs/supply-demand-index.md), including the data we'd need from Monierate first.
+
+## Networks
+
+`/networks/solana` (and the other networks in `src/lib/networks.ts`) shows the stablecoins on one blockchain: supply, pools, local stablecoin prices against exchange prices, and the platforms that support it. The hourly cron rebuilds each network's snapshot after refreshing every coin's on-chain data, so the page reads one saved snapshot. How each figure is worked out: [docs/networks.md](docs/networks.md). Which platforms support which network is in `exchanges.json` → `networks`, from the review in [docs/networks-review.md](docs/networks-review.md).
 
 ## Supply and demand on-chain
 

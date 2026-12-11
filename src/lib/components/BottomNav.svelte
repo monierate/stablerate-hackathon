@@ -15,6 +15,7 @@
 		{ href: '/stablecoins', label: 'Stables', icon: 'coin' }
 	];
 	const more = [
+		{ href: '/networks', label: 'Networks', icon: 'network' },
 		{ href: '/blog', label: 'Blog', icon: 'news' },
 		{ href: '/api', label: 'API', icon: 'code' },
 		{ href: '/list-your-platform', label: 'List your platform', icon: 'plus' },
