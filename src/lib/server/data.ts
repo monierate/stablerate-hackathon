@@ -21,6 +21,7 @@ import { METHOD_VERSION } from '#lib/feargreed.ts';
 import type { Board, CoinFacts, CoinRow, Coverage, HomeRow, MarketRow, Point, ProviderRow, Reference } from '#lib/types.ts';
 import { CURRENCIES, currencyMeta } from '#lib/currencies.ts';
 import { ASSETS, monierateCode, splitMonieratePair } from '#lib/identity.ts';
+import { NETWORKS, networkBySlug, type Network, type NetworkSlug } from '#lib/networks.ts';
 import { heldIds } from './identity.ts';
 
 export function usingSample() {
@@ -64,7 +65,15 @@ function supplyAndCap(f: CoinFacts, m: realCg.CgMarket | null, pegValue: number 
 	};
 }
 const STABLE = new Set(COINS.map((c) => c.symbol));
-const EXCHANGES = exchangeFile.exchanges as Record<string, { kind: string; p2pQuotes?: boolean; paymentMethods: string[]; faq: { q: string; a: string }[] }>;
+/** A platform's support for one blockchain (exchanges.json → networks; docs/networks-review.md). */
+export interface NetworkSupport {
+	coins: string[];
+	deposit: boolean | null;
+	withdraw: boolean | null;
+	source: string;
+	checked: string;
+}
+const EXCHANGES = exchangeFile.exchanges as Record<string, { kind: string; p2pQuotes?: boolean; paymentMethods: string[]; faq: { q: string; a: string }[]; networks?: Record<string, NetworkSupport> }>;
 
 export const coinFacts = (symbol: string) => COINS.find((c) => c.symbol === symbol.toUpperCase()) ?? null;
 export const displaySymbol = (symbol: string) => coinFacts(symbol)?.display ?? symbol.toUpperCase();
@@ -144,8 +153,10 @@ async function summary(ticker: string) {
  * every quote list, so no rates table, best buy/sell, exchange count, "best
  * via" list or sitemap includes them, and their exchange page is a 404.
  * Monierate's own market composite (the average rate) still counts them.
+ * NoOnes (closed 2026-08-22) and CoinEx (winding down, withdrawals until
+ * 2026-12-22) were removed on 2026-12-11; see docs/networks-review.md.
  */
-export const HIDDEN_PROVIDERS = new Set(['blockradar']);
+export const HIDDEN_PROVIDERS = new Set(['blockradar', 'noones', 'coinex']);
 const shown = <T extends { provider_id: string }>(list: T[]) => list.filter((p) => !HIDDEN_PROVIDERS.has(p.provider_id));
 
 /** A pair's per-exchange quotes, hidden platforms left out. `ttl` lets secondary views accept older copies. */
@@ -1226,3 +1237,272 @@ export interface FearGreedSummary {
 	week: number | null;
 	month: number | null;
 }
+
+// ---------- Networks: one blockchain's stablecoins (/networks/solana) ----------
+
+/** Each profiled coin's token contracts, by CoinGecko platform id (stablecoins.json → ids.contracts). */
+const CONTRACTS: Record<string, Record<string, string>> = Object.fromEntries(
+	coinFile.coins.map((c) => [c.symbol, ((c.ids as unknown as { contracts?: Record<string, string> }).contracts ?? {})])
+);
+/** A pool must hold this much (US dollars) to count for a price (Exchanges vs network, top pools). */
+const POOL_MIN_LIQUIDITY = 50_000;
+
+export interface NetworkCoin {
+	symbol: string;
+	display: string;
+	name: string;
+	image: string | null;
+	type: string | null;
+	peg: string | null;
+	/** Supply on this network, in US dollars. */
+	usd: number;
+	/** Change in that supply over the snapshot's change window (see NetworkSnapshot.change). */
+	change: number | null;
+	/** Share of the coin's whole supply that is on this network. */
+	share: number | null;
+	/** Share of the coin's DEX trades on this network in 24 hours that bought it. */
+	buyShare: number | null;
+	/** 1 coin in another stablecoin with the same peg, in its busiest pool here. */
+	pegPrice: { price: number; peer: string } | null;
+}
+export interface NetworkPool {
+	pair: string;
+	dex: string;
+	liquidity: number;
+	volume24h: number | null;
+	url: string;
+}
+/** A local-currency stablecoin's pool against USDC: what 1 USDC costs in it, which is the local currency at 1:1. */
+export interface NetworkFx {
+	local: string;
+	coin: string;
+	display: string;
+	dexPrice: number;
+	dex: string;
+	liquidity: number;
+	url: string;
+}
+export interface NetworkSnapshot {
+	slug: NetworkSlug;
+	name: string;
+	built: string;
+	/** All tracked stablecoins on this network, in US dollars. */
+	supply: number;
+	/** Change in that supply: over 30 days, or since Stablerate started saving it when that's shorter. */
+	change: { pct: number; usd: number; since: string; days: number } | null;
+	/** Every stablecoin on every chain (CoinGecko market caps), for the network's share. */
+	totalAll: number | null;
+	/** 24-hour volume of the stablecoin pools found on this network. */
+	dexVolume: number;
+	coins: NetworkCoin[];
+	pools: NetworkPool[];
+	fx: NetworkFx[];
+	/** Daily stablecoin supply on this network (US dollars), oldest first, up to a year. */
+	history: { date: string; usd: number }[];
+}
+
+/**
+ * One network's stablecoin snapshot, built from the same CoinGecko on-chain
+ * data as the stablecoin pages (cached under the same keys, so the hourly
+ * cron's refresh of every coin warms it) and from the daily supply per chain
+ * that the cron saves. Method: docs/networks.md.
+ */
+async function buildNetwork(n: Network): Promise<NetworkSnapshot> {
+	const [markets, mid] = await Promise.all([cgMarkets(), midRates().catch(() => null)]);
+	const totalAll = markets.reduce((s, m) => s + (m.market_cap ?? 0), 0) || null;
+	const on = COINS.filter((f) => CONTRACTS[f.symbol]?.[n.platform]);
+	const per = await Promise.all(
+		on.map(async (f) => {
+			const address = CONTRACTS[f.symbol][n.platform];
+			const [pools, info] = await Promise.all([
+				cached(k(`cg:pools:${n.gt}:${address}`), TTL.pools, () => cg().tokenPools(n.gt, address)).catch(() => null),
+				cached(k(`cg:tok:${n.gt}:${address}`), TTL.pegHistory, () => cg().tokenInfo(n.gt, address)).catch(() => null)
+			]);
+			return { f, address, m: matchMarket(markets, f), pools, info };
+		})
+	);
+
+	const allPools = new Map<string, NetworkPool & { listed: boolean }>();
+	const fx: NetworkFx[] = [];
+	const coins: (NetworkCoin & { price: number | null })[] = [];
+	for (const { f, address, m, pools, info } of per) {
+		const price = m?.current_price ?? pegUsd(f.peg, mid?.rates);
+		const tokens = Number(info?.data?.attributes?.normalized_total_supply);
+		const usd = tokens > 0 && price ? tokens * price : 0;
+		const peers = new Map(COINS.filter((c) => c.coingeckoId && c.peg && c.peg === f.peg && c.symbol !== f.symbol).map((c) => [c.coingeckoId!, c.display]));
+		const localPeg = !!f.peg && f.peg !== 'USD' && !!CURRENCIES[f.peg];
+		let bought = 0, sold = 0, pegBest: { price: number; peer: string; volume: number } | null = null, fxBest: NetworkFx | null = null;
+		if (pools) {
+			const inc = pools.included ?? [];
+			const dexName = new Map(inc.filter((i) => i.type === 'dex').map((i) => [i.id, i.attributes.name ?? i.id]));
+			const token = new Map(inc.filter((i) => i.type === 'token').map((i) => [i.id, i.attributes]));
+			const mine = `${n.gt}_${address}`.toLowerCase();
+			for (const pool of pools.data) {
+				const a = pool.attributes, r = pool.relationships;
+				const base = r?.base_token?.data?.id ?? '', quote = r?.quote_token?.data?.id ?? '';
+				const dex = dexName.get(r?.dex?.data?.id ?? '') ?? r?.dex?.data?.id ?? 'DEX';
+				const liquidity = Number(a.reserve_in_usd) || 0;
+				const volume = a.volume_usd?.h24 != null ? Number(a.volume_usd.h24) : null;
+				const url = `https://www.geckoterminal.com/${n.gt}/pools/${a.address}`;
+				// Same rule as the stablecoin pages: both tokens listed on CoinGecko, two-token pools only.
+				const listed = !r?.quote_tokens?.data?.length && !!token.get(base)?.coingecko_coin_id && !!token.get(quote)?.coingecko_coin_id;
+				if (!allPools.has(a.address)) allPools.set(a.address, { pair: a.name, dex, liquidity, volume24h: volume, url, listed });
+				if (!listed) continue;
+				const isBase = base.toLowerCase() === mine, isQuote = quote.toLowerCase() === mine;
+				if (!isBase && !isQuote) continue;
+				const tx = a.transactions?.h24 ?? {};
+				bought += Number((isBase ? tx.buys : tx.sells) ?? 0);
+				sold += Number((isBase ? tx.sells : tx.buys) ?? 0);
+				const other = token.get(isBase ? quote : base)?.coingecko_coin_id ?? null;
+				// 1 of this coin in the other token: the base's price in the quote, or the other way round.
+				const px = Number(isBase ? a.base_token_price_quote_token : a.quote_token_price_base_token);
+				const peer = other ? peers.get(other) ?? null : null;
+				if (peer && px > 0 && (!pegBest || (volume ?? 0) > pegBest.volume)) pegBest = { price: px, peer, volume: volume ?? 0 };
+				// A local stablecoin against USDC: 1 USDC in the local coin, which is 1:1 with the currency.
+				if (localPeg && other === 'usd-coin' && px > 0 && liquidity >= POOL_MIN_LIQUIDITY && (!fxBest || liquidity > fxBest.liquidity)) {
+					fxBest = { local: f.peg!, coin: f.symbol, display: f.display, dexPrice: 1 / px, dex, liquidity, url };
+				}
+			}
+		}
+		if (fxBest) fx.push(fxBest);
+		if (!usd) continue;
+		const total = m?.market_cap ?? null;
+		coins.push({
+			symbol: f.symbol,
+			display: f.display,
+			name: f.name,
+			image: m?.image || null,
+			type: f.type,
+			peg: f.peg,
+			usd,
+			change: null,
+			share: total ? Math.min(100, (usd / total) * 100) : null,
+			buyShare: bought + sold ? (bought / (bought + sold)) * 100 : null,
+			pegPrice: pegBest ? { price: pegBest.price, peer: pegBest.peer } : null,
+			price
+		});
+	}
+
+	// Daily supply on this network from the cron's saved copies (oc:SYMBOL:network,
+	// token amounts), valued at today's price. Coins without saved copies count in
+	// today's total but not in the history or the change.
+	const series = await Promise.all(
+		coins.map(async (c) => ({ c, days: await candlesGet(k(`oc:${c.symbol}:${n.gt}`), daysAgo(366), today()).catch(() => [] as Candle[]) }))
+	);
+	const tracked = series.filter((s) => s.days.length);
+	const start = tracked.reduce((d, s) => (s.days[0].date > d ? s.days[0].date : d), '');
+	const dates = [...new Set(tracked.flatMap((s) => s.days.map((d) => d.date)))].filter((d) => d >= start).sort();
+	const history = dates.map((date) => ({
+		date,
+		usd: tracked.reduce((sum, s) => {
+			const last = s.days.findLast((d) => d.date <= date);
+			return sum + (last ? last.close * (s.c.price ?? 0) : 0);
+		}, 0)
+	}));
+	const valueOn = (days: Candle[], date: string) => days.findLast((d) => d.date <= date)?.close ?? null;
+	const end = dates.at(-1) ?? null;
+	const from = end ? dates.findLast((d) => d <= new Date(Date.parse(end) - 30 * 86400000).toISOString().slice(0, 10)) ?? dates[0] : null;
+	for (const s of tracked) {
+		const a = from ? valueOn(s.days, from) : null, b = end ? valueOn(s.days, end) : null;
+		s.c.change = a && b && from !== end ? (b / a - 1) * 100 : null;
+	}
+	const first = history.find((h) => h.date === from), last = history.at(-1);
+	const change = first && last && from !== end && first.usd ? { pct: (last.usd / first.usd - 1) * 100, usd: last.usd - first.usd, since: from!, days: Math.round((Date.parse(end!) - Date.parse(from!)) / 86400000) } : null;
+
+	const pools = [...allPools.values()];
+	return {
+		slug: n.slug,
+		name: n.name,
+		built: new Date().toISOString(),
+		supply: coins.reduce((s, c) => s + c.usd, 0),
+		change,
+		totalAll,
+		dexVolume: pools.filter((p) => p.listed).reduce((s, p) => s + (p.volume24h ?? 0), 0),
+		coins: coins.sort((a, b) => b.usd - a.usd).map(({ price: _, ...c }) => c),
+		pools: pools
+			.filter((p) => p.listed && p.liquidity > 0 && (p.volume24h ?? 0) >= POOL_MIN_LIQUIDITY)
+			.sort((a, b) => b.liquidity - a.liquidity)
+			.slice(0, 5)
+			.map(({ listed: _, ...p }) => p),
+		fx: fx.sort((a, b) => b.liquidity - a.liquidity),
+		history
+	};
+}
+
+const networkKey = (slug: string) => k(`net:${slug}:v1`);
+
+/** Rebuilds every network's snapshot. Run hourly by the cron, after refreshOnchainAll has refreshed each coin. */
+export async function refreshNetworksAll() {
+	const done: string[] = [];
+	for (const n of NETWORKS) {
+		const snap = await buildNetwork(n).catch((e) => (console.error('[data] network', n.slug, (e as Error).message), null));
+		if (!snap) continue;
+		await cacheSet(networkKey(n.slug), snap);
+		done.push(n.slug);
+	}
+	return done;
+}
+
+export interface NetworkPlatform {
+	code: string;
+	name: string;
+	icon: string | null;
+	kind: string;
+	support: NetworkSupport;
+	/** The platform's cheapest buy price for USDT or USDC in the visitor's currency, if it quotes one. */
+	price: number | null;
+}
+
+/**
+ * Everything the Networks page shows for one network and currency: the saved
+ * snapshot (rebuilt hourly by the cron; built here only when there is none),
+ * plus today's exchange prices and the platforms that support the network.
+ */
+export async function networkPage(slug: string, local: string) {
+	const n = networkBySlug(slug);
+	if (!n) return null;
+	const [snap, profiles, usdt, usdc] = await Promise.all([
+		cached(networkKey(n.slug), 2 * 3600, () => buildNetwork(n)),
+		exchangeProfiles().catch(() => [] as realMr.ProviderProfile[]),
+		pairProviders(tickerOf('USDT', local)).catch(() => [] as realMr.PairProvider[]),
+		pairProviders(tickerOf('USDC', local)).catch(() => [] as realMr.PairProvider[])
+	]);
+
+	// Exchanges vs network: the cheapest exchange price for 1 USDC in each local
+	// currency, next to the pool's. A gap over 20% means the pool isn't a usable
+	// price (a mispriced or wrong pool), so the row is left out.
+	const fx = (
+		await Promise.all(
+			snap.fx.map(async (r) => {
+				const list = r.local === local ? usdc : await pairProviders(tickerOf('USDC', r.local)).catch(() => [] as realMr.PairProvider[]);
+				const buys = list.filter((p) => p.provider_id !== 'cbn').map((p) => quote(p.rate_buy)).filter((v): v is number => v !== null);
+				const ex = buys.length ? Math.min(...buys) : null;
+				const diff = ex ? (r.dexPrice / ex - 1) * 100 : null;
+				return ex && diff !== null && Math.abs(diff) <= 20 ? { ...r, ex, diff } : null;
+			})
+		)
+	).filter((r) => r !== null);
+
+	const byCode = new Map(profiles.map((p) => [p.code, p]));
+	const priceOf = (code: string) => {
+		const v = [...usdt, ...usdc].filter((p) => p.provider_id === code).map((p) => quote(p.rate_buy)).filter((x): x is number => x !== null);
+		return v.length ? Math.min(...v) : null;
+	};
+	const platforms: NetworkPlatform[] = Object.entries(EXCHANGES)
+		.filter(([code, e]) => e.networks?.[n.slug] && !HIDDEN_PROVIDERS.has(code))
+		.map(([code, e]) => {
+			const p = byCode.get(code);
+			return {
+				code,
+				name: p?.name ?? code.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+				icon: p?.icon ? iconUrl(p.icon) : null,
+				kind: e.kind,
+				support: e.networks![n.slug],
+				price: priceOf(code)
+			};
+		})
+		.sort((a, b) => (a.price === null ? 1 : 0) - (b.price === null ? 1 : 0) || (a.price ?? 0) - (b.price ?? 0) || a.name.localeCompare(b.name));
+
+	return { network: { slug: n.slug, name: n.name }, local, snap, fx, platforms };
+}
+export type NetworkPageData = NonNullable<Awaited<ReturnType<typeof networkPage>>>;

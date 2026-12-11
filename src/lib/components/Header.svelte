@@ -18,6 +18,7 @@
 		{ href: '/converter', label: 'Converter' },
 		{ href: '/markets', label: 'Markets' },
 		{ href: '/stablecoins', label: 'Stablecoins' },
+		{ href: '/networks', label: 'Networks' },
 		{ href: '/blog', label: 'Blog' },
 		{ href: '/api', label: 'API' }
 	];

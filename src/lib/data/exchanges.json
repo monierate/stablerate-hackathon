@@ -1,5 +1,5 @@
 {
-	"$comment": "Maintained by the Stablerate team. Monierate's provider profile (name, bio, about, links, social handles) is used first; these fields add what Monierate doesn't provide. Keyed by Monierate provider code. kind is one of: Exchange, P2P, Fintech, Remittance, Bank, Official. Empty arrays are hidden on the page. faq: five informational questions (what it is, what it does, who runs it, what it supports, licensing), taken only from the platform's own website, never rates; with none, the page shows Monierate's description as \"What is X?\". Optional: p2pQuotes (true) marks an exchange whose local-currency quotes come from its own P2P market although Monierate lists it as one provider (Gate), so it counts as P2P in the homepage's Best P2P rate card while keeping its kind; platforms (e.g. \"Web, iOS, Android\") and kyc (\"Yes\"/\"No\") show in the profile facts when set.",
+	"$comment": "Maintained by the Stablerate team. Monierate's provider profile (name, bio, about, links, social handles) is used first; these fields add what Monierate doesn't provide. Keyed by Monierate provider code. kind is one of: Exchange, P2P, Fintech, Remittance, Bank, Official. Empty arrays are hidden on the page. faq: five informational questions (what it is, what it does, who runs it, what it supports, licensing), taken only from the platform's own website, never rates; with none, the page shows Monierate's description as \"What is X?\". Optional: p2pQuotes (true) marks an exchange whose local-currency quotes come from its own P2P market although Monierate lists it as one provider (Gate), so it counts as P2P in the homepage's Best P2P rate card while keeping its kind; platforms (e.g. \"Web, iOS, Android\") and kyc (\"Yes\"/\"No\") show in the profile facts when set. Optional: networks, per blockchain (only solana so far): coins supported on that network, deposit and withdraw (true, false, or null when the platform's page does not say), the page that shows it (source) and the date it was checked. Filled only from the platform's own pages or announcements; unverified platforms have no entry. Review list: docs/networks-review.md.",
 	"exchanges": {
 		"accrue": {
 			"kind": "Remittance",
@@ -56,7 +56,19 @@
 		"binance": {
 			"kind": "Exchange",
 			"paymentMethods": [],
-			"faq": []
+			"faq": [],
+			"networks": {
+				"solana": {
+					"coins": [
+						"USDT",
+						"USDC"
+					],
+					"deposit": true,
+					"withdraw": true,
+					"source": "https://www.binance.com/en/support/announcement/detail/847572c0248e49c695ef324776d73f1c",
+					"checked": "2026-12-11"
+				}
+			}
 		},
 		"binance_p2p": {
 			"kind": "P2P",
@@ -82,7 +94,19 @@
 					"q": "Is Binance licensed or regulated?",
 					"a": "Binance lists its licences by jurisdiction. Its ADGM entities, including Nest Trading Limited, are regulated by the Financial Services Regulatory Authority of Abu Dhabi Global Market."
 				}
-			]
+			],
+			"networks": {
+				"solana": {
+					"coins": [
+						"USDT",
+						"USDC"
+					],
+					"deposit": true,
+					"withdraw": true,
+					"source": "https://www.binance.com/en/support/announcement/detail/847572c0248e49c695ef324776d73f1c",
+					"checked": "2026-12-11"
+				}
+			}
 		},
 		"bitget_p2p": {
 			"kind": "P2P",
@@ -108,7 +132,18 @@
 					"q": "Is Bitget P2P safe to use?",
 					"a": "Bitget holds the seller's crypto in escrow during each P2P trade and releases it only after the seller confirms payment. Bitget publishes its regulatory licences on its website."
 				}
-			]
+			],
+			"networks": {
+				"solana": {
+					"coins": [
+						"USDT"
+					],
+					"deposit": true,
+					"withdraw": true,
+					"source": "https://www.bitget.com/wiki/usdc-network",
+					"checked": "2026-12-11"
+				}
+			}
 		},
 		"bitnob": {
 			"kind": "Fintech",
@@ -134,7 +169,19 @@
 					"q": "Is Bitnob licensed or regulated?",
 					"a": "Bitnob says it works with licensed partners, and shows ISO 9001, ISO 27001, SOC 2 Type II and NDPR certifications."
 				}
-			]
+			],
+			"networks": {
+				"solana": {
+					"coins": [
+						"USDT",
+						"USDC"
+					],
+					"deposit": true,
+					"withdraw": null,
+					"source": "https://docs.bitnob.com/docs/stablecoins/supported-chains",
+					"checked": "2026-12-11"
+				}
+			}
 		},
 		"bitstamp": {
 			"kind": "Exchange",
@@ -264,7 +311,19 @@
 					"q": "Is Breet licensed or regulated?",
 					"a": "Breet is registered with FINTRAC in Canada as a Money Services Business (N300000354). InBreetic Technologies Limited has applied to the Nigerian SEC's Accelerated Regulatory Incubation Program, and wallets, cards and banking services run through licensed partners."
 				}
-			]
+			],
+			"networks": {
+				"solana": {
+					"coins": [
+						"USDT",
+						"USDC"
+					],
+					"deposit": true,
+					"withdraw": null,
+					"source": "https://help.breet.io/en/articles/10792483-how-do-i-use-the-sell-crypto-feature-to-convert-crypto-to-cash",
+					"checked": "2026-12-11"
+				}
+			}
 		},
 		"busha": {
 			"kind": "Exchange",
@@ -290,7 +349,19 @@
 					"q": "Is Busha licensed or regulated?",
 					"a": "Busha Digital Limited is licensed by Nigeria's Securities and Exchange Commission as a Digital Asset Exchange."
 				}
-			]
+			],
+			"networks": {
+				"solana": {
+					"coins": [
+						"USDT",
+						"USDC"
+					],
+					"deposit": true,
+					"withdraw": true,
+					"source": "https://docs.busha.io/guides/reference/supported-currencies",
+					"checked": "2026-12-11"
+				}
+			}
 		},
 		"bybit": {
 			"kind": "Exchange",
@@ -404,7 +475,18 @@
 					"q": "What fee does Defosit charge?",
 					"a": "Defosit's website states a 1% fee, with a minimum of ₦100."
 				}
-			]
+			],
+			"networks": {
+				"solana": {
+					"coins": [
+						"USDT"
+					],
+					"deposit": true,
+					"withdraw": null,
+					"source": "exchanges.json FAQ (from defosit website)",
+					"checked": "2026-12-11"
+				}
+			}
 		},
 		"divest": {
 			"kind": "Fintech",
@@ -561,7 +643,18 @@
 					"q": "Is Grey licensed or regulated?",
 					"a": "Grey says it is regulated by FINTRAC and FinCEN, and is ISO/IEC 27001:2022 certified."
 				}
-			]
+			],
+			"networks": {
+				"solana": {
+					"coins": [
+						"USDC"
+					],
+					"deposit": true,
+					"withdraw": true,
+					"source": "https://support.grey.co/en/articles/13769164-supported-deposit-and-withdrawal-networks-for-cryptocurrency",
+					"checked": "2026-12-11"
+				}
+			}
 		},
 		"htx_huobi": {
 			"kind": "Exchange",
@@ -665,7 +758,19 @@
 					"q": "Is Kraken licensed or regulated?",
 					"a": "Kraken lists its licences by country. They include registration of Payward Limited with the UK Financial Conduct Authority, a VARA licence for Payward FZCO in Dubai, and US money transmitter licences in multiple states."
 				}
-			]
+			],
+			"networks": {
+				"solana": {
+					"coins": [
+						"USDT",
+						"USDC"
+					],
+					"deposit": true,
+					"withdraw": true,
+					"source": "https://support.kraken.com/hc/en-us/articles/stablecoins-supported-on-kraken",
+					"checked": "2026-12-11"
+				}
+			}
 		},
 		"linkio": {
 			"kind": "Fintech",
@@ -753,7 +858,19 @@
 					"q": "Is nsave licensed or regulated?",
 					"a": "nsave's GBP and multi-currency accounts are provided by Keel Money Ltd, an Electronic Money Institution authorised by the UK Financial Conduct Authority. nsave Ltd distributes e-money on Keel's behalf."
 				}
-			]
+			],
+			"networks": {
+				"solana": {
+					"coins": [
+						"USDT",
+						"USDC"
+					],
+					"deposit": true,
+					"withdraw": null,
+					"source": "https://intercom.help/nsave_help_center/en/articles/14837598-how-to-deposit-crypto-to-your-nsave-account-in-app",
+					"checked": "2026-12-11"
+				}
+			}
 		},
 		"okx_p2p": {
 			"kind": "P2P",
@@ -779,7 +896,19 @@
 					"q": "Can buyers avoid ads that need extra verification?",
 					"a": "Yes. On P2P Express, buyers can filter out ads that require extra verification."
 				}
-			]
+			],
+			"networks": {
+				"solana": {
+					"coins": [
+						"USDT",
+						"USDC"
+					],
+					"deposit": true,
+					"withdraw": true,
+					"source": "https://www.fintechfutures.com/press-releases/flash-news-okx-now-supports-usdt-solana-and-usdc-solana",
+					"checked": "2026-12-11"
+				}
+			}
 		},
 		"ovex": {
 			"kind": "Exchange",
@@ -831,7 +960,19 @@
 					"q": "Is Palremit licensed or regulated?",
 					"a": "Palremit Inc. is a Money Services Business registered with FinCEN in the United States, and describes itself as a certified virtual asset service provider."
 				}
-			]
+			],
+			"networks": {
+				"solana": {
+					"coins": [
+						"USDT",
+						"USDC"
+					],
+					"deposit": true,
+					"withdraw": null,
+					"source": "exchanges.json FAQ (from palremit website)",
+					"checked": "2026-12-11"
+				}
+			}
 		},
 		"quickchain": {
 			"kind": "Fintech",
@@ -857,7 +998,19 @@
 					"q": "Does Quickchain hold users' crypto?",
 					"a": "No. Quickchain says users keep control of their crypto and it does not take custody of their assets."
 				}
-			]
+			],
+			"networks": {
+				"solana": {
+					"coins": [
+						"USDT",
+						"USDC"
+					],
+					"deposit": true,
+					"withdraw": null,
+					"source": "exchanges.json FAQ (from quickchain website)",
+					"checked": "2026-12-11"
+				}
+			}
 		},
 		"quidax": {
 			"kind": "Exchange",
@@ -1065,7 +1218,19 @@
 					"q": "Is VALR licensed or regulated?",
 					"a": "VALR (Pty) Ltd is a licensed financial services provider in South Africa (FSP 53308), holding Category I and II crypto asset service provider licences from the FSCA. Its derivatives arm, VALR DAM (Pty) Ltd, is licensed as an FSP and OTC derivatives provider (FSP 54897)."
 				}
-			]
+			],
+			"networks": {
+				"solana": {
+					"coins": [
+						"USDT",
+						"USDC"
+					],
+					"deposit": true,
+					"withdraw": true,
+					"source": "https://support.valr.com/hc/en-us/articles/10810569257628-USDC-Deposits-Withdrawals-on-Solana-Avalanche-and-Ethereum",
+					"checked": "2026-12-11"
+				}
+			}
 		},
 		"volume": {
 			"kind": "Fintech",

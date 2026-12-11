@@ -4,10 +4,11 @@ import { slugFor } from '#lib/convert.ts';
 import { canonical } from '#lib/seo.ts';
 import { marketPath } from '#lib/markets.ts';
 import { SHOW_ADVERTISE_PAGE } from '#lib/ads.ts';
+import { NETWORKS, networkPath } from '#lib/networks.ts';
 
 // sitemap.xml for search engines (submit https://stablerate.co/sitemap.xml in
 // Google Search Console). Lists every page worth finding: the main pages, each
-// stablecoin, each exchange quoting a stablecoin pair (banks and FX-only
+// stablecoin, each network (/networks/solana), each exchange quoting a stablecoin pair (banks and FX-only
 // providers have no page worth finding), each blog post, and the converter page for every
 // pair exchanges quote (both ways, for 1 unit), plus each coin and currency's rates page (/USDT-NGN)
 // and the market page (/markets/COIN-MARKET) for every market and coin. Each address is
@@ -32,6 +33,7 @@ export async function GET() {
 	const add = (path: string, lastmod?: string) => addUrl(canonical(path), lastmod);
 
 	for (const p of STATIC) add(p);
+	for (const n of NETWORKS) add(networkPath(n.slug));
 	for (const c of coins) add(`/stablecoins/${encodeURIComponent(c.symbol.toLowerCase())}`);
 	for (const code of exchanges) add(`/exchanges/${encodeURIComponent(code)}`);
 	for (const p of posts()) add(`/blog/${encodeURIComponent(p.slug)}`, p.date);
