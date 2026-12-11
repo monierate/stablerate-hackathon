@@ -105,7 +105,8 @@
 	const yTicks = $derived([0, 1, 2, 3, 4].map((k) => range.hi - (k * (range.hi - range.lo)) / 4));
 	// Intraday data spanning under two days is labelled with times, not dates.
 	const timeLabels = $derived(n > 1 && dates[0].length === 16 && Date.parse(dates[n - 1] + ':00Z') - Date.parse(dates[0] + ':00Z') < 2 * 86400000);
-	const xTicks = $derived(n < 2 ? dates : [0, 1, 2, 3, 4].map((k) => dates[Math.round((k * (n - 1)) / 4)]));
+	// Five evenly spaced dates; with five or fewer points each date shows once (rounding repeated a date).
+	const xTicks = $derived(n <= 5 ? dates : [0, 1, 2, 3, 4].map((k) => dates[Math.round((k * (n - 1)) / 4)]));
 
 	function move(e: PointerEvent) {
 		const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
