@@ -9,7 +9,7 @@ SvelteKit 3 · Svelte 5 · Vite 8 · Tailwind 4 · Cloudflare Workers (Node 22.1
 Track: Long Tail: Analytics, Data & Media with Coingecko Data.
 
 - Live app: https://stablerate.co
-- Demo video (3 min): <LINK>
+- Demo video (2 min 39 s): https://youtu.be/1eo8M4BHft4
 - Screenshots: [below](#screenshots)
 
 Stablerate shows what a stablecoin really costs in a local currency, and how healthy the coin is. A trader in Lagos, Nairobi or Accra can see which exchange is cheapest for USDT today, whether the coin is holding its peg, and whether money is flowing in or out of it on-chain.
