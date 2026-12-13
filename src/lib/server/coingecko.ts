@@ -198,9 +198,9 @@ export const tokenInfo = (network: string, address: string) =>
 export const tokenHolders = (network: string, address: string) =>
 	get<{ data: { attributes: { token_holders_list: [string | number, number | string][] } } }>(`/onchain/networks/${network}/tokens/${address}/holders_chart`, { days: '30' });
 
-/** Top pools for a token on one network (GeckoTerminal network id), with DEX names. */
-export const tokenPools = (network: string, address: string) =>
+/** Top 20 pools for a token on one network (GeckoTerminal network id), with DEX names: CoinGecko's own order, or by 24h volume. */
+export const tokenPools = (network: string, address: string, byVolume = false) =>
 	get<{ data: CgPool[]; included?: { id: string; type: string; attributes: { name?: string; coingecko_coin_id?: string | null } }[] }>(
 		`/onchain/networks/${network}/tokens/${address}/pools`,
-		{ include: 'dex,base_token,quote_token' }
+		{ include: 'dex,base_token,quote_token', sort: byVolume ? 'h24_volume_usd_desc' : undefined }
 	);

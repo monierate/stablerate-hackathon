@@ -308,7 +308,7 @@ export const coingecko = {
 			return [Date.now() - (n - i) * step, o, Math.max(o, c) + r() * 0.0015, Math.min(o, c) - r() * 0.0015, c];
 		});
 	},
-	tokenPools: async (network: string, address: string) => {
+	tokenPools: async (network: string, address: string, _byVolume = false) => {
 		const r = rng('pools' + network + address);
 		const dexes = ['Uniswap V3', 'Curve', 'PancakeSwap V3', 'Orca', 'SunSwap V3', 'Aerodrome'];
 		return {
