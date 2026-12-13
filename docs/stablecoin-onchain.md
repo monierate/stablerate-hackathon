@@ -31,7 +31,7 @@ The whole section is wrapped in `data-nosnippet`, so no live figures go into sea
 
 ## Pools counted
 
-- **Which pools:** the top 20 pools (GeckoTerminal's default sort, liquidity and volume) on each of the coin's chains in `DEX_NETWORKS`. These are the same cached responses as the "Buy on a DEX" table (`cg:pools:<network>:<address>`, 30 minutes).
+- **Which pools:** the top 20 pools (GeckoTerminal's default sort, liquidity and volume) on each of the coin's chains in `DEX_NETWORKS`. These are the same cached responses as the "Buy on a DEX" table (`cg:pools2:<network>:<address>`, 30 minutes). If fewer than 10 of a full page of 20 pair two listed tokens, the top 20 by 24h volume are added (`sort=h24_volume_usd_desc`, `coinPools` in `data.ts`). On 2026-12-13 scam tokens with false liquidity filled 19 of the 20 places for USDC on Solana.
 - **Listed tokens only:** both tokens must be listed on CoinGecko. This is the same rule as the DEX table; pools against unlisted tokens are often fake.
 - **No volume minimum:** unlike the DEX table, there is no $50k volume floor.
 - **Pools of three or more tokens are skipped** (they have a `quote_tokens` relationship, e.g. Curve 3pool). Their buy and sell counts aren't from the coin's side.

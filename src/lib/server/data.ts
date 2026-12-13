@@ -635,6 +635,28 @@ function toCandles(points: [number, number][], hours: number) {
 		.map(([key, vs]) => ({ date: stamp(key * size, hours < 24), o: vs[0], h: Math.max(...vs), l: Math.min(...vs), c: vs[vs.length - 1] }));
 }
 
+/**
+ * A coin's top pools on one network, shared by the stablecoin and Networks pages.
+ *
+ * CoinGecko's own order counts liquidity, and scam tokens paired with USDC on
+ * Solana report billions of it, so they can fill the page and push out the real
+ * pools (2026-12-13). When fewer than half of a full page pairs two tokens listed
+ * on CoinGecko, the busiest pools by 24h volume are added. Callers still skip
+ * pools with an unlisted token.
+ */
+const coinPools = (network: string, address: string) =>
+	cached(k(`cg:pools2:${network}:${address}`), TTL.pools, async (): ReturnType<typeof realCg.tokenPools> => {
+		const top: Awaited<ReturnType<typeof realCg.tokenPools>> = await cg().tokenPools(network, address);
+		if (top.data.length < 20) return top; // every pool is already here
+		const listed = new Set((top.included ?? []).filter((i) => i.type === 'token' && i.attributes.coingecko_coin_id).map((i) => i.id));
+		const real = top.data.filter((p) => listed.has(p.relationships?.base_token?.data?.id ?? '') && listed.has(p.relationships?.quote_token?.data?.id ?? ''));
+		if (real.length >= 10) return top;
+		const busy: typeof top | null = await cg().tokenPools(network, address, true).catch(() => null);
+		if (!busy) return top;
+		const merge = <T extends { id: string }>(a: T[], b: T[]) => [...new Map([...a, ...b].map((x) => [x.id, x])).values()];
+		return { data: merge(top.data, busy.data), included: merge(top.included ?? [], busy.included ?? []) };
+	});
+
 // CoinGecko platform ids → GeckoTerminal network ids and names, in the order
 // we look for liquidity (the chains where stablecoins trade most).
 const DEX_NETWORKS: [platform: string, network: string, name: string][] = [
@@ -669,7 +691,7 @@ async function dexPools(detail: realCg.CgCoin | null): Promise<DexPool[]> {
 	const lists = await Promise.all(
 		chains.map(async ([p, network, name]) => {
 			const address = platforms[p].contract_address!;
-			const res = await cached(k(`cg:pools:${network}:${address}`), TTL.pools, () => cg().tokenPools(network, address)).catch(() => null);
+			const res = await coinPools(network, address).catch(() => null);
 			if (!res) return [];
 			const dexName = new Map((res.included ?? []).filter((i) => i.type === 'dex').map((i) => [i.id, i.attributes.name ?? i.id]));
 			// Tokens listed on CoinGecko. Pools pairing with an unlisted token are
@@ -747,7 +769,7 @@ async function onchain(f: CoinFacts, id: string | null, detail: realCg.CgCoin | 
 			chains.map(async ([p, network, name]) => {
 				const address = platforms[p].contract_address!;
 				const [pools, info, holders] = await Promise.all([
-					cached(k(`cg:pools:${network}:${address}`), TTL.pools, () => cg().tokenPools(network, address)).catch(() => null),
+					coinPools(network, address).catch(() => null),
 					cached(k(`cg:tok:${network}:${address}`), TTL.pegHistory, () => cg().tokenInfo(network, address)).catch(() => null),
 					paid ? cached(k(`cg:holders:${network}:${address}`), TTL.pegHistory, () => cg().tokenHolders(network, address)).catch(() => null) : null
 				]);
@@ -1315,7 +1337,7 @@ async function buildNetwork(n: Network): Promise<NetworkSnapshot> {
 		on.map(async (f) => {
 			const address = CONTRACTS[f.symbol][n.platform];
 			const [pools, info] = await Promise.all([
-				cached(k(`cg:pools:${n.gt}:${address}`), TTL.pools, () => cg().tokenPools(n.gt, address)).catch(() => null),
+				coinPools(n.gt, address).catch(() => null),
 				cached(k(`cg:tok:${n.gt}:${address}`), TTL.pegHistory, () => cg().tokenInfo(n.gt, address)).catch(() => null)
 			]);
 			return { f, address, m: matchMarket(markets, f), pools, info };
@@ -1429,7 +1451,7 @@ async function buildNetwork(n: Network): Promise<NetworkSnapshot> {
 	};
 }
 
-const networkKey = (slug: string) => k(`net:${slug}:v1`);
+const networkKey = (slug: string) => k(`net:${slug}:v2`);
 
 /** Rebuilds every network's snapshot. Run hourly by the cron, after refreshOnchainAll has refreshed each coin. */
 export async function refreshNetworksAll() {
