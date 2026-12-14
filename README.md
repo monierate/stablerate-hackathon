@@ -16,7 +16,7 @@ Stablerate shows what a stablecoin really costs in a local currency, and how hea
 
 ### Built from 1 December 2026
 
-Stablerate existed before the hackathon as a table of local exchange rates. Everything that uses CoinGecko was built from 2 December:
+Stablerate existed before the hackathon as a table of local exchange rates and had been mostly dormant in 2026. We rebuilt it for this hackathon from 2 December, with a new design. Everything that uses CoinGecko is new:
 
 | Date | Feature |
 |---|---|
